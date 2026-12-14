@@ -8,6 +8,8 @@ export interface Project {
   githubUrl?: string;
   githubLabel?: string;
   audience: "recruiter" | "client" | "both";
+  /** Real screenshot of the live site (public/projects). */
+  image: string;
 }
 
 /** Verified links only. SkillGrid repo is private -> profile link. Mauli GitHub unknown -> omitted. */
@@ -22,6 +24,7 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/thiteswapnil1212-hue/ANVIX-AI",
     githubLabel: "GitHub",
     audience: "both",
+    image: "/projects/anvix.jpg",
   },
   {
     id: "skillgrid",
@@ -33,6 +36,7 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/thiteswapnil1212-hue",
     githubLabel: "GitHub profile",
     audience: "recruiter",
+    image: "/projects/skillgrid.jpg",
   },
   {
     id: "mauli",
@@ -42,6 +46,7 @@ export const projects: Project[] = [
     stack: ["Web", "Business", "Outreach"],
     liveUrl: "https://mauliinterior-stores-web.vercel.app",
     audience: "client",
+    image: "/projects/mauli.jpg",
   },
 ];
 

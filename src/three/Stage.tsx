@@ -42,9 +42,12 @@ function ChromeRing() {
     if (!g) return;
     // Camera journey: hero centre -> drift down/right through scenes -> return at contact.
     const journey = Math.sin(Math.min(p, 1) * Math.PI);
-    const targetX = journey * 1.6 + stageState.pointerX * 0.35;
+    // Contact loop: sculpture returns, but parked right so text stays readable.
+    const closing = THREE.MathUtils.smoothstep(p, 0.86, 1);
+    const mobile = state.size.width < 768 ? 0.6 : 1;
+    const targetX = journey * 2.1 + closing * 1.5 + stageState.pointerX * 0.35;
     const targetY = -journey * 0.9 + stageState.pointerY * 0.25;
-    const targetScale = 1 - journey * 0.35;
+    const targetScale = (0.88 - journey * 0.38) * mobile;
     const damp = 1 - Math.exp(-3.2 * delta);
     g.position.x += (targetX - g.position.x) * damp;
     g.position.y += (targetY - g.position.y) * damp;
@@ -65,21 +68,30 @@ function ChromeRing() {
 
   return (
     <group ref={group}>
-      {/* Liquid chrome core */}
+      {/* Liquid chrome sculpture: twisted ribbon knot + small core.
+          Reads as liquid metal, not a dark ball — thin forms catch rim light. */}
       <mesh ref={blob}>
-        <icosahedronGeometry args={[0.95, 24]} />
+        <torusKnotGeometry args={[0.72, 0.21, 220, 36]} />
         <meshPhysicalMaterial
-          color="#e8eaee"
+          color="#f2f3f5"
           metalness={1}
-          roughness={0.16}
-          envMapIntensity={2.6}
-          clearcoat={0.4}
+          roughness={0.07}
+          envMapIntensity={3.4}
+          clearcoat={0.5}
         />
+      </mesh>
+      <mesh>
+        <icosahedronGeometry args={[0.34, 24]} />
+        <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.05} envMapIntensity={3.6} />
       </mesh>
       {/* Chrome orbit ring — the recurring motif */}
       <mesh ref={ring}>
         <torusGeometry args={[1.85, 0.045, 24, 180]} />
         <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={2.8} />
+      </mesh>
+      <mesh rotation={[Math.PI / 1.7, 0.5, 0]}>
+        <torusGeometry args={[2.15, 0.016, 16, 180]} />
+        <meshPhysicalMaterial color="#c9cbd1" metalness={1} roughness={0.12} envMapIntensity={2.6} />
       </mesh>
       <mesh position={[1.85, 0.55, 0.2]}>
         <sphereGeometry args={[0.11, 32, 32]} />
@@ -88,6 +100,14 @@ function ChromeRing() {
       <mesh position={[-1.6, -0.9, -0.3]}>
         <sphereGeometry args={[0.07, 32, 32]} />
         <meshPhysicalMaterial color="#dfe2e7" metalness={1} roughness={0.1} envMapIntensity={2.8} />
+      </mesh>
+      <mesh position={[-1.95, 0.85, -0.5]}>
+        <sphereGeometry args={[0.055, 32, 32]} />
+        <meshPhysicalMaterial color="#ffffff" metalness={1} roughness={0.04} envMapIntensity={3} />
+      </mesh>
+      <mesh position={[1.35, -1.25, 0.45]}>
+        <sphereGeometry args={[0.085, 32, 32]} />
+        <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.06} envMapIntensity={3.2} />
       </mesh>
     </group>
   );
@@ -143,7 +163,7 @@ export default function Stage() {
           frameloop={active ? "always" : "never"}
           camera={{ position: [0, 0, 6.4], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          onCreated={({ gl }) => { gl.toneMappingExposure = 1.45; }}
+          onCreated={({ gl }) => { gl.toneMappingExposure = 1.6; }}
         >
           <Suspense fallback={null}>
             <ambientLight intensity={0.35} />
@@ -152,7 +172,8 @@ export default function Stage() {
             <ChromeRing />
             <Environment resolution={256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
-                <Lightformer form="circle" intensity={9} position={[0, 5, -9]} scale={2} />
+                <Lightformer form="circle" intensity={12} position={[0, 5, -9]} scale={2} />
+                <Lightformer intensity={7} position={[0, 6, 2]} scale={[6, 0.7, 1]} />
                 <Lightformer intensity={5} position={[-5, 1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer intensity={5} position={[5, -1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer color="#ffffff" intensity={3} position={[0, -5, 0]} scale={[4, 1, 1]} />

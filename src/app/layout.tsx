@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Intro from "@/components/Intro";
@@ -7,6 +8,8 @@ import ScrollRig from "@/components/ScrollRig";
 import Stage from "@/three/StageMount";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+
 
 export const metadata: Metadata = {
   title: "Swapnil Thite — AI Products & Premium Websites",
@@ -22,12 +25,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
-      <head>
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <Stage />
         <ScrollRig />

@@ -1,8 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Mail } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+  MessageCircle,
+  UserRound,
+} from "lucide-react";
 import { usePortfolioStore } from "@/lib/store";
+import PortraitSlot from "@/components/PortraitSlot";
 
 function Heading({ eyebrow, title, light = false }: { eyebrow: string; title: string; light?: boolean }) {
   return (
@@ -13,153 +25,454 @@ function Heading({ eyebrow, title, light = false }: { eyebrow: string; title: st
   );
 }
 
+/* ---------------------------------- S2 Identity ---------------------------------- */
+
 const roles = [
-  { name: "AI & DS Student", detail: "DY Patil Institute of Technology, Pimpri Pune. CGPA 8.93, graduating 2029." },
-  { name: "Product Builder", detail: "ANVIX and SkillGrid — live products, built end to end and iterated with real users." },
-  { name: "Business Operator", detail: "Mauli Interior, the family furnishing business in Pune/PCMC — website, outreach, operations." },
-  { name: "Freelance Developer", detail: "Premium websites and AI tools for businesses that want to look expensive online." },
+  {
+    name: "AI & DS Student",
+    tag: "THE FOUNDATION",
+    detail:
+      "Second-year B.E. in Artificial Intelligence & Data Science at DY Patil Institute of Technology, Pimpri Pune — graduating 2029, CGPA 8.93. Concepts first, then shipped products to prove them.",
+    proof: "DY Patil · Pimpri, Pune",
+  },
+  {
+    name: "Product Builder",
+    tag: "THE PROOF",
+    detail:
+      "ANVIX and SkillGrid are live products with real users — designed, built and iterated end to end. Every claim on this page links to something you can open and try.",
+    proof: "ANVIX · SkillGrid — live below",
+  },
+  {
+    name: "Business Operator",
+    tag: "THE GROUND TRUTH",
+    detail:
+      "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, email and call outreach. Real customers, real operations, no demo data.",
+    proof: "Mauli Interior · Moshi / Bhosari",
+  },
+  {
+    name: "Freelance Developer",
+    tag: "THE OFFER",
+    detail:
+      "Premium websites and AI tools for businesses that want to look expensive online — the same standard applied to his own products, available for client work.",
+    proof: "Open for projects — contact below",
+  },
 ];
 
 export function Identity() {
   const [selected, setSelected] = useState(1);
+  const role = roles[selected];
   return (
-    <section id="identity" className="relative px-5 py-28 md:px-14">
+    <section id="identity" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
       <Heading eyebrow="IDENTITY / 01" title="Three roles. One builder." />
-      <div data-reveal className="mt-14 grid gap-3 md:grid-cols-2">
-        {roles.map((role, i) => (
-          <button
-            key={role.name}
-            onClick={() => setSelected(i)}
-            aria-pressed={selected === i}
-            className={`rounded-lg border p-6 text-left transition duration-500 ${
-              selected === i ? "border-silver-100/80 bg-panel/90" : "hairline bg-panel/50 opacity-55 hover:opacity-90"
-            }`}
-          >
-            <span className="display text-2xl font-semibold uppercase">{role.name}</span>
-            <span className="mt-3 block text-sm leading-relaxed text-silver-300">{role.detail}</span>
-          </button>
-        ))}
+      <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div data-reveal className="relative mx-auto w-full max-w-[380px]">
+          <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
+          <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-silver-100/35 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
+          <div className="relative flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-panel text-center">
+            <UserRound className="h-12 w-12 text-silver-500" aria-hidden />
+            <p className="px-6 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
+              PORTRAIT PHOTO
+              <br />
+              PENDING
+            </p>
+            <p className="px-6 text-xs leading-relaxed text-silver-500">
+              Chest-up shot lands here.
+              <br />
+              No stock face, ever.
+            </p>
+          </div>
+          <p className="mt-6 text-center text-[11px] font-medium tracking-[0.28em] text-silver-500">
+            SWAPNIL THITE · PUNE, INDIA
+          </p>
+        </div>
+
+        <div data-reveal>
+          <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Roles">
+            {roles.map((r, i) => (
+              <button
+                key={r.name}
+                role="tab"
+                aria-selected={selected === i}
+                onClick={() => setSelected(i)}
+                className={`rounded-xl border p-6 text-left transition duration-500 ${
+                  selected === i
+                    ? "border-silver-100/90 bg-silver-100 text-ink"
+                    : "hairline bg-panel hover:border-silver-100/50"
+                }`}
+              >
+                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-neutral-500" : "text-silver-500"}`}>
+                  0{i + 1} · {r.tag}
+                </span>
+                <span className="display mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
+              </button>
+            ))}
+          </div>
+          <div key={role.name} className="rise mt-3 rounded-xl border hairline bg-panel p-7 md:p-9">
+            <h3 className="display text-3xl font-semibold uppercase md:text-4xl">{role.name}</h3>
+            <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">{role.detail}</p>
+            <p className="mt-6 border-t hairline pt-5 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
+              {role.proof.toUpperCase()}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-const skillTabs: Record<string, string[]> = {
-  "Frontend & 3D": ["Next.js / React / TypeScript", "Three.js · React Three Fiber · Drei", "GSAP · ScrollTrigger · Lenis", "Tailwind CSS · Lucide · Motion"],
-  "Backend & DB": ["Supabase · PostgreSQL", "REST APIs", "Auth · Row Level Security"],
-  "AI & Data": ["Multi-model AI integration", "Prompt systems", "Data Science fundamentals"],
-  Tools: ["GitHub · Vercel", "Figma · Blender", "Playwright · Lighthouse"],
+/* ---------------------------------- S4 Toolbox ----------------------------------- */
+
+const skillTabs: Record<string, { name: string; note: string }[]> = {
+  "Frontend & 3D": [
+    { name: "Next.js · React · TypeScript", note: "App Router, server-rendered content shell" },
+    { name: "Three.js · React Three Fiber · Drei", note: "Real-time chrome, one persistent canvas" },
+    { name: "GSAP · ScrollTrigger · Lenis", note: "Scroll choreography, one scroll authority" },
+    { name: "Tailwind CSS · Lucide · Motion", note: "Design system + small UI interactions" },
+  ],
+  "Backend & DB": [
+    { name: "Supabase · PostgreSQL", note: "Auth, row level security, realtime" },
+    { name: "REST APIs", note: "Typed content, verified integrations" },
+    { name: "Vercel deployment", note: "Preview to production, env discipline" },
+  ],
+  "AI & Data": [
+    { name: "Multi-model AI integration", note: "Per-user inference in ANVIX" },
+    { name: "Prompt systems", note: "Generated assistants, structured output" },
+    { name: "Data Science fundamentals", note: "AI & DS degree, applied in products" },
+  ],
+  Tools: [
+    { name: "GitHub · Figma", note: "Design-first, reviewed commits" },
+    { name: "Blender", note: "Custom 3D assets for the stage" },
+    { name: "Playwright · Lighthouse", note: "Screenshot + performance verification" },
+  ],
 };
+
+const cubeLabels = ["NEXT", "R3F", "GSAP", "TS", "AI", "SQL"];
 
 export function Toolbox() {
   const [tab, setTab] = useState("Frontend & 3D");
   return (
-    <section id="toolbox" className="relative px-5 py-28 md:px-14">
+    <section id="toolbox" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
       <Heading eyebrow="TOOLBOX / 03" title="The vault is open." />
-      <p data-reveal className="mt-5 max-w-xl text-silver-300">Skills are never gated. The chrome vault is theatre; the tabs are information.</p>
-      <div data-reveal className="mt-10 flex flex-wrap gap-2">
-        {Object.keys(skillTabs).map((t) => (
-          <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`rounded-full px-5 py-2.5 text-xs font-semibold tracking-wider transition ${tab === t ? "bg-silver-100 text-ink" : "border hairline text-silver-500"}`}>
-            {t.toUpperCase()}
-          </button>
-        ))}
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        Skills are never gated behind a game. The chrome vault is theatre — the list is information, always visible.
+      </p>
+
+      <div className="mt-14 grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div data-reveal aria-hidden className="relative mx-auto aspect-square w-full max-w-[440px]">
+          <div className="absolute inset-0 rounded-full border border-silver-100/25" />
+          <div className="absolute inset-[13%] rounded-full border border-dashed border-silver-100/20" />
+          <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-silver-100/60 bg-panel">
+            <span className="display text-xl font-semibold tracking-[0.2em]">OPEN</span>
+          </div>
+          {cubeLabels.map((label, i) => {
+            const angle = (i / cubeLabels.length) * Math.PI * 2 - Math.PI / 2;
+            const x = 50 + Math.cos(angle) * 43.5;
+            const y = 50 + Math.sin(angle) * 43.5;
+            return (
+              <span
+                key={label}
+                className="cube-float absolute flex h-14 w-14 items-center justify-center rounded-lg border border-silver-100/50 bg-panel text-[11px] font-bold tracking-widest text-silver-100 shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+
+        <div data-reveal>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
+            {Object.keys(skillTabs).map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition ${
+                  tab === t ? "bg-silver-100 text-ink" : "border hairline text-silver-500 hover:border-silver-100/60 hover:text-silver-100"
+                }`}
+              >
+                {t.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <ul key={tab} className="rise mt-6 divide-y divide-white/10 border-y hairline bg-ink/85 px-4">
+            {skillTabs[tab].map((s, i) => (
+              <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
+                <span className="display text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
+                  <span className="mr-4 text-sm text-silver-500">0{i + 1}</span>
+                  {s.name}
+                </span>
+                <span className="text-sm text-silver-500">{s.note}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-xs tracking-[0.18em] text-silver-500">
+            EVERY TOOL ABOVE IS USED IN A LIVE PROJECT ON THIS PAGE.
+          </p>
+        </div>
       </div>
-      <ul data-reveal className="mt-8 max-w-3xl divide-y divide-white/10 border-y hairline">
-        {skillTabs[tab].map((s) => (
-          <li key={s} className="py-5 text-lg text-silver-100">{s}</li>
-        ))}
-      </ul>
     </section>
   );
 }
 
+/* --------------------------------- S5 System Map --------------------------------- */
+
 const nodes = [
-  { name: "AI Products", proof: "ANVIX — live AI assistant that adapts per user.", href: "https://anvix-ai.vercel.app" },
-  { name: "Web Apps", proof: "SkillGrid — placement prep used by real students.", href: "https://skill-grid-weld.vercel.app" },
-  { name: "Business Websites", proof: "Mauli Interior — a real Pune business online.", href: "https://mauliinterior-stores-web.vercel.app" },
-  { name: "Automation", proof: "Outreach and reply-tracking systems for Mauli Interior.", href: "#contact" },
+  {
+    name: "AI Products",
+    proof: "ANVIX — a live AI assistant that adapts to each user: different suggestions, different assistants, generated from their own behaviour.",
+    href: "https://anvix-ai.vercel.app",
+    cta: "OPEN ANVIX",
+    service: "AI assistant / automation build for your business",
+  },
+  {
+    name: "Web Apps",
+    proof: "SkillGrid — placement preparation with company-wise DSA, aptitude banks, mock tests, XP and duels. Live, with active student users.",
+    href: "https://skill-grid-weld.vercel.app",
+    cta: "OPEN SKILLGRID",
+    service: "Full web app — auth, database, dashboards",
+  },
+  {
+    name: "Business Websites",
+    proof: "Mauli Interior — the family furnishing business in Pune/PCMC, taken from offline-only to a premium website with outreach systems.",
+    href: "https://mauliinterior-stores-web.vercel.app",
+    cta: "OPEN MAULI SITE",
+    service: "Premium business website that looks expensive",
+  },
+  {
+    name: "Automation",
+    proof: "Email outreach, reply tracking and call-list systems running for Mauli Interior — prepare-and-report engines, human approval before anything sends.",
+    href: "#contact",
+    cta: "ASK ABOUT AUTOMATION",
+    service: "Outreach / follow-up automation, human-approved",
+  },
 ];
+
+const process = ["Discuss", "Design", "Build", "Launch"];
 
 export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
+  const client = mode === "client";
   const [active, setActive] = useState(0);
+  const node = nodes[active];
+  const activeAngle = (active / nodes.length) * Math.PI * 2 - Math.PI / 2;
   return (
-    <section id="map" className="relative px-5 py-28 md:px-14">
-      <Heading eyebrow="SYSTEM MAP / 04" title={mode === "client" ? "Services, guided." : "Pick your path."} />
-      <div data-reveal className="mt-14 grid gap-10 lg:grid-cols-2">
-        <div className="relative mx-auto aspect-square w-full max-w-[520px] rounded-full border border-silver-100/25">
+    <section id="map" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+      <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} />
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        {client
+          ? "Four services. Every one of them is proven by a live product — tap a node, see the proof, then start."
+          : "Four directions, one ring. Every node leads to a real, live proof — no dead ends, no mini-game."}
+      </p>
+
+      <div className="mt-14 grid items-center gap-12 lg:grid-cols-2">
+        <div data-reveal className="relative mx-auto aspect-square w-full max-w-[520px]">
+          <div aria-hidden className="absolute inset-0 rounded-full border border-silver-100/25" />
+          <div aria-hidden className="absolute inset-[16%] rounded-full border border-dashed border-silver-100/15" />
+          <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100">
+            <line
+              x1="50"
+              y1="50"
+              x2={50 + Math.cos(activeAngle) * 50}
+              y2={50 + Math.sin(activeAngle) * 50}
+              stroke="rgba(232,234,238,0.55)"
+              strokeWidth="0.35"
+              strokeDasharray="1.6 1.6"
+            />
+          </svg>
           {nodes.map((n, i) => {
             const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
             const x = 50 + Math.cos(angle) * 50;
             const y = 50 + Math.sin(angle) * 50;
+            const isActive = active === i;
             return (
               <button
                 key={n.name}
                 onClick={() => setActive(i)}
-                aria-pressed={active === i}
-                className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2"
+                aria-pressed={isActive}
+                className="group absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 px-2"
                 style={{ left: `${x}%`, top: `${y}%` }}
               >
-                <span className={`block h-5 w-5 rounded-full border-2 border-silver-100 transition ${active === i ? "bg-silver-100" : "bg-ink"}`} />
-                <span className="whitespace-nowrap text-[11px] font-semibold tracking-[0.18em]">{n.name.toUpperCase()}</span>
+                <span
+                  className={`block rounded-full border-2 border-silver-100 transition-all duration-500 ${
+                    isActive ? "h-6 w-6 bg-silver-100" : "h-4 w-4 bg-ink group-hover:bg-silver-500"
+                  }`}
+                />
+                <span
+                  className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.18em] transition ${
+                    isActive ? "bg-silver-100 text-ink" : "bg-ink/80 text-silver-300"
+                  }`}
+                >
+                  {n.name.toUpperCase()}
+                </span>
               </button>
             );
           })}
           <span className="display absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-semibold">ST</span>
         </div>
-        <div className="self-center rounded-xl border hairline bg-panel/80 p-8">
-          <h3 className="display text-4xl font-semibold uppercase">{nodes[active].name}</h3>
-          <p className="mt-4 leading-relaxed text-silver-300">{nodes[active].proof}</p>
-          <a href={nodes[active].href} target={nodes[active].href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink">
-            SEE PROOF <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </a>
-          {mode === "client" && <p className="mt-6 text-sm text-silver-500">Process: Discuss → Design → Build → Launch.</p>}
+
+        <div data-reveal>
+          <div key={node.name} className="rise rounded-xl border hairline bg-panel p-8 md:p-10">
+            <p className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">
+              NODE 0{active + 1} / 04{client ? ` · ${node.service.toUpperCase()}` : ""}
+            </p>
+            <h3 className="display mt-4 text-4xl font-semibold uppercase md:text-5xl">{node.name}</h3>
+            <p className="mt-4 leading-relaxed text-silver-300">{node.proof}</p>
+            <a
+              href={node.href}
+              target={node.href.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+              className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+            >
+              {node.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
+          {client && (
+            <ol className="mt-6 grid grid-cols-4 overflow-hidden rounded-xl border hairline text-center">
+              {process.map((step, i) => (
+                <li key={step} className={`px-2 py-4 ${i > 0 ? "border-l hairline" : ""}`}>
+                  <span className="block text-[10px] font-semibold tracking-[0.25em] text-silver-500">0{i + 1}</span>
+                  <span className="display mt-1 block text-base font-semibold uppercase md:text-lg">{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
+/* --------------------------------- S6 Direction ---------------------------------- */
+
 export function Direction() {
-  const cards = [
-    ["Now Building", "ANVIX + SkillGrid — error-less first, features second."],
-    ["Learning", "DSA depth and spoken English, daily."],
-    ["Open To", "Internships and freelance projects."],
+  const rows = [
+    ["Now Building", "ANVIX + SkillGrid — error-less first, features second. Active users are on both, so reliability beats novelty."],
+    ["Learning", "DSA depth and spoken English, daily. Building with AI agents is the strength; fundamentals are being built alongside it."],
+    ["Open To", "Internships and freelance projects — AI products, premium websites, and automation for real businesses."],
   ];
   return (
-    <section id="direction" className="relative bg-[#f4f4f2] px-5 py-28 text-neutral-900 md:px-14">
+    <section id="direction" className="relative bg-[#f4f4f2] px-5 py-28 text-neutral-900 md:px-14 md:py-36">
       <Heading eyebrow="CURRENT DIRECTION / 05" title="Building the next thing." light />
-      <div data-reveal className="mt-14 grid gap-5 md:grid-cols-3">
-        {cards.map(([title, body], i) => (
-          <article key={title} className={`rounded-lg border border-neutral-300 bg-white p-8 ${i === 1 ? "md:translate-y-10" : ""}`}>
-            <p className="text-xs font-semibold tracking-[0.25em] text-neutral-500">0{i + 1}</p>
-            <h3 className="display mt-5 text-3xl font-semibold uppercase">{title}</h3>
-            <p className="mt-4 leading-relaxed text-neutral-600">{body}</p>
+      <div data-reveal className="mt-16 border-t border-neutral-300">
+        {rows.map(([title, body], i) => (
+          <article
+            key={title}
+            className="grid gap-3 border-b border-neutral-300 py-10 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
+          >
+            <p className="display text-lg font-semibold text-neutral-400">0{i + 1}</p>
+            <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{title}</h3>
+            <p className="max-w-xl leading-relaxed text-neutral-600">{body}</p>
           </article>
         ))}
       </div>
+      <p data-reveal className="mt-10 text-[11px] font-semibold tracking-[0.28em] text-neutral-500">
+        NO FAKE METRICS. NO FAKE TESTIMONIALS. EVERY CLAIM LINKS TO PROOF.
+      </p>
     </section>
   );
 }
 
+/* ---------------------------------- S7 Contact ----------------------------------- */
+
+const EMAIL = "thiteswapnil1212@gmail.com";
+
 export function Contact() {
+  const mode = usePortfolioStore((s) => s.mode);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
   return (
-    <section id="contact" className="relative px-5 py-32 md:px-14">
-      <Heading eyebrow="CLOSING LOOP / 06" title="Have an idea? Let's build it." />
-      <div data-reveal className="mt-12 flex flex-wrap gap-3">
-        <a href="mailto:thiteswapnil1212@gmail.com" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink">
-          <Mail className="h-4 w-4" aria-hidden /> EMAIL ME
-        </a>
-        <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider">
-          GITHUB <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </a>
-        <a href="#hero" className="inline-flex min-h-12 items-center rounded-full border hairline px-7 text-xs font-semibold tracking-wider">
-          BACK TO TOP ↑
-        </a>
+    <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-28 md:px-14 md:pt-36">
+      <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div>
+          <Heading
+            eyebrow="CLOSING LOOP / 06"
+            title={mode === "client" ? "Have a project? Let's build it." : "Have an idea? Let's build it."}
+          />
+          <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
+            {mode === "client"
+              ? "Tell me what your business needs. You get a design first, a build second, and a live link at the end — the same process behind every product above."
+              : "Internship, collaboration, or a product idea — the fastest way to reach me is WhatsApp or email. Resume is one tap below."}
+          </p>
+
+          <div data-reveal className="mt-10 flex flex-wrap gap-3">
+            <a
+              href="https://wa.me/918208811046"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP
+            </a>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100"
+            >
+              <Mail className="h-4 w-4" aria-hidden /> EMAIL ME
+            </a>
+            <a
+              href="/Swapnil_Thite_Resume.pdf"
+              download
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100"
+            >
+              <Download className="h-4 w-4" aria-hidden /> RESUME PDF
+            </a>
+          </div>
+
+          <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              onClick={copyEmail}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-silver-100/40 px-5 text-xs font-medium tracking-wide text-silver-300 transition hover:border-silver-100 hover:text-silver-100"
+              aria-live="polite"
+            >
+              {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+              {copied ? "COPIED" : EMAIL}
+            </button>
+            <a
+              href="https://linkedin.com/in/swapnil-thite"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold tracking-wider text-silver-300 transition hover:text-silver-100"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
+            </a>
+            <a
+              href="https://github.com/thiteswapnil1212-hue"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold tracking-wider text-silver-300 transition hover:text-silver-100"
+            >
+              <Github className="h-4 w-4" aria-hidden /> GITHUB
+            </a>
+          </div>
+        </div>
+
+        <div data-reveal className="relative mx-auto w-full max-w-[340px]">
+          <PortraitSlot
+            label={"FULL-BODY PHOTO\nCUT-OUT — PENDING"}
+            sub="The ring closes where it opened."
+            className="aspect-[3/4] w-full"
+          />
+        </div>
       </div>
-      <footer className="mt-24 flex flex-wrap justify-between gap-4 border-t hairline pt-6 text-[11px] tracking-[0.22em] text-silver-500">
+
+      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6 text-[11px] tracking-[0.22em] text-silver-500">
         <span>SWAPNIL THITE · PUNE, INDIA</span>
-        <span>LOOP COMPLETE</span>
+        <span className="hidden md:inline">BLACK + LIQUID CHROME · REAL PRODUCTS, REAL LINKS</span>
+        <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-white">
+          BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
+        </a>
       </footer>
     </section>
   );

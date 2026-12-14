@@ -48,7 +48,8 @@ export default function Nav() {
               ))}
             </div>
             <a
-              href="#contact"
+              href="/Swapnil_Thite_Resume.pdf"
+              download
               className="hidden rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:block"
             >
               RESUME

@@ -11,14 +11,27 @@ function ProjectCard({ project, offset, onSelect }: { project: Project; offset: 
   return (
     <article
       onClick={onSelect}
-      className={`absolute left-1/2 top-0 w-[min(78vw,360px)] -translate-x-1/2 cursor-pointer rounded-xl border bg-panel/90 p-5 backdrop-blur-sm transition-all duration-700 [transform-style:preserve-3d] ${
+      className={`absolute left-1/2 top-0 w-[min(78vw,360px)] cursor-pointer rounded-xl border bg-panel p-5 transition-all duration-700 [transform-style:preserve-3d] ${
         active ? "border-silver-100/80" : "border-chrome-line opacity-55"
       }`}
       style={{ transform: `translateX(calc(-50% + ${offset * 108}%)) rotateY(${offset * -38}deg) scale(${active ? 1 : 0.82})`, zIndex: active ? 3 : 1 }}
       aria-hidden={!active}
     >
-      <div className="flex aspect-[16/10] items-center justify-center rounded-lg border hairline bg-white/[0.04] text-[11px] font-medium tracking-[0.25em] text-silver-500">
-        REAL SCREENSHOT — PHASE 2
+      <div className="relative aspect-[16/10] overflow-hidden rounded-lg border hairline">
+        {/* Real live-site screenshot: desaturated in the monochrome frame,
+            full colour when the card is active. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={project.image}
+          alt={`${project.name} live website screenshot`}
+          loading="lazy"
+          className={`h-full w-full object-cover object-top transition duration-700 ${
+            active ? "grayscale-0" : "grayscale"
+          }`}
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-silver-100">
+          LIVE SITE
+        </span>
       </div>
       <h3 className="display mt-5 text-4xl font-semibold uppercase">{project.name}</h3>
       <p className="mt-2 min-h-12 text-sm leading-relaxed text-silver-300">{project.oneLiner}</p>
@@ -98,7 +111,7 @@ export default function ProjectRing() {
         {moreProjects.map((name, i) => (
           <div key={name} className="flex items-baseline justify-between border-b hairline py-5">
             <span className="display text-2xl font-semibold uppercase text-silver-300">{name}</span>
-            <span className="text-[11px] tracking-[0.22em] text-silver-500">0{i + 4} · CASE STUDY PHASE 2</span>
+            <span className="text-[11px] tracking-[0.22em] text-silver-500">0{i + 4} · CASE STUDY SOON</span>
           </div>
         ))}
       </div>

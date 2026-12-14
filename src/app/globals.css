@@ -7,7 +7,7 @@
   --color-silver-300: #c9cbd1;
   --color-silver-500: #8a8d94;
   --color-chrome-line: rgba(220, 222, 228, 0.16);
-  --font-display: "Clash Display", "Archivo", system-ui, sans-serif;
+  --font-display: "Clash Display", system-ui, sans-serif;
   --font-body: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -45,6 +45,13 @@ body {
 }
 .rise { animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+@keyframes cube-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(-3deg); }
+  50% { transform: translate(-50%, -50%) translateY(-9px) rotate(3deg); }
+}
+.cube-float { animation: cube-float 5.5s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .intro-ring, .rise { animation: none; }
+  .intro-ring, .rise, .cube-float { animation: none; }
+  .cube-float { transform: translate(-50%, -50%); }
 }
