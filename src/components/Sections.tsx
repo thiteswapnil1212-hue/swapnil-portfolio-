@@ -571,3 +571,60 @@ export function Contact() {
     </section>
   );
 }
+
+
+/* ------------------------- Recruiter-only: Credentials ------------------------ */
+
+const credentials = [
+  ["JPMorgan Chase", "Software Engineering Virtual Internship"],
+  ["Deloitte", "Technology Virtual Internship"],
+  ["Anthropic", "AI Fluency / Claude Certification"],
+  ["HP LIFE", "Business & Technology Courses"],
+  ["Hackathons", "Smart India Hackathon · CodeQuest · SkillPath builds"],
+  ["Patent", "Smart Cinema — patent filed with college team"],
+];
+
+export function Credentials() {
+  return (
+    <section id="credentials" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." />
+      <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        {credentials.map(([org, what]) => (
+          <article key={org} className="bg-[#0a0a0b] p-7 transition hover:bg-[#101012]">
+            <h3 className="display text-2xl font-semibold uppercase">{org}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-silver-300">{what}</p>
+          </article>
+        ))}
+      </div>
+      <p data-reveal className="mt-6 text-[11px] font-semibold tracking-[0.25em] text-silver-500">
+        B.E. AI &amp; DS · DY PATIL PUNE · CLASS OF 2029 · CGPA 8.93
+      </p>
+    </section>
+  );
+}
+
+/* --------------------------- Client-only: Process ----------------------------- */
+
+const processSteps = [
+  ["Discuss", "WhatsApp par baat — business, goal, budget. No jargon, seedha scope."],
+  ["Design", "Pehle design dikhta hai. Pasand aaya tabhi build start hota hai."],
+  ["Build", "50% advance par kaam start, beech me live preview link milta rehta hai."],
+  ["Launch", "Live site + handover. Balance launch par — usse pehle nahi."],
+];
+
+export function Process() {
+  return (
+    <section id="process" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+      <Heading eyebrow="HOW IT WORKS / CLIENT" title="Discuss. Design. Build. Launch." />
+      <ol data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 md:grid-cols-4">
+        {processSteps.map(([step, body], i) => (
+          <li key={step} className="bg-[#0a0a0b] p-7">
+            <span className="display metallic-text text-4xl font-semibold">0{i + 1}</span>
+            <h3 className="display mt-4 text-2xl font-semibold uppercase">{step}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-silver-300">{body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

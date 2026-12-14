@@ -44,10 +44,10 @@ export default function Hero() {
 
       {/* Editorial side rails — orient the visitor, fill the frame edges */}
       <div aria-hidden className="vertical-label absolute left-5 top-1/2 z-20 hidden -translate-y-1/2 rotate-180 text-[10px] font-medium tracking-[0.42em] text-silver-500 lg:block">
-        PUNE, INDIA — CHAPTER 01 / HERO
+        {recruiter ? "PUNE, INDIA — FOR RECRUITERS" : "PUNE, INDIA — FOR CLIENTS"}
       </div>
       <div aria-hidden className="vertical-label absolute right-14 top-1/2 z-20 hidden -translate-y-1/2 text-[10px] font-medium tracking-[0.42em] text-silver-500 lg:block">
-        AI &amp; DS · CLASS OF 2029 · BUILDER
+        {recruiter ? "AI & DS · CLASS OF 2029 · OPEN TO INTERNSHIPS" : "PREMIUM WEBSITES · AI TOOLS · DM FOR QUOTE"}
       </div>
 
       {/* Huge metallic name BEHIND the portrait — portrait breaks the type */}
@@ -75,8 +75,8 @@ export default function Hero() {
             </p>
             <p className="mt-2 text-base leading-snug text-silver-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.9)] md:text-xl">
               {recruiter
-                ? "I build AI products and premium websites that businesses actually use."
-                : "Premium websites and AI tools for businesses that want to look expensive online."}
+                ? "Second-year AI & DS student shipping live products — ANVIX, SkillGrid and 10+ builds. Looking for a remote internship where I can build real things."
+                : "Your business, looking expensive online. Premium websites and AI tools — design first, 50% advance, live link at launch."}
             </p>
             <p className="mt-3 hidden items-center gap-2 text-xs font-medium tracking-wide text-silver-300 sm:flex">
               <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
@@ -85,16 +85,29 @@ export default function Hero() {
                 : "Open for freelance projects — DM on WhatsApp for a quote"}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
-                {recruiter ? "VIEW WORK" : "SEE CLIENT WORK"} <ArrowDown className="h-4 w-4" aria-hidden />
-              </a>
-              <a href="#contact" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline bg-ink/60 px-7 text-xs font-semibold tracking-wider backdrop-blur-sm transition hover:border-silver-100">
-                {recruiter ? "HIRE ME" : "START A PROJECT"} <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </a>
+              {recruiter ? (
+                <>
+                  <a data-magnetic href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+                    VIEW WORK <ArrowDown className="h-4 w-4" aria-hidden />
+                  </a>
+                  <a href="/Swapnil_Thite_Resume.pdf" download className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 bg-ink/60 px-7 text-xs font-semibold tracking-wider backdrop-blur-sm transition hover:bg-silver-100 hover:text-ink">
+                    DOWNLOAD RESUME <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a data-magnetic href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business." target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+                    WHATSAPP DM <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </a>
+                  <a href="#pricing" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline bg-ink/60 px-7 text-xs font-semibold tracking-wider backdrop-blur-sm transition hover:border-silver-100">
+                    SEE PRICING <ArrowDown className="h-4 w-4" aria-hidden />
+                  </a>
+                </>
+              )}
             </div>
           </div>
           <div className="hidden items-center gap-10 text-[11px] font-medium tracking-[0.22em] text-silver-500 md:flex">
-            <span>ANVIX · SKILLGRID · MAULI INTERIOR</span>
+            <span>{recruiter ? "11 BUILDS · 3 LIVE PRODUCTS · PATENT FILED" : "FROM ₹9,999 · 50% ADVANCE · DESIGN FIRST"}</span>
             <span className="flex items-center gap-2 text-silver-100">
               SCROLL <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden />
             </span>

@@ -35,7 +35,7 @@ export default function Nav() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [mode]);
 
   return (
     <>
@@ -48,8 +48,19 @@ export default function Nav() {
             ST
           </a>
           <nav className="hidden items-center gap-9 text-xs font-medium tracking-[0.18em] text-silver-500 md:flex" aria-label="Sections">
-            <a className="transition hover:text-silver-100" href="#work">WORK</a>
-            <a className="transition hover:text-silver-100" href="#identity">ABOUT</a>
+            {mode === "recruiter" ? (
+              <>
+                <a className="transition hover:text-silver-100" href="#work">WORK</a>
+                <a className="transition hover:text-silver-100" href="#toolbox">SKILLS</a>
+                <a className="transition hover:text-silver-100" href="#credentials">CREDENTIALS</a>
+              </>
+            ) : (
+              <>
+                <a className="transition hover:text-silver-100" href="#pricing">PRICING</a>
+                <a className="transition hover:text-silver-100" href="#work">CLIENT WORK</a>
+                <a className="transition hover:text-silver-100" href="#process">PROCESS</a>
+              </>
+            )}
             <a className="transition hover:text-silver-100" href="#contact">CONTACT</a>
           </nav>
           <div className="flex items-center gap-3">
@@ -78,7 +89,7 @@ export default function Nav() {
             <a
               href="/Swapnil_Thite_Resume.pdf"
               download
-              className="hidden rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:block"
+              className={`hidden rounded-full px-5 py-2 text-[11px] font-semibold tracking-wider transition sm:block ${mode === "recruiter" ? "border border-silver-100/70 hover:bg-silver-100 hover:text-ink" : "text-silver-500 hover:text-silver-100"}`}
             >
               RESUME
             </a>
