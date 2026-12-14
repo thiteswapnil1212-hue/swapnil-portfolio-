@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
-import { projects, indexProjects, type Project, type ProjectGroup } from "@/content/projects";
+import { projects, type Project } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
 
 function ProjectCard({ project, offset, dragPx, onSelect }: { project: Project; offset: number; dragPx: number; onSelect: () => void }) {
@@ -132,74 +132,7 @@ export default function ProjectRing() {
         ))}
       </div>
 
-      <ProjectIndex mode={mode} />
     </section>
   );
 }
 
-
-const FILTERS: { id: ProjectGroup | "all"; label: string }[] = [
-  { id: "all", label: "ALL" },
-  { id: "hackathon", label: "HACKATHON" },
-  { id: "products", label: "PRODUCTS" },
-  { id: "experiments", label: "EXPERIMENTS" },
-];
-
-function ProjectIndex({ mode }: { mode: string }) {
-  const [filter, setFilter] = useState<ProjectGroup | "all">("all");
-  const [hover, setHover] = useState<string | null>(null);
-  const rows = useMemo(() => {
-    let list = indexProjects.filter((p) => filter === "all" || p.group === filter);
-    // Mode decides what a visitor meets first: clients see business proof,
-    // recruiters see hackathon/product depth.
-    if (mode === "client") list = [...list].sort((a, b) => a.clientRank - b.clientRank);
-    return list;
-  }, [filter, mode]);
-  return (
-    <div data-reveal className="relative z-10 mx-auto mt-24 max-w-5xl rounded-xl bg-[#070708]/95 px-4 py-8 md:px-8">
-      <p className="text-[11px] font-medium tracking-[0.3em] text-silver-500">FULL PROJECT INDEX / {String(indexProjects.length + 3).padStart(2, "0")} BUILDS</p>
-      <h3 className="display mt-3 text-4xl font-semibold uppercase md:text-5xl">Everything else I have built.</h3>
-      <div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
-        {FILTERS.map((f) => (
-          <button key={f.id} role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)}
-            className={`rounded-full px-4 py-2 text-[11px] font-semibold tracking-wider transition ${filter === f.id ? "bg-silver-100 text-ink" : "border hairline text-silver-500 hover:border-silver-100 hover:text-silver-100"}`}>
-            {f.label}
-          </button>
-        ))}
-        <span className="ml-auto self-center text-[11px] tracking-[0.22em] text-silver-500">SHOWING {rows.length}</span>
-      </div>
-      <div className="mt-6 border-t hairline">
-        {rows.map((p, i) => (
-          <article key={p.id} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)}
-            className={`group relative grid gap-3 border-b hairline px-3 py-6 transition duration-300 md:grid-cols-[64px_1fr_auto] md:items-center md:gap-6 ${hover === p.id ? "bg-silver-100/[0.06]" : ""}`}>
-            <span className={`display text-3xl font-semibold transition ${hover === p.id ? "metallic-text" : "text-silver-500"}`}>{String(i + 4).padStart(2, "0")}</span>
-            <div>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h4 className="display text-2xl font-semibold uppercase md:text-3xl">{p.name}</h4>
-                <span className="text-[10px] font-semibold tracking-[0.22em] text-silver-500">{p.groupLabel.toUpperCase()}</span>
-              </div>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-silver-300">{p.oneLiner}</p>
-              <p className="mt-2 text-[10px] font-medium tracking-[0.2em] text-silver-500">{p.stack.join(" · ").toUpperCase()}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {p.liveUrl && (
-                <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 rounded-full bg-silver-100 px-4 text-[11px] font-semibold tracking-wider text-ink transition hover:bg-white">
-                  LIVE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              )}
-              {p.githubUrl && (
-                <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 rounded-full border hairline px-4 text-[11px] font-semibold tracking-wider transition hover:border-silver-100">
-                  <Github className="h-3.5 w-3.5" aria-hidden /> GITHUB
-                </a>
-              )}
-              {!p.liveUrl && !p.githubUrl && (
-                <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-500">{(p.note ?? "").toUpperCase()}</span>
-              )}
-            </div>
-            <span aria-hidden className={`absolute left-0 top-0 h-full w-[3px] bg-silver-100 transition-transform duration-300 ${hover === p.id ? "scale-y-100" : "scale-y-0"}`} />
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}

@@ -4,21 +4,34 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 
-const chapters = [
-  { id: "hero", label: "Hero" },
-  { id: "identity", label: "Identity" },
-  { id: "work", label: "Work" },
-  { id: "toolbox", label: "Toolbox" },
-  { id: "map", label: "Map" },
-  { id: "direction", label: "Direction" },
-  { id: "pricing", label: "Pricing" },
-  { id: "contact", label: "Contact" },
-];
+const chaptersByMode = {
+  recruiter: [
+    { id: "hero", label: "Dossier" },
+    { id: "work", label: "Flagships" },
+    { id: "cards", label: "All Projects" },
+    { id: "identity", label: "Identity" },
+    { id: "toolbox", label: "Skills" },
+    { id: "timeline", label: "Track Record" },
+    { id: "credentials", label: "Credentials" },
+    { id: "contact", label: "Contact" },
+  ],
+  client: [
+    { id: "hero", label: "Studio" },
+    { id: "services", label: "Services + Pricing" },
+    { id: "work", label: "Flagships" },
+    { id: "cards", label: "Selected Work" },
+    { id: "map", label: "Services Map" },
+    { id: "process", label: "Process" },
+    { id: "faq", label: "FAQ" },
+    { id: "contact", label: "Contact" },
+  ],
+};
 
 export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
+  const chapters = chaptersByMode[mode];
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
   useEffect(() => {
@@ -50,15 +63,15 @@ export default function Nav() {
           <nav className="hidden items-center gap-9 text-xs font-medium tracking-[0.18em] text-silver-500 md:flex" aria-label="Sections">
             {mode === "recruiter" ? (
               <>
-                <a className="transition hover:text-silver-100" href="#work">WORK</a>
+                <a className="transition hover:text-silver-100" href="#cards">ALL PROJECTS</a>
                 <a className="transition hover:text-silver-100" href="#toolbox">SKILLS</a>
-                <a className="transition hover:text-silver-100" href="#credentials">CREDENTIALS</a>
+                <a className="transition hover:text-silver-100" href="#timeline">TRACK RECORD</a>
               </>
             ) : (
               <>
-                <a className="transition hover:text-silver-100" href="#pricing">PRICING</a>
-                <a className="transition hover:text-silver-100" href="#work">CLIENT WORK</a>
-                <a className="transition hover:text-silver-100" href="#process">PROCESS</a>
+                <a className="transition hover:text-silver-100" href="#services">SERVICES + PRICES</a>
+                <a className="transition hover:text-silver-100" href="#cards">SELECTED WORK</a>
+                <a className="transition hover:text-silver-100" href="#faq">FAQ</a>
               </>
             )}
             <a className="transition hover:text-silver-100" href="#contact">CONTACT</a>
@@ -86,13 +99,15 @@ export default function Nav() {
                 </button>
               ))}
             </div>
-            <a
-              href="/Swapnil_Thite_Resume.pdf"
-              download
-              className={`hidden rounded-full px-5 py-2 text-[11px] font-semibold tracking-wider transition sm:block ${mode === "recruiter" ? "border border-silver-100/70 hover:bg-silver-100 hover:text-ink" : "text-silver-500 hover:text-silver-100"}`}
-            >
-              RESUME
-            </a>
+            {mode === "recruiter" ? (
+              <a href="/Swapnil_Thite_Resume.pdf" download className="hidden rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:block">
+                RESUME
+              </a>
+            ) : (
+              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="hidden rounded-full bg-silver-100 px-5 py-2 text-[11px] font-semibold tracking-wider text-ink transition hover:bg-white sm:block">
+                GET A QUOTE
+              </a>
+            )}
           </div>
         </div>
       </header>

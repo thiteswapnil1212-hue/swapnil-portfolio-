@@ -1,39 +1,60 @@
 "use client";
 
-import Hero from "@/components/Hero";
 import ProjectRing from "@/components/ProjectRing";
-import { Contact, Credentials, Direction, Identity, Pricing, Process, SystemMap, Toolbox } from "@/components/Sections";
+import { Contact, Credentials, Direction, Identity, Process, SystemMap, Toolbox } from "@/components/Sections";
+import {
+  ClientFaq,
+  ClientHero,
+  ClientServices,
+  ClientTrust,
+  RecruiterHero,
+  RecruiterTimeline,
+  StickyCta,
+  WorkCards,
+} from "@/components/Experiences";
 import { usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, StackMarquee } from "@/components/Effects";
 
 /**
- * Two audiences, two journeys — not one page with swapped labels.
- * Recruiter: proof of skill first, pricing never shown.
- * Client: services + price first, academic sections removed.
+ * TWO TOTALLY DIFFERENT EXPERIENCES, one brand.
+ * Recruiter = technical dossier: split hero, credentials rail, all 10
+ * project cards with contributions, skills matrix, timeline. No pricing.
+ * Client = agency studio: outcome hero, services+pricing cards, business
+ * work first, process, trust, FAQ, WhatsApp everywhere. No academics.
  */
 export default function Home() {
   const mode = usePortfolioStore((s) => s.mode);
   return (
     <div key={mode} className="mode-fade">
-      <CursorRing /><Magnetic /><Hero /><StackMarquee />
+      <CursorRing />
+      <Magnetic />
       {mode === "recruiter" ? (
         <>
+          <RecruiterHero />
+          <StackMarquee />
           <ProjectRing />
+          <WorkCards variant="recruiter" />
           <Identity />
           <Toolbox />
+          <RecruiterTimeline />
           <Credentials />
           <Direction />
           <Contact />
         </>
       ) : (
         <>
-          <Pricing />
+          <ClientHero />
+          <ClientServices />
           <ProjectRing />
+          <WorkCards variant="client" />
           <SystemMap />
           <Process />
+          <ClientTrust />
+          <ClientFaq />
           <Contact />
         </>
       )}
+      <StickyCta variant={mode} />
     </div>
   );
 }

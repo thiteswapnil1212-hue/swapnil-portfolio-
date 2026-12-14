@@ -498,7 +498,9 @@ export function Contact() {
 
           <p data-reveal className="mt-5 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
             <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
-            Open to remote internships (part-time, can start immediately) and freelance projects.
+            {mode === "client"
+              ? "Open for freelance projects — design first, 50% advance, balance on launch."
+              : "Open to remote internships (part-time, can start immediately)."}
           </p>
           <div data-reveal className="mt-10 flex flex-wrap gap-3">
             <a
@@ -563,7 +565,7 @@ export function Contact() {
 
       <footer className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6 text-[11px] tracking-[0.22em] text-silver-500">
         <span>SWAPNIL THITE · PUNE, INDIA</span>
-        <span className="hidden md:inline">BLACK + LIQUID CHROME · REAL PRODUCTS, REAL LINKS</span>
+        <span className="hidden md:inline">{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
         <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-white">
           BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
         </a>
