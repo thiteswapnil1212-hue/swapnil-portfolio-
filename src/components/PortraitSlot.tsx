@@ -11,7 +11,7 @@ import { UserRound } from "lucide-react";
  * composition feels three-dimensional without WebGL cost.
  *
  * Drop the cut-out at /public/swapnil-cutout.png and it appears in the exact
- * same geometry — no layout change. Until then a labelled placeholder holds
+ * same geometry. A labelled fallback holds
  * the final size. The image is graded monochrome with a silver rim so any
  * photo matches the black + chrome system.
  */
@@ -28,8 +28,11 @@ export default function PortraitSlot({
   const backRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    // Image may finish loading before hydration attaches onLoad.
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setHasPhoto(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let tx = 0;
@@ -75,6 +78,7 @@ export default function PortraitSlot({
       <div ref={photoRef} className="relative z-10 h-full w-full will-change-transform">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={imgRef}
           src="/swapnil-cutout.png"
           alt="Swapnil Thite"
           onLoad={() => setHasPhoto(true)}

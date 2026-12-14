@@ -12,13 +12,24 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://swapnil-portfolio-silk.vercel.app"),
   title: "Swapnil Thite — AI Products & Premium Websites",
   description:
     "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
   openGraph: {
     title: "Swapnil Thite — AI Products & Premium Websites",
-    description: "Black + liquid chrome portfolio. Real products, real links.",
+    description:
+      "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
     type: "website",
+    url: "https://swapnil-portfolio-silk.vercel.app",
+    images: [{ url: "/swapnil-aws.jpg", alt: "Swapnil Thite at an AWS builder event" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Swapnil Thite — AI Products & Premium Websites",
+    description:
+      "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
+    images: ["/swapnil-aws.jpg"],
   },
 };
 

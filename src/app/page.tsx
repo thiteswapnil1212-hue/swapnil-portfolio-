@@ -1,6 +1,6 @@
 import Hero from "@/components/Hero";
 import ProjectRing from "@/components/ProjectRing";
-import { Contact, Direction, Identity, SystemMap, Toolbox } from "@/components/Sections";
+import { Contact, Direction, Identity, Pricing, SystemMap, Toolbox } from "@/components/Sections";
 
 export default function Home() {
   return (
@@ -11,6 +11,7 @@ export default function Home() {
       <Toolbox />
       <SystemMap />
       <Direction />
+      <Pricing />
       <Contact />
     </>
   );

@@ -10,8 +10,6 @@ import {
   Github,
   Linkedin,
   Mail,
-  MessageCircle,
-  UserRound,
 } from "lucide-react";
 import { usePortfolioStore } from "@/lib/store";
 import PortraitSlot from "@/components/PortraitSlot";
@@ -68,19 +66,17 @@ export function Identity() {
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-silver-100/35 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
-          <div className="relative flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-panel text-center">
-            <UserRound className="h-12 w-12 text-silver-500" aria-hidden />
-            <p className="px-6 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
-              PORTRAIT PHOTO
-              <br />
-              PENDING
-            </p>
-            <p className="px-6 text-xs leading-relaxed text-silver-500">
-              Chest-up shot lands here.
-              <br />
-              No stock face, ever.
-            </p>
-          </div>
+          <figure className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-silver-100/40 bg-panel">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/swapnil-aws.jpg"
+              alt="Swapnil Thite at an AWS builder event"
+              className="h-full w-full object-cover object-[50%_18%] grayscale contrast-[1.05] transition duration-700 group-hover:grayscale-0"
+            />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-ink/85 px-5 py-3 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
+              AWS BUILDER EVENT
+            </figcaption>
+          </figure>
           <p className="mt-6 text-center text-[11px] font-medium tracking-[0.28em] text-silver-500">
             SWAPNIL THITE · PUNE, INDIA
           </p>
@@ -374,6 +370,63 @@ export function Direction() {
   );
 }
 
+const WHATSAPP_PATH =
+  "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z";
+
+function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d={WHATSAPP_PATH} />
+    </svg>
+  );
+}
+
+/* ---------------------------------- Pricing ----------------------------------- */
+
+const pricing = [
+  { name: "Landing Page", price: "₹9,999", note: "One premium page that sells the offer" },
+  { name: "Business Website", price: "₹19,999", note: "Multi-page site for a real business" },
+  { name: "AI Chatbot & Automation", price: "₹14,999", note: "WhatsApp / website assistant, follow-up flows" },
+  { name: "Web App / MVP", price: "₹49,999", note: "Auth, database, dashboard — a working product" },
+];
+
+export function Pricing() {
+  return (
+    <section id="pricing" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
+      <Heading eyebrow="FREELANCE PRICING" title="Starting prices." />
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
+        50% advance to start, balance on launch.
+      </p>
+      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-ink/90 px-4 md:px-6">
+        {pricing.map((item, i) => (
+          <div
+            key={item.name}
+            className="grid gap-2 border-b hairline py-7 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8"
+          >
+            <p className="display text-lg font-semibold text-silver-500">0{i + 1}</p>
+            <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{item.name}</h3>
+            <p className="text-silver-500">{item.note}</p>
+            <p className="display whitespace-nowrap text-2xl font-semibold text-silver-100 md:text-3xl">
+              <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-500">FROM</span>
+              {item.price}
+            </p>
+          </div>
+        ))}
+      </div>
+      <a
+        data-reveal
+        href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project."
+        target="_blank"
+        rel="noreferrer"
+        className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+      >
+        <WhatsAppIcon /> DM FOR QUOTE
+      </a>
+    </section>
+  );
+}
+
 /* ---------------------------------- S7 Contact ----------------------------------- */
 
 const EMAIL = "thiteswapnil1212@gmail.com";
@@ -406,6 +459,10 @@ export function Contact() {
               : "Internship, collaboration, or a product idea — the fastest way to reach me is WhatsApp or email. Resume is one tap below."}
           </p>
 
+          <p data-reveal className="mt-5 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
+            Open to remote internships (part-time, can start immediately) and freelance projects.
+          </p>
           <div data-reveal className="mt-10 flex flex-wrap gap-3">
             <a
               href="https://wa.me/918208811046"
@@ -413,7 +470,7 @@ export function Contact() {
               rel="noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP
+              <WhatsAppIcon /> WHATSAPP
             </a>
             <a
               href={`mailto:${EMAIL}`}
@@ -443,7 +500,7 @@ export function Contact() {
               href="https://linkedin.com/in/swapnil-thite"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold tracking-wider text-silver-300 transition hover:text-silver-100"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:bg-silver-100 hover:text-ink"
             >
               <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
             </a>
@@ -451,7 +508,7 @@ export function Contact() {
               href="https://github.com/thiteswapnil1212-hue"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold tracking-wider text-silver-300 transition hover:text-silver-100"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:bg-silver-100 hover:text-ink"
             >
               <Github className="h-4 w-4" aria-hidden /> GITHUB
             </a>
@@ -460,7 +517,7 @@ export function Contact() {
 
         <div data-reveal className="relative mx-auto w-full max-w-[340px]">
           <PortraitSlot
-            label={"FULL-BODY PHOTO\nCUT-OUT — PENDING"}
+            label={"SWAPNIL\nTHITE"}
             sub="The ring closes where it opened."
             className="aspect-[3/4] w-full"
           />

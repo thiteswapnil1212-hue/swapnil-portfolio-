@@ -46,9 +46,9 @@ export default function Hero() {
       {/* Layered portrait: back ring arc -> cut-out -> front ring arc.
           Exact final geometry; /swapnil-cutout.png drops in with no layout change. */}
       <PortraitSlot
-        label={"FULL-BODY PHOTO\nCUT-OUT — PENDING"}
-        sub="Chrome ring orbits here in 3D"
-        className="relative z-10 mx-auto mt-[42vw] h-[300px] w-[180px] sm:mt-[34vw] md:mt-[11.5vw] md:h-[310px] md:w-[205px]"
+        label={"SWAPNIL\nTHITE"}
+        sub="Pune, India"
+        className="relative z-10 mx-auto mt-[40vw] h-[300px] w-[215px] sm:mt-[32vw] md:mt-[10vw] md:h-[350px] md:w-[260px]"
       />
 
       <div className="relative z-10 mt-8 flex flex-col gap-6 md:mt-4 md:flex-row md:items-end md:justify-between">
@@ -60,6 +60,12 @@ export default function Hero() {
             {recruiter
               ? "I build AI products and premium websites that businesses actually use."
               : "Premium websites and AI tools for businesses that want to look expensive online."}
+          </p>
+          <p className="mt-4 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
+            {recruiter
+              ? "Open to remote internships (part-time) — can start immediately"
+              : "Open for freelance projects — DM on WhatsApp for a quote"}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
