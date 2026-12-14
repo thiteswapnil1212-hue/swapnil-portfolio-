@@ -23,7 +23,7 @@ body {
 .display { font-family: var(--font-display); }
 .outline-text {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.85);
+  -webkit-text-stroke: 1px rgba(232, 234, 238, 0.55);
 }
 .chrome-text {
   background: linear-gradient(105deg, #f5f6f8 0%, #9ba0a8 38%, #e8eaee 55%, #6f747d 78%, #dfe2e7 100%);
@@ -55,3 +55,58 @@ body {
   .intro-ring, .rise, .cube-float { animation: none; }
   .cube-float { transform: translate(-50%, -50%); }
 }
+
+/* Liquid-chrome display type: layered silver gradient + slow sheen sweep.
+   The sheen guides the eye across the name; static under reduced motion. */
+.metallic-text {
+  background: linear-gradient(100deg, #8f959e 0%, #e9ebef 22%, #ffffff 38%, #a7adb6 55%, #f2f3f5 72%, #7d838d 90%, #d7dae0 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chrome-sheen 9s ease-in-out infinite alternate;
+}
+@keyframes chrome-sheen {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+/* Faint blueprint grid + vignette: stage depth without decoration noise. */
+.blueprint {
+  background-image:
+    linear-gradient(rgba(220,222,228,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220,222,228,0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%);
+}
+.vignette {
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, transparent 45%, rgba(0,0,0,0.72) 100%);
+}
+.vertical-label { writing-mode: vertical-rl; }
+@keyframes arc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.arc-spin { animation: arc-spin 46s linear infinite; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .metallic-text, .arc-spin { animation: none; }
+}
+
+/* Film grain: kills flat digital black, luxury-print texture. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+/* Connector beam: dashes flow from map centre to the selected node,
+   showing the visitor exactly which proof they opened. */
+@keyframes beam-flow { to { stroke-dashoffset: -6.4; } }
+.beam { animation: beam-flow 0.7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
+
+.cube-float:hover, .cube-float:focus-visible { animation-play-state: paused; }

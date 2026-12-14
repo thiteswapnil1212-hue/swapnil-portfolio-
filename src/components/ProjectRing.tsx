@@ -5,16 +5,16 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { projects, moreProjects, type Project } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
 
-function ProjectCard({ project, offset, onSelect }: { project: Project; offset: number; onSelect: () => void }) {
+function ProjectCard({ project, offset, dragPx, onSelect }: { project: Project; offset: number; dragPx: number; onSelect: () => void }) {
   const active = offset === 0;
   const transform = `translateX(${offset * 108}%) rotateY(${offset * -38}deg) scale(${active ? 1 : 0.82})`;
   return (
     <article
       onClick={onSelect}
-      className={`absolute left-1/2 top-0 w-[min(78vw,360px)] cursor-pointer rounded-xl border bg-panel p-5 transition-all duration-700 [transform-style:preserve-3d] ${
-        active ? "border-silver-100/80" : "border-chrome-line opacity-55"
+      className={`absolute left-1/2 top-0 w-[min(78vw,360px)] cursor-pointer select-none rounded-xl border bg-panel p-5 [transform-style:preserve-3d] ${dragPx === 0 ? "transition-all duration-700" : ""} ${
+        active ? "border-silver-100/80" : "border-chrome-line [filter:brightness(0.62)]"
       }`}
-      style={{ transform: `translateX(calc(-50% + ${offset * 108}%)) rotateY(${offset * -38}deg) scale(${active ? 1 : 0.82})`, zIndex: active ? 3 : 1 }}
+      style={{ transform: `translateX(calc(-50% + ${offset * 108}% + ${dragPx}px)) rotateY(${offset * -38 + dragPx * -0.06}deg) scale(${active ? 1.04 : 0.82})`, zIndex: active ? 3 : 1 }}
       aria-hidden={!active}
     >
       <div className="relative aspect-[16/10] overflow-hidden rounded-lg border hairline">
@@ -49,7 +49,11 @@ export default function ProjectRing() {
     return list;
   }, [mode]);
   const [index, setIndex] = useState(0);
+  const [dragPx, setDragPx] = useState(0);
   const dragX = useRef<number | null>(null);
+  const velocity = useRef(0);
+  const draggedAt = useRef(0);
+  const lastX = useRef(0);
   const active = ordered[Math.min(index, ordered.length - 1)];
   const move = (dir: number) => setIndex((i) => (i + dir + ordered.length) % ordered.length);
 
@@ -65,20 +69,41 @@ export default function ProjectRing() {
 
       <div
         data-reveal
-        className="relative mx-auto mt-14 h-[560px] max-w-5xl touch-pan-y [perspective:1200px] md:h-[600px]"
-        onPointerDown={(e) => (dragX.current = e.clientX)}
+        className="relative mx-auto mt-14 h-[560px] max-w-5xl cursor-grab touch-pan-y active:cursor-grabbing [perspective:1200px] md:h-[600px]"
+        onPointerDown={(e) => {
+          dragX.current = e.clientX;
+          lastX.current = e.clientX;
+          velocity.current = 0;
+        }}
+        onPointerMove={(e) => {
+          if (dragX.current === null) return;
+          velocity.current = e.clientX - lastX.current;
+          lastX.current = e.clientX;
+          // Ring follows the finger live — drag IS the selector.
+          setDragPx(Math.max(-220, Math.min(220, e.clientX - dragX.current)));
+        }}
         onPointerUp={(e) => {
           if (dragX.current === null) return;
           const dx = e.clientX - dragX.current;
-          if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+          // Inertia: a fast flick changes project even on a short drag,
+          // then the ring snaps to the selected card.
+          if (Math.abs(dx) > 10) draggedAt.current = Date.now();
+          if (Math.abs(dx) > 48 || Math.abs(velocity.current) > 14) {
+            move(dx + velocity.current * 4 < 0 ? 1 : -1);
+          }
           dragX.current = null;
+          setDragPx(0);
+        }}
+        onPointerCancel={() => {
+          dragX.current = null;
+          setDragPx(0);
         }}
       >
         {ordered.map((p, i) => {
           let offset = i - index;
           if (offset > 1) offset -= ordered.length;
           if (offset < -1) offset += ordered.length;
-          return <ProjectCard key={p.id} project={p} offset={offset} onSelect={() => setIndex(i)} />;
+          return <ProjectCard key={p.id} project={p} offset={offset} dragPx={dragPx} onSelect={() => { if (Date.now() - draggedAt.current > 250) setIndex(i); }} />;
         })}
       </div>
 

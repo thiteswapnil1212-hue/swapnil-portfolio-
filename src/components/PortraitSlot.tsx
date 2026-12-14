@@ -15,6 +15,26 @@ import { UserRound } from "lucide-react";
  * the final size. The image is graded monochrome with a silver rim so any
  * photo matches the black + chrome system.
  */
+
+function ChromeArc({ front = false }: { front?: boolean }) {
+  const id = front ? "arcGradFront" : "arcGradBack";
+  return (
+    <svg viewBox="0 0 400 400" className="arc-spin h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#6d727b" />
+          <stop offset="28%" stopColor="#f4f5f7" />
+          <stop offset="52%" stopColor="#9aa0a9" />
+          <stop offset="74%" stopColor="#e8eaee" />
+          <stop offset="100%" stopColor="#5c6169" />
+        </linearGradient>
+      </defs>
+      <circle cx="200" cy="200" r="188" fill="none" stroke={`url(#${id})`} strokeWidth={front ? 7 : 5} strokeLinecap="round" opacity={front ? 0.95 : 0.55} />
+      <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.4" strokeDasharray="120 1060" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function PortraitSlot({
   label,
   sub,
@@ -47,12 +67,15 @@ export default function PortraitSlot({
       cx += (tx - cx) * 0.06;
       cy += (ty - cy) * 0.06;
       // Different rates per layer = depth. Ring arcs travel furthest.
+      // Scroll rotates the ring: leaving the hero visibly turns the orbit,
+      // so the ring reports chapter progress, not just decoration.
+      const scrollTurn = Math.min(window.scrollY / window.innerHeight, 1) * 46;
       if (backRef.current)
-        backRef.current.style.transform = `translate(calc(-50% + ${cx * 26}px), calc(-50% + ${cy * 18}px)) rotate(-14deg) scaleY(0.42)`;
+        backRef.current.style.transform = `translate(calc(-50% + ${cx * 26}px), calc(-50% + ${cy * 18}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
       if (photoRef.current)
         photoRef.current.style.transform = `translate(${cx * 12}px, ${cy * 8}px)`;
       if (frontRef.current)
-        frontRef.current.style.transform = `translate(calc(-50% + ${cx * -20}px), calc(-50% + ${cy * -14}px)) rotate(-14deg) scaleY(0.42)`;
+        frontRef.current.style.transform = `translate(calc(-50% + ${cx * -20}px), calc(-50% + ${cy * -14}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -64,16 +87,18 @@ export default function PortraitSlot({
   }, []);
 
   const arcBase =
-    "pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[150%] rounded-[50%]";
+    "pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[175%] rounded-[50%]";
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`${className.includes("absolute") ? "" : "relative"} ${className}`}>
       {/* Back arc — behind the portrait */}
       <div
         ref={backRef}
         aria-hidden
-        className={`${arcBase} border border-silver-100/30 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]`}
-      />
+        className={`${arcBase} [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]`}
+      >
+        <ChromeArc />
+      </div>
       {/* Portrait layer — exact final geometry */}
       <div ref={photoRef} className="relative z-10 h-full w-full will-change-transform">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,7 +108,7 @@ export default function PortraitSlot({
           alt="Swapnil Thite"
           onLoad={() => setHasPhoto(true)}
           onError={() => setHasPhoto(false)}
-          className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(1)_contrast(1.08)_brightness(1.02)_drop-shadow(0_0_22px_rgba(232,234,238,0.35))] ${
+          className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
             hasPhoto ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -101,9 +126,10 @@ export default function PortraitSlot({
       <div
         ref={frontRef}
         aria-hidden
-        className={`${arcBase} z-20 border-b-2 border-silver-100/70 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]`}
-        style={{ borderTopColor: "transparent", borderLeftColor: "transparent", borderRightColor: "transparent" }}
-      />
+        className={`${arcBase} z-20 [clip-path:inset(46%_0_0_0)] [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]`}
+      >
+        <ChromeArc front />
+      </div>
     </div>
   );
 }

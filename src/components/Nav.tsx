@@ -1,13 +1,41 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 
-const chapters = ["Hero", "Identity", "Work", "Toolbox", "Map", "Direction", "Contact"];
+const chapters = [
+  { id: "hero", label: "Hero" },
+  { id: "identity", label: "Identity" },
+  { id: "work", label: "Work" },
+  { id: "toolbox", label: "Toolbox" },
+  { id: "map", label: "Map" },
+  { id: "direction", label: "Direction" },
+  { id: "pricing", label: "Pricing" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
+  const [active, setActive] = useState("hero");
+
+  // Scrollspy: chapter dot follows the section crossing viewport centre.
+  useEffect(() => {
+    const els = chapters
+      .map((c) => document.getElementById(c.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <>
@@ -57,9 +85,15 @@ export default function Nav() {
           </div>
         </div>
       </header>
-      <div className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-4 lg:flex" aria-hidden>
-        {chapters.map((c, i) => (
-          <span key={c} title={c} className={`block rounded-full ${i === 0 ? "h-2.5 w-2.5 bg-silver-100" : "h-1.5 w-1.5 bg-silver-500/60"}`} />
+      <div className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-4 lg:flex" >
+        {chapters.map((c) => (
+          <a
+            key={c.id}
+            href={`#${c.id}`}
+            title={c.label}
+            aria-label={c.label}
+            className={`block rounded-full transition-all duration-300 ${active === c.id ? "h-2.5 w-2.5 bg-silver-100" : "h-1.5 w-1.5 bg-silver-500/60 hover:bg-silver-300"}`}
+          />
         ))}
       </div>
     </>

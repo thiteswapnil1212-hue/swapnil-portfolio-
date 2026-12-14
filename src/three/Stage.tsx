@@ -42,18 +42,31 @@ function ChromeRing() {
     if (!g) return;
     // Camera journey: hero centre -> drift down/right through scenes -> return at contact.
     const journey = Math.sin(Math.min(p, 1) * Math.PI);
-    // Contact loop: sculpture returns, but parked right so text stays readable.
-    const closing = THREE.MathUtils.smoothstep(p, 0.86, 1);
-    const mobile = state.size.width < 768 ? 0.6 : 1;
-    const targetX = journey * 2.1 + closing * 1.5 + stageState.pointerX * 0.35;
-    const targetY = -journey * 0.9 + stageState.pointerY * 0.25;
-    const targetScale = (0.88 - journey * 0.38) * mobile;
+    // Text zones (pricing/contact): sculpture shrinks and parks far right so
+    // rows and contact copy stay perfectly readable — readability is absolute.
+    const textZone =
+      THREE.MathUtils.smoothstep(p, 0.68, 0.76) * (1 - THREE.MathUtils.smoothstep(p, 0.9, 0.97));
+    const closing = THREE.MathUtils.smoothstep(p, 0.9, 1);
+    const mobile = state.size.width < 768 ? 0.55 : 1;
+    // Journey swings left<->right between scenes so scroll visibly moves
+    // the camera around the sculpture instead of it floating static.
+    const swing = Math.sin(Math.min(p, 1) * Math.PI * 3) * 1.9;
+    const targetX =
+      swing + textZone * 1.8 + closing * 1.4 + stageState.pointerX * 0.35;
+    const targetY = -0.32 - journey * 0.7 + stageState.pointerY * 0.25;
+    const targetScale = (0.92 - journey * 0.4 - textZone * 0.34 - closing * 0.3) * mobile;
     const damp = 1 - Math.exp(-3.2 * delta);
     g.position.x += (targetX - g.position.x) * damp;
     g.position.y += (targetY - g.position.y) * damp;
     const s = g.scale.x + (targetScale - g.scale.x) * damp;
     g.scale.setScalar(s);
-    g.rotation.y += delta * 0.12;
+    if (closing > 0.85) {
+      // Contact loop: rotation settles to a full turn — loop closed signal.
+      const full = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+      g.rotation.y += (full - g.rotation.y) * damp;
+    } else {
+      g.rotation.y += delta * (0.12 + journey * 0.25);
+    }
     if (ring.current) {
       ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4) * 0.08;
       ring.current.rotation.z = t * 0.05;
@@ -86,8 +99,8 @@ function ChromeRing() {
       </mesh>
       {/* Chrome orbit ring — the recurring motif */}
       <mesh ref={ring}>
-        <torusGeometry args={[1.85, 0.045, 24, 180]} />
-        <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={2.8} />
+        <torusGeometry args={[1.85, 0.075, 28, 180]} />
+        <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={3.4} />
       </mesh>
       <mesh rotation={[Math.PI / 1.7, 0.5, 0]}>
         <torusGeometry args={[2.15, 0.016, 16, 180]} />
@@ -100,14 +113,6 @@ function ChromeRing() {
       <mesh position={[-1.6, -0.9, -0.3]}>
         <sphereGeometry args={[0.07, 32, 32]} />
         <meshPhysicalMaterial color="#dfe2e7" metalness={1} roughness={0.1} envMapIntensity={2.8} />
-      </mesh>
-      <mesh position={[-1.95, 0.85, -0.5]}>
-        <sphereGeometry args={[0.055, 32, 32]} />
-        <meshPhysicalMaterial color="#ffffff" metalness={1} roughness={0.04} envMapIntensity={3} />
-      </mesh>
-      <mesh position={[1.35, -1.25, 0.45]}>
-        <sphereGeometry args={[0.085, 32, 32]} />
-        <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.06} envMapIntensity={3.2} />
       </mesh>
     </group>
   );

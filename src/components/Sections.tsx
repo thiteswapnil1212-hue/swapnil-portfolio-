@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -65,6 +65,17 @@ export function Identity() {
       <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
+          {/* Segment ring rotates to the selected role — selection is visible on the portrait stage */}
+          <div
+            aria-hidden
+            className="absolute left-1/2 top-1/2 aspect-square w-[118%] rounded-full transition-transform duration-700 ease-out"
+            style={{
+              transform: `translate(-50%,-50%) rotate(${selected * 90}deg)`,
+              background: "conic-gradient(from -18deg, rgba(244,244,245,0.95) 0deg 36deg, transparent 36deg 360deg)",
+              WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
+              mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
+            }}
+          />
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-silver-100/35 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
           <figure className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-silver-100/40 bg-panel">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,7 +101,7 @@ export function Identity() {
                 role="tab"
                 aria-selected={selected === i}
                 onClick={() => setSelected(i)}
-                className={`rounded-xl border p-6 text-left transition duration-500 ${
+                className={`rounded-xl border p-6 text-left transition duration-500 hover:-translate-y-1 hover:rotate-[-0.6deg] ${
                   selected === i
                     ? "border-silver-100/90 bg-silver-100 text-ink"
                     : "hairline bg-panel hover:border-silver-100/50"
@@ -142,7 +153,14 @@ const skillTabs: Record<string, { name: string; note: string }[]> = {
   ],
 };
 
-const cubeLabels = ["NEXT", "R3F", "GSAP", "TS", "AI", "SQL"];
+const cubes: { label: string; tab: string }[] = [
+  { label: "NEXT", tab: "Frontend & 3D" },
+  { label: "R3F", tab: "Frontend & 3D" },
+  { label: "GSAP", tab: "Frontend & 3D" },
+  { label: "TS", tab: "Frontend & 3D" },
+  { label: "AI", tab: "AI & Data" },
+  { label: "SQL", tab: "Backend & DB" },
+];
 
 export function Toolbox() {
   const [tab, setTab] = useState("Frontend & 3D");
@@ -150,28 +168,37 @@ export function Toolbox() {
     <section id="toolbox" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
       <Heading eyebrow="TOOLBOX / 03" title="The vault is open." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Skills are never gated behind a game. The chrome vault is theatre — the list is information, always visible.
+        Skills are never gated behind a game. Tap a cube — it selects the category. The list is information, always visible.
       </p>
 
       <div className="mt-14 grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div data-reveal aria-hidden className="relative mx-auto aspect-square w-full max-w-[440px]">
+        <div data-reveal className="relative mx-auto aspect-square w-full max-w-[440px]">
           <div className="absolute inset-0 rounded-full border border-silver-100/25" />
           <div className="absolute inset-[13%] rounded-full border border-dashed border-silver-100/20" />
           <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-silver-100/60 bg-panel">
             <span className="display text-xl font-semibold tracking-[0.2em]">OPEN</span>
           </div>
-          {cubeLabels.map((label, i) => {
-            const angle = (i / cubeLabels.length) * Math.PI * 2 - Math.PI / 2;
+          {cubes.map((cube, i) => {
+            const angle = (i / cubes.length) * Math.PI * 2 - Math.PI / 2;
             const x = 50 + Math.cos(angle) * 43.5;
             const y = 50 + Math.sin(angle) * 43.5;
+            const isActive = tab === cube.tab;
             return (
-              <span
-                key={label}
-                className="cube-float absolute flex h-14 w-14 items-center justify-center rounded-lg border border-silver-100/50 bg-panel text-[11px] font-bold tracking-widest text-silver-100 shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+              <button
+                key={cube.label}
+                onClick={() => setTab(cube.tab)}
+                aria-pressed={isActive}
+                aria-label={`Show ${cube.tab} skills`}
+                data-cube={cube.label}
+                className={`cube-float absolute flex h-14 w-14 items-center justify-center rounded-lg border text-[11px] font-bold tracking-widest shadow-[0_18px_40px_rgba(0,0,0,0.55)] transition-colors ${
+                  isActive
+                    ? "border-silver-100 bg-silver-100 text-ink"
+                    : "border-silver-100/50 bg-panel text-silver-100 hover:border-silver-100"
+                }`}
                 style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}
               >
-                {label}
-              </span>
+                {cube.label}
+              </button>
             );
           })}
         </div>
@@ -251,7 +278,16 @@ export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
   const client = mode === "client";
   const [active, setActive] = useState(0);
+  const proofRef = useRef<HTMLDivElement>(null);
   const node = nodes[active];
+  const selectNode = (i: number) => {
+    setActive(i);
+    // On mobile the proof sits below the ring — bring it into view so the
+    // tap visibly lands somewhere.
+    if (window.innerWidth < 1024) {
+      window.setTimeout(() => proofRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    }
+  };
   const activeAngle = (active / nodes.length) * Math.PI * 2 - Math.PI / 2;
   return (
     <section id="map" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
@@ -275,6 +311,7 @@ export function SystemMap() {
               stroke="rgba(232,234,238,0.55)"
               strokeWidth="0.35"
               strokeDasharray="1.6 1.6"
+              className="beam"
             />
           </svg>
           {nodes.map((n, i) => {
@@ -285,7 +322,7 @@ export function SystemMap() {
             return (
               <button
                 key={n.name}
-                onClick={() => setActive(i)}
+                onClick={() => selectNode(i)}
                 aria-pressed={isActive}
                 className="group absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 px-2"
                 style={{ left: `${x}%`, top: `${y}%` }}
@@ -309,7 +346,7 @@ export function SystemMap() {
         </div>
 
         <div data-reveal>
-          <div key={node.name} className="rise rounded-xl border hairline bg-panel p-8 md:p-10">
+          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-silver-100/60 bg-panel p-8 shadow-[0_0_0_1px_rgba(244,244,245,0.25),0_24px_60px_rgba(0,0,0,0.5)] md:p-10">
             <p className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">
               NODE 0{active + 1} / 04{client ? ` · ${node.service.toUpperCase()}` : ""}
             </p>
@@ -392,13 +429,13 @@ const pricing = [
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
+    <section id="pricing" className="relative overflow-hidden bg-[#070708] px-5 py-28 md:px-14 md:py-32">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
         50% advance to start, balance on launch.
       </p>
-      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-ink/90 px-4 md:px-6">
+      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-[#0a0a0b] px-4 md:px-6">
         {pricing.map((item, i) => (
           <div
             key={item.name}
@@ -518,7 +555,7 @@ export function Contact() {
         <div data-reveal className="relative mx-auto w-full max-w-[340px]">
           <PortraitSlot
             label={"SWAPNIL\nTHITE"}
-            sub="The ring closes where it opened."
+            sub="Loop closed — same ring, full turn."
             className="aspect-[3/4] w-full"
           />
         </div>
