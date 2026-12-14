@@ -1,0 +1,107 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { projects, moreProjects, type Project } from "@/content/projects";
+import { usePortfolioStore } from "@/lib/store";
+
+function ProjectCard({ project, offset, onSelect }: { project: Project; offset: number; onSelect: () => void }) {
+  const active = offset === 0;
+  const transform = `translateX(${offset * 108}%) rotateY(${offset * -38}deg) scale(${active ? 1 : 0.82})`;
+  return (
+    <article
+      onClick={onSelect}
+      className={`absolute left-1/2 top-0 w-[min(78vw,360px)] -translate-x-1/2 cursor-pointer rounded-xl border bg-panel/90 p-5 backdrop-blur-sm transition-all duration-700 [transform-style:preserve-3d] ${
+        active ? "border-silver-100/80" : "border-chrome-line opacity-55"
+      }`}
+      style={{ transform: `translateX(calc(-50% + ${offset * 108}%)) rotateY(${offset * -38}deg) scale(${active ? 1 : 0.82})`, zIndex: active ? 3 : 1 }}
+      aria-hidden={!active}
+    >
+      <div className="flex aspect-[16/10] items-center justify-center rounded-lg border hairline bg-white/[0.04] text-[11px] font-medium tracking-[0.25em] text-silver-500">
+        REAL SCREENSHOT — PHASE 2
+      </div>
+      <h3 className="display mt-5 text-4xl font-semibold uppercase">{project.name}</h3>
+      <p className="mt-2 min-h-12 text-sm leading-relaxed text-silver-300">{project.oneLiner}</p>
+      <p className="mt-4 text-[11px] font-medium tracking-[0.2em] text-silver-500">{project.stack.join(" · ").toUpperCase()}</p>
+      {active && <p className="mt-4 border-t hairline pt-4 text-sm leading-relaxed text-silver-500">{project.detail}</p>}
+    </article>
+  );
+}
+
+export default function ProjectRing() {
+  const mode = usePortfolioStore((s) => s.mode);
+  const ordered = useMemo(() => {
+    const list = [...projects];
+    if (mode === "client") list.sort((a, b) => (a.id === "mauli" ? -1 : b.id === "mauli" ? 1 : 0));
+    return list;
+  }, [mode]);
+  const [index, setIndex] = useState(0);
+  const dragX = useRef<number | null>(null);
+  const active = ordered[Math.min(index, ordered.length - 1)];
+  const move = (dir: number) => setIndex((i) => (i + dir + ordered.length) % ordered.length);
+
+  return (
+    <section id="work" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+      <div data-reveal>
+        <p className="text-[11px] font-medium tracking-[0.3em] text-silver-500">SELECTED WORK / 02</p>
+        <h2 className="display mt-4 text-6xl font-semibold uppercase leading-none md:text-8xl">Drag the ring.</h2>
+        <p className="mt-5 text-xs font-medium tracking-[0.22em] text-silver-500">
+          ACTIVE {String(index + 1).padStart(2, "0")}/03 — {active.name.toUpperCase()} · DRAG / SWIPE / ARROWS
+        </p>
+      </div>
+
+      <div
+        data-reveal
+        className="relative mx-auto mt-14 h-[560px] max-w-5xl touch-pan-y [perspective:1200px] md:h-[600px]"
+        onPointerDown={(e) => (dragX.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (dragX.current === null) return;
+          const dx = e.clientX - dragX.current;
+          if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+          dragX.current = null;
+        }}
+      >
+        {ordered.map((p, i) => {
+          let offset = i - index;
+          if (offset > 1) offset -= ordered.length;
+          if (offset < -1) offset += ordered.length;
+          return <ProjectCard key={p.id} project={p} offset={offset} onSelect={() => setIndex(i)} />;
+        })}
+      </div>
+
+      {/* Actions are separate from drag/flip so they can never be triggered by accident. */}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+        <button onClick={() => move(-1)} aria-label="Previous project" className="flex h-12 w-12 items-center justify-center rounded-full border hairline transition hover:border-silver-100">
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <a href={active.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+          LIVE DEMO <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
+        {active.githubUrl && (
+          <a href={active.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100">
+            <Github className="h-4 w-4" aria-hidden /> {(active.githubLabel ?? "GitHub").toUpperCase()}
+          </a>
+        )}
+        <button onClick={() => move(1)} aria-label="Next project" className="flex h-12 w-12 items-center justify-center rounded-full border hairline transition hover:border-silver-100">
+          <ArrowRight className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
+      <div className="mt-6 flex justify-center gap-2" role="tablist" aria-label="Projects">
+        {ordered.map((p, i) => (
+          <button key={p.id} role="tab" aria-selected={i === index} onClick={() => setIndex(i)} className={`rounded-full px-4 py-2 text-[11px] font-semibold tracking-wider transition ${i === index ? "bg-silver-100 text-ink" : "border hairline text-silver-500"}`}>
+            {String(i + 1).padStart(2, "0")} {p.name.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
+      <div data-reveal className="mx-auto mt-20 max-w-5xl border-t hairline">
+        {moreProjects.map((name, i) => (
+          <div key={name} className="flex items-baseline justify-between border-b hairline py-5">
+            <span className="display text-2xl font-semibold uppercase text-silver-300">{name}</span>
+            <span className="text-[11px] tracking-[0.22em] text-silver-500">0{i + 4} · CASE STUDY PHASE 2</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
