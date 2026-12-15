@@ -2,31 +2,55 @@
 import { useEffect, useRef } from "react";
 import TechLogo from "@/components/TechLogo";
 
-/** Cursor ring follower (desktop, fine pointer only) — job: shows
- *  interactivity; expands over links/buttons so targets read as clickable. */
+/** Cursor ring follower — fine-pointer + hover devices ONLY.
+ *  Removed on touch: never rendered visible until a real mouse move,
+ *  hidden/disabled the moment a touch/pen pointer appears, and the
+ *  media query is re-checked live (tablet/keyboard hybrids). Job:
+ *  shows interactivity; expands over links/buttons. */
 export function CursorRing() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
+    if (!mq.matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let x = -100, y = -100, cx = -100, cy = -100, raf = 0, scale = 1, ts = 1;
+    let enabled = true;
+    const hide = () => { if (ref.current) ref.current.style.opacity = "0"; };
     const move = (e: PointerEvent) => {
+      if (!enabled || e.pointerType !== "mouse" || !mq.matches) { hide(); return; }
       x = e.clientX; y = e.clientY;
       const t = e.target as HTMLElement;
       ts = t.closest("a,button,[role=tab]") ? 2.1 : 1;
-      if (ref.current) ref.current.style.background = ts > 1 ? "rgba(198,241,53,0.10)" : "transparent";
+      if (ref.current) {
+        ref.current.style.opacity = "1";
+        ref.current.style.background = ts > 1 ? "rgba(198,241,53,0.10)" : "transparent";
+      }
     };
+    const onTouch = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      enabled = false; hide();
+    };
+    const onMq = () => { enabled = mq.matches; if (!enabled) hide(); };
     const tick = () => {
       cx += (x - cx) * 0.16; cy += (y - cy) * 0.16; scale += (ts - scale) * 0.18;
       if (ref.current) ref.current.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${scale})`;
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", onTouch, { passive: true });
+    window.addEventListener("touchstart", hide, { passive: true });
+    mq.addEventListener?.("change", onMq);
     raf = requestAnimationFrame(tick);
-    return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", onTouch);
+      window.removeEventListener("touchstart", hide);
+      mq.removeEventListener?.("change", onMq);
+      cancelAnimationFrame(raf);
+    };
   }, []);
   return (
-    <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border-2 border-[#C6F135]/85 shadow-[0_0_10px_rgba(198,241,53,0.35)] md:block">
+    <div ref={ref} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border-2 border-[#C6F135]/85 shadow-[0_0_10px_rgba(198,241,53,0.35)] transition-opacity duration-200 [@media(pointer:fine)_and_(hover:hover)]:block">
       <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D8FF5C]" />
     </div>
   );
@@ -92,181 +116,197 @@ export function ScrollProgress() {
   );
 }
 
-/** TextFx — text/motion jobs, all no-JS safe (markup ships final text;
- *  this only animates what is already there, nothing is pre-hidden in
- *  markup/CSS):
- *  1. Word reveal: every `main h2` plus any [data-words] element. Only
- *     plain text nodes are split (inner spans preserved); words rise in
- *     a strong 85ms/word stagger when the heading enters the viewport.
- *  2. Scramble: [data-scramble] eyebrows BELOW the fold cycle glyphs
- *     then settle left-to-right onto the exact final text (~320ms, once,
- *     on view). Anything already in view at scan time — the hero eyebrow
- *     on load, or a mode-switch remount in front of the reader — is set
- *     straight to its final text: readable immediately, never garbled.
- *     Final text = attribute value if it holds text, else textContent.
- *  3. Count-up: [data-countup] stats/prices animate <=450ms ease-out on
- *     view; prefix/suffix (₹, +, /mo…), decimals and comma grouping are
- *     preserved and it lands exactly on the shipped value. Decimal stats
- *     (CGPA 8.93) start within 0.15 of the target so a mid-animation
- *     glance never reads as a different result; year-like values
- *     (2029) are not counted at all.
- *  4. Parallax: [data-parallax] elements drift translateY against
- *     scroll (optional numeric speed, default 0.08, clamped ±0.3).
- *  A MutationObserver re-scans on DOM changes, so mode switches and
- *  late-mounted sections are enhanced without remounting TextFx.
- *  Reduced motion / no IntersectionObserver: no animation at all and
- *  scramble/count-up elements are set straight to their final text. */
+/* Group F motion CSS, injected by TextFx (globals.css is another lane).
+   Contract: words are NEVER masked/hidden (no overflow mask, no
+   opacity-0 pending state, no lime block over heading words), numbers
+   and eyebrows are never transiently wrong (scramble/count-up removed),
+   and every animation below is still under reduced motion. */
+const FX_CSS = `
+.fx-word{display:inline-block}
+.fx-words-in .fx-word{animation:fx-word-in .65s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
+@keyframes fx-word-in{from{opacity:.55;transform:translateY(.22em)}to{opacity:1;transform:none}}
+h2 .accent-word{background:transparent!important;padding-inline:0!important}
+#direction h2 .accent-word{color:#0B0C0A!important;box-shadow:inset 0 -.16em 0 #C6F135}
+.fx-cred{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,background-color .35s ease}
+@media (hover:hover) and (pointer:fine){.fx-cred:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px rgba(198,241,53,.45);z-index:2}}
+.fx-cred:focus-within{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px rgba(198,241,53,.45);z-index:2}
+[data-copy-id]{cursor:pointer;border-radius:6px}
+[data-copy-id]:hover,[data-copy-id]:focus-visible{color:#D8FF5C;outline:1px solid rgba(198,241,53,.55);outline-offset:4px}
+.fx-copy-feedback{display:inline-block;margin-left:.6em;padding:.15em .55em;border:1px solid rgba(198,241,53,.5);border-radius:999px;font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.18em;color:#C6F135;vertical-align:middle;white-space:nowrap}
+.fx-contact-shine{position:relative;overflow:hidden;isolation:isolate}
+.fx-contact-shine::after{content:"";position:absolute;inset:-40% -20%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-130%) skewX(-12deg)}
+.fx-contact-shine:hover::after,.fx-contact-shine:focus-visible::after,.fx-contact-shine.fx-shine-once::after{animation:fx-shine .9s cubic-bezier(.22,1,.36,1)}
+@keyframes fx-shine{to{transform:translateX(130%) skewX(-12deg)}}
+.fx-loop-ring{position:absolute;inset:-5% -9%;z-index:30;pointer-events:none;opacity:0}
+.fx-loop-ring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.fx-loop-ring circle{fill:none;stroke:#C6F135;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(198,241,53,.55))}
+.fx-loop-ring.fx-loop-closed{animation:fx-loop-fade 1.6s ease forwards}
+.fx-loop-ring.fx-loop-closed circle{animation:fx-loop-draw 1.5s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes fx-loop-draw{to{stroke-dashoffset:0}}
+@keyframes fx-loop-fade{0%{opacity:0}18%{opacity:1}100%{opacity:.38}}
+.marquee:focus-within .marquee-track{animation-play-state:paused}
+.fx-marquee-link{border-radius:999px;transition:color .25s ease}
+.fx-marquee-link:hover,.fx-marquee-link:focus-visible{color:#D8FF5C;outline:1px solid rgba(198,241,53,.6);outline-offset:5px}
+.fx-card-flash{box-shadow:0 0 0 2px #C6F135,0 0 46px rgba(198,241,53,.45)!important}
+@media (prefers-reduced-motion:reduce){
+.fx-words-in .fx-word{animation:none}
+.fx-cred,.fx-cred:hover,.fx-cred:focus-within{transition:none;transform:none}
+.fx-contact-shine:hover::after,.fx-contact-shine:focus-visible::after,.fx-contact-shine.fx-shine-once::after{animation:none}
+.fx-loop-ring{opacity:.35;animation:none}
+.fx-loop-ring circle{stroke-dashoffset:0;animation:none}
+}
+`;
+
+/** TextFx — Group F:
+ *  1. Heading words: gentle rise-in on view, NO mask, never hidden or
+ *     unreadable (min opacity .55, fully visible before JS runs).
+ *  2. Scramble + count-up REMOVED: [data-scramble]/[data-countup]
+ *     elements are pinned to their exact final text, so no eyebrow is
+ *     ever garbled and no stat/price ever shows a wrong transient value.
+ *  3. Credentials (#credentials, Sections.tsx): hover/focus lift +
+ *     click/Enter-to-copy credential ID with "Copied" feedback.
+ *  4. Contact (#contact): portrait ring draws closed once on entry
+ *     (loop-close feel) + WhatsApp/email shine sweep on entry/hover.
+ *  5. Parallax: [data-parallax] drift (unchanged job).
+ *  MutationObserver re-scans so mode switches are covered. */
 export function TextFx() {
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finalText = (el: HTMLElement, attr: string) => {
       const v = el.getAttribute(attr);
       return (v && v !== "true" ? v : el.textContent || "").trim();
     };
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !("IntersectionObserver" in window)
-    ) {
-      // Never animate; guarantee exact final text is what shows.
-      document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => { el.textContent = finalText(el, "data-scramble"); });
-      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => { el.textContent = finalText(el, "data-countup"); });
-      return;
-    }
+    const settleFinal = () => {
+      document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+        el.textContent = finalText(el, "data-scramble");
+        el.removeAttribute("data-scramble");
+        el.classList.remove("scramble", "is-scrambling");
+      });
+      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
+        el.textContent = finalText(el, "data-countup");
+        el.removeAttribute("data-countup");
+      });
+    };
+    settleFinal();
 
-    const rafs = new Set<number>();
-    const trackRaf = (cb: FrameRequestCallback) => {
-      const id = requestAnimationFrame((t) => { rafs.delete(id); cb(t); });
-      rafs.add(id);
+    /* ---- Credential click-to-copy (delegated, survives remounts) ---- */
+    const copyTimers = new Map<HTMLElement, number>();
+    const doCopy = async (el: HTMLElement) => {
+      const id = el.dataset.copyId;
+      if (!id) return;
+      const feedback = el.querySelector<HTMLElement>(".fx-copy-feedback");
+      let ok = false;
+      try { await navigator.clipboard.writeText(id); ok = true; } catch { ok = false; }
+      if (feedback) feedback.textContent = ok ? "COPIED ✓" : "COPY FAILED";
+      el.setAttribute("aria-label", ok ? `Credential ID ${id} copied` : `Copy credential ID ${id}`);
+      window.clearTimeout(copyTimers.get(el));
+      copyTimers.set(el, window.setTimeout(() => {
+        if (feedback) feedback.textContent = "COPY ID";
+        el.setAttribute("aria-label", `Copy credential ID ${id}`);
+      }, 2000));
+    };
+    const onCopyClick = (e: MouseEvent) => {
+      const el = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>("[data-copy-id]") : null;
+      if (el) void doCopy(el);
+    };
+    const onCopyKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const el = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>("[data-copy-id]") : null;
+      if (el) { e.preventDefault(); void doCopy(el); }
+    };
+    document.addEventListener("click", onCopyClick);
+    document.addEventListener("keydown", onCopyKey);
+
+    const enhanceCredentialsAndContact = () => {
+      document.querySelectorAll<HTMLElement>("#credentials article").forEach((card) => {
+        card.classList.add("fx-cred");
+        card.querySelectorAll<HTMLElement>("p").forEach((p) => {
+          if (p.dataset.copyReady) return;
+          const m = (p.textContent || "").trim().match(/^ID\s+(\S+)$/);
+          if (!m) return;
+          p.dataset.copyReady = "1";
+          p.dataset.copyId = m[1];
+          p.tabIndex = 0;
+          p.setAttribute("role", "button");
+          p.setAttribute("aria-label", `Copy credential ID ${m[1]}`);
+          p.title = "Click to copy credential ID";
+          const feedback = document.createElement("span");
+          feedback.className = "fx-copy-feedback";
+          feedback.setAttribute("aria-live", "polite");
+          feedback.textContent = "COPY ID";
+          p.appendChild(feedback);
+        });
+      });
+      document.querySelectorAll<HTMLElement>('#contact a[href^="https://wa.me"], #contact a[href^="mailto:"]')
+        .forEach((a) => a.classList.add("fx-contact-shine"));
+      const portrait = document.querySelector<HTMLElement>('#contact [role="img"]');
+      const wrap = portrait?.parentElement;
+      if (wrap && !wrap.querySelector(".fx-loop-ring")) {
+        const ring = document.createElement("span");
+        ring.className = "fx-loop-ring";
+        ring.setAttribute("aria-hidden", "true");
+        ring.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><circle cx="50" cy="50" r="48" pathLength="100"/></svg>';
+        wrap.appendChild(ring);
+      }
     };
 
-    /* ---- 1. Word reveal ---- */
+    /* ---- Contact entry: ring closes + shine sweeps once ---- */
+    let contactIO: IntersectionObserver | null = null;
+    const watchContact = () => {
+      const contact = document.getElementById("contact");
+      if (!contact || contact.dataset.fxWatched) return;
+      contact.dataset.fxWatched = "1";
+      if (reduced || !("IntersectionObserver" in window)) {
+        contact.querySelector(".fx-loop-ring")?.classList.add("fx-loop-closed");
+        return;
+      }
+      contactIO = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          contactIO?.unobserve(en.target);
+          en.target.querySelector(".fx-loop-ring")?.classList.add("fx-loop-closed");
+          en.target.querySelectorAll<HTMLElement>(".fx-contact-shine").forEach((a, i) => {
+            window.setTimeout(() => {
+              a.classList.add("fx-shine-once");
+              window.setTimeout(() => a.classList.remove("fx-shine-once"), 1000);
+            }, i * 160);
+          });
+        });
+      }, { threshold: 0.25 });
+      contactIO.observe(contact);
+    };
+
+    /* ---- Heading words: rise without masking/hiding ---- */
     const splitWords = (el: HTMLElement) => {
-      let wordIndex = 0;
+      let i = 0;
       Array.from(el.childNodes).forEach((node) => {
-        if (node.nodeType !== Node.TEXT_NODE) return; // preserve inner spans
+        if (node.nodeType !== Node.TEXT_NODE) return;
         const text = node.textContent ?? "";
         if (!text.trim()) return;
         const frag = document.createDocumentFragment();
         text.split(/(\s+)/).forEach((part) => {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-          const mask = document.createElement("span");
-          mask.className = "word-mask";
           const word = document.createElement("span");
-          word.className = "word-rise";
-          word.style.setProperty("--word-delay", `${Math.min(wordIndex * 85, 900)}ms`);
-          word.style.animationDuration = "950ms";
+          word.className = "fx-word";
+          word.style.setProperty("--fx-word-delay", `${Math.min(i * 55, 550)}ms`);
           word.textContent = part;
-          mask.appendChild(word);
-          frag.appendChild(mask);
-          wordIndex += 1;
+          frag.appendChild(word);
+          i += 1;
         });
         node.replaceWith(frag);
       });
-      return wordIndex;
+      return i;
     };
-    const wordIO = new IntersectionObserver(
-      (entries) => entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.remove("words-pending");
-        en.target.classList.add("words-in");
-        wordIO.unobserve(en.target);
-      }),
-      { threshold: 0.25, rootMargin: "0px 0px -4% 0px" },
-    );
+    const wordIO = !reduced && "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.classList.add("fx-words-in");
+          wordIO?.unobserve(en.target);
+        }), { threshold: 0.25, rootMargin: "0px 0px -4% 0px" })
+      : null;
 
-    /* ---- 2. Count-up ---- */
-    const countUp = (el: HTMLElement) => {
-      const raw = (el.getAttribute("data-countup") || el.textContent || "").trim();
-      const m = raw.match(/^(\D*?)([\d,]*\.?\d+)(\D*)$/);
-      if (!m) return;
-      const [, prefix, num, suffix] = m;
-      const target = parseFloat(num.replace(/,/g, ""));
-      if (!Number.isFinite(target)) return;
-      const decimals = num.includes(".") ? num.split(".")[1].length : 0;
-      const grouped = num.includes(",");
-      // A year is a fact, not a score: never show 2024 on the way to 2029.
-      if (decimals === 0 && !grouped && !prefix && !suffix && target >= 1900 && target <= 2100) {
-        el.textContent = raw;
-        return;
-      }
-      // Decimal stats (CGPA 8.93) start a hair below the target — a
-      // mid-animation glance must never read as a wrong result (the
-      // audit caught 7.87). Prices/small counts may count from 0, fast.
-      const start = decimals > 0 ? Math.max(0, target - 0.15) : 0;
-      el.style.fontVariantNumeric = "tabular-nums";
-      const fmt = (v: number) =>
-        prefix +
-        (grouped
-          ? v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-          : v.toFixed(decimals)) +
-        suffix;
-      const t0 = performance.now();
-      const DURATION = decimals > 0 ? 400 : 450;
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / DURATION);
-        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
-        el.textContent = fmt(start + (target - start) * eased);
-        if (p < 1) trackRaf(step);
-        else el.textContent = raw; // land exactly on the shipped value
-      };
-      trackRaf(step);
-    };
-    const countIO = new IntersectionObserver(
-      (entries) => entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        countIO.unobserve(en.target);
-        countUp(en.target as HTMLElement);
-      }),
-      { threshold: 0.5, rootMargin: "0px 0px -4% 0px" },
-    );
-
-    /* ---- 3. Eyebrow scramble ([data-scramble], below-fold only) ---- */
-    const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>*+=";
-    const scrambling = new Map<HTMLElement, string>(); // el -> final text
-    const scramble = (el: HTMLElement) => {
-      const final = finalText(el, "data-scramble");
-      if (!final) return;
-      scrambling.set(el, final);
-      const hadLabel = el.hasAttribute("aria-label");
-      if (!hadLabel) el.setAttribute("aria-label", final);
-      const prevMinWidth = el.style.minWidth;
-      if (el.offsetWidth) el.style.minWidth = `${el.offsetWidth}px`;
-      const t0 = performance.now();
-      const DURATION = 320; // subtle settle, not a ~1s garble
-      let lastCycle = 0;
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / DURATION);
-        if (p >= 1) {
-          el.textContent = final; // settle on the exact shipped text
-          el.style.minWidth = prevMinWidth;
-          if (!hadLabel) el.removeAttribute("aria-label");
-          scrambling.delete(el);
-          return;
-        }
-        // Throttle glyph cycling to ~30fps; settle left-to-right.
-        if (now - lastCycle >= 32) {
-          lastCycle = now;
-          const settled = Math.floor((1 - Math.pow(1 - p, 2)) * final.length);
-          el.textContent = Array.from(final, (ch, i) =>
-            i < settled || !/[\p{L}\p{N}]/u.test(ch)
-              ? ch
-              : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
-          ).join("");
-        }
-        trackRaf(step);
-      };
-      trackRaf(step);
-    };
-    const scrambleIO = new IntersectionObserver(
-      (entries) => entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        scrambleIO.unobserve(en.target);
-        scramble(en.target as HTMLElement);
-      }),
-      { threshold: 0.5, rootMargin: "0px 0px -4% 0px" },
-    );
-
-    /* ---- 4. Parallax ---- */
+    /* ---- Parallax ---- */
     let parallaxEls: HTMLElement[] = [];
     let parallaxRaf = 0;
     const parallaxOffset = new WeakMap<HTMLElement, number>();
@@ -277,8 +317,6 @@ export function TextFx() {
         const r = el.getBoundingClientRect();
         if (r.bottom < -120 || r.top > vh + 120) return;
         const speed = Math.max(-0.3, Math.min(0.3, parseFloat(el.getAttribute("data-parallax") || "") || 0.08));
-        // Subtract the offset already applied so the rect we measure
-        // is the untransformed layout position (no feedback drift).
         const center = r.top + r.height / 2 - (parallaxOffset.get(el) ?? 0);
         const offset = Math.max(-64, Math.min(64, (vh / 2 - center) * speed));
         parallaxOffset.set(el, offset);
@@ -287,89 +325,101 @@ export function TextFx() {
     };
     const queueParallax = () => { if (!parallaxRaf) parallaxRaf = requestAnimationFrame(applyParallax); };
 
-    /* ---- Scan + re-scan on DOM change (mode switch) ---- */
     const scan = () => {
-      // Already scrolled past (scroll restore / anchor jump): show final
-      // state immediately instead of waiting for an intersection that
-      // may never come — content must never sit hidden.
-      const aboveViewport = (el: HTMLElement) => el.getBoundingClientRect().bottom < 0;
-      document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
-        if (el.dataset.wordsDone) {
-          if (!el.classList.contains("words-in")) wordIO.observe(el);
-          return;
-        }
-        el.dataset.wordsDone = "1";
-        if (splitWords(el) === 0) return; // nothing plain to split; leave as-is
-        if (aboveViewport(el)) { el.classList.add("words-in"); return; }
-        el.classList.add("words-pending");
-        wordIO.observe(el);
-      });
-      document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
-        if (el.dataset.scrambleDone) return;
-        el.dataset.scrambleDone = "1";
-        // Already on screen at scan time (hero eyebrow on load, or a
-        // mode-switch remount in front of the reader): final text now,
-        // no scramble. Only below-fold eyebrows get the subtle effect
-        // when scrolled into view.
-        const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top < window.innerHeight) { el.textContent = finalText(el, "data-scramble"); return; }
-        scrambleIO.observe(el);
-      });
-      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
-        if (el.dataset.countupDone) return;
-        el.dataset.countupDone = "1";
-        if (aboveViewport(el)) { el.textContent = finalText(el, "data-countup"); return; }
-        countIO.observe(el);
-      });
-      parallaxEls = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+      settleFinal();
+      enhanceCredentialsAndContact();
+      watchContact();
+      if (wordIO) {
+        document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
+          if (el.dataset.fxWordsDone) return;
+          el.dataset.fxWordsDone = "1";
+          if (splitWords(el) === 0) return;
+          // Already past/on screen: leave fully readable, no replay.
+          if (el.getBoundingClientRect().bottom < 0) return;
+          wordIO.observe(el);
+        });
+      }
+      parallaxEls = reduced ? [] : Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
       queueParallax();
     };
     scan();
     const mo = new MutationObserver((mutations) => {
-      // Ignore our own text-node writes (count-up frames); react only
-      // when real elements mount (mode switch, late sections).
       const added = mutations.some((mu) =>
-        Array.from(mu.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE),
-      );
+        Array.from(mu.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE));
       if (added) scan();
     });
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", queueParallax, { passive: true });
     window.addEventListener("resize", queueParallax, { passive: true });
-
     return () => {
       mo.disconnect();
-      wordIO.disconnect();
-      countIO.disconnect();
-      scrambleIO.disconnect();
-      rafs.forEach((id) => cancelAnimationFrame(id));
+      wordIO?.disconnect();
+      contactIO?.disconnect();
+      document.removeEventListener("click", onCopyClick);
+      document.removeEventListener("keydown", onCopyKey);
+      copyTimers.forEach((t) => window.clearTimeout(t));
       cancelAnimationFrame(parallaxRaf);
       window.removeEventListener("scroll", queueParallax);
       window.removeEventListener("resize", queueParallax);
-      // Never leave content pre-hidden or offset if TextFx unmounts.
-      document.querySelectorAll<HTMLElement>(".words-pending").forEach((el) => el.classList.remove("words-pending"));
-      scrambling.forEach((final, el) => { el.textContent = final; el.style.minWidth = ""; });
-      scrambling.clear();
       parallaxEls.forEach((el) => { el.style.transform = ""; });
     };
   }, []);
-  return null;
+  return <style>{FX_CSS}</style>;
 }
 
-const STACK: [string, string][] = [["NEXT.JS","Next.js"],["REACT","React"],["TYPESCRIPT","TypeScript"],["THREE.JS","Three.js"],["GSAP","GSAP"],["SUPABASE","Supabase"],["POSTGRESQL","PostgreSQL"],["PYTHON","Python"],["TAILWIND","Tailwind CSS"],["FIGMA","Figma"],["VERCEL","Vercel"],["GITHUB","GitHub"],["MEDIAPIPE","MediaPipe"]];
+const STACK: { label: string; logo: string; project?: string; projectName?: string }[] = [
+  { label: "NEXT.JS", logo: "Next.js", project: "anvix", projectName: "ANVIX" },
+  { label: "REACT", logo: "React", project: "skillgrid", projectName: "SkillGrid" },
+  { label: "TYPESCRIPT", logo: "TypeScript", project: "skillgrid", projectName: "SkillGrid" },
+  { label: "THREE.JS", logo: "Three.js" },
+  { label: "GSAP", logo: "GSAP" },
+  { label: "SUPABASE", logo: "Supabase", project: "anvix", projectName: "ANVIX" },
+  { label: "POSTGRESQL", logo: "PostgreSQL", project: "anvix", projectName: "ANVIX" },
+  { label: "PYTHON", logo: "Python", project: "visionswipe", projectName: "VisionSwipe AI" },
+  { label: "TAILWIND", logo: "Tailwind CSS" },
+  { label: "FIGMA", logo: "Figma" },
+  { label: "VERCEL", logo: "Vercel", project: "anvix", projectName: "ANVIX" },
+  { label: "GITHUB", logo: "GitHub", project: "skillgrid", projectName: "SkillGrid" },
+  { label: "MEDIAPIPE", logo: "MediaPipe", project: "visionswipe", projectName: "VisionSwipe AI" },
+];
 
-/** Stack marquee — job: 3-second skills scan for both audiences; pauses on hover. */
+/** Stack marquee — every logo is a real link: skills with a named
+ *  project scroll to + flash that project card; the rest go to the
+ *  projects section. Duplicate loop copy is aria-hidden / untabbable.
+ *  Pauses on hover and keyboard focus; static under reduced motion. */
 export function StackMarquee() {
+  const goToProject = (e: React.MouseEvent, project?: string) => {
+    if (!project) return; // plain #cards anchor
+    const card = document.querySelector<HTMLElement>(`[data-project-card="${project}"]`);
+    if (!card) return;
+    e.preventDefault();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    card.classList.add("fx-card-flash");
+    window.setTimeout(() => card.classList.remove("fx-card-flash"), 1800);
+    window.setTimeout(() => card.focus({ preventScroll: true }), reduced ? 0 : 650);
+  };
   const row = [...STACK, ...STACK];
   return (
-    <div className="marquee relative overflow-hidden border-y hairline py-4" aria-label="Tech stack">
+    <div className="marquee relative overflow-hidden border-y hairline py-4" aria-label="Tech stack — select a skill to see the project">
       <div className="marquee-track flex w-max items-center gap-10 pr-10">
-        {row.map((s, i) => (
-          <span key={i} className="flex items-center gap-10 whitespace-nowrap text-xs font-semibold tracking-[0.3em] text-silver-500">
-            <span className="flex items-center gap-2.5"><TechLogo name={s[1]} className="h-4 w-4 opacity-80" />{s[0]}</span>
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]/80" />
-          </span>
-        ))}
+        {row.map((s, i) => {
+          const dup = i >= STACK.length;
+          return (
+            <span key={i} aria-hidden={dup || undefined} className="flex items-center gap-10 whitespace-nowrap text-xs font-semibold tracking-[0.3em] text-silver-500">
+              <a
+                href="#cards"
+                tabIndex={dup ? -1 : undefined}
+                aria-label={s.projectName ? `${s.label} — see ${s.projectName} project` : `${s.label} — see all projects`}
+                onClick={(e) => goToProject(e, s.project)}
+                className="fx-marquee-link flex min-h-11 items-center gap-2.5 px-1"
+              >
+                <TechLogo name={s.logo} className="h-4 w-4 opacity-80" />{s.label}
+              </a>
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]/80" />
+            </span>
+          );
+        })}
       </div>
     </div>
   );
