@@ -13,7 +13,7 @@ import {
   WorkCards,
 } from "@/components/Experiences";
 import { usePortfolioStore } from "@/lib/store";
-import { CursorRing, Magnetic, StackMarquee } from "@/components/Effects";
+import { CursorRing, Magnetic, StackMarquee, TiltCards } from "@/components/Effects";
 
 /**
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand.
@@ -28,12 +28,13 @@ export default function Home() {
     <div key={mode} className="mode-fade">
       <CursorRing />
       <Magnetic />
+      <TiltCards />
       {mode === "recruiter" ? (
         <>
           <RecruiterHero />
           <StackMarquee />
-          <ProjectRing />
           <WorkCards variant="recruiter" />
+          <ProjectRing />
           <Identity />
           <Toolbox />
           <RecruiterTimeline />
@@ -45,8 +46,8 @@ export default function Home() {
         <>
           <ClientHero />
           <ClientServices />
-          <ProjectRing />
           <WorkCards variant="client" />
+          <ProjectRing />
           <SystemMap />
           <Process />
           <ClientTrust />

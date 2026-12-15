@@ -58,10 +58,10 @@ export default function ProjectRing() {
   const move = (dir: number) => setIndex((i) => (i + dir + ordered.length) % ordered.length);
 
   return (
-    <section id="work" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+    <section id="work" className="relative overflow-hidden px-5 py-20 md:px-14 md:py-24">
       <div data-reveal>
-        <p className="text-[11px] font-medium tracking-[0.3em] text-silver-500">SELECTED WORK / 02</p>
-        <h2 className="display mt-4 text-6xl font-semibold uppercase leading-none md:text-8xl">Drag the ring.</h2>
+        <p className="text-[11px] font-medium tracking-[0.3em] text-silver-500">FLAGSHIP SHOWCASE</p>
+        <h2 className="display mt-4 text-6xl font-semibold uppercase leading-none md:text-8xl">Drag the flagship ring.</h2>
         <p className="mt-5 text-xs font-medium tracking-[0.22em] text-silver-500">
           ACTIVE {String(index + 1).padStart(2, "0")}/03 — {active.name.toUpperCase()} · DRAG / SWIPE / ARROWS
         </p>
@@ -69,7 +69,7 @@ export default function ProjectRing() {
 
       <div
         data-reveal
-        className="relative mx-auto mt-14 h-[560px] max-w-5xl cursor-grab touch-pan-y active:cursor-grabbing [perspective:1200px] md:h-[600px]"
+        className="relative mx-auto mt-10 h-[500px] max-w-5xl cursor-grab touch-pan-y active:cursor-grabbing [perspective:1200px] md:h-[540px]"
         onPointerDown={(e) => {
           dragX.current = e.clientX;
           lastX.current = e.clientX;

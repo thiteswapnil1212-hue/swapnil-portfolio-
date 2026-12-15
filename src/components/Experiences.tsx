@@ -157,10 +157,26 @@ export function ClientHero() {
 }
 
 const services = [
-  { name: "Landing Page", price: "₹9,999", note: "One premium page that sells the offer — hero, proof, WhatsApp CTA.", points: ["Design-first, mobile-ready", "WhatsApp + call buttons", "Live preview link"] },
-  { name: "Business Website", price: "₹19,999", note: "Multi-page site for a real business — services, gallery, contact, Google-ready.", points: ["Up to 6 pages", "Enquiry + WhatsApp flow", "SEO basics included"] },
-  { name: "AI Chatbot & Automation", price: "₹14,999", note: "WhatsApp / website assistant and follow-up flows that answer while you sleep.", points: ["Trained on your business", "Human approval before sends", "Lead capture to sheet/CRM"] },
-  { name: "Web App / MVP", price: "₹49,999", note: "Auth, database, dashboard — a working product, not a brochure.", points: ["Login + database", "Admin dashboard", "Deploy + handover"] },
+  {
+    name: "Landing Page", price: "₹9,999", delivery: "5–7 days",
+    note: "One premium page that sells the offer — hero, proof, WhatsApp call to action.",
+    points: ["1 page, custom design (no template look)", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
+  },
+  {
+    name: "Business Website", price: "₹19,999", delivery: "2–3 weeks",
+    note: "Multi-page site for a real business — services, gallery, contact, Google-ready.",
+    points: ["Up to 6 pages (Home, About, Services, Gallery, Contact + 1)", "Custom premium design, mobile responsive", "WhatsApp enquiry flow + contact form", "Google Maps + Google Business profile guidance", "Basic SEO setup for every page", "Deployment on your domain + handover", "3 design revision rounds", "14 days of post-launch support"],
+  },
+  {
+    name: "AI Chatbot & Automation", price: "₹14,999", delivery: "1–2 weeks",
+    note: "WhatsApp / website assistant and follow-up flows that answer while you sleep.",
+    points: ["Chatbot trained on your business information", "WhatsApp or website chat integration", "Lead capture to Google Sheet / CRM", "Follow-up message flows", "Human approval before any message sends", "Setup + testing with your real questions", "2 revision rounds on answers and flow", "14 days of post-launch support"],
+  },
+  {
+    name: "Web App / MVP", price: "₹49,999", delivery: "4–8 weeks, by scope",
+    note: "Auth, database, dashboard — a working product, not a brochure.",
+    points: ["User login / signup (auth)", "Database + admin dashboard", "Core product features as scoped", "Mobile responsive interface", "Deployment + environment setup", "Handover with usage walkthrough", "2 revision rounds within agreed scope", "30 days of post-launch support"],
+  },
 ];
 
 export function ClientServices() {
@@ -169,12 +185,13 @@ export function ClientServices() {
       <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Market-rate starting prices, no surprises later. Final quote after a short discussion —
-        50% advance to start, balance only on launch.
+        Market-rate starting prices. Every card lists exactly what is included, the delivery time
+        and the support period. Final quote is fixed after a short scope discussion — 50% advance
+        to start, balance only on launch. No surprise charges in between.
       </p>
       <div data-reveal className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
-          <article key={s.name} className={`flex flex-col rounded-2xl border p-7 transition duration-500 hover:-translate-y-1.5 ${i === 1 ? "border-silver-100/80 bg-silver-100 text-ink" : "hairline bg-[#0a0a0b] hover:border-silver-100/60"}`}>
+          <article key={s.name} data-tilt className={`flex flex-col rounded-2xl border p-7 transition-[border-color,box-shadow] duration-500 will-change-transform hover:shadow-[0_30px_70px_rgba(0,0,0,0.6)] ${i === 1 ? "border-silver-100/80 bg-silver-100 text-ink" : "hairline bg-[#0a0a0b] hover:border-silver-100/60"}`}>
             <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
               0{i + 1}{i === 1 ? " · MOST BOOKED" : ""}
             </p>
@@ -185,7 +202,10 @@ export function ClientServices() {
                 <li key={pt} className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{pt}</li>
               ))}
             </ul>
-            <p className="display mt-auto pt-8 text-4xl font-semibold">
+            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
+              DELIVERY: {s.delivery.toUpperCase()}
+            </p>
+            <p className="display mt-auto pt-6 text-4xl font-semibold">
               <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>FROM</span>
               {s.price}
             </p>
@@ -199,12 +219,35 @@ export function ClientServices() {
           </article>
         ))}
       </div>
+      <div data-reveal className="mt-8 grid gap-5 rounded-2xl border hairline bg-[#0a0a0b] p-7 md:grid-cols-3 md:p-9">
+        <div>
+          <h3 className="display text-xl font-semibold uppercase">Not included</h3>
+          <p className="mt-2 text-sm leading-relaxed text-silver-300">
+            Domain and hosting charges (paid directly by you, usually ₹500–₹2,000/year), logo design,
+            professional photography, and paid advertising. I will tell you the exact cost before you pay anything.
+          </p>
+        </div>
+        <div>
+          <h3 className="display text-xl font-semibold uppercase">Payment terms</h3>
+          <p className="mt-2 text-sm leading-relaxed text-silver-300">
+            50% advance to start, balance only when your site or tool is live. UPI or bank transfer,
+            with an invoice for every payment.
+          </p>
+        </div>
+        <div>
+          <h3 className="display text-xl font-semibold uppercase">After launch</h3>
+          <p className="mt-2 text-sm leading-relaxed text-silver-300">
+            Free support for the period on your card (7–30 days by plan) for fixes and small text or
+            photo changes. Bigger changes are quoted first, then built — never billed by surprise.
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
 
 const trust = [
-  ["Design first", "You see the design before build starts. Pasand aaya, tabhi aage."],
+  ["Design first", "You see and approve the design before the build starts. Nothing moves forward without your yes."],
   ["50% advance, balance on launch", "Half to start, half only when your site is live. No full payment upfront."],
   ["Live preview while building", "A preview link from day one — you watch it take shape, no black box."],
   ["Real business proof", "Mauli Interior runs on the same systems — a real Pune business, not a demo."],
@@ -229,11 +272,12 @@ export function ClientTrust() {
 }
 
 const faqs = [
-  ["Kitna time lagega?", "Landing page typically 5–7 days, business website 2–3 weeks, web app depends on scope. Exact date design approval par fix ho jati hai — aur date miss ho to pehle main bataunga, chhupaya nahi jayega."],
-  ["Price final hai ya badhega?", "Starting price upar likha hai. Final quote scope discuss karke ek baar fix hota hai — beech me surprise charges nahi. Extra feature chahiye to pehle price, phir kaam."],
-  ["Revisions milenge?", "Design stage par revisions included hain — wahi time hai badalne ka. Build ke baad chhote text/photo changes included; bada redesign naya quote hoga, pehle bata kar."],
-  ["Payment kaise hoga?", "50% advance kaam start karne par, balance launch par jab site live ho. UPI / bank transfer — invoice ke saath."],
-  ["Mere paas photos/content nahi hai?", "Koi baat nahi — main structure, copy direction aur photo list bana dunga. Aapke phone ki real photos hi sabse achhi lagti hain, stock se zyada trust banati hain."],
+  ["How long will it take?", "A landing page typically takes 5–7 days, a business website 2–3 weeks, and a web app depends on scope. The exact delivery date is fixed when you approve the design — and if anything risks that date, you will hear it from me first, never at the last minute."],
+  ["Is the price final, or will it grow?", "The starting prices are listed above. Your final quote is fixed once, after we discuss the scope — there are no surprise charges in between. If you add a new feature later, you get its price first and decide before any work starts."],
+  ["Are revisions included?", "Yes. Every plan includes design revision rounds (2–3 by plan) — that is the stage to change anything. After launch, small text and photo changes are covered during your support period. A full redesign is quoted separately, with the price shared upfront."],
+  ["How does payment work?", "50% advance to start the work, and the balance only when your website or tool is live. Payment is by UPI or bank transfer, with an invoice for every payment."],
+  ["What is not included in the price?", "Domain and hosting charges (paid directly by you, usually ₹500–₹2,000 per year), logo design, professional photography and paid advertising. I will tell you the exact amounts before you spend anything."],
+  ["I do not have photos or content. Is that a problem?", "Not at all. I will plan the structure, guide the copy, and give you a simple photo list. Real photos from your own phone build more trust than stock images — I will show you exactly what to shoot."],
 ];
 
 export function ClientFaq() {
@@ -241,7 +285,7 @@ export function ClientFaq() {
   return (
     <section id="faq" className="relative overflow-hidden bg-[#070708] px-5 py-24 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">FAQ / CLIENT</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Seedhe jawab.</h2>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
       <div data-reveal className="mx-auto mt-12 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => (
           <div key={q}>
@@ -267,15 +311,15 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">
-        {variant === "recruiter" ? "ALL PROJECTS / 10 CARDS" : "SELECTED WORK / 10 CARDS"}
+        {variant === "recruiter" ? "ALL PROJECTS / 10 PROJECTS" : "SELECTED WORK / 10 PROJECTS"}
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
-        {variant === "recruiter" ? "Every build. One grid." : "Work that sells."}
+        {variant === "recruiter" ? "10 projects. Tap any card." : "10 projects. Tap any card."}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "All ten projects as cards — contribution, stack, live demo and code. Filter by type; nothing is hidden behind a drag."
-          : "Real builds for real businesses and products. Business work first — tap any card's live demo to see it yourself."}
+          ? "All 10 projects are shown below — nothing is hidden. Tap any card to open its full details: problem, build, contribution, features and links."
+          : "All 10 projects are shown below, business work first. Tap any card to open its full details, or open the live demo to see it yourself."}
       </p>
       <div className="mt-10">
         <ProjectCards variant={variant} />

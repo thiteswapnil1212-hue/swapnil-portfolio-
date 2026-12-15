@@ -50,10 +50,10 @@ function ChromeRing() {
     const mobile = state.size.width < 768 ? 0.55 : 1;
     // Journey swings left<->right between scenes so scroll visibly moves
     // the camera around the sculpture instead of it floating static.
-    const swing = Math.sin(Math.min(p, 1) * Math.PI * 3) * 1.9;
+    const swing = Math.sin(Math.min(p, 1) * Math.PI * 3) * 2.4;
     const targetX =
       swing + textZone * 1.8 + closing * 1.4 + stageState.pointerX * 0.35;
-    const targetY = -0.32 - journey * 0.7 + stageState.pointerY * 0.25;
+    const targetY = -0.32 - journey * 0.95 + Math.sin(Math.min(p, 1) * Math.PI * 4) * 0.18 + stageState.pointerY * 0.25;
     const targetScale = (0.92 - journey * 0.4 - textZone * 0.34 - closing * 0.3) * mobile;
     const damp = 1 - Math.exp(-3.2 * delta);
     g.position.x += (targetX - g.position.x) * damp;
@@ -65,7 +65,8 @@ function ChromeRing() {
       const full = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
       g.rotation.y += (full - g.rotation.y) * damp;
     } else {
-      g.rotation.y += delta * (0.12 + journey * 0.25);
+      g.rotation.y += delta * (0.12 + journey * 0.45);
+      g.rotation.x = Math.sin(Math.min(p, 1) * Math.PI * 2) * 0.22;
     }
     if (ring.current) {
       ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4) * 0.08;

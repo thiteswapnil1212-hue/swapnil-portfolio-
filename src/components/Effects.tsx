@@ -64,3 +64,28 @@ export function StackMarquee() {
     </div>
   );
 }
+
+/** 3D tilt for [data-tilt] cards (pricing) — job: premium depth that
+ *  guides the eye to the price and CTA. Mouse only, reduced-motion safe. */
+export function TiltCards() {
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = document.querySelectorAll<HTMLElement>("[data-tilt]");
+    const cleanups: (() => void)[] = [];
+    els.forEach((el) => {
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-6px)`;
+      };
+      const leave = () => { el.style.transform = ""; };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerleave", leave);
+      cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); });
+    });
+    return () => cleanups.forEach((c) => c());
+  }, []);
+  return null;
+}

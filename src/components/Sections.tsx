@@ -608,10 +608,10 @@ export function Credentials() {
 /* --------------------------- Client-only: Process ----------------------------- */
 
 const processSteps = [
-  ["Discuss", "WhatsApp par baat — business, goal, budget. No jargon, seedha scope."],
-  ["Design", "Pehle design dikhta hai. Pasand aaya tabhi build start hota hai."],
-  ["Build", "50% advance par kaam start, beech me live preview link milta rehta hai."],
-  ["Launch", "Live site + handover. Balance launch par — usse pehle nahi."],
+  ["Discuss", "A short WhatsApp conversation about your business, goal and budget. No jargon, clear scope."],
+  ["Design", "You see the design first. The build starts only after you approve it."],
+  ["Build", "Work starts with 50% advance, and you get a live preview link throughout the build."],
+  ["Launch", "Your site goes live with a full handover. The balance is due on launch — never before."],
 ];
 
 export function Process() {

@@ -49,6 +49,11 @@ export default function PortraitSlot({
   const photoRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  // Drag-rotate: grabbing the portrait turns the orbit ring around the
+  // subject, with inertia — the ring is a control, not decoration.
+  const drag = useRef<{ x: number; turn: number; vel: number } | null>(null);
+  const dragTurn = useRef(0);
+  const dragVel = useRef(0);
 
   useEffect(() => {
     // Image may finish loading before hydration attaches onLoad.
@@ -69,11 +74,16 @@ export default function PortraitSlot({
       // Different rates per layer = depth. Ring arcs travel furthest.
       // Scroll rotates the ring: leaving the hero visibly turns the orbit,
       // so the ring reports chapter progress, not just decoration.
-      const scrollTurn = Math.min(window.scrollY / window.innerHeight, 1) * 46;
+      if (!drag.current && Math.abs(dragVel.current) > 0.02) {
+        dragTurn.current += dragVel.current;
+        dragVel.current *= 0.94;
+      }
+      const scrollTurn =
+        Math.min(window.scrollY / window.innerHeight, 1) * 46 + dragTurn.current;
       if (backRef.current)
         backRef.current.style.transform = `translate(calc(-50% + ${cx * 26}px), calc(-50% + ${cy * 18}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
       if (photoRef.current)
-        photoRef.current.style.transform = `translate(${cx * 12}px, ${cy * 8}px)`;
+        photoRef.current.style.transform = `translate(${cx * 12}px, ${cy * 8}px) rotateY(${Math.sin((dragTurn.current * Math.PI) / 180) * 7}deg)`;
       if (frontRef.current)
         frontRef.current.style.transform = `translate(calc(-50% + ${cx * -20}px), calc(-50% + ${cy * -14}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
       raf = requestAnimationFrame(tick);
@@ -90,7 +100,28 @@ export default function PortraitSlot({
     "pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[175%] rounded-[50%]";
 
   return (
-    <div className={`${className.includes("absolute") ? "" : "relative"} ${className}`}>
+    <div
+      className={`${className.includes("absolute") ? "" : "relative"} ${className} cursor-grab touch-pan-y select-none active:cursor-grabbing`}
+      role="img"
+      aria-label="Swapnil Thite portrait with orbit ring. Drag to rotate the ring."
+      onPointerDown={(e) => {
+        drag.current = { x: e.clientX, turn: dragTurn.current, vel: 0 };
+        dragVel.current = 0;
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current) return;
+        const dx = e.clientX - drag.current.x;
+        const next = drag.current.turn + dx * 0.55;
+        drag.current.vel = next - dragTurn.current;
+        dragTurn.current = next;
+      }}
+      onPointerUp={() => {
+        if (drag.current) dragVel.current = drag.current.vel;
+        drag.current = null;
+      }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
       {/* Back arc — behind the portrait */}
       <div
         ref={backRef}
