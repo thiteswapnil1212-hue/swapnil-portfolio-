@@ -6,6 +6,8 @@ import {
   Clock3,
   Eye,
   Globe,
+  GraduationCap,
+  KeyRound,
   Hammer,
   LifeBuoy,
   Megaphone,
@@ -135,7 +137,7 @@ const stages: Stage[] = [
     title: "Support",
     duration: "7–30 days, by package",
     happens:
-      "After launch you are not left alone with it. During your support period, fixes and small text or photo changes are included. Bigger changes or new features are quoted first, then built — and after the support period, ongoing help can be arranged separately.",
+      "After launch you are not left alone with it. During your support period, fixes and small text or photo changes are included. Bigger changes or new features are quoted first, then built — and after the support period, the optional Monthly Care Plan (₹999/month, below) keeps updates, backups and small fixes covered.",
     youProvide: [
       "A short description or screenshot of any issue",
       "Small change requests (text, photo, price updates)",
@@ -292,6 +294,41 @@ export function ClientPlan() {
           provide, what you receive, and how long it typically takes. No black
           box, no vague promises — this is the whole process, in the open.
         </p>
+      </div>
+
+      {/* ------------- Student / exam honesty — stated up front ------------- */}
+      <div
+        data-reveal
+        className="mt-12 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+      >
+        <div className="flex flex-wrap items-start gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
+            <GraduationCap className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="display text-2xl font-semibold uppercase leading-tight md:text-3xl">
+              First, the honest part: I am a{" "}
+              <span className="accent-word text-[#C6F135]">student.</span>
+            </h3>
+            <div className="mt-3 grid max-w-4xl gap-3 leading-relaxed text-silver-300 md:grid-cols-3 md:gap-6">
+              <p>
+                I am a second-year B.E. (AI &amp; DS) student at DY Patil, Pune — not an
+                agency with a team behind me. You always deal with me directly, and the
+                person who designs your site is the person who builds it.
+              </p>
+              <p>
+                Exams are part of my calendar, so I plan around them openly: if an exam
+                period falls near your project, you will know the dates before we start
+                and the timeline is set around them — never discovered mid-build.
+              </p>
+              <p>
+                That is also why I take small, well-defined scopes and work with a 50%
+                advance: it books your slot in my schedule and protects both of us — you
+                never pay in full upfront, and the work is committed on both sides.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ------------------------- 6-stage timeline ------------------------- */}
@@ -451,6 +488,156 @@ export function ClientPlan() {
         ))}
       </div>
 
+      {/* ------------------- Cancellation & ownership terms ------------------ */}
+      <div data-reveal className="mt-20">
+        <SectionLabel>CANCELLATION &amp; OWNERSHIP</SectionLabel>
+        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
+          Clear terms, before you{" "}
+          <span className="accent-word text-[#C6F135]">pay.</span>
+        </h3>
+      </div>
+      <div
+        data-reveal
+        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
+      >
+        <article className="min-w-0 bg-[#141613] p-7 md:p-8">
+          <RefreshCcw className="h-6 w-6 text-[#C6F135]" aria-hidden />
+          <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
+            If you cancel
+          </h4>
+          <ul className="mt-3 space-y-3 text-sm leading-relaxed text-silver-300">
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                <strong className="text-silver-100">Before design approval:</strong> cancel
+                any time, nothing owed. The advance is only due once you have approved
+                the design — if it was already paid, it is refunded in full.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                <strong className="text-silver-100">After design approval:</strong> the 50%
+                advance covers your booked build slot and the design work already done
+                for your project, so it is not refundable from this point.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                <strong className="text-silver-100">During the build:</strong> you can stop
+                the project at any stage. The advance covers the work completed up to
+                that point, and no balance is charged for work that was not done.
+              </span>
+            </li>
+          </ul>
+        </article>
+        <article className="min-w-0 bg-[#141613] p-7 md:p-8">
+          <KeyRound className="h-6 w-6 text-[#C6F135]" aria-hidden />
+          <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
+            What you own
+          </h4>
+          <ul className="mt-3 space-y-3 text-sm leading-relaxed text-silver-300">
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                Your <strong className="text-silver-100">domain and hosting stay in your
+                name</strong>, paid directly by you — they are yours from day one, not
+                held by me.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                Your <strong className="text-silver-100">content is yours</strong> — your
+                business name, logo, photos and text remain your property at all times.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span>
+                The <strong className="text-silver-100">website files are handed over on
+                full payment</strong> at launch. After that, the site is fully yours —
+                including moving it to another developer later, if you ever want to.
+              </span>
+            </li>
+          </ul>
+        </article>
+      </div>
+
+      {/* ------------------------- Optional add-ons -------------------------- */}
+      <div data-reveal className="mt-20">
+        <SectionLabel>OPTIONAL ADD-ONS</SectionLabel>
+        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
+          Only if you{" "}
+          <span className="accent-word text-[#C6F135]">need</span> them.
+        </h3>
+      </div>
+      <div data-reveal className="mt-10 grid gap-5 md:grid-cols-2">
+        <article className="flex min-w-0 flex-col rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-8">
+          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
+            AFTER LAUNCH · CANCEL ANY MONTH
+          </p>
+          <h4 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold uppercase leading-tight">
+            Monthly Care Plan
+            <span className="text-[#C6F135]">
+              ₹999<span className="text-lg text-silver-500">/month</span>
+            </span>
+          </h4>
+          <p className="mt-3 text-sm leading-relaxed text-silver-300">
+            Your included support period covers the first 7–30 days. After that, this
+            keeps the site looked after without you having to think about it:
+          </p>
+          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-300">
+            {[
+              "Updates — keeping the site current and secure",
+              "Backups — a safe copy, so nothing is ever lost",
+              "Small fixes — text, photo and price changes, broken links",
+              "Uptime check — I verify your site is live and loading",
+            ].map((item) => (
+              <li key={item} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+                <span className="min-w-0">{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 border-t hairline pt-4 text-sm leading-relaxed text-silver-500">
+            New pages or features are not part of the care plan — those are quoted first,
+            as always. No lock-in: stop any month and the site stays yours.
+          </p>
+        </article>
+        <article className="flex min-w-0 flex-col rounded-2xl border hairline bg-[#141613] p-7 md:p-8">
+          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
+            CONTENT · BEFORE OR DURING THE BUILD
+          </p>
+          <h4 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold uppercase leading-tight">
+            Copywriting
+            <span className="text-[#C6F135]">from ₹2,999</span>
+          </h4>
+          <p className="mt-3 text-sm leading-relaxed text-silver-300">
+            Most businesses know their work well but freeze at a blank page. If that is
+            you, I write the words as well as building the site:
+          </p>
+          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-300">
+            {[
+              "Headline and hero text that says what you do, clearly",
+              "Services and about sections in simple, correct English",
+              "Based on a short conversation about your business — your facts, no invented claims",
+              "You review and approve every line before launch",
+            ].map((item) => (
+              <li key={item} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+                <span className="min-w-0">{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 border-t hairline pt-4 text-sm leading-relaxed text-silver-500">
+            Final price depends on the number of pages and is fixed before work starts.
+            Already have your content? Then you do not need this at all.
+          </p>
+        </article>
+      </div>
+
       {/* -------------------------- Communication --------------------------- */}
       <div data-reveal className="mt-20">
         <SectionLabel>COMMUNICATION</SectionLabel>
@@ -487,7 +674,8 @@ export function ClientPlan() {
           </h3>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-silver-300">
             Do not worry if some of this is missing. I plan the structure,
-            guide the copy, and give you a simple photo list — real photos from
+            guide the copy (full copywriting is an optional add-on, from ₹2,999),
+            and give you a simple photo list — real photos from
             your own phone build more trust than stock images. Anything
             missing is flagged before the build, never discovered mid-way.
           </p>

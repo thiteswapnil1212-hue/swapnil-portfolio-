@@ -90,8 +90,8 @@ const roles = [
     name: "Product Builder",
     tag: "THE PROOF",
     detail:
-      "ANVIX and SkillGrid are live products with real users — designed, built and iterated end to end. Every claim on this page links to something you can open and try.",
-    proof: "ANVIX · SkillGrid — live below",
+      "ANVIX and SkillGrid are live products — SkillGrid has ~15 external users so far. Swapnil owns idea, flow, design and testing, and builds with AI coding agents; that workflow is stated openly on every project.",
+    proof: "ANVIX · SkillGrid — live below · AI-assisted builds",
   },
   {
     name: "Business Operator",
@@ -114,7 +114,7 @@ export function Identity() {
   const role = roles[selected];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
-      <Heading eyebrow="IDENTITY / 01" title="Three roles. One builder." accent="builder." />
+      <Heading eyebrow="IDENTITY / 01" title="Four roles. One builder." accent="builder." />
       <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
@@ -142,7 +142,7 @@ export function Identity() {
               AWS BUILDER EVENT
             </figcaption>
           </figure>
-          <p className="mt-6 text-center text-[11px] font-medium tracking-[0.28em] text-silver-500">
+          <p className="mt-6 text-center text-[11px] font-medium tracking-[0.28em] text-silver-300">
             SWAPNIL THITE · PUNE, INDIA
           </p>
         </div>
@@ -161,7 +161,7 @@ export function Identity() {
                     : "hairline bg-[#141613] hover:border-[#C6F135]/60"
                 }`}
               >
-                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-500"}`}>
+                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-300"}`}>
                   <span className={selected === i ? "text-[#0B0C0A]" : "text-[#C6F135]"}>0{i + 1}</span> · {r.tag}
                 </span>
                 <span className="display mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
@@ -391,7 +391,7 @@ export function Toolbox() {
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
                 className={`min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition ${
-                  tab === t ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline bg-[#0B0C0A]/70 text-silver-500 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+                  tab === t ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline bg-[#0B0C0A]/70 text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
                 }`}
               >
                 {t.toUpperCase()}
@@ -410,7 +410,7 @@ export function Toolbox() {
                   )}
                   {s.name}
                 </span>
-                <span className="text-sm text-silver-500">{s.note}</span>
+                <span className="text-sm text-silver-300">{s.note}</span>
               </li>
             ))}
           </ul>
@@ -430,7 +430,7 @@ const nodes = [
   {
     name: "AI Products",
     icon: Bot,
-    proof: "ANVIX — a live AI assistant that adapts to each user: different suggestions, different assistants, generated from their own behaviour.",
+    proof: "ANVIX — a live AI assistant that adapts to each user: different suggestions, different assistants, generated from their own behaviour. 1,389 tests passing.",
     href: "https://anvix-ai.vercel.app",
     cta: "OPEN ANVIX",
     service: "AI assistant / automation build for your business",
@@ -438,7 +438,7 @@ const nodes = [
   {
     name: "Web Apps",
     icon: LayoutDashboard,
-    proof: "SkillGrid — placement preparation with company-wise DSA, aptitude banks, mock tests, XP and duels. Live, with active student users.",
+    proof: "SkillGrid — placement preparation with 1,152 aptitude + 4,772 company-DSA questions across 90 companies, mock tests, XP and duels. Live, with ~15 external users so far.",
     href: "https://skill-grid-weld.vercel.app",
     cta: "OPEN SKILLGRID",
     service: "Full web app — auth, database, dashboards",
@@ -460,8 +460,6 @@ const nodes = [
     service: "Outreach / follow-up automation, human-approved",
   },
 ];
-
-const process = ["Discuss", "Design", "Build", "Launch"];
 
 export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
@@ -612,7 +610,7 @@ export function SystemMap() {
           {/* Legend */}
           <ul
             data-map-legend
-            className="mx-auto mt-6 flex max-w-[520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[10px] font-medium tracking-[0.18em] text-silver-500"
+            className="mx-auto mt-6 flex max-w-[520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[10px] font-medium tracking-[0.18em] text-silver-300"
           >
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#C6F135]" /> SELECTED — PROOF OPEN
@@ -628,7 +626,7 @@ export function SystemMap() {
 
         <div data-reveal>
           <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-[#C6F135]/60 bg-[#141613]/95 p-8 shadow-[0_0_0_1px_rgba(198,241,53,0.18),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10">
-            <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-silver-500">
+            <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
               <span>
                 NODE <span className="text-[#C6F135]">0{active + 1}</span> / 04
@@ -665,16 +663,7 @@ export function SystemMap() {
               )}
             </div>
           </div>
-          {client && (
-            <ol className="mt-6 grid grid-cols-4 overflow-hidden rounded-xl border hairline bg-ink/85 text-center backdrop-blur-md">
-              {process.map((step, i) => (
-                <li key={step} className={`px-2 py-4 ${i > 0 ? "border-l hairline" : ""}`}>
-                  <span className="block text-[10px] font-semibold tracking-[0.25em] text-[#C6F135]">0{i + 1}</span>
-                  <span className="display mt-1 block text-base font-semibold uppercase md:text-lg">{step}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+          {/* Process lives once, in ClientPlan's detailed stages — no duplicate strip here. */}
         </div>
       </div>
     </section>
@@ -684,10 +673,13 @@ export function SystemMap() {
 /* --------------------------------- S6 Direction ---------------------------------- */
 
 export function Direction() {
+  const mode = usePortfolioStore((s) => s.mode);
   const rows = [
-    ["Now Building", "ANVIX + SkillGrid — error-less first, features second. Active users are on both, so reliability beats novelty."],
-    ["Learning", "DSA depth and spoken English, daily. Building with AI agents is the strength; fundamentals are being built alongside it."],
-    ["Open To", "Internships and freelance projects — AI products, premium websites, and automation for real businesses."],
+    ["Now Building", "ANVIX + SkillGrid — error-less first, features second. Both are live (SkillGrid: ~15 external users so far), so reliability beats novelty."],
+    ["Learning", "DSA depth and spoken English, daily. Building with AI coding agents is the strength — idea, flow, design and testing are his part; fundamentals are being built alongside it."],
+    mode === "client"
+      ? ["Open To", "Freelance projects — premium websites, AI tools and automation for real businesses. Design first, 50% advance, balance on launch."]
+      : ["Open To", "Remote internships (part-time, can start immediately) in AI products and web apps — the live proof is above, and the resume is in the contact section."],
   ];
   return (
     <section id="direction" className="relative bg-[#f4f4f2] px-5 py-28 text-neutral-900 md:px-14 md:py-36">
@@ -755,7 +747,7 @@ export function Pricing() {
               {item.name}
               {item.popular && (
                 <span className="rounded-full bg-[#C6F135] px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#0B0C0A]">
-                  MOST POPULAR
+                  RECOMMENDED
                 </span>
               )}
             </h3>
@@ -765,7 +757,7 @@ export function Pricing() {
             </p>
             <div className="md:text-right">
               <p className="display whitespace-nowrap text-2xl font-semibold text-silver-100 md:text-3xl">
-                <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-500">FROM</span>
+                <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
                 <span className="text-[#C6F135]">₹</span>
                 <span data-countup={item.price}>{item.price}</span>
               </p>
@@ -785,6 +777,34 @@ export function Pricing() {
           </div>
         ))}
       </div>
+      <div data-reveal className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
+        <article className="rounded-2xl border hairline bg-[#141613] p-7">
+          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+            OPTIONAL ADD-ON · AFTER LAUNCH
+          </p>
+          <h3 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold uppercase leading-tight">
+            Monthly Care Plan
+            <span className="text-[#C6F135]">₹999<span className="text-base text-silver-300">/month</span></span>
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-silver-300">
+            Updates, backups, small fixes and an uptime check every month, so your site stays
+            fast, safe and current after launch. Cancel any month — no lock-in.
+          </p>
+        </article>
+        <article className="rounded-2xl border hairline bg-[#141613] p-7">
+          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+            OPTIONAL ADD-ON · CONTENT
+          </p>
+          <h3 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold uppercase leading-tight">
+            Copywriting
+            <span className="text-[#C6F135]">from ₹2,999</span>
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-silver-300">
+            No words for your website? I write the page copy for you — headline, services and
+            about sections in clear English, based on a short conversation about your business.
+          </p>
+        </article>
+      </div>
       <a
         data-reveal
         href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project."
@@ -798,6 +818,69 @@ export function Pricing() {
   );
 }
 
+/* ----------------------- Client-only: Mauli case study ----------------------- */
+/* Coordinator: mount in client mode (e.g. after SystemMap, before ClientPlan).
+   Honest facts only — no invented enquiry or sales numbers. */
+
+const mauliCaseStudy = [
+  {
+    step: "The Problem",
+    body: "Mauli Interior is my family's furnishing business — a shop in Moshi and a workshop in Bhosari, serving Pune/PCMC. Like most local businesses, it ran on walk-ins, calls and word of mouth. Online, it barely existed: no website to send a customer to, and no proper Google presence when someone searched for furnishing nearby.",
+  },
+  {
+    step: "What Was Built",
+    body: "The same system I offer clients: a premium website showing the work properly, a Google presence so the business is findable in search and maps, and outreach systems — email and call lists with reply tracking, where a human approves before anything sends. WhatsApp and call buttons are wired in, so an interested visitor can reach the shop in one tap.",
+  },
+  {
+    step: "The Result",
+    body: "The honest result: Mauli Interior now has a real online presence — a live website and Google listing that customers can find, open and enquire from. Enquiries come in and are tracked through WhatsApp and calls. I will not invent enquiry or sales numbers here; what I can show you is the live site and the system behind it, running for a real business.",
+  },
+];
+
+export function MauliCaseStudy() {
+  return (
+    <section id="case-study" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+      <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        My own family&apos;s business was the first client. This is what was built for it —
+        and exactly what your business gets.
+      </p>
+      <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 lg:grid-cols-3">
+        {mauliCaseStudy.map((item, i) => (
+          <article key={item.step} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A] md:p-9">
+            <span className="display text-4xl font-semibold text-[#C6F135] transition group-hover:text-[#D8FF5C]">
+              0{i + 1}
+            </span>
+            <span aria-hidden className="mt-3 block h-0.5 w-8 rounded-full bg-[#C6F135]/50 transition-all group-hover:w-full group-hover:bg-[#C6F135]" />
+            <h3 className="display mt-4 text-2xl font-semibold uppercase leading-tight">{item.step}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-silver-300">{item.body}</p>
+          </article>
+        ))}
+      </div>
+      <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+          MAULI INTERIOR · SHOP IN MOSHI · WORKSHOP IN BHOSARI · PUNE/PCMC
+        </p>
+        <a
+          href="https://mauliinterior-stores-web.vercel.app"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+        >
+          OPEN THE LIVE SITE <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
+        <a
+          href="#contact"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+        >
+          BUILD MINE LIKE THIS
+        </a>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------- S7 Contact ----------------------------------- */
 
 const EMAIL = "thiteswapnil1212@gmail.com";
@@ -805,6 +888,21 @@ const EMAIL = "thiteswapnil1212@gmail.com";
 export function Contact() {
   const mode = usePortfolioStore((s) => s.mode);
   const [copied, setCopied] = useState(false);
+  const [enquiry, setEnquiry] = useState({ name: "", business: "", need: "Business Website (from ₹19,999)", budget: "Not sure yet" });
+
+  /* No fake backend: the form only composes a message. Sending happens in
+     WhatsApp or the visitor's own email app, under their control. */
+  const enquiryMessage = [
+    "Hi Swapnil, I want a quote for a project.",
+    enquiry.name.trim() && `Name: ${enquiry.name.trim()}`,
+    enquiry.business.trim() && `Business: ${enquiry.business.trim()}`,
+    `I need: ${enquiry.need}`,
+    `Budget: ${enquiry.budget}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const enquiryWhatsApp = `https://wa.me/918208811046?text=${encodeURIComponent(enquiryMessage)}`;
+  const enquiryMailto = `mailto:${EMAIL}?subject=${encodeURIComponent("Project enquiry — website / AI tool")}&body=${encodeURIComponent(enquiryMessage)}`;
 
   const copyEmail = async () => {
     try {
@@ -822,7 +920,7 @@ export function Contact() {
         <div>
           <Heading
             eyebrow="CLOSING LOOP / 06"
-            title={mode === "client" ? "Have a project? Let's build it." : "Have an idea? Let's build it."}
+            title={mode === "client" ? "Have a project? Let's build it." : "Open to internships. Let's talk."}
             accent="build it."
           />
           <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
@@ -892,15 +990,154 @@ export function Contact() {
         </div>
       </div>
 
-      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-[#C6F135]/30 pt-6 text-[11px] tracking-[0.22em] text-silver-500">
-        <span className="flex items-center gap-2.5">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-          SWAPNIL THITE · PUNE, INDIA
-        </span>
-        <span className="hidden md:inline">{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
-        <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135]">
-          BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
-        </a>
+      {mode === "client" && (
+        <div data-reveal className="mt-16 rounded-2xl border hairline bg-[#141613] p-7 md:p-9">
+          <h3 className="display text-3xl font-semibold uppercase leading-tight">
+            Tell me about your <span className="accent-word text-[#C6F135]">project.</span>
+          </h3>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
+            Four quick fields. This form does not submit anywhere — it writes the message for
+            you, then opens WhatsApp (or your email app) with it ready to send.
+          </p>
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="enquiry-name" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+                YOUR NAME
+              </label>
+              <input
+                id="enquiry-name"
+                type="text"
+                autoComplete="name"
+                placeholder="e.g. Rahul Patil"
+                value={enquiry.name}
+                onChange={(e) => setEnquiry({ ...enquiry, name: e.target.value })}
+                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="enquiry-business" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+                YOUR BUSINESS
+              </label>
+              <input
+                id="enquiry-business"
+                type="text"
+                autoComplete="organization"
+                placeholder="e.g. Patil Furniture, Moshi"
+                value={enquiry.business}
+                onChange={(e) => setEnquiry({ ...enquiry, business: e.target.value })}
+                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="enquiry-need" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+                WHAT DO YOU NEED?
+              </label>
+              <select
+                id="enquiry-need"
+                value={enquiry.need}
+                onChange={(e) => setEnquiry({ ...enquiry, need: e.target.value })}
+                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
+              >
+                <option>Landing Page (from ₹9,999)</option>
+                <option>Business Website (from ₹19,999)</option>
+                <option>AI Chatbot &amp; Automation (from ₹14,999)</option>
+                <option>Web App / MVP (from ₹49,999)</option>
+                <option>Monthly Care Plan (₹999/month)</option>
+                <option>Copywriting (from ₹2,999)</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="enquiry-budget" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+                YOUR BUDGET
+              </label>
+              <select
+                id="enquiry-budget"
+                value={enquiry.budget}
+                onChange={(e) => setEnquiry({ ...enquiry, budget: e.target.value })}
+                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
+              >
+                <option>Under ₹10,000</option>
+                <option>₹10,000 – ₹20,000</option>
+                <option>₹20,000 – ₹50,000</option>
+                <option>₹50,000+</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a
+              href={enquiryWhatsApp}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+            >
+              <WhatsAppIcon /> SEND VIA WHATSAPP
+            </a>
+            <a
+              href={enquiryMailto}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+            >
+              <TechLogo name="Gmail" className="h-4 w-4" /> SEND VIA EMAIL INSTEAD
+            </a>
+          </div>
+          <p className="mt-5 text-xs leading-relaxed text-silver-300">
+            Prefer to just talk? WhatsApp +91 82088 11046, or email {EMAIL}. Replies within a day.
+          </p>
+        </div>
+      )}
+
+      <footer className="mt-24 border-t border-[#C6F135]/30 pt-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+          <div>
+            <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-100">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+              SWAPNIL THITE — WEB DESIGN &amp; AI PRODUCTS
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-silver-300">
+              Serving Pune / PCMC in person, and clients across India remotely.
+              <span className="block">Replies within a day.</span>
+            </p>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="mt-2 inline-block text-sm font-medium text-silver-300 transition hover:text-[#C6F135]"
+            >
+              {EMAIL}
+            </a>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://wa.me/918208811046"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+            >
+              <WhatsAppIcon className="h-4 w-4" /> WHATSAPP
+            </a>
+            <a
+              href="https://linkedin.com/in/swapnil-thite"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
+            </a>
+            <a
+              href="https://github.com/thiteswapnil1212-hue"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+            >
+              <Github className="h-4 w-4" aria-hidden /> GITHUB
+            </a>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-5 text-[11px] tracking-[0.22em] text-silver-300">
+          <span>{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
+          <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135]">
+            BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
       </footer>
     </section>
   );
@@ -908,26 +1145,50 @@ export function Contact() {
 
 
 /* ------------------------- Recruiter-only: Credentials ------------------------ */
+/* Exact titles + IDs as issued (GitHub README). No public verification URLs
+   exist for these, so IDs are shown as text only — never as fake links. */
 
-const credentials = [
-  ["JPMorgan Chase", "Software Engineering Virtual Internship"],
-  ["Deloitte", "Technology Virtual Internship"],
-  ["Anthropic", "AI Fluency / Claude Certification"],
-  ["HP LIFE", "Business & Technology Courses"],
-  ["Hackathons", "Smart India Hackathon · CodeQuest · SkillPath builds"],
-  ["Patent", "Smart Cinema — patent filed with college team"],
+const credentials: { org: string; title: string; kind: string; id?: string }[] = [
+  { org: "JPMorgan Chase", title: "Quantitative Research Job Simulation", kind: "Virtual program", id: "FYjX368nh6AJkgBiP" },
+  { org: "Goldman Sachs", title: "Credit Risk Virtual Experience Program", kind: "Virtual program" },
+  { org: "Deloitte", title: "Technology Virtual Experience Program", kind: "Virtual program", id: "698a02ac22bd8ef07d9885ce" },
+  { org: "Anthropic", title: "AI Fluency: Framework & Foundations", kind: "Credential", id: "akfyr22eegfb" },
+  { org: "Anthropic", title: "Claude 101", kind: "Credential", id: "aa34ifgqyq58" },
+  { org: "HP LIFE", title: "Data Science & Analytics", kind: "Credential", id: "6614150f-45b9-4668-bc26-0f80b0768d74" },
+  { org: "HP LIFE", title: "AI for Beginners", kind: "Credential", id: "5ba2ee3-eca9-4718-861d-d6f29a25223d" },
+  { org: "Hackathons", title: "Smart India Hackathon internal round · CodeQuest · SkillPath builds", kind: "Team builds" },
+  { org: "Patent application in process", title: "Smart Cinema — application returned for corrections, awaiting guide review. No patent number claimed.", kind: "College CEPL team project" },
 ];
 
 export function Credentials() {
   return (
     <section id="credentials" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
       <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." accent="Verified," />
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        Exact program titles, with credential IDs shown as issued. Where no public
+        verification link exists, none is invented — the ID text is the record.
+      </p>
       <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {credentials.map(([org, what]) => (
-          <article key={org} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
-            <BadgeCheck className="h-6 w-6 text-[#C6F135] transition group-hover:text-[#D8FF5C]" aria-hidden />
-            <h3 className="display mt-4 text-2xl font-semibold uppercase">{org}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-silver-300">{what}</p>
+        {credentials.map((c) => (
+          <article key={`${c.org}-${c.title}`} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
+            <div className="flex items-center justify-between gap-3">
+              <BadgeCheck className="h-6 w-6 text-[#C6F135] transition group-hover:text-[#D8FF5C]" aria-hidden />
+              <span className="rounded-full border border-[#C6F135]/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#C6F135]">
+                {c.kind.toUpperCase()}
+              </span>
+            </div>
+            <h3 className="display mt-4 text-2xl font-semibold uppercase">{c.org}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-silver-300">{c.title}</p>
+            {c.id ? (
+              <p className="mt-4 break-all border-t hairline pt-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
+                <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
+                {c.id}
+              </p>
+            ) : (
+              <p className="mt-4 border-t hairline pt-3 text-[11px] font-medium tracking-[0.14em] text-silver-300">
+                NO CREDENTIAL ID LISTED
+              </p>
+            )}
           </article>
         ))}
       </div>
@@ -939,29 +1200,91 @@ export function Credentials() {
   );
 }
 
-/* --------------------------- Client-only: Process ----------------------------- */
+/* --------------------- Recruiter-only: Backend / AI evidence --------------------- */
+/* Coordinator mount point: import { BackendEvidence } from "@/components/Sections"
+   and mount in recruiter mode only — suggested after <Toolbox /> (or before
+   <Credentials />). Not mounted from this file; page.tsx owns the flow. */
 
-const processSteps = [
-  ["Discuss", "A short WhatsApp conversation about your business, goal and budget. No jargon, clear scope."],
-  ["Design", "You see the design first. The build starts only after you approve it."],
-  ["Build", "Work starts with 50% advance, and you get a live preview link throughout the build."],
-  ["Launch", "Your site goes live with a full handover. The balance is due on launch — never before."],
+const backendEvidence = [
+  {
+    title: "Auth & access control",
+    body: "Supabase Auth with row-level security in ANVIX and SkillGrid, so users only ever reach their own data. ANVIX account deletion is type-to-confirm and fails closed.",
+  },
+  {
+    title: "Database schema",
+    body: "Postgres schemas behind both products: users and profiles, question banks (1,152 aptitude + 4,772 company-DSA across 90 companies), attempts, XP and leaderboards in SkillGrid; per-user assistants and chats in ANVIX.",
+  },
+  {
+    title: "API routes",
+    body: "Next.js server routes do the work the client must not be trusted with: AI chat and per-user inference, mock-test grading, code-execution verdicts, XP awards and certificate issue.",
+  },
+  {
+    title: "AI systems, honestly scoped",
+    body: "ANVIX runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
+  },
+  {
+    title: "Testing",
+    body: "ANVIX: 1,389 tests passing. SkillGrid: 159 tests. Builds are checked against the live product, not only against the test suite.",
+  },
+  {
+    title: "How the code gets written",
+    body: "Swapnil builds with AI coding agents. His role is idea, flow, design and testing — product decisions, UX, and verifying live behaviour. That split is stated here and on every project card.",
+  },
 ];
 
-export function Process() {
+export function BackendEvidence() {
   return (
-    <section id="process" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
-      <Heading eyebrow="HOW IT WORKS / CLIENT" title="Discuss. Design. Build. Launch." accent="Launch." />
-      <ol data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 md:grid-cols-4">
-        {processSteps.map(([step, body], i) => (
-          <li key={step} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
-            <span className="display text-4xl font-semibold text-[#C6F135] transition group-hover:text-[#D8FF5C]">0{i + 1}</span>
-            <span aria-hidden className="mt-3 block h-0.5 w-8 rounded-full bg-[#C6F135]/50 transition-all group-hover:w-full group-hover:bg-[#C6F135]" />
-            <h3 className="display mt-4 text-2xl font-semibold uppercase">{step}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-silver-300">{body}</p>
-          </li>
+    <section id="backend-evidence" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+      <Heading eyebrow="BACKEND & AI / RECRUITER" title="Under the hood." accent="hood." />
+      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+        The engineering behind the live products — auth, schema, API routes and
+        tests, with the AI-assisted workflow stated plainly.
+      </p>
+
+      <div data-reveal className="mt-12 overflow-x-auto rounded-2xl border hairline bg-[#141613] p-6 md:p-8">
+        <svg
+          viewBox="0 0 820 240"
+          role="img"
+          aria-label="Architecture: browser talks to a Next.js app (UI and API routes), which talks to Supabase (auth, Postgres with row-level security, realtime) and to AI models and the code judge."
+          className="mx-auto w-full min-w-[640px] max-w-4xl"
+        >
+          <defs>
+            <marker id="be-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" fill="#C6F135" />
+            </marker>
+          </defs>
+          {[
+            { x: 10, y: 80, w: 150, title: "BROWSER", lines: ["Recruiter / student", "React UI"] },
+            { x: 240, y: 80, w: 190, title: "NEXT.JS APP", lines: ["UI + API routes", "grading · XP · inference"] },
+            { x: 510, y: 20, w: 300, title: "SUPABASE", lines: ["Auth · Postgres · row-level security", "realtime · question banks"] },
+            { x: 510, y: 140, w: 300, title: "AI MODELS + CODE JUDGE", lines: ["multi-model routing (ANVIX)", "graded code verdicts (SkillGrid)"] },
+          ].map((b) => (
+            <g key={b.title}>
+              <rect x={b.x} y={b.y} width={b.w} height="80" rx="12" fill="#0B0C0A" stroke="rgba(198,241,53,0.55)" />
+              <text x={b.x + 16} y={b.y + 30} fill="#C6F135" fontSize="13" fontWeight="700" letterSpacing="2">{b.title}</text>
+              {b.lines.map((line, i) => (
+                <text key={line} x={b.x + 16} y={b.y + 52 + i * 18} fill="#d6d8dd" fontSize="12.5">{line}</text>
+              ))}
+            </g>
+          ))}
+          <line x1="160" y1="120" x2="232" y2="120" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
+          <line x1="430" y1="105" x2="502" y2="62" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
+          <line x1="430" y1="135" x2="502" y2="178" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
+          <text x="240" y="228" fill="#d6d8dd" fontSize="12">Deployed on Vercel · ANVIX 1,389 tests · SkillGrid 159 tests</text>
+        </svg>
+      </div>
+
+      <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        {backendEvidence.map((item, i) => (
+          <article key={item.title} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
+            <span className="display text-3xl font-semibold text-[#C6F135]">0{i + 1}</span>
+            <h3 className="display mt-3 text-xl font-semibold uppercase leading-tight">{item.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-silver-300">{item.body}</p>
+          </article>
         ))}
-      </ol>
+      </div>
     </section>
   );
 }
+
+/* Process appears once only — ClientPlan.tsx holds the detailed stages. */
