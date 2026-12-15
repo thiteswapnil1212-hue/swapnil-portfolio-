@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, Github, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
+import TechLogo from "@/components/TechLogo";
 
 /**
  * EVERY project as a proper card, all 10 visible by default.
@@ -21,26 +22,6 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "experiments", label: "EXPERIMENTS" },
 ];
 
-/** Pointer tilt that writes CSS vars directly — no React re-render per move. */
-function useTilt<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const onMove = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el || e.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-6px)`;
-    el.style.setProperty("--shine-x", `${((x + 0.5) * 100).toFixed(1)}%`);
-    el.style.setProperty("--shine-y", `${((y + 0.5) * 100).toFixed(1)}%`);
-  };
-  const onLeave = () => {
-    if (ref.current) ref.current.style.transform = "";
-  };
-  return { ref, onMove, onLeave };
-}
-
 function Card({
   p,
   variant,
@@ -50,13 +31,10 @@ function Card({
   variant: "recruiter" | "client";
   onOpen: (p: CardProject) => void;
 }) {
-  const tilt = useTilt<HTMLElement>();
   return (
     <article
-      ref={tilt.ref}
       data-project-card={p.id}
-      onPointerMove={tilt.onMove}
-      onPointerLeave={tilt.onLeave}
+      data-tilt3d
       onClick={() => onOpen(p)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -67,18 +45,21 @@ function Card({
       tabIndex={0}
       role="button"
       aria-label={`View details: ${p.name}`}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border hairline bg-[#0a0a0b] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:border-silver-100/70 hover:shadow-[0_30px_70px_rgba(0,0,0,0.6)]"
+      className="group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#0a0a0b] [transform-style:preserve-3d] will-change-transform hover:z-30 focus:z-30"
     >
-      {/* Chrome shine follows the pointer — shows the card is interactive */}
+      {/* Back plate: visible card thickness when tilted */}
+      <span aria-hidden className="absolute inset-0 -z-10 rounded-2xl border border-white/10 bg-[#17181c] [transform:translateZ(-22px)]" />
+      {/* Chrome shine sweep follows the pointer across the raised layers */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]"
         style={{
+          opacity: "var(--shine-opacity, 0)",
           background:
-            "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(244,245,247,0.14), transparent 65%)",
+            "radial-gradient(480px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(244,245,247,0.22), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(244,245,247,0.10) 48%, transparent 66%)",
         }}
       />
-      <div className="relative aspect-[16/10] overflow-hidden border-b hairline">
+      <div className="relative m-3 mb-0 aspect-[16/10] overflow-hidden rounded-xl border hairline shadow-[0_18px_40px_rgba(0,0,0,0.55)] [transform:translateZ(45px)]">
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -93,31 +74,31 @@ function Card({
             <span className="absolute inset-[12%] rounded-[50%] border border-silver-100/25 [transform:rotate(-14deg)_scaleY(0.42)]" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
-          {p.groupLabel.toUpperCase()}
-        </span>
-        {p.liveUrl && (
-          <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-silver-100" /> LIVE
-          </span>
-        )}
       </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h3 className="display text-3xl font-semibold uppercase leading-none">{p.name}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-silver-300">{p.oneLiner}</p>
+      <span className="absolute left-6 top-6 z-20 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+        {p.groupLabel.toUpperCase()}
+      </span>
+      {p.liveUrl && (
+        <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-silver-100" /> LIVE
+        </span>
+      )}
+      <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
+        <h3 className="display text-3xl font-semibold uppercase leading-none [transform:translateZ(62px)]">{p.name}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-silver-300 [transform:translateZ(38px)]">{p.oneLiner}</p>
         {variant === "recruiter" && (
-          <p className="mt-3 border-l-2 border-silver-100/40 pl-3 text-sm leading-relaxed text-silver-500">
+          <p className="mt-3 border-l-2 border-silver-100/40 pl-3 text-sm leading-relaxed text-silver-500 [transform:translateZ(30px)]">
             {p.contribution}
           </p>
         )}
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${p.name} stack`}>
+        <ul className="mt-4 flex flex-wrap gap-1.5 [transform:translateZ(26px)]" aria-label={`${p.name} stack`}>
           {p.stack.map((s) => (
-            <li key={s} className="rounded-full border hairline px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-silver-300">
-              {s.toUpperCase()}
+            <li key={s} className="inline-flex items-center gap-1.5 rounded-full border hairline px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-silver-300">
+              <TechLogo name={s} className="h-3.5 w-3.5" /> {s.toUpperCase()}
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 [transform:translateZ(48px)]">
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-silver-100 px-5 text-[11px] font-semibold tracking-wider text-ink">
             <MousePointerClick className="h-3.5 w-3.5" aria-hidden /> VIEW DETAILS
           </span>
@@ -236,8 +217,8 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
           <h4 className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-silver-500">STACK</h4>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {p.stack.map((s) => (
-              <li key={s} className="rounded-full border hairline px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300">
-                {s.toUpperCase()}
+              <li key={s} className="inline-flex items-center gap-2 rounded-full border hairline px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300">
+                <TechLogo name={s} className="h-4 w-4" /> {s.toUpperCase()}
               </li>
             ))}
           </ul>
@@ -296,7 +277,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           SHOWING {rows.length} OF 10 PROJECTS · TAP A CARD FOR DETAILS
         </span>
       </div>
-      <div key={`${variant}-${filter}`} className="rise mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 [perspective:1200px]">
+      <div key={`${variant}-${filter}`} className="rise mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((p) => (
           <Card key={p.id} p={p} variant={variant} onOpen={setSelected} />
         ))}

@@ -11,9 +11,14 @@ import {
   GraduationCap,
   ShieldCheck,
   Trophy,
+  Rocket,
+  Building2,
+  Bot,
+  LayoutDashboard,
 } from "lucide-react";
 import PortraitSlot from "@/components/PortraitSlot";
 import ProjectCards from "@/components/ProjectCards";
+import TechLogo from "@/components/TechLogo";
 
 const WA = "https://wa.me/918208811046";
 
@@ -158,22 +163,22 @@ export function ClientHero() {
 
 const services = [
   {
-    name: "Landing Page", price: "₹9,999", delivery: "5–7 days",
+    name: "Landing Page", icon: Rocket, price: "₹9,999", delivery: "5–7 days",
     note: "One premium page that sells the offer — hero, proof, WhatsApp call to action.",
     points: ["1 page, custom design (no template look)", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
   },
   {
-    name: "Business Website", price: "₹19,999", delivery: "2–3 weeks",
+    name: "Business Website", icon: Building2, price: "₹19,999", delivery: "2–3 weeks",
     note: "Multi-page site for a real business — services, gallery, contact, Google-ready.",
     points: ["Up to 6 pages (Home, About, Services, Gallery, Contact + 1)", "Custom premium design, mobile responsive", "WhatsApp enquiry flow + contact form", "Google Maps + Google Business profile guidance", "Basic SEO setup for every page", "Deployment on your domain + handover", "3 design revision rounds", "14 days of post-launch support"],
   },
   {
-    name: "AI Chatbot & Automation", price: "₹14,999", delivery: "1–2 weeks",
+    name: "AI Chatbot & Automation", icon: Bot, price: "₹14,999", delivery: "1–2 weeks",
     note: "WhatsApp / website assistant and follow-up flows that answer while you sleep.",
     points: ["Chatbot trained on your business information", "WhatsApp or website chat integration", "Lead capture to Google Sheet / CRM", "Follow-up message flows", "Human approval before any message sends", "Setup + testing with your real questions", "2 revision rounds on answers and flow", "14 days of post-launch support"],
   },
   {
-    name: "Web App / MVP", price: "₹49,999", delivery: "4–8 weeks, by scope",
+    name: "Web App / MVP", icon: LayoutDashboard, price: "₹49,999", delivery: "4–8 weeks, by scope",
     note: "Auth, database, dashboard — a working product, not a brochure.",
     points: ["User login / signup (auth)", "Database + admin dashboard", "Core product features as scoped", "Mobile responsive interface", "Deployment + environment setup", "Handover with usage walkthrough", "2 revision rounds within agreed scope", "30 days of post-launch support"],
   },
@@ -191,30 +196,37 @@ export function ClientServices() {
       </p>
       <div data-reveal className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
-          <article key={s.name} data-tilt className={`flex flex-col rounded-2xl border p-7 transition-[border-color,box-shadow] duration-500 will-change-transform hover:shadow-[0_30px_70px_rgba(0,0,0,0.6)] ${i === 1 ? "border-silver-100/80 bg-silver-100 text-ink" : "hairline bg-[#0a0a0b] hover:border-silver-100/60"}`}>
-            <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
-              0{i + 1}{i === 1 ? " · MOST BOOKED" : ""}
-            </p>
-            <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight">{s.name}</h3>
-            <p className={`mt-3 text-sm leading-relaxed ${i === 1 ? "text-neutral-600" : "text-silver-300"}`}>{s.note}</p>
-            <ul className={`mt-5 space-y-2 text-sm ${i === 1 ? "text-neutral-700" : "text-silver-500"}`}>
+          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-silver-100/80 bg-silver-100 text-ink" : "hairline bg-[#0a0a0b]"}`}>
+            <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-white/20 bg-neutral-400" : "border-white/10 bg-[#17181c]"} [transform:translateZ(-22px)]`} />
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(244,245,247,0.20), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(244,245,247,0.10) 48%, transparent 66%)" }} />
+            <div className="flex items-center justify-between [transform:translateZ(55px)]">
+              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
+                0{i + 1}{i === 1 ? " · MOST BOOKED" : ""}
+              </p>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-neutral-400/60 bg-ink text-silver-100" : "hairline bg-white/5 text-silver-100"}`}>
+                <s.icon className="h-5 w-5" aria-hidden />
+              </span>
+            </div>
+            <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)]">{s.name}</h3>
+            <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-neutral-600" : "text-silver-300"}`}>{s.note}</p>
+            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-neutral-700" : "text-silver-500"}`}>
               {s.points.map((pt) => (
                 <li key={pt} className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{pt}</li>
               ))}
             </ul>
-            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
+            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
-            <p className="display mt-auto pt-6 text-4xl font-semibold">
+            <p className="display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)]">
               <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>FROM</span>
               {s.price}
             </p>
             <a
               href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
-              className={`mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${i === 1 ? "bg-ink text-silver-100 hover:bg-neutral-800" : "bg-silver-100 text-ink hover:bg-white"}`}
+              className={`mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] ${i === 1 ? "bg-ink text-silver-100 hover:bg-neutral-800" : "bg-silver-100 text-ink hover:bg-white"}`}
             >
-              DM FOR THIS <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              <TechLogo name="WhatsApp" color={i === 1 ? "c9cbd1" : "050505"} className="h-4 w-4" /> DM FOR THIS <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
           </article>
         ))}

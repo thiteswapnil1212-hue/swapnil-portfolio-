@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { projects, type Project } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
+import TechLogo from "@/components/TechLogo";
 
 function ProjectCard({ project, offset, dragPx, onSelect }: { project: Project; offset: number; dragPx: number; onSelect: () => void }) {
   const active = offset === 0;
@@ -35,7 +36,11 @@ function ProjectCard({ project, offset, dragPx, onSelect }: { project: Project; 
       </div>
       <h3 className="display mt-5 text-4xl font-semibold uppercase">{project.name}</h3>
       <p className="mt-2 min-h-12 text-sm leading-relaxed text-silver-300">{project.oneLiner}</p>
-      <p className="mt-4 text-[11px] font-medium tracking-[0.2em] text-silver-500">{project.stack.join(" · ").toUpperCase()}</p>
+      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium tracking-[0.2em] text-silver-500">
+        {project.stack.map((t) => (
+          <span key={t} className="inline-flex items-center gap-1.5"><TechLogo name={t} className="h-3.5 w-3.5" />{t.toUpperCase()}</span>
+        ))}
+      </p>
       {active && <p className="mt-4 border-t hairline pt-4 text-sm leading-relaxed text-silver-500">{project.detail}</p>}
     </article>
   );

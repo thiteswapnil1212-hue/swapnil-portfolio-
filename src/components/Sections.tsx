@@ -9,10 +9,10 @@ import {
   Download,
   Github,
   Linkedin,
-  Mail,
 } from "lucide-react";
 import { usePortfolioStore } from "@/lib/store";
 import PortraitSlot from "@/components/PortraitSlot";
+import TechLogo from "@/components/TechLogo";
 
 function Heading({ eyebrow, title, light = false }: { eyebrow: string; title: string; light?: boolean }) {
   return (
@@ -129,27 +129,27 @@ export function Identity() {
 
 /* ---------------------------------- S4 Toolbox ----------------------------------- */
 
-const skillTabs: Record<string, { name: string; note: string }[]> = {
+const skillTabs: Record<string, { name: string; note: string; logos: string[] }[]> = {
   "Frontend & 3D": [
-    { name: "Next.js · React · TypeScript", note: "App Router, server-rendered content shell" },
-    { name: "Three.js · React Three Fiber · Drei", note: "Real-time chrome, one persistent canvas" },
-    { name: "GSAP · ScrollTrigger · Lenis", note: "Scroll choreography, one scroll authority" },
-    { name: "Tailwind CSS · Lucide · Motion", note: "Design system + small UI interactions" },
+    { name: "Next.js · React · TypeScript", logos: ["Next.js","React","TypeScript"], note: "App Router, server-rendered content shell" },
+    { name: "Three.js · React Three Fiber · Drei", logos: ["Three.js","React"], note: "Real-time chrome, one persistent canvas" },
+    { name: "GSAP · ScrollTrigger · Lenis", logos: ["GSAP"], note: "Scroll choreography, one scroll authority" },
+    { name: "Tailwind CSS · Lucide · Motion", logos: ["Tailwind CSS"], note: "Design system + small UI interactions" },
   ],
   "Backend & DB": [
-    { name: "Supabase · PostgreSQL", note: "Auth, row level security, realtime" },
-    { name: "REST APIs", note: "Typed content, verified integrations" },
-    { name: "Vercel deployment", note: "Preview to production, env discipline" },
+    { name: "Supabase · PostgreSQL", logos: ["Supabase","PostgreSQL"], note: "Auth, row level security, realtime" },
+    { name: "REST APIs", logos: [], note: "Typed content, verified integrations" },
+    { name: "Vercel deployment", logos: ["Vercel"], note: "Preview to production, env discipline" },
   ],
   "AI & Data": [
-    { name: "Multi-model AI integration", note: "Per-user inference in ANVIX" },
-    { name: "Prompt systems", note: "Generated assistants, structured output" },
-    { name: "Data Science fundamentals", note: "AI & DS degree, applied in products" },
+    { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference in ANVIX" },
+    { name: "Prompt systems", logos: [], note: "Generated assistants, structured output" },
+    { name: "Data Science fundamentals", logos: ["Python"], note: "AI & DS degree, applied in products" },
   ],
   Tools: [
-    { name: "GitHub · Figma", note: "Design-first, reviewed commits" },
-    { name: "Blender", note: "Custom 3D assets for the stage" },
-    { name: "Playwright · Lighthouse", note: "Screenshot + performance verification" },
+    { name: "GitHub · Figma", logos: ["GitHub","Figma"], note: "Design-first, reviewed commits" },
+    { name: "Blender", logos: ["Blender"], note: "Custom 3D assets for the stage" },
+    { name: "Playwright · Lighthouse", logos: [], note: "Screenshot + performance verification" },
   ],
 };
 
@@ -222,8 +222,13 @@ export function Toolbox() {
           <ul key={tab} className="rise mt-6 divide-y divide-white/10 border-y hairline bg-ink/85 px-4">
             {skillTabs[tab].map((s, i) => (
               <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
-                <span className="display text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
-                  <span className="mr-4 text-sm text-silver-500">0{i + 1}</span>
+                <span className="display flex items-center gap-3 text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
+                  <span className="text-sm text-silver-500">0{i + 1}</span>
+                  {s.logos.length > 0 && (
+                    <span className="flex items-center gap-2">
+                      {s.logos.map((l) => <TechLogo key={l} name={l} className="h-5 w-5" />)}
+                    </span>
+                  )}
                   {s.name}
                 </span>
                 <span className="text-sm text-silver-500">{s.note}</span>
@@ -515,7 +520,7 @@ export function Contact() {
               href={`mailto:${EMAIL}`}
               className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100"
             >
-              <Mail className="h-4 w-4" aria-hidden /> EMAIL ME
+              <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME
             </a>
             <a
               href="/Swapnil_Thite_Resume.pdf"
