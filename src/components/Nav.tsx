@@ -5,6 +5,17 @@ import { motion } from "motion/react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 import { ResumeButton } from "@/components/ResumeViewer";
 
+/* Button label roll (.btn-roll in globals): duplicate aria-hidden
+   label rolls up on hover/focus; static under reduced motion. */
+function RollLabel({ text }: { text: string }) {
+  return (
+    <span className="btn-roll">
+      <span>{text}</span>
+      <span aria-hidden>{text}</span>
+    </span>
+  );
+}
+
 // Chapter dots follow the page.tsx section order exactly, per mode.
 const chaptersByMode = {
   recruiter: [
@@ -36,6 +47,11 @@ export default function Nav() {
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
   const chapters = chaptersByMode[mode];
+  const navLink = (id: string) => ({
+    className: `link-underline pb-1 transition hover:text-[#C6F135] focus-visible:text-[#C6F135] ${active === id ? "text-[#C6F135]" : ""}`,
+    style: active === id ? { backgroundSize: "100% 1px" } : undefined,
+    "aria-current": active === id ? ("true" as const) : undefined,
+  });
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
   useEffect(() => {
@@ -58,27 +74,27 @@ export default function Nav() {
     <>
       {/* Scroll progress bar lives in Effects' <ScrollProgress /> (page.tsx) —
           no duplicate mobile bar here. */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-ink/70 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-[#0B0C0A]/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-14">
           <a href="#hero" className="display text-xl font-bold tracking-wide" aria-label="Swapnil Thite home">
-            ST
+            ST<span aria-hidden className="text-[#C6F135]">.</span>
           </a>
           <nav className="hidden items-center gap-9 text-xs font-medium tracking-[0.18em] text-silver-500 md:flex" aria-label="Sections">
             {mode === "recruiter" ? (
               <>
-                <a className="transition hover:text-silver-100" href="#cards">ALL PROJECTS</a>
-                <a className="transition hover:text-silver-100" href="#toolbox">SKILLS</a>
-                <a className="transition hover:text-silver-100" href="#timeline">TRACK RECORD</a>
+                <a {...navLink("cards")} href="#cards">ALL PROJECTS</a>
+                <a {...navLink("toolbox")} href="#toolbox">SKILLS</a>
+                <a {...navLink("timeline")} href="#timeline">TRACK RECORD</a>
               </>
             ) : (
               <>
-                <a className="transition hover:text-silver-100" href="#services">SERVICES + PRICES</a>
-                <a className="transition hover:text-silver-100" href="#cards">WORK</a>
-                <a className="transition hover:text-silver-100" href="#plan">PLAN</a>
-                <a className="transition hover:text-silver-100" href="#faq">FAQ</a>
+                <a {...navLink("services")} href="#services">SERVICES + PRICES</a>
+                <a {...navLink("cards")} href="#cards">WORK</a>
+                <a {...navLink("plan")} href="#plan">PLAN</a>
+                <a {...navLink("faq")} href="#faq">FAQ</a>
               </>
             )}
-            <a className="transition hover:text-silver-100" href="#contact">CONTACT</a>
+            <a {...navLink("contact")} href="#contact">CONTACT</a>
           </nav>
           <div className="flex items-center gap-3">
             <div className="relative flex rounded-full border hairline p-1" role="tablist" aria-label="Audience mode">
@@ -89,13 +105,13 @@ export default function Nav() {
                   aria-selected={mode === m}
                   onClick={() => setMode(m)}
                   className={`relative rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wider transition sm:px-4 ${
-                    mode === m ? "text-ink" : "text-silver-500 hover:text-silver-100"
+                    mode === m ? "text-[#0B0C0A]" : "text-silver-500 hover:text-silver-100"
                   }`}
                 >
                   {mode === m && (
                     <motion.span
                       layoutId="mode-pill"
-                      className="absolute inset-0 rounded-full bg-silver-100"
+                      className="absolute inset-0 rounded-full bg-[#C6F135]"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -106,8 +122,8 @@ export default function Nav() {
             {mode === "recruiter" ? (
               <ResumeButton label="RESUME" className="hidden items-center gap-1.5 rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:inline-flex" />
             ) : (
-              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="hidden rounded-full bg-silver-100 px-5 py-2 text-[11px] font-semibold tracking-wider text-ink transition hover:bg-white sm:block">
-                GET A QUOTE
+              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="group hidden rounded-full bg-[#C6F135] px-5 py-2 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] sm:block">
+                <RollLabel text="GET A QUOTE" />
               </a>
             )}
           </div>
@@ -120,7 +136,7 @@ export default function Nav() {
             href={`#${c.id}`}
             title={c.label}
             aria-label={c.label}
-            className={`block rounded-full transition-all duration-300 ${active === c.id ? "h-2.5 w-2.5 bg-silver-100" : "h-1.5 w-1.5 bg-silver-500/60 hover:bg-silver-300"}`}
+            className={`block rounded-full transition-all duration-300 ${active === c.id ? "h-2.5 w-2.5 bg-[#C6F135]" : "h-1.5 w-1.5 bg-silver-500/60 hover:bg-[#C6F135]/70"}`}
           />
         ))}
       </div>

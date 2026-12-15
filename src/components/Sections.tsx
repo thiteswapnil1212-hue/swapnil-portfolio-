@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
+  BadgeCheck,
   Bot,
   Building2,
   Check,
@@ -18,11 +19,59 @@ import PortraitSlot from "@/components/PortraitSlot";
 import TechLogo from "@/components/TechLogo";
 import { ResumeButton } from "@/components/ResumeViewer";
 
-function Heading({ eyebrow, title, light = false }: { eyebrow: string; title: string; light?: boolean }) {
+function Heading({
+  eyebrow,
+  title,
+  accent,
+  light = false,
+}: {
+  eyebrow: string;
+  title: string;
+  /** One keyword/phrase inside `title` rendered in electric lime. */
+  accent?: string;
+  light?: boolean;
+}) {
+  const slash = eyebrow.lastIndexOf(" / ");
+  const label = slash >= 0 ? eyebrow.slice(0, slash) : eyebrow;
+  const chapter = slash >= 0 ? eyebrow.slice(slash + 3) : null;
+  const at = accent ? title.indexOf(accent) : -1;
   return (
     <div data-reveal>
-      <p className={`text-[11px] font-medium tracking-[0.3em] ${light ? "text-neutral-500" : "text-silver-500"}`}>{eyebrow}</p>
-      <h2 className={`display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl ${light ? "text-neutral-900" : ""}`}>{title}</h2>
+      <p
+        className={`flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] ${
+          light ? "text-neutral-600" : "text-silver-300"
+        }`}
+      >
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+        <span>{label}</span>
+        {chapter &&
+          (light ? (
+            <span className="rounded-full bg-[#C6F135] px-2 py-0.5 tracking-[0.18em] text-[#0B0C0A]">
+              / {chapter}
+            </span>
+          ) : (
+            <span className="text-[#C6F135]">/ {chapter}</span>
+          ))}
+      </p>
+      <h2 className={`display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl ${light ? "text-neutral-900" : ""}`}>
+        {at >= 0 && accent ? (
+          <>
+            {title.slice(0, at)}
+            <span
+              className={
+                light
+                  ? "accent-word bg-[#C6F135] px-2 text-[#0B0C0A] [box-decoration-break:clone]"
+                  : "accent-word text-[#C6F135]"
+              }
+            >
+              {accent}
+            </span>
+            {title.slice(at + accent.length)}
+          </>
+        ) : (
+          title
+        )}
+      </h2>
     </div>
   );
 }
@@ -65,7 +114,7 @@ export function Identity() {
   const role = roles[selected];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
-      <Heading eyebrow="IDENTITY / 01" title="Three roles. One builder." />
+      <Heading eyebrow="IDENTITY / 01" title="Three roles. One builder." accent="builder." />
       <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
@@ -75,12 +124,12 @@ export function Identity() {
             className="absolute left-1/2 top-1/2 aspect-square w-[118%] rounded-full transition-transform duration-700 ease-out"
             style={{
               transform: `translate(-50%,-50%) rotate(${selected * 90}deg)`,
-              background: "conic-gradient(from -18deg, rgba(244,244,245,0.95) 0deg 36deg, transparent 36deg 360deg)",
+              background: "conic-gradient(from -18deg, rgba(198,241,53,0.95) 0deg 36deg, transparent 36deg 360deg)",
               WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
               mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
             }}
           />
-          <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-silver-100/35 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
+          <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-[#C6F135]/45 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
           <figure className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-silver-100/40 bg-panel">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -88,7 +137,8 @@ export function Identity() {
               alt="Swapnil Thite at an AWS builder event"
               className="h-full w-full object-cover object-[50%_18%] grayscale contrast-[1.05] transition duration-700 group-hover:grayscale-0"
             />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-ink/85 px-5 py-3 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
+            <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-[#0B0C0A]/85 px-5 py-3 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
               AWS BUILDER EVENT
             </figcaption>
           </figure>
@@ -107,21 +157,22 @@ export function Identity() {
                 onClick={() => setSelected(i)}
                 className={`rounded-xl border p-6 text-left transition duration-500 hover:-translate-y-1 hover:rotate-[-0.6deg] ${
                   selected === i
-                    ? "border-silver-100/90 bg-silver-100 text-ink"
-                    : "hairline bg-panel hover:border-silver-100/50"
+                    ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]"
+                    : "hairline bg-[#141613] hover:border-[#C6F135]/60"
                 }`}
               >
-                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-neutral-500" : "text-silver-500"}`}>
-                  0{i + 1} · {r.tag}
+                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-500"}`}>
+                  <span className={selected === i ? "text-[#0B0C0A]" : "text-[#C6F135]"}>0{i + 1}</span> · {r.tag}
                 </span>
                 <span className="display mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
               </button>
             ))}
           </div>
-          <div key={role.name} className="rise mt-3 rounded-xl border hairline bg-panel p-7 md:p-9">
+          <div key={role.name} className="rise mt-3 rounded-xl border hairline bg-[#141613] p-7 md:p-9">
             <h3 className="display text-3xl font-semibold uppercase md:text-4xl">{role.name}</h3>
             <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">{role.detail}</p>
-            <p className="mt-6 border-t hairline pt-5 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
+            <p className="mt-6 flex items-center gap-2.5 border-t border-[#C6F135]/30 pt-5 text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
               {role.proof.toUpperCase()}
             </p>
           </div>
@@ -212,7 +263,7 @@ export function Toolbox() {
           }
         }
       `}</style>
-      <Heading eyebrow="TOOLBOX / 03" title="The vault is open." />
+      <Heading eyebrow="TOOLBOX / 03" title="The vault is open." accent="vault" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         Skills are never gated behind a game. Hover or tap a logo on the orbit — it selects the category.
         The list is information, always visible.
@@ -222,7 +273,7 @@ export function Toolbox() {
         <div data-reveal className="toolbox-orbit relative mx-auto aspect-square w-full max-w-[440px]">
           <div
             aria-hidden
-            className="absolute inset-[9%] rounded-full border border-silver-100/25"
+            className="absolute inset-[9%] rounded-full border border-[#C6F135]/25"
             style={{
               background:
                 "radial-gradient(circle at 50% 42%, rgba(244,244,245,0.10), rgba(244,244,245,0.03) 45%, rgba(5,5,5,0.55) 78%)",
@@ -237,7 +288,7 @@ export function Toolbox() {
               <span
                 key={i}
                 aria-hidden
-                className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-silver-100/35"
+                className={`absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${i % 3 === 0 ? "bg-[#C6F135]/80" : "bg-silver-100/35"}`}
                 style={{
                   left: `${50 + Math.cos(angle) * 29}%`,
                   top: `${50 + Math.sin(angle) * 29}%`,
@@ -249,7 +300,7 @@ export function Toolbox() {
           {/* Centre disc: selected category's main logo + name */}
           <div
             data-orbit-center={tab}
-            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border border-silver-100/70 text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border-2 border-[#C6F135] text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
             style={{
               background:
                 "radial-gradient(circle at 32% 26%, #43464f 0%, #17181c 52%, #050505 100%)",
@@ -266,7 +317,7 @@ export function Toolbox() {
             <span className="display text-sm font-semibold uppercase tracking-[0.14em] text-silver-100">
               {main.label}
             </span>
-            <span className="px-3 text-[9px] font-semibold tracking-[0.22em] text-silver-500">
+            <span className="px-3 text-[9px] font-semibold tracking-[0.22em] text-[#C6F135]">
               {tab.toUpperCase()}
             </span>
           </div>
@@ -298,12 +349,12 @@ export function Toolbox() {
                     <span
                       className={`flex h-14 w-14 items-center justify-center rounded-full border shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:scale-110 md:h-[72px] md:w-[72px] ${
                         isActive
-                          ? "scale-110 border-silver-100 ring-2 ring-silver-100/50 ring-offset-2 ring-offset-ink"
-                          : "border-silver-100/45 group-hover:border-silver-100"
+                          ? "scale-110 border-[#C6F135] ring-2 ring-[#C6F135]/70 ring-offset-2 ring-offset-[#0B0C0A]"
+                          : "border-silver-100/45 group-hover:border-[#C6F135]"
                       }`}
                       style={{
                         background: isActive
-                          ? "linear-gradient(145deg, #ffffff 0%, #c9cbd1 45%, #8a8d94 72%, #e8eaee 100%)"
+                          ? "linear-gradient(145deg, #D8FF5C 0%, #C6F135 55%, #a8d62a 100%)"
                           : "radial-gradient(circle at 32% 26%, #3a3d44 0%, #141518 55%, #050505 100%)",
                       }}
                     >
@@ -319,7 +370,7 @@ export function Toolbox() {
                     </span>
                     <span
                       className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.18em] transition ${
-                        isActive ? "bg-silver-100 text-ink" : "bg-ink/85 text-silver-300"
+                        isActive ? "bg-[#C6F135] text-[#0B0C0A]" : "bg-[#0B0C0A]/85 text-silver-300 group-hover:text-[#C6F135]"
                       }`}
                     >
                       {node.label.toUpperCase()}
@@ -340,7 +391,7 @@ export function Toolbox() {
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
                 className={`min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition ${
-                  tab === t ? "bg-silver-100 text-ink" : "border hairline bg-ink/70 text-silver-500 hover:border-silver-100/60 hover:text-silver-100"
+                  tab === t ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline bg-[#0B0C0A]/70 text-silver-500 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
                 }`}
               >
                 {t.toUpperCase()}
@@ -351,7 +402,7 @@ export function Toolbox() {
             {skillTabs[tab].map((s, i) => (
               <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
                 <span className="display flex items-center gap-3 text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
-                  <span className="text-sm text-silver-500">0{i + 1}</span>
+                  <span className="text-sm font-semibold text-[#C6F135]">0{i + 1}</span>
                   {s.logos.length > 0 && (
                     <span className="flex items-center gap-2">
                       {s.logos.map((l) => <TechLogo key={l} name={l} className="h-5 w-5" />)}
@@ -363,7 +414,8 @@ export function Toolbox() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-xs tracking-[0.18em] text-silver-500">
+          <p className="mt-5 flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-silver-300">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
             EVERY TOOL ABOVE IS USED IN A LIVE PROJECT ON THIS PAGE.
           </p>
         </div>
@@ -432,7 +484,7 @@ export function SystemMap() {
   const activePos = nodePos(active);
   return (
     <section id="map" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
-      <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} />
+      <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} accent={client ? "guided." : "path."} />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         {client
           ? "Four services. Every one of them is proven by a live product — tap a node, see the proof, then start."
@@ -445,7 +497,7 @@ export function SystemMap() {
             {/* Filled stage: subtle radial disc + layered rings, never empty */}
             <div
               aria-hidden
-              className="absolute inset-[9%] rounded-full border border-silver-100/25"
+              className="absolute inset-[9%] rounded-full border border-[#C6F135]/25"
               style={{
                 background:
                   "radial-gradient(circle at 50% 42%, rgba(244,244,245,0.12), rgba(244,244,245,0.04) 42%, rgba(5,5,5,0.6) 76%)",
@@ -462,7 +514,7 @@ export function SystemMap() {
                   key={i}
                   aria-hidden
                   className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                    i % 4 === 0 ? "h-2 w-2 bg-silver-100/60" : "h-1.5 w-1.5 bg-silver-100/30"
+                    i % 4 === 0 ? "h-2 w-2 bg-[#C6F135]" : "h-1.5 w-1.5 bg-silver-100/30"
                   }`}
                   style={{
                     left: `${50 + Math.cos(angle) * 31}%`,
@@ -492,13 +544,13 @@ export function SystemMap() {
                 y1="50"
                 x2={activePos.x}
                 y2={activePos.y}
-                stroke="rgba(244,244,245,0.85)"
+                stroke="#C6F135"
                 strokeWidth="0.55"
                 strokeDasharray="1.6 1.6"
                 className="beam"
                 data-map-beam={node.name}
               />
-              <circle cx={activePos.x} cy={activePos.y} r="1.6" fill="none" stroke="rgba(244,244,245,0.7)" strokeWidth="0.35" />
+              <circle cx={activePos.x} cy={activePos.y} r="1.6" fill="none" stroke="#C6F135" strokeWidth="0.35" />
             </svg>
 
             {nodes.map((n, i) => {
@@ -519,12 +571,12 @@ export function SystemMap() {
                   <span
                     className={`flex h-14 w-14 items-center justify-center rounded-full border shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:scale-110 md:h-16 md:w-16 ${
                       isActive
-                        ? "scale-110 border-silver-100 text-ink ring-2 ring-silver-100/50 ring-offset-2 ring-offset-ink"
-                        : "border-silver-100/50 text-silver-100 group-hover:border-silver-100"
+                        ? "scale-110 border-[#C6F135] text-[#0B0C0A] ring-2 ring-[#C6F135]/70 ring-offset-2 ring-offset-[#0B0C0A]"
+                        : "border-silver-100/50 text-silver-100 group-hover:border-[#C6F135] group-hover:text-[#C6F135]"
                     }`}
                     style={{
                       background: isActive
-                        ? "linear-gradient(145deg, #ffffff 0%, #c9cbd1 45%, #8a8d94 72%, #e8eaee 100%)"
+                        ? "linear-gradient(145deg, #D8FF5C 0%, #C6F135 55%, #a8d62a 100%)"
                         : "radial-gradient(circle at 32% 26%, #3a3d44 0%, #141518 55%, #050505 100%)",
                     }}
                   >
@@ -532,7 +584,7 @@ export function SystemMap() {
                   </span>
                   <span
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.18em] transition ${
-                      isActive ? "bg-silver-100 text-ink" : "bg-ink/85 text-silver-300 group-hover:text-silver-100"
+                      isActive ? "bg-[#C6F135] text-[#0B0C0A]" : "bg-[#0B0C0A]/85 text-silver-300 group-hover:text-[#C6F135]"
                     }`}
                   >
                     {n.name.toUpperCase()}
@@ -544,7 +596,7 @@ export function SystemMap() {
             {/* Centre: ST monogram in a solid chrome disc */}
             <div
               aria-hidden
-              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-silver-100/80 shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:h-28 md:w-28"
+              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-[#C6F135] shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:h-28 md:w-28"
               style={{
                 background:
                   "linear-gradient(145deg, #ffffff 0%, #c9cbd1 42%, #7d8089 68%, #e8eaee 100%)",
@@ -563,21 +615,25 @@ export function SystemMap() {
             className="mx-auto mt-6 flex max-w-[520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[10px] font-medium tracking-[0.18em] text-silver-500"
           >
             <li className="flex items-center gap-2">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-silver-100" /> SELECTED — PROOF OPEN
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#C6F135]" /> SELECTED — PROOF OPEN
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-2.5 w-2.5 rounded-full border border-silver-100/60 bg-ink" /> TAP A NODE TO SWITCH
             </li>
             <li className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-0 w-6 border-t-2 border-dashed border-silver-100/70" /> BEAM = LIVE PROOF
+              <span aria-hidden className="inline-block h-0 w-6 border-t-2 border-dashed border-[#C6F135]" /> BEAM = LIVE PROOF
             </li>
           </ul>
         </div>
 
         <div data-reveal>
-          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-silver-100/60 bg-ink/90 p-8 shadow-[0_0_0_1px_rgba(244,244,245,0.25),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10">
-            <p className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">
-              NODE 0{active + 1} / 04{client ? ` · ${node.service.toUpperCase()}` : ""}
+          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-[#C6F135]/60 bg-[#141613]/95 p-8 shadow-[0_0_0_1px_rgba(198,241,53,0.18),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10">
+            <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-silver-500">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+              <span>
+                NODE <span className="text-[#C6F135]">0{active + 1}</span> / 04
+                {client ? ` · ${node.service.toUpperCase()}` : ""}
+              </span>
             </p>
             <h3 className="display mt-4 text-4xl font-semibold uppercase md:text-5xl">{node.name}</h3>
             <p className="mt-4 leading-relaxed text-silver-300">{node.proof}</p>
@@ -587,14 +643,14 @@ export function SystemMap() {
                 target={node.href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
                 data-proof-link={node.name}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
               >
                 {node.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href="#cards"
                 data-proof-projects={node.name}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-silver-100 hover:bg-silver-100 hover:text-ink"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
               >
                 SEE IN PROJECTS
               </a>
@@ -602,7 +658,7 @@ export function SystemMap() {
                 <a
                   href="#services"
                   data-proof-services={node.name}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-dashed border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-silver-100 hover:bg-silver-100 hover:text-ink"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-dashed border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
                 >
                   SEE SERVICES
                 </a>
@@ -613,7 +669,7 @@ export function SystemMap() {
             <ol className="mt-6 grid grid-cols-4 overflow-hidden rounded-xl border hairline bg-ink/85 text-center backdrop-blur-md">
               {process.map((step, i) => (
                 <li key={step} className={`px-2 py-4 ${i > 0 ? "border-l hairline" : ""}`}>
-                  <span className="block text-[10px] font-semibold tracking-[0.25em] text-silver-500">0{i + 1}</span>
+                  <span className="block text-[10px] font-semibold tracking-[0.25em] text-[#C6F135]">0{i + 1}</span>
                   <span className="display mt-1 block text-base font-semibold uppercase md:text-lg">{step}</span>
                 </li>
               ))}
@@ -635,20 +691,21 @@ export function Direction() {
   ];
   return (
     <section id="direction" className="relative bg-[#f4f4f2] px-5 py-28 text-neutral-900 md:px-14 md:py-36">
-      <Heading eyebrow="CURRENT DIRECTION / 05" title="Building the next thing." light />
+      <Heading eyebrow="CURRENT DIRECTION / 05" title="Building the next thing." accent="next" light />
       <div data-reveal className="mt-16 border-t border-neutral-300">
         {rows.map(([title, body], i) => (
           <article
             key={title}
             className="grid gap-3 border-b border-neutral-300 py-10 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
           >
-            <p className="display text-lg font-semibold text-neutral-400">0{i + 1}</p>
+            <p><span className="display inline-block rounded-full bg-[#C6F135] px-2.5 py-0.5 text-lg font-semibold text-[#0B0C0A]">0{i + 1}</span></p>
             <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{title}</h3>
             <p className="max-w-xl leading-relaxed text-neutral-600">{body}</p>
           </article>
         ))}
       </div>
-      <p data-reveal className="mt-10 text-[11px] font-semibold tracking-[0.28em] text-neutral-500">
+      <p data-reveal className="mt-10 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-neutral-600">
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135] ring-1 ring-[#0B0C0A]/20" />
         NO FAKE METRICS. NO FAKE TESTIMONIALS. EVERY CLAIM LINKS TO PROOF.
       </p>
     </section>
@@ -669,33 +726,62 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 /* ---------------------------------- Pricing ----------------------------------- */
 
 const pricing = [
-  { name: "Landing Page", price: "₹9,999", note: "One premium page that sells the offer" },
-  { name: "Business Website", price: "₹19,999", note: "Multi-page site for a real business" },
-  { name: "AI Chatbot & Automation", price: "₹14,999", note: "WhatsApp / website assistant, follow-up flows" },
-  { name: "Web App / MVP", price: "₹49,999", note: "Auth, database, dashboard — a working product" },
+  { name: "Landing Page", price: "9,999", note: "One premium page that sells the offer", popular: false },
+  { name: "Business Website", price: "19,999", note: "Multi-page site for a real business", popular: true },
+  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp / website assistant, follow-up flows", popular: false },
+  { name: "Web App / MVP", price: "49,999", note: "Auth, database, dashboard — a working product", popular: false },
 ];
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative overflow-hidden bg-[#070708] px-5 py-28 md:px-14 md:py-32">
-      <Heading eyebrow="FREELANCE PRICING" title="Starting prices." />
+    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-28 md:px-14 md:py-32">
+      <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
         50% advance to start, balance on launch.
       </p>
-      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-[#0a0a0b] px-4 md:px-6">
+      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-[#141613] px-4 md:px-6">
         {pricing.map((item, i) => (
           <div
             key={item.name}
-            className="grid gap-2 border-b hairline py-7 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8"
+            className={`grid gap-2 border-b py-7 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 ${
+              item.popular
+                ? "-mx-4 border-[#C6F135] bg-[#C6F135]/[0.06] px-4 shadow-[inset_3px_0_0_#C6F135] md:-mx-6 md:px-6"
+                : "hairline"
+            }`}
           >
-            <p className="display text-lg font-semibold text-silver-500">0{i + 1}</p>
-            <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{item.name}</h3>
-            <p className="text-silver-500">{item.note}</p>
-            <p className="display whitespace-nowrap text-2xl font-semibold text-silver-100 md:text-3xl">
-              <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-500">FROM</span>
-              {item.price}
+            <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
+            <h3 className="display flex flex-wrap items-center gap-3 text-3xl font-semibold uppercase leading-tight md:text-4xl">
+              {item.name}
+              {item.popular && (
+                <span className="rounded-full bg-[#C6F135] px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#0B0C0A]">
+                  MOST POPULAR
+                </span>
+              )}
+            </h3>
+            <p className="flex items-start gap-2 text-silver-300">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              {item.note}
             </p>
+            <div className="md:text-right">
+              <p className="display whitespace-nowrap text-2xl font-semibold text-silver-100 md:text-3xl">
+                <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-500">FROM</span>
+                <span className="text-[#C6F135]">₹</span>
+                <span data-countup={item.price}>{item.price}</span>
+              </p>
+              <a
+                href={`https://wa.me/918208811046?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${item.name}.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
+                  item.popular
+                    ? "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
+                    : "border hairline text-silver-100 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+                }`}
+              >
+                <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
+              </a>
+            </div>
           </div>
         ))}
       </div>
@@ -704,7 +790,7 @@ export function Pricing() {
         href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project."
         target="_blank"
         rel="noreferrer"
-        className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+        className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
       >
         <WhatsAppIcon /> DM FOR QUOTE
       </a>
@@ -737,6 +823,7 @@ export function Contact() {
           <Heading
             eyebrow="CLOSING LOOP / 06"
             title={mode === "client" ? "Have a project? Let's build it." : "Have an idea? Let's build it."}
+            accent="build it."
           />
           <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
             {mode === "client"
@@ -745,7 +832,7 @@ export function Contact() {
           </p>
 
           <p data-reveal className="mt-5 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
+            <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
             {mode === "client"
               ? "Open for freelance projects — design first, 50% advance, balance on launch."
               : "Open to remote internships (part-time, can start immediately)."}
@@ -755,33 +842,33 @@ export function Contact() {
               href="https://wa.me/918208811046"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
             >
               <WhatsAppIcon /> WHATSAPP
             </a>
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
             >
               <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME
             </a>
-            <ResumeButton label="VIEW RESUME" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100" />
+            <ResumeButton label="VIEW RESUME" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]" />
           </div>
 
           <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">
             <button
               onClick={copyEmail}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-silver-100/40 px-5 text-xs font-medium tracking-wide text-silver-300 transition hover:border-silver-100 hover:text-silver-100"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-silver-100/40 px-5 text-xs font-medium tracking-wide text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]"
               aria-live="polite"
             >
-              {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+              {copied ? <Check className="h-4 w-4 text-[#C6F135]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
               {copied ? "COPIED" : EMAIL}
             </button>
             <a
               href="https://linkedin.com/in/swapnil-thite"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:bg-silver-100 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
             >
               <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
             </a>
@@ -789,7 +876,7 @@ export function Contact() {
               href="https://github.com/thiteswapnil1212-hue"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:bg-silver-100 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
             >
               <Github className="h-4 w-4" aria-hidden /> GITHUB
             </a>
@@ -805,10 +892,13 @@ export function Contact() {
         </div>
       </div>
 
-      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6 text-[11px] tracking-[0.22em] text-silver-500">
-        <span>SWAPNIL THITE · PUNE, INDIA</span>
+      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-[#C6F135]/30 pt-6 text-[11px] tracking-[0.22em] text-silver-500">
+        <span className="flex items-center gap-2.5">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+          SWAPNIL THITE · PUNE, INDIA
+        </span>
         <span className="hidden md:inline">{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
-        <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-white">
+        <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135]">
           BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
         </a>
       </footer>
@@ -831,17 +921,19 @@ const credentials = [
 export function Credentials() {
   return (
     <section id="credentials" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
-      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." />
+      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." accent="Verified," />
       <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
         {credentials.map(([org, what]) => (
-          <article key={org} className="bg-[#0a0a0b] p-7 transition hover:bg-[#101012]">
-            <h3 className="display text-2xl font-semibold uppercase">{org}</h3>
+          <article key={org} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
+            <BadgeCheck className="h-6 w-6 text-[#C6F135] transition group-hover:text-[#D8FF5C]" aria-hidden />
+            <h3 className="display mt-4 text-2xl font-semibold uppercase">{org}</h3>
             <p className="mt-2 text-sm leading-relaxed text-silver-300">{what}</p>
           </article>
         ))}
       </div>
-      <p data-reveal className="mt-6 text-[11px] font-semibold tracking-[0.25em] text-silver-500">
-        B.E. AI &amp; DS · DY PATIL PUNE · CLASS OF 2029 · CGPA 8.93
+      <p data-reveal className="mt-6 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+        B.E. AI &amp; DS · DY PATIL PUNE · CLASS OF 2029 · <span className="text-[#C6F135]">CGPA 8.93</span>
       </p>
     </section>
   );
@@ -859,11 +951,12 @@ const processSteps = [
 export function Process() {
   return (
     <section id="process" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
-      <Heading eyebrow="HOW IT WORKS / CLIENT" title="Discuss. Design. Build. Launch." />
+      <Heading eyebrow="HOW IT WORKS / CLIENT" title="Discuss. Design. Build. Launch." accent="Launch." />
       <ol data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 md:grid-cols-4">
         {processSteps.map(([step, body], i) => (
-          <li key={step} className="bg-[#0a0a0b] p-7">
-            <span className="display metallic-text text-4xl font-semibold">0{i + 1}</span>
+          <li key={step} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
+            <span className="display text-4xl font-semibold text-[#C6F135] transition group-hover:text-[#D8FF5C]">0{i + 1}</span>
+            <span aria-hidden className="mt-3 block h-0.5 w-8 rounded-full bg-[#C6F135]/50 transition-all group-hover:w-full group-hover:bg-[#C6F135]" />
             <h3 className="display mt-4 text-2xl font-semibold uppercase">{step}</h3>
             <p className="mt-2 text-sm leading-relaxed text-silver-300">{body}</p>
           </li>

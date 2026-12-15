@@ -33,7 +33,7 @@ function Letters({ text, className = "", delay = 0 }: { text: string; className?
         <span
           key={i}
           className={`letter-rise ${className}`}
-          style={{ animationDelay: `${delay + i * 55}ms` }}
+          style={{ animationDelay: `${delay + i * 75}ms` }}
         >
           {ch === " " ? "\u00A0" : ch}
         </span>
@@ -50,12 +50,24 @@ function Words({ text, className = "", delay = 0 }: { text: string; className?: 
           {i > 0 ? " " : null}
           <span
             className={`letter-rise ${className}`}
-            style={{ animationDelay: `${delay + i * 110}ms` }}
+            style={{ animationDelay: `${delay + i * 150}ms` }}
           >
             {w}
           </span>
         </span>
       ))}
+    </span>
+  );
+}
+
+
+/* Button label roll (.btn-roll in globals): duplicate aria-hidden
+   label rolls up on hover/focus; static under reduced motion. */
+function RollLabel({ text }: { text: string }) {
+  return (
+    <span className="btn-roll">
+      <span>{text}</span>
+      <span aria-hidden>{text}</span>
     </span>
   );
 }
@@ -75,20 +87,20 @@ const dossierStats = [
 export function RecruiterHero() {
   return (
     <section id="hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#232529_0%,#101113_48%,#050505_80%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid min-h-svh max-w-[1440px] items-center gap-10 px-5 pb-16 pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div>
-          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-silver-500">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
-            FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS
+          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
+            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
+            <span className="scramble" data-scramble="FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS">FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
           </p>
           <h1 aria-label="Swapnil Thite" className="display mt-6 font-semibold uppercase leading-[0.88] tracking-tight">
             <span className="block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">
               <Letters text="Swapnil" className="metallic-text" />
             </span>
             <span className="outline-text block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">
-              <Letters text="Thite" delay={380} />
+              <Letters text="Thite" delay={580} />
             </span>
           </h1>
           <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
@@ -97,15 +109,15 @@ export function RecruiterHero() {
           </p>
           <dl className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map(([k, v]) => (
-              <div key={k} className="bg-[#0a0a0b] px-4 py-4">
+              <div key={k} className="bg-[#141613] px-4 py-4">
                 <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-500">{k}</dt>
-                <dd data-countup={v} className="display mt-1 text-3xl font-semibold">{v}</dd>
+                <dd data-countup={v} className="display mt-1 text-3xl font-semibold text-[#C6F135]">{v}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a data-magnetic href="#cards" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
-              SEE ALL 10 PROJECTS <ArrowDown className="h-4 w-4" aria-hidden />
+            <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
+              <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4" aria-hidden />
             </a>
             <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink" />
           </div>
@@ -116,9 +128,9 @@ export function RecruiterHero() {
         <div data-parallax="0.05" className="relative mx-auto w-full max-w-[420px]">
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-500">
-            <span className="rounded-lg border hairline bg-ink/70 px-2 py-2.5">DY PATIL · PUNE</span>
-            <span className="rounded-lg border hairline bg-ink/70 px-2 py-2.5">AI &amp; DS</span>
-            <span className="rounded-lg border hairline bg-ink/70 px-2 py-2.5">CLASS OF 2029</span>
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">CLASS OF 2029</span>
           </div>
         </div>
       </div>
@@ -137,23 +149,23 @@ const timeline = [
 export function RecruiterTimeline() {
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
-      <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">TRACK RECORD / RECRUITER</p>
+      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">TRACK RECORD / RECRUITER</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">The dossier.</h2>
       <ol data-reveal className="relative mt-14 border-l border-silver-100/25 pl-8 md:ml-40 md:pl-14">
         {timeline.map((t) => (
           <li key={t.title} className="relative pb-12 last:pb-0">
-            <span aria-hidden className="absolute -left-[37px] top-1.5 h-3 w-3 rounded-full border-2 border-silver-100 bg-ink md:-left-[61px]" />
-            <p className="text-[10px] font-semibold tracking-[0.3em] text-silver-500">{t.when}</p>
+            <span aria-hidden className="absolute -left-[37px] top-1.5 h-3 w-3 rounded-full border-2 border-[#C6F135] bg-[#0B0C0A] md:-left-[61px]" />
+            <p className="text-[10px] font-semibold tracking-[0.3em] text-[#C6F135]">{t.when}</p>
             <h3 className="display mt-2 text-3xl font-semibold uppercase md:text-4xl">{t.title}</h3>
             <p className="mt-2 max-w-2xl leading-relaxed text-silver-300">{t.body}</p>
           </li>
         ))}
       </ol>
       <div data-reveal className="mt-14 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5"><Trophy className="h-4 w-4" aria-hidden /> HACKATHON BUILDER</span>
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5"><Award className="h-4 w-4" aria-hidden /> PATENT FILED</span>
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5"><BadgeCheck className="h-4 w-4" aria-hidden /> CGPA 8.93</span>
+        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
+        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Trophy className="h-4 w-4" aria-hidden /> HACKATHON BUILDER</span>
+        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Award className="h-4 w-4" aria-hidden /> PATENT FILED</span>
+        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><BadgeCheck className="h-4 w-4" aria-hidden /> CGPA 8.93</span>
       </div>
     </section>
   );
@@ -167,21 +179,22 @@ export function RecruiterTimeline() {
 export function ClientHero() {
   return (
     <section id="hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_30%,#26282d_0%,#121316_50%,#050505_82%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_30%,#20231C_0%,#141613_50%,#0B0C0A_82%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-32 text-center md:px-14 md:pt-40">
-        <p className="text-[11px] font-semibold tracking-[0.34em] text-silver-500">
-          FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE
+        <p className="text-[11px] font-semibold tracking-[0.34em] text-[#C6F135]">
+          <span className="scramble" data-scramble="FOR CLIENTS · PREMIUM WEBSITES & AI TOOLS · PUNE / REMOTE">FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
         </p>
         <h1 aria-label="Your business, looking expensive online." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.92] tracking-tight">
           <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
             <Words text="Your business," />
           </span>
           <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
-            <Words text="looking expensive" className="metallic-text" delay={220} />
+            <Words text="looking" className="metallic-text" delay={300} />{" "}
+            <Words text="expensive" className="text-[#C6F135]" delay={450} />
           </span>
           <span className="outline-text block text-[11vw] sm:text-6xl lg:text-8xl">
-            <Words text="online." delay={440} />
+            <Words text="online." delay={650} />
           </span>
         </h1>
         <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
@@ -189,8 +202,8 @@ export function ClientHero() {
           building, launch link at the end. Starting at ₹9,999, 50% advance.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine inline-flex min-h-13 items-center gap-2 rounded-full bg-silver-100 px-8 py-3.5 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
-            WHATSAPP DM — GET A QUOTE <ArrowUpRight className="h-4 w-4" aria-hidden />
+          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
+            <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
           <a href="#services" className="btn-shine inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100">
             SEE SERVICES + PRICES <ArrowDown className="h-4 w-4" aria-hidden />
@@ -232,8 +245,8 @@ const services = [
 
 export function ClientServices() {
   return (
-    <section id="services" className="relative overflow-hidden bg-[#070708] px-5 py-28 md:px-14 md:py-32">
-      <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">SERVICES + PRICING / CLIENT</p>
+    <section id="services" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-28 md:px-14 md:py-32">
+      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Market-rate starting prices. Every card lists exactly what is included, the delivery time
@@ -242,42 +255,42 @@ export function ClientServices() {
       </p>
       <div data-reveal className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
-          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-silver-100/80 bg-silver-100 text-ink" : "hairline bg-[#0a0a0b]"}`}>
-            <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-white/20 bg-neutral-400" : "border-white/10 bg-[#17181c]"} [transform:translateZ(-22px)]`} />
-            <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(244,245,247,0.20), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(244,245,247,0.10) 48%, transparent 66%)" }} />
+          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]" : "hairline bg-[#141613] transition-colors hover:border-[#C6F135]/60"}`}>
+            <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)]`} />
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
             <div className="flex items-center justify-between [transform:translateZ(55px)]">
-              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
+              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>
                 0{i + 1}{i === 1 ? " · MOST BOOKED" : ""}
               </p>
-              <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-neutral-400/60 bg-ink text-silver-100" : "hairline bg-white/5 text-silver-100"}`}>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-[#0B0C0A]/25 bg-[#0B0C0A] text-[#C6F135]" : "border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]"}`}>
                 <s.icon className="h-5 w-5" aria-hidden />
               </span>
             </div>
             <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)]">{s.name}</h3>
-            <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-neutral-600" : "text-silver-300"}`}>{s.note}</p>
-            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-neutral-700" : "text-silver-500"}`}>
+            <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"}`}>{s.note}</p>
+            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-500"}`}>
               {s.points.map((pt) => (
-                <li key={pt} className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{pt}</li>
+                <li key={pt} className="flex gap-2"><ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} aria-hidden />{pt}</li>
               ))}
             </ul>
-            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>
+            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
-            <p className="display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)]">
-              <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-neutral-500" : "text-silver-500"}`}>FROM</span>
+            <p className={`display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
+              <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>FROM</span>
               {s.price}
             </p>
             <a
               href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
-              className={`mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] ${i === 1 ? "bg-ink text-silver-100 hover:bg-neutral-800" : "bg-silver-100 text-ink hover:bg-white"}`}
+              className={`group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
-              <TechLogo name="WhatsApp" color={i === 1 ? "c9cbd1" : "050505"} className="h-4 w-4" /> DM FOR THIS <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
           </article>
         ))}
       </div>
-      <div data-reveal className="mt-8 grid gap-5 rounded-2xl border hairline bg-[#0a0a0b] p-7 md:grid-cols-3 md:p-9">
+      <div data-reveal className="mt-8 grid gap-5 rounded-2xl border hairline bg-[#141613] p-7 md:grid-cols-3 md:p-9">
         <div>
           <h3 className="display text-xl font-semibold uppercase">Not included</h3>
           <p className="mt-2 text-sm leading-relaxed text-silver-300">
@@ -314,12 +327,12 @@ const trust = [
 export function ClientTrust() {
   return (
     <section id="why" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
-      <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">WHY WORK WITH ME</p>
+      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">WHY WORK WITH ME</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">No risk. Only proof.</h2>
       <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b]) => (
-          <article key={t} className="bg-[#0a0a0b] p-8 transition hover:bg-[#101012]">
-            <ShieldCheck className="h-6 w-6 text-silver-100" aria-hidden />
+          <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19]">
+            <ShieldCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
             <h3 className="display mt-4 text-2xl font-semibold uppercase">{t}</h3>
             <p className="mt-2 leading-relaxed text-silver-300">{b}</p>
           </article>
@@ -341,8 +354,8 @@ const faqs = [
 export function ClientFaq() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="relative overflow-hidden bg-[#070708] px-5 py-24 md:px-14 md:py-32">
-      <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">FAQ / CLIENT</p>
+    <section id="faq" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-24 md:px-14 md:py-32">
+      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
       <div data-reveal className="mx-auto mt-12 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => (
@@ -350,12 +363,12 @@ export function ClientFaq() {
             <button
               onClick={() => setOpen(open === i ? -1 : i)}
               aria-expanded={open === i}
-              className="flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left"
+              className="group flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left"
             >
-              <span className="display text-xl font-semibold uppercase tracking-wide md:text-2xl">{q}</span>
-              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 ${open === i ? "rotate-180" : ""}`} aria-hidden />
+              <span className={`display text-xl font-semibold uppercase tracking-wide transition group-hover:text-[#D8FF5C] md:text-2xl ${open === i ? "text-[#C6F135]" : ""}`}>{q}</span>
+              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 ${open === i ? "rotate-180 text-[#C6F135]" : "text-silver-500 group-hover:text-[#C6F135]"}`} aria-hidden />
             </button>
-            {open === i && <p className="rise max-w-2xl pb-6 leading-relaxed text-silver-300">{a}</p>}
+            {open === i && <p className="faq-answer max-w-2xl pb-6 leading-relaxed text-silver-300">{a}</p>}
           </div>
         ))}
       </div>
@@ -368,11 +381,11 @@ export function ClientFaq() {
 export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
-      <p data-reveal className="text-[11px] font-medium tracking-[0.3em] text-silver-500">
+      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">
         {variant === "recruiter" ? "ALL PROJECTS / 10 PROJECTS" : "SELECTED WORK / 10 PROJECTS"}
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
-        {variant === "recruiter" ? "10 projects. Tap any card." : "10 projects. Tap any card."}
+        <span className="text-[#C6F135]">10</span> projects. Tap any card.
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
@@ -392,10 +405,10 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <div className="fixed inset-x-4 bottom-4 z-40 md:left-auto md:right-8 md:w-auto">
       {variant === "recruiter" ? (
-        <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-white" />
+        <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
       ) : (
-        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-white">
-          WHATSAPP — GET A QUOTE <ArrowUpRight className="h-4 w-4" aria-hidden />
+        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
+          <RollLabel text="WHATSAPP — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
       )}
     </div>

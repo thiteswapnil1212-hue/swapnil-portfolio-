@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./fonts.css";
 import "./globals.css";
@@ -10,6 +10,10 @@ import Stage from "@/three/StageMount";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 
+
+export const viewport: Viewport = {
+  themeColor: "#0b0c0a",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://swapnil-portfolio-silk.vercel.app"),

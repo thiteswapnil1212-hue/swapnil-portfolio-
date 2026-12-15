@@ -52,7 +52,7 @@ function Card({
       tabIndex={0}
       role="button"
       aria-label={`View details: ${p.name}`}
-      className="group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#0a0a0b] [transform-style:preserve-3d] will-change-transform hover:z-30 focus:z-30"
+      className="group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus:z-30 focus:border-[#C6F135] focus:outline-none"
     >
       {/* Back plate: visible card thickness when tilted */}
       <span aria-hidden className="absolute inset-0 -z-10 rounded-2xl border border-white/10 bg-[#17181c] [transform:translateZ(-22px)]" />
@@ -63,7 +63,7 @@ function Card({
         style={{
           opacity: "var(--shine-opacity, 0)",
           background:
-            "radial-gradient(480px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(244,245,247,0.22), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(244,245,247,0.10) 48%, transparent 66%)",
+            "radial-gradient(480px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(198,241,53,0.20), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)",
         }}
       />
       <div className="relative m-3 mb-0 aspect-[16/10] overflow-hidden rounded-xl border hairline shadow-[0_18px_40px_rgba(0,0,0,0.55)] [transform:translateZ(45px)]">
@@ -82,36 +82,36 @@ function Card({
         {/* Numbered badge: 01–10 across the full set, visible in every filter */}
         <span
           aria-hidden
-          className="absolute bottom-3 left-3 z-20 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+          className="absolute bottom-3 left-3 z-20 rounded-full bg-[#C6F135] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#0B0C0A] shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
         >
           {String(number).padStart(2, "0")} / {allProjects.length}
         </span>
       </div>
-      <span className="absolute left-6 top-6 z-20 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+      <span className="absolute left-6 top-6 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
       </span>
       {p.liveUrl && (
-        <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-silver-100" /> LIVE
+        <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" /> LIVE
         </span>
       )}
       <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
-        <h3 className="display text-3xl font-semibold uppercase leading-none [transform:translateZ(62px)]">{p.name}</h3>
+        <h3 className="card-title display text-3xl font-semibold uppercase leading-none transition-all duration-500 [transform:translateZ(62px)] group-hover:tracking-[0.03em] group-hover:text-[#D8FF5C]">{p.name}</h3>
         <p className="mt-3 text-sm leading-relaxed text-silver-300 [transform:translateZ(38px)]">{p.oneLiner}</p>
         {variant === "recruiter" && (
-          <p className="mt-3 border-l-2 border-silver-100/40 pl-3 text-sm leading-relaxed text-silver-500 [transform:translateZ(30px)]">
+          <p className="mt-3 border-l-2 border-[#C6F135]/60 pl-3 text-sm leading-relaxed text-silver-500 [transform:translateZ(30px)]">
             {p.contribution}
           </p>
         )}
         <ul className="mt-4 flex flex-wrap gap-1.5 [transform:translateZ(26px)]" aria-label={`${p.name} stack`}>
           {p.stack.map((s) => (
-            <li key={s} className="inline-flex items-center gap-1.5 rounded-full border hairline px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-silver-300">
+            <li key={s} className="inline-flex items-center gap-1.5 rounded-full border hairline px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-silver-300 transition group-hover:border-[#C6F135]/40">
               <TechLogo name={s} className="h-3.5 w-3.5" /> {s.toUpperCase()}
             </li>
           ))}
         </ul>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 [transform:translateZ(48px)]">
-          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-silver-100 px-5 text-[11px] font-semibold tracking-wider text-ink">
+          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition group-hover:bg-[#D8FF5C]">
             <MousePointerClick className="h-3.5 w-3.5" aria-hidden /> VIEW DETAILS
           </span>
           {p.liveUrl && (
@@ -120,7 +120,7 @@ function Card({
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-silver-100"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
             >
               LIVE DEMO <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
@@ -131,7 +131,7 @@ function Card({
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-silver-100"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
             >
               <Github className="h-3.5 w-3.5" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
             </a>
@@ -173,7 +173,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
       aria-label={`${p.name} details`}
     >
       <div
-        className="rise max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border hairline bg-[#0a0a0b] shadow-[0_40px_120px_rgba(0,0,0,0.8)] sm:rounded-3xl"
+        className="rise max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
@@ -187,46 +187,49 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
             ref={closeRef}
             onClick={onClose}
             aria-label="Close details"
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink/85 text-silver-100 transition hover:bg-silver-100 hover:text-ink"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#0B0C0A]/85 text-silver-100 transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
-          <span className="absolute left-4 top-4 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
+          <span className="absolute left-4 top-4 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135]">
             {p.groupLabel.toUpperCase()}
           </span>
         </div>
 
         <div className="p-6 md:p-9">
-          <h3 className="display text-4xl font-semibold uppercase leading-none md:text-5xl">{p.name}</h3>
+          <h3 className="card-title display text-4xl font-semibold uppercase leading-none md:text-5xl">
+            {p.name}
+            <span aria-hidden className="mt-3 block h-1 w-14 rounded-full bg-[#C6F135]" />
+          </h3>
           <p className="mt-3 text-base leading-relaxed text-silver-300">{p.oneLiner}</p>
 
           <div className="mt-7 grid gap-6 md:grid-cols-2">
             <div>
-              <h4 className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">THE PROBLEM</h4>
+              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />THE PROBLEM</h4>
               <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.problem}</p>
             </div>
             <div>
-              <h4 className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">WHAT WAS BUILT</h4>
+              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />WHAT WAS BUILT</h4>
               <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.built}</p>
             </div>
           </div>
 
-          <h4 className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-silver-500">MY CONTRIBUTION</h4>
-          <p className="mt-2 border-l-2 border-silver-100/40 pl-3 text-sm leading-relaxed text-silver-300">{p.contribution}</p>
+          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />MY CONTRIBUTION</h4>
+          <p className="mt-2 border-l-2 border-[#C6F135]/70 pl-3 text-sm leading-relaxed text-silver-300">{p.contribution}</p>
 
-          <h4 className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-silver-500">KEY FEATURES</h4>
+          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />KEY FEATURES</h4>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {(detail?.features ?? []).map((f) => (
               <li key={f} className="flex gap-2 text-sm leading-relaxed text-silver-300">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-silver-100" aria-hidden /> {f}
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden /> {f}
               </li>
             ))}
           </ul>
 
-          <h4 className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-silver-500">STACK</h4>
+          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />STACK</h4>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {p.stack.map((s) => (
-              <li key={s} className="inline-flex items-center gap-2 rounded-full border hairline px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300">
+              <li key={s} className="inline-flex items-center gap-2 rounded-full border border-[#C6F135]/30 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300">
                 <TechLogo name={s} className="h-4 w-4" /> {s.toUpperCase()}
               </li>
             ))}
@@ -234,19 +237,19 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
 
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t hairline pt-6">
             {p.liveUrl && (
-              <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+              <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]">
                 OPEN LIVE DEMO <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
             )}
             {p.githubUrl && (
-              <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100">
+              <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]">
                 <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
               </a>
             )}
             {!p.liveUrl && !p.githubUrl && (
               <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-500">{(p.note ?? "").toUpperCase()}</span>
             )}
-            <button onClick={onClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-silver-100 hover:text-silver-100">
+            <button onClick={onClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]">
               CLOSE
             </button>
           </div>
@@ -285,14 +288,15 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             aria-selected={filter === f.id}
             onClick={() => setFilter(f.id)}
             className={`min-h-11 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
-              filter === f.id ? "bg-silver-100 text-ink" : "border hairline text-silver-500 hover:border-silver-100 hover:text-silver-100"
+              filter === f.id ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-500 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
             }`}
           >
             {f.label}
           </button>
         ))}
-        <span className="ml-auto text-[11px] tracking-[0.22em] text-silver-500">
-          SHOWING {rows.length} OF 10 PROJECTS · TAP A CARD FOR DETAILS
+        <span className="ml-auto flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-500">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+          SHOWING <span className="text-[#C6F135]">{rows.length}</span> OF 10 PROJECTS · TAP A CARD FOR DETAILS
         </span>
       </div>
       <div

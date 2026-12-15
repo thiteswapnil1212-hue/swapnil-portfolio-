@@ -34,10 +34,10 @@ const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const DEFAULT_ZOOM_INDEX = ZOOM_STEPS.indexOf(1);
 
 const DEFAULT_BUTTON_CLASS =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-silver-100 bg-ink/60 px-7 text-xs font-semibold tracking-wider text-silver-100 backdrop-blur-sm transition hover:bg-silver-100 hover:text-ink";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/60 px-7 text-xs font-semibold tracking-wider text-silver-100 backdrop-blur-sm transition hover:bg-[#C6F135] hover:text-black";
 
 const ICON_BUTTON_CLASS =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border hairline text-silver-300 transition hover:bg-silver-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border hairline text-silver-300 transition hover:bg-[#C6F135] hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300";
 
 export function ResumeButton({
   className,
@@ -150,7 +150,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
     >
       <div
         ref={panelRef}
-        className="rise flex h-dvh w-full flex-col overflow-hidden border hairline bg-[#0a0a0b] shadow-[0_40px_120px_rgba(0,0,0,0.85)] sm:h-[min(92dvh,1100px)] sm:w-[min(960px,100%)] sm:rounded-3xl"
+        className="rise flex h-dvh w-full flex-col overflow-hidden border hairline bg-[#0B0C0A] shadow-[0_40px_120px_rgba(0,0,0,0.85)] sm:h-[min(92dvh,1100px)] sm:w-[min(960px,100%)] sm:rounded-3xl"
       >
         {/* Header: title, page + zoom controls, download, new tab, close */}
         <div className="flex flex-wrap items-center gap-2 border-b hairline px-3 py-3 sm:flex-nowrap sm:gap-3 sm:px-5">
@@ -159,9 +159,10 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               id={titleId}
               className="display truncate text-base font-semibold uppercase leading-tight tracking-wide text-silver-100 sm:text-lg"
             >
+              <span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-[#C6F135] align-middle" />
               Resume
             </h2>
-            <p className="hidden truncate text-[11px] tracking-[0.14em] text-silver-500 sm:block">
+            <p className="hidden truncate text-[11px] font-semibold tracking-[0.14em] text-[#C6F135]/85 sm:block">
               SWAPNIL THITE — PDF
             </p>
           </div>
@@ -179,7 +180,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               aria-label="Previous page"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-base text-silver-300 transition hover:bg-silver-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-base text-silver-300 transition hover:bg-[#C6F135] hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
             >
               −
             </button>
@@ -191,7 +192,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               aria-label="Next page"
               disabled={page >= RESUME_PAGES}
               onClick={() => setPage((p) => Math.min(RESUME_PAGES, p + 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-base text-silver-300 transition hover:bg-silver-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-base text-silver-300 transition hover:bg-[#C6F135] hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
             >
               +
             </button>
@@ -208,7 +209,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               aria-label="Zoom out"
               disabled={zoomIndex <= 0}
               onClick={() => setZoomIndex((i) => Math.max(0, i - 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-silver-300 transition hover:bg-silver-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-silver-300 transition hover:bg-[#C6F135] hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
             >
               <ZoomOut className="h-4 w-4" aria-hidden />
             </button>
@@ -217,7 +218,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               aria-label="Reset zoom to fit width"
               title="Fit width"
               onClick={() => setZoomIndex(DEFAULT_ZOOM_INDEX)}
-              className="min-w-11 rounded-full px-1 py-1.5 text-center text-[11px] font-medium tracking-wider text-silver-300 transition hover:bg-silver-100 hover:text-ink"
+              className="min-w-11 rounded-full px-1 py-1.5 text-center text-[11px] font-medium tracking-wider text-silver-300 transition hover:bg-[#C6F135] hover:text-black"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -229,7 +230,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               onClick={() =>
                 setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1))
               }
-              className="flex h-8 w-8 items-center justify-center rounded-full text-silver-300 transition hover:bg-silver-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-silver-300 transition hover:bg-[#C6F135] hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-silver-300"
             >
               <ZoomIn className="h-4 w-4" aria-hidden />
             </button>
@@ -241,7 +242,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
             download
             data-resume-download="true"
             aria-label="Download resume PDF"
-            className="order-2 flex h-10 shrink-0 items-center gap-2 rounded-full bg-silver-100 px-3.5 text-[11px] font-semibold tracking-wider text-ink transition hover:bg-white sm:order-4 sm:px-5"
+            className="order-2 flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#C6F135] px-3.5 text-[11px] font-bold tracking-wider text-black transition hover:bg-[#D8FF5C] sm:order-4 sm:px-5"
           >
             <Download className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">DOWNLOAD</span>
@@ -284,7 +285,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
                   href={RESUME_PDF_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-bold tracking-wider text-black transition hover:bg-[#D8FF5C]"
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden />
                   OPEN IN NEW TAB
@@ -292,7 +293,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
                 <a
                   href={RESUME_PDF_URL}
                   download
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-silver-100 px-6 text-xs font-semibold tracking-wider text-silver-100 transition hover:bg-silver-100 hover:text-ink"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/70 px-6 text-xs font-semibold tracking-wider text-silver-100 transition hover:bg-[#C6F135] hover:text-black"
                 >
                   <Download className="h-4 w-4" aria-hidden />
                   DOWNLOAD PDF
@@ -303,7 +304,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
             <>
               {!loaded && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#141416] px-6 text-center">
-                  <p className="animate-pulse text-[11px] font-semibold tracking-[0.28em] text-silver-500">
+                  <p className="animate-pulse text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]">
                     LOADING RESUME
                   </p>
                   {loadTimedOut && (
@@ -313,7 +314,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
                         href={RESUME_PDF_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-semibold text-silver-100 underline underline-offset-4"
+                        className="font-semibold text-[#D8FF5C] underline underline-offset-4"
                       >
                         Open the PDF in a new tab
                       </a>
@@ -348,14 +349,14 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
               href={RESUME_PDF_URL}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-silver-100 underline-offset-4 transition hover:underline"
+              className="font-semibold text-silver-100 underline-offset-4 transition hover:text-[#D8FF5C] hover:underline"
             >
               Open PDF
             </a>
             <a
               href={RESUME_PDF_URL}
               download
-              className="font-semibold text-silver-100 underline-offset-4 transition hover:underline"
+              className="font-semibold text-silver-100 underline-offset-4 transition hover:text-[#D8FF5C] hover:underline"
             >
               Download
             </a>

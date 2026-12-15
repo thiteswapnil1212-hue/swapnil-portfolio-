@@ -13,7 +13,8 @@ import { UserRound } from "lucide-react";
  * Drop the cut-out at /public/swapnil-cutout.png and it appears in the exact
  * same geometry. A labelled fallback holds
  * the final size. The image is graded monochrome with a silver rim so any
- * photo matches the black + chrome system.
+ * photo matches the charcoal + chrome system; a lime arc segment
+ * (#C6F135) rides each ring as the single accent.
  */
 
 function ChromeArc({ front = false }: { front?: boolean }) {
@@ -31,6 +32,7 @@ function ChromeArc({ front = false }: { front?: boolean }) {
       </defs>
       <circle cx="200" cy="200" r="188" fill="none" stroke={`url(#${id})`} strokeWidth={front ? 7 : 5} strokeLinecap="round" opacity={front ? 0.95 : 0.55} />
       <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.4" strokeDasharray="120 1060" strokeLinecap="round" />
+      <circle cx="200" cy="200" r="188" fill="none" stroke="#C6F135" strokeWidth={front ? 7 : 5} strokeDasharray="170 1011" strokeDashoffset="-430" strokeLinecap="round" opacity={front ? 1 : 0.85} />
     </svg>
   );
 }
@@ -144,8 +146,8 @@ export default function PortraitSlot({
           }`}
         />
         {!hasPhoto && (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-panel text-center">
-            <UserRound className="h-10 w-10 text-silver-500" aria-hidden />
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-[#141613] text-center transition hover:border-[#C6F135]">
+            <UserRound className="h-10 w-10 text-[#C6F135]" aria-hidden />
             <p className="whitespace-pre-line px-4 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
               {label}
             </p>

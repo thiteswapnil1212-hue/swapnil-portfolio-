@@ -14,6 +14,7 @@ export function CursorRing() {
       x = e.clientX; y = e.clientY;
       const t = e.target as HTMLElement;
       ts = t.closest("a,button,[role=tab]") ? 2.1 : 1;
+      if (ref.current) ref.current.style.background = ts > 1 ? "rgba(198,241,53,0.10)" : "transparent";
     };
     const tick = () => {
       cx += (x - cx) * 0.16; cy += (y - cy) * 0.16; scale += (ts - scale) * 0.18;
@@ -24,7 +25,11 @@ export function CursorRing() {
     raf = requestAnimationFrame(tick);
     return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
   }, []);
-  return <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border border-silver-100/70 mix-blend-difference md:block" />;
+  return (
+    <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border-2 border-[#C6F135]/85 shadow-[0_0_10px_rgba(198,241,53,0.35)] md:block">
+      <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D8FF5C]" />
+    </div>
+  );
 }
 
 /** Magnetic pull on primary CTAs — job: draws the click, confirms target.
@@ -58,7 +63,7 @@ export function Magnetic() {
 }
 
 /** Scroll progress bar — fixed top, all sizes (desktop included),
- *  silver scaleX fill. Independent of the Nav's #scroll-progress.
+ *  electric-lime scaleX fill. Independent of the Nav's #scroll-progress.
  *  Job: always-visible "how far through the proof am I" cue. */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
@@ -82,29 +87,50 @@ export function ScrollProgress() {
   }, []);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
-      <div ref={ref} className="scroll-progress-bar h-full w-full" style={{ transform: "scaleX(0)" }} />
+      <div ref={ref} className="scroll-progress-bar h-full w-full" style={{ transform: "scaleX(0)", background: "linear-gradient(90deg, #C6F135, #D8FF5C)", boxShadow: "0 0 12px rgba(198,241,53,0.45)" }} />
     </div>
   );
 }
 
-/** TextFx — one enhancer for three text/motion jobs, all no-JS safe
- *  (markup ships final text; this only animates what is already there):
- *  1. Word reveal: auto-enhances every `main h2` plus any [data-words]
- *     element. Only plain text nodes are split (inner spans preserved),
- *     words rise in stagger when the heading enters the viewport.
- *  2. Count-up: [data-countup] elements animate their numeric part
- *     (prefix/suffix like "+" preserved) once, on intersection.
- *  3. Parallax: [data-parallax] elements drift translateY against
+/** TextFx — text/motion jobs, all no-JS safe (markup ships final text;
+ *  this only animates what is already there, nothing is pre-hidden in
+ *  markup/CSS):
+ *  1. Word reveal: every `main h2` plus any [data-words] element. Only
+ *     plain text nodes are split (inner spans preserved); words rise in
+ *     a strong 85ms/word stagger when the heading enters the viewport.
+ *  2. Scramble: [data-scramble] eyebrows cycle glyphs then settle
+ *     left-to-right onto the exact final text (~600ms, once, on view).
+ *     Final text = attribute value if it holds text, else textContent.
+ *  3. Count-up: [data-countup] stats/prices animate 900ms ease-out on
+ *     view; prefix/suffix (₹, +, /mo…), decimals and comma grouping are
+ *     preserved and it lands exactly on the shipped value.
+ *  4. Parallax: [data-parallax] elements drift translateY against
  *     scroll (optional numeric speed, default 0.08, clamped ±0.3).
  *  A MutationObserver re-scans on DOM changes, so mode switches and
  *  late-mounted sections are enhanced without remounting TextFx.
- *  Reduced motion: no splitting, no counting, no parallax. */
+ *  Reduced motion / no IntersectionObserver: no animation at all and
+ *  scramble/count-up elements are set straight to their final text. */
 export function TextFx() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!("IntersectionObserver" in window)) return;
+    const finalText = (el: HTMLElement, attr: string) => {
+      const v = el.getAttribute(attr);
+      return (v && v !== "true" ? v : el.textContent || "").trim();
+    };
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      // Never animate; guarantee exact final text is what shows.
+      document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => { el.textContent = finalText(el, "data-scramble"); });
+      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => { el.textContent = finalText(el, "data-countup"); });
+      return;
+    }
 
     const rafs = new Set<number>();
+    const trackRaf = (cb: FrameRequestCallback) => {
+      const id = requestAnimationFrame((t) => { rafs.delete(id); cb(t); });
+      rafs.add(id);
+    };
 
     /* ---- 1. Word reveal ---- */
     const splitWords = (el: HTMLElement) => {
@@ -121,7 +147,8 @@ export function TextFx() {
           mask.className = "word-mask";
           const word = document.createElement("span");
           word.className = "word-rise";
-          word.style.setProperty("--word-delay", `${Math.min(wordIndex * 45, 540)}ms`);
+          word.style.setProperty("--word-delay", `${Math.min(wordIndex * 85, 900)}ms`);
+          word.style.animationDuration = "950ms";
           word.textContent = part;
           mask.appendChild(word);
           frag.appendChild(mask);
@@ -138,7 +165,7 @@ export function TextFx() {
         en.target.classList.add("words-in");
         wordIO.unobserve(en.target);
       }),
-      { threshold: 0.3, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.25, rootMargin: "0px 0px -4% 0px" },
     );
 
     /* ---- 2. Count-up ---- */
@@ -151,8 +178,9 @@ export function TextFx() {
       if (!Number.isFinite(target)) return;
       const decimals = num.includes(".") ? num.split(".")[1].length : 0;
       const grouped = num.includes(",");
-      // Years (2029) tick from the century floor, small stats from 0.
-      const start = decimals > 0 || target < 1000 ? 0 : Math.floor(target / 100) * 100;
+      // Years (2029) tick from the century floor; stats/prices (₹…) from 0.
+      const start = decimals > 0 || target < 1000 || prefix.includes("₹") ? 0 : Math.floor(target / 100) * 100;
+      el.style.fontVariantNumeric = "tabular-nums";
       const fmt = (v: number) =>
         prefix +
         (grouped
@@ -160,15 +188,15 @@ export function TextFx() {
           : v.toFixed(decimals)) +
         suffix;
       const t0 = performance.now();
-      const DURATION = 1400;
+      const DURATION = 900;
       const step = (now: number) => {
         const p = Math.min(1, (now - t0) / DURATION);
-        const eased = 1 - Math.pow(1 - p, 4); // easeOutQuart
+        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
         el.textContent = fmt(start + (target - start) * eased);
-        if (p < 1) rafs.add(requestAnimationFrame(step));
+        if (p < 1) trackRaf(step);
         else el.textContent = raw; // land exactly on the shipped value
       };
-      rafs.add(requestAnimationFrame(step));
+      trackRaf(step);
     };
     const countIO = new IntersectionObserver(
       (entries) => entries.forEach((en) => {
@@ -176,10 +204,56 @@ export function TextFx() {
         countIO.unobserve(en.target);
         countUp(en.target as HTMLElement);
       }),
-      { threshold: 0.6 },
+      { threshold: 0.5, rootMargin: "0px 0px -4% 0px" },
     );
 
-    /* ---- 3. Parallax ---- */
+    /* ---- 3. Eyebrow scramble ([data-scramble], once on view) ---- */
+    const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>*+=";
+    const scrambling = new Map<HTMLElement, string>(); // el -> final text
+    const scramble = (el: HTMLElement) => {
+      const final = finalText(el, "data-scramble");
+      if (!final) return;
+      scrambling.set(el, final);
+      const hadLabel = el.hasAttribute("aria-label");
+      if (!hadLabel) el.setAttribute("aria-label", final);
+      const prevMinWidth = el.style.minWidth;
+      if (el.offsetWidth) el.style.minWidth = `${el.offsetWidth}px`;
+      const t0 = performance.now();
+      const DURATION = 600;
+      let lastCycle = 0;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / DURATION);
+        if (p >= 1) {
+          el.textContent = final; // settle on the exact shipped text
+          el.style.minWidth = prevMinWidth;
+          if (!hadLabel) el.removeAttribute("aria-label");
+          scrambling.delete(el);
+          return;
+        }
+        // Throttle glyph cycling to ~30fps; settle left-to-right.
+        if (now - lastCycle >= 32) {
+          lastCycle = now;
+          const settled = Math.floor((1 - Math.pow(1 - p, 2)) * final.length);
+          el.textContent = Array.from(final, (ch, i) =>
+            i < settled || !/[\p{L}\p{N}]/u.test(ch)
+              ? ch
+              : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
+          ).join("");
+        }
+        trackRaf(step);
+      };
+      trackRaf(step);
+    };
+    const scrambleIO = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        scrambleIO.unobserve(en.target);
+        scramble(en.target as HTMLElement);
+      }),
+      { threshold: 0.5, rootMargin: "0px 0px -4% 0px" },
+    );
+
+    /* ---- 4. Parallax ---- */
     let parallaxEls: HTMLElement[] = [];
     let parallaxRaf = 0;
     const parallaxOffset = new WeakMap<HTMLElement, number>();
@@ -202,6 +276,10 @@ export function TextFx() {
 
     /* ---- Scan + re-scan on DOM change (mode switch) ---- */
     const scan = () => {
+      // Already scrolled past (scroll restore / anchor jump): show final
+      // state immediately instead of waiting for an intersection that
+      // may never come — content must never sit hidden.
+      const aboveViewport = (el: HTMLElement) => el.getBoundingClientRect().bottom < 0;
       document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
         if (el.dataset.wordsDone) {
           if (!el.classList.contains("words-in")) wordIO.observe(el);
@@ -209,12 +287,20 @@ export function TextFx() {
         }
         el.dataset.wordsDone = "1";
         if (splitWords(el) === 0) return; // nothing plain to split; leave as-is
+        if (aboveViewport(el)) { el.classList.add("words-in"); return; }
         el.classList.add("words-pending");
         wordIO.observe(el);
+      });
+      document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+        if (el.dataset.scrambleDone) return;
+        el.dataset.scrambleDone = "1";
+        if (aboveViewport(el)) { el.textContent = finalText(el, "data-scramble"); return; }
+        scrambleIO.observe(el);
       });
       document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
         if (el.dataset.countupDone) return;
         el.dataset.countupDone = "1";
+        if (aboveViewport(el)) { el.textContent = finalText(el, "data-countup"); return; }
         countIO.observe(el);
       });
       parallaxEls = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
@@ -237,12 +323,15 @@ export function TextFx() {
       mo.disconnect();
       wordIO.disconnect();
       countIO.disconnect();
+      scrambleIO.disconnect();
       rafs.forEach((id) => cancelAnimationFrame(id));
       cancelAnimationFrame(parallaxRaf);
       window.removeEventListener("scroll", queueParallax);
       window.removeEventListener("resize", queueParallax);
       // Never leave content pre-hidden or offset if TextFx unmounts.
       document.querySelectorAll<HTMLElement>(".words-pending").forEach((el) => el.classList.remove("words-pending"));
+      scrambling.forEach((final, el) => { el.textContent = final; el.style.minWidth = ""; });
+      scrambling.clear();
       parallaxEls.forEach((el) => { el.style.transform = ""; });
     };
   }, []);
@@ -260,7 +349,7 @@ export function StackMarquee() {
         {row.map((s, i) => (
           <span key={i} className="flex items-center gap-10 whitespace-nowrap text-xs font-semibold tracking-[0.3em] text-silver-500">
             <span className="flex items-center gap-2.5"><TechLogo name={s[1]} className="h-4 w-4 opacity-80" />{s[0]}</span>
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-silver-500/70" />
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]/80" />
           </span>
         ))}
       </div>
@@ -272,8 +361,10 @@ export function StackMarquee() {
  *  (both modes) + pricing cards. Delegated listeners, so cards mounted
  *  later (mode switch, filter change) are covered automatically.
  *  Desktop: strong pointer tilt (rotateX/Y up to ~13-14deg) with spring
- *  follow/return, chrome shine tracking the pointer, dynamic shadow cast
- *  opposite the tilt, silver border glow. Inner layers carry translateZ
+ *  follow/return, lime-tinted chrome shine tracking the pointer
+ *  (--shine-tint: rgba(198,241,53,0.18) for the card shine gradient),
+ *  dynamic shadow cast opposite the tilt, silver+lime border glow.
+ *  Inner layers carry translateZ
  *  in markup, so screenshot/title/buttons visibly float at different
  *  depths. Mobile (coarse pointer): cards tilt on scroll as they pass
  *  viewport centre + press-depth on tap; tap-to-detail untouched.
@@ -296,9 +387,11 @@ export function TiltCards() {
         `translateY(${(-9 * mag).toFixed(1)}px) scale(${st.sc.toFixed(3)})`;
       el.style.boxShadow =
         `${(-st.ry * 2.4).toFixed(1)}px ${(26 + Math.abs(st.rx) * 2.2).toFixed(1)}px 64px rgba(0,0,0,0.68), ` +
-        `0 0 0 1px rgba(232,234,238,${(0.14 + mag * 0.5).toFixed(2)}), ` +
-        `0 0 ${(34 * mag).toFixed(0)}px rgba(210,214,222,${(0.22 * mag).toFixed(2)})`;
+        `0 0 0 1px rgba(232,234,238,${(0.10 + mag * 0.3).toFixed(2)}), ` +
+        `0 0 0 2px rgba(198,241,53,${(0.08 + mag * 0.42).toFixed(2)}), ` +
+        `0 0 ${(36 * mag).toFixed(0)}px rgba(198,241,53,${(0.20 * mag).toFixed(2)})`;
       el.style.setProperty("--shine-opacity", mag.toFixed(2));
+      el.style.setProperty("--shine-tint", "rgba(198,241,53,0.18)");
     };
     const kick = (el: HTMLElement) => {
       const st = state(el);
@@ -313,7 +406,7 @@ export function TiltCards() {
         if (settled) {
           st.rx = st.trx; st.ry = st.try_; st.sc = st.tsc; apply(el, st); st.raf = 0;
           if (st.trx === 0 && st.try_ === 0 && st.tsc === 1) {
-            el.style.transform = ""; el.style.boxShadow = ""; el.style.removeProperty("--shine-opacity");
+            el.style.transform = ""; el.style.boxShadow = ""; el.style.removeProperty("--shine-opacity"); el.style.removeProperty("--shine-tint");
           }
           return;
         }
@@ -394,7 +487,11 @@ export function TiltCards() {
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      states.forEach((st) => cancelAnimationFrame(st.raf));
+      states.forEach((st, el) => {
+        cancelAnimationFrame(st.raf);
+        el.style.transform = ""; el.style.boxShadow = "";
+        el.style.removeProperty("--shine-opacity"); el.style.removeProperty("--shine-tint");
+      });
     };
   }, []);
   return null;

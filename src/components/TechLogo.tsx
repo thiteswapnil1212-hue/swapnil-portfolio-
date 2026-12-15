@@ -20,7 +20,8 @@ import {
 
 /**
  * Real brand logos (Simple Icons CDN), monochrome silver to keep the
- * black + chrome theme — no colour logos. Non-brand stack terms
+ * black + chrome + electric-lime theme — no colour logos; hover gets a
+ * lime ring/glow + slight scale (motion-safe only). Non-brand terms
  * (Gamification, DSA, Outreach…) get a matching Lucide icon instead.
  */
 const SLUGS: Record<string, string> = {
@@ -81,10 +82,10 @@ export default function TechLogo({
         alt={`${name} logo`}
         loading="lazy"
         data-tech-logo={name}
-        className={`${className} shrink-0 object-contain`}
+        className={`${className} shrink-0 rounded-[3px] object-contain motion-safe:transition motion-safe:duration-300 motion-safe:hover:scale-110 hover:ring-2 hover:ring-[#C6F135]/70 hover:drop-shadow-[0_0_5px_rgba(198,241,53,0.55)]`}
       />
     );
   }
   const Icon = FALLBACKS[key] ?? Code2;
-  return <Icon className={`${className} shrink-0`} aria-hidden data-tech-logo={name} />;
+  return <Icon className={`${className} shrink-0 rounded-[3px] motion-safe:transition motion-safe:duration-300 motion-safe:hover:scale-110 hover:ring-2 hover:ring-[#C6F135]/70 hover:drop-shadow-[0_0_5px_rgba(198,241,53,0.55)]`} aria-hidden data-tech-logo={name} />;
 }

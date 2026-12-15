@@ -258,9 +258,17 @@ const guarantees = [
 ];
 
 function SectionLabel({ children }: { children: string }) {
+  const slash = children.lastIndexOf(" / ");
   return (
-    <p className="text-[11px] font-semibold tracking-[0.3em] text-silver-500">
-      {children}
+    <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+      {slash >= 0 ? (
+        <span>
+          {children.slice(0, slash)} <span className="text-[#C6F135]">/ {children.slice(slash + 3)}</span>
+        </span>
+      ) : (
+        children
+      )}
     </p>
   );
 }
@@ -277,7 +285,7 @@ export function ClientPlan() {
           data-words
           className="display mt-4 max-w-4xl text-5xl font-semibold uppercase leading-[0.95] md:text-7xl"
         >
-          Exactly how your project runs.
+          Exactly how your project <span className="accent-word text-[#C6F135]">runs.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-silver-300">
           Six stages, start to support. For every stage: what happens, what you
@@ -290,7 +298,7 @@ export function ClientPlan() {
       <ol className="relative mt-16">
         <span
           aria-hidden
-          className="absolute bottom-6 left-[27px] top-6 w-px bg-gradient-to-b from-silver-100/70 via-silver-100/25 to-silver-100/5 md:left-[35px]"
+          className="absolute bottom-6 left-[27px] top-6 w-px bg-gradient-to-b from-[#C6F135] via-[#C6F135]/35 to-[#C6F135]/5 md:left-[35px]"
         />
         {stages.map((stage, i) => (
           <li
@@ -298,20 +306,20 @@ export function ClientPlan() {
             data-reveal
             className="relative min-w-0 pb-8 pl-[72px] last:pb-0 md:pl-28"
           >
-            <span className="absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border border-silver-100/50 bg-[#0a0a0b] shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:h-[72px] md:w-[72px]">
-              <span className="display metallic-text text-xl font-semibold md:text-2xl">
+            <span className="absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C6F135] bg-[#141613] shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:h-[72px] md:w-[72px]">
+              <span className="display text-xl font-semibold text-[#C6F135] md:text-2xl">
                 0{i + 1}
               </span>
             </span>
-            <article className="min-w-0 rounded-2xl border hairline bg-[#0a0a0b] p-6 md:p-8">
+            <article className="min-w-0 rounded-2xl border hairline bg-[#141613] p-6 transition hover:border-[#C6F135]/50 md:p-8">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border hairline bg-white/5 text-silver-100">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]">
                   <stage.icon className="h-5 w-5" aria-hidden />
                 </span>
                 <h3 className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
                   {stage.title}
                 </h3>
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border hairline px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C6F135]/40 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135]">
                   <Clock3 className="h-3.5 w-3.5" aria-hidden />
                   {stage.duration.toUpperCase()}
                 </span>
@@ -328,7 +336,7 @@ export function ClientPlan() {
                     {stage.youProvide.map((item) => (
                       <li key={item} className="flex gap-2">
                         <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-silver-500"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
                           aria-hidden
                         />
                         <span className="min-w-0">{item}</span>
@@ -337,14 +345,14 @@ export function ClientPlan() {
                   </ul>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
+                  <p className="text-[10px] font-semibold tracking-[0.28em] text-[#C6F135]">
                     YOU RECEIVE
                   </p>
                   <ul className="mt-3 space-y-2 text-sm leading-relaxed text-silver-100">
                     {stage.youReceive.map((item) => (
                       <li key={item} className="flex gap-2">
                         <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-silver-100"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
                           aria-hidden
                         />
                         <span className="min-w-0">{item}</span>
@@ -362,7 +370,7 @@ export function ClientPlan() {
       <div data-reveal className="mt-20">
         <SectionLabel>TIMELINE BY PACKAGE</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          How long each build takes.
+          How long each <span className="accent-word text-[#C6F135]">build</span> takes.
         </h3>
         <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">
           Typical total time from discovery to launch. The clock runs smoothly
@@ -377,15 +385,17 @@ export function ClientPlan() {
         {packageTimelines.map((pkg, i) => (
           <article
             key={pkg.name}
-            className="flex min-w-0 flex-col rounded-2xl border hairline bg-[#0a0a0b] p-7"
+            className="group flex min-w-0 flex-col rounded-2xl border hairline bg-[#141613] p-7 transition hover:border-[#C6F135]/60"
           >
             <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
-              0{i + 1} · FROM {pkg.price}
+              <span className="text-[#C6F135]">0{i + 1}</span> · FROM{" "}
+              <span className="text-[#C6F135]">₹</span>
+              <span data-countup={pkg.price.replace("₹", "")}>{pkg.price.replace("₹", "")}</span>
             </p>
             <h4 className="display mt-3 text-2xl font-semibold uppercase leading-tight">
               {pkg.name}
             </h4>
-            <p className="display metallic-text mt-5 text-4xl font-semibold leading-none">
+            <p className="display mt-5 text-4xl font-semibold leading-none text-[#C6F135]">
               {pkg.total}
             </p>
             <span
@@ -393,21 +403,21 @@ export function ClientPlan() {
               className="mt-4 block h-1 overflow-hidden rounded-full bg-white/10"
             >
               <span
-                className="block h-full rounded-full bg-gradient-to-r from-silver-500 via-silver-100 to-white"
+                className="block h-full rounded-full bg-gradient-to-r from-[#C6F135]/60 via-[#C6F135] to-[#D8FF5C]"
                 style={{ width: pkg.bar }}
               />
             </span>
             <ul className="mt-5 space-y-2 border-t hairline pt-5 text-sm text-silver-300">
               <li className="flex gap-2">
                 <RefreshCcw
-                  className="mt-0.5 h-4 w-4 shrink-0 text-silver-500"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
                   aria-hidden
                 />
                 {pkg.revisions}
               </li>
               <li className="flex gap-2">
                 <LifeBuoy
-                  className="mt-0.5 h-4 w-4 shrink-0 text-silver-500"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
                   aria-hidden
                 />
                 {pkg.support}
@@ -421,7 +431,7 @@ export function ClientPlan() {
       <div data-reveal className="mt-20">
         <SectionLabel>PAYMENT MILESTONES</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          Half to start. Half on launch.
+          Half to start. Half on <span className="accent-word text-[#C6F135]">launch.</span>
         </h3>
       </div>
       <div
@@ -429,8 +439,8 @@ export function ClientPlan() {
         className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
       >
         {paymentMilestones.map((milestone) => (
-          <article key={milestone.title} className="min-w-0 bg-[#0a0a0b] p-7 md:p-8">
-            <milestone.icon className="h-6 w-6 text-silver-100" aria-hidden />
+          <article key={milestone.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
+            <milestone.icon className="h-6 w-6 text-[#C6F135]" aria-hidden />
             <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
               {milestone.title}
             </h4>
@@ -445,7 +455,7 @@ export function ClientPlan() {
       <div data-reveal className="mt-20">
         <SectionLabel>COMMUNICATION</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          You always know where it stands.
+          You always know where it <span className="accent-word text-[#C6F135]">stands.</span>
         </h3>
       </div>
       <div
@@ -453,8 +463,8 @@ export function ClientPlan() {
         className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
       >
         {communication.map((item) => (
-          <article key={item.title} className="min-w-0 bg-[#0a0a0b] p-7 md:p-8">
-            <item.icon className="h-6 w-6 text-silver-100" aria-hidden />
+          <article key={item.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
+            <item.icon className="h-6 w-6 text-[#C6F135]" aria-hidden />
             <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
               {item.title}
             </h4>
@@ -469,11 +479,11 @@ export function ClientPlan() {
       <div className="mt-20 grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div
           data-reveal
-          className="min-w-0 rounded-2xl border hairline bg-[#0a0a0b] p-7 md:p-9"
+          className="min-w-0 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
         >
-          <ClipboardCheck className="h-6 w-6 text-silver-100" aria-hidden />
+          <ClipboardCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
           <h3 className="display mt-4 text-3xl font-semibold uppercase leading-tight">
-            What you need to provide.
+            What you need to <span className="accent-word text-[#C6F135]">provide.</span>
           </h3>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-silver-300">
             Do not worry if some of this is missing. I plan the structure,
@@ -485,7 +495,7 @@ export function ClientPlan() {
             {checklist.map((item) => (
               <li key={item} className="flex gap-2">
                 <Check
-                  className="mt-0.5 h-4 w-4 shrink-0 text-silver-100"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
                   aria-hidden
                 />
                 <span className="min-w-0">{item}</span>
@@ -496,7 +506,7 @@ export function ClientPlan() {
 
         <div
           data-reveal
-          className="min-w-0 rounded-2xl border hairline bg-[#0a0a0b] p-7 md:p-9"
+          className="min-w-0 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
         >
           <SectionLabel>NOT INCLUDED IN THE PRICE</SectionLabel>
           <ul className="mt-5 divide-y divide-white/10">
@@ -526,7 +536,7 @@ export function ClientPlan() {
       <div data-reveal className="mt-20">
         <SectionLabel>GUARANTEES — STATED HONESTLY</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          What I guarantee. What I don&apos;t.
+          What I <span className="accent-word text-[#C6F135]">guarantee.</span> What I don&apos;t.
         </h3>
       </div>
       <div
@@ -536,9 +546,9 @@ export function ClientPlan() {
         {guarantees.map((guarantee) => (
           <article
             key={guarantee.title}
-            className="min-w-0 bg-[#0a0a0b] p-7 transition hover:bg-[#101012] md:p-8"
+            className="min-w-0 bg-[#141613] p-7 transition hover:bg-[#0B0C0A] md:p-8"
           >
-            <ShieldCheck className="h-6 w-6 text-silver-100" aria-hidden />
+            <ShieldCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
             <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
               {guarantee.title}
             </h4>
@@ -550,10 +560,10 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-5 rounded-2xl border border-silver-100/50 bg-panel p-7 md:p-9"
+        className="mt-5 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
       >
         <div className="flex flex-wrap items-start gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-silver-100/60 text-silver-100">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
             <X className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -575,10 +585,10 @@ export function ClientPlan() {
       {/* -------------------------------- CTA -------------------------------- */}
       <div
         data-reveal
-        className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-5 border-t hairline pt-10"
+        className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-10"
       >
         <p className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
-          Stage one costs nothing.
+          Stage one costs <span className="accent-word text-[#C6F135]">nothing.</span>
           <span className="block text-silver-500">
             Start with the discovery chat.
           </span>
@@ -588,7 +598,7 @@ export function ClientPlan() {
           href={WA}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
         >
           WHATSAPP — START STAGE 01
           <ArrowUpRight className="h-4 w-4" aria-hidden />

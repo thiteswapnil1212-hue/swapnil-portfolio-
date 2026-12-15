@@ -19,8 +19,8 @@ class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 
 function PosterFallback() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center">
-      <div className="h-[62vmin] w-[62vmin] rounded-full border border-white/25" />
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center bg-[#0B0C0A]">
+      <div className="h-[62vmin] w-[62vmin] rounded-full border border-white/20 border-t-[#C6F135]/70" />
     </div>
   );
 }
@@ -28,7 +28,7 @@ function PosterFallback() {
 function ChromeRing() {
   const group = useRef<THREE.Group>(null);
   const blob = useRef<THREE.Mesh>(null);
-  const ring = useRef<THREE.Mesh>(null);
+  const ring = useRef<THREE.Group>(null);
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
 
   useEffect(() => {
@@ -125,18 +125,32 @@ function ChromeRing() {
         <icosahedronGeometry args={[0.34, 24]} />
         <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.05} envMapIntensity={3.6} />
       </mesh>
-      {/* Chrome orbit ring — the recurring motif */}
-      <mesh ref={ring}>
-        <torusGeometry args={[1.85, 0.075, 28, 180]} />
-        <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={3.4} />
-      </mesh>
+      {/* Chrome orbit ring — the recurring motif, with one short
+          electric-lime emissive arc segment as the accent. */}
+      <group ref={ring}>
+        <mesh>
+          <torusGeometry args={[1.85, 0.075, 28, 180]} />
+          <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={3.4} />
+        </mesh>
+        <mesh rotation={[0, 0, 0.55]}>
+          <torusGeometry args={[1.85, 0.08, 28, 48, 0.85]} />
+          <meshPhysicalMaterial
+            color="#C6F135"
+            emissive="#C6F135"
+            emissiveIntensity={0.55}
+            metalness={0.35}
+            roughness={0.3}
+            envMapIntensity={1.6}
+          />
+        </mesh>
+      </group>
       <mesh rotation={[Math.PI / 1.7, 0.5, 0]}>
         <torusGeometry args={[2.15, 0.016, 16, 180]} />
         <meshPhysicalMaterial color="#c9cbd1" metalness={1} roughness={0.12} envMapIntensity={2.6} />
       </mesh>
       <mesh position={[1.85, 0.55, 0.2]}>
         <sphereGeometry args={[0.11, 32, 32]} />
-        <meshPhysicalMaterial color="#ffffff" metalness={1} roughness={0.03} envMapIntensity={2} />
+        <meshPhysicalMaterial color="#D8FF5C" emissive="#C6F135" emissiveIntensity={0.35} metalness={0.6} roughness={0.08} envMapIntensity={2} />
       </mesh>
       <mesh position={[-1.6, -0.9, -0.3]}>
         <sphereGeometry args={[0.07, 32, 32]} />
@@ -199,9 +213,13 @@ export default function Stage() {
           onCreated={({ gl }) => { gl.toneMappingExposure = 1.6; }}
         >
           <Suspense fallback={null}>
+            <fog attach="fog" args={["#0B0C0A", 8, 16]} />
             <ambientLight intensity={0.35} />
             <directionalLight position={[4, 6, 6]} intensity={2.2} />
+            {/* Subtle electric-lime rim from behind-left; chrome stays silver. */}
+            <directionalLight position={[-6, 3, -4]} intensity={1.1} color="#C6F135" />
             <pointLight position={[-5, -2, 4]} intensity={18} />
+            <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
             <ChromeRing />
             <Environment resolution={256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
@@ -210,6 +228,7 @@ export default function Stage() {
                 <Lightformer intensity={5} position={[-5, 1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer intensity={5} position={[5, -1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer color="#ffffff" intensity={3} position={[0, -5, 0]} scale={[4, 1, 1]} />
+                <Lightformer color="#C6F135" intensity={2.2} position={[-6, 0, 2]} scale={[0.6, 4, 1]} />
               </group>
             </Environment>
           </Suspense>

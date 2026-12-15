@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #050505;
-  --color-panel: #0d0d0f;
+  --color-ink: #0b0c0a;
+  --color-panel: #141613;
+  --color-accent: #c6f135;
+  --color-accent-bright: #d8ff5c;
+  --color-accent-dim: rgba(198, 241, 53, 0.14);
   --color-silver-100: #f4f4f5;
   --color-silver-300: #c9cbd1;
   --color-silver-500: #8a8d94;
@@ -13,12 +16,12 @@
 
 html { scroll-behavior: auto; overflow-x: clip; }
 body {
-  background: #050505;
+  background: var(--color-ink);
   color: #f4f4f5;
   font-family: var(--font-body);
   overflow-x: hidden;
 }
-::selection { background: #e8eaee; color: #050505; }
+::selection { background: var(--color-accent); color: var(--color-ink); }
 
 .display { font-family: var(--font-display); }
 .outline-text {
@@ -32,7 +35,7 @@ body {
   color: transparent;
 }
 .hairline { border-color: rgba(220, 222, 228, 0.16); }
-:focus-visible { outline: 2px solid #e8eaee; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 @keyframes ring-draw {
   from { stroke-dashoffset: 320; opacity: 0.2; }
@@ -56,31 +59,39 @@ body {
   .cube-float { transform: translate(-50%, -50%); }
 }
 
-/* Liquid-chrome display type: layered silver gradient + slow sheen sweep.
+/* Liquid-chrome display type: layered silver gradient + sheen sweep.
+   Silver stays dominant; one pale lime-tinted stop rides the sweep so
+   the accent reads as a reflection in the chrome, not a recolour.
    The sheen guides the eye across the name; static under reduced motion. */
 .metallic-text {
-  background: linear-gradient(100deg, #8f959e 0%, #e9ebef 22%, #ffffff 38%, #a7adb6 55%, #f2f3f5 72%, #7d838d 90%, #d7dae0 100%);
+  color: #e9ebef;
+  background: linear-gradient(100deg, #8f959e 0%, #e9ebef 20%, #ffffff 34%, #e3efc2 46%, #a7adb6 58%, #f2f3f5 74%, #7d838d 90%, #d7dae0 100%);
   background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: chrome-sheen 9s ease-in-out infinite alternate;
+  animation: chrome-sheen 6.5s ease-in-out infinite alternate;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .metallic-text {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 @keyframes chrome-sheen {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
 }
-/* Faint blueprint grid + vignette: stage depth without decoration noise. */
+/* Faint blueprint grid + vignette: stage depth without decoration noise.
+   Grid lines carry a whisper of lime mixed into the neutral silver. */
 .blueprint {
   background-image:
-    linear-gradient(rgba(220,222,228,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(220,222,228,0.045) 1px, transparent 1px);
+    linear-gradient(rgba(205,222,178,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(205,222,178,0.04) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%);
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%);
 }
 .vignette {
-  background: radial-gradient(ellipse 75% 65% at 50% 42%, transparent 45%, rgba(0,0,0,0.72) 100%);
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, transparent 45%, rgba(11,12,10,0.72) 100%);
 }
 .vertical-label { writing-mode: vertical-rl; }
 @keyframes arc-spin {
@@ -140,7 +151,7 @@ body::after {
 .letter-rise.metallic-text {
   animation:
     letter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards,
-    chrome-sheen 9s ease-in-out infinite alternate;
+    chrome-sheen 6.5s ease-in-out infinite alternate;
 }
 
 /* Section-heading / subhead word reveal (TextFx splits plain text
@@ -165,21 +176,21 @@ body::after {
   animation-delay: var(--word-delay, 0ms);
 }
 
-/* Scroll progress: fixed silver bar, all sizes (ScrollProgress). */
+/* Scroll progress: fixed lime bar, all sizes (ScrollProgress). */
 .scroll-progress-bar {
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, #6f747d, #e8eaee 55%, #ffffff);
-  box-shadow: 0 0 12px rgba(232, 234, 238, 0.45);
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-bright));
+  box-shadow: 0 0 10px rgba(198, 241, 53, 0.35);
 }
 
 /* Image/element parallax (TextFx [data-parallax]); transform is
    JS-driven, never combine with [data-tilt3d] or [data-magnetic]. */
 [data-parallax] { will-change: transform; }
 
-/* Link underline sweep: silver line grows left-to-right on
+/* Link underline sweep: lime line grows left-to-right on
    hover/focus. Works on inline links; keep text colour as-is. */
 .link-underline {
-  background-image: linear-gradient(currentColor, currentColor);
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
@@ -216,4 +227,122 @@ body::after {
   .words-pending .word-rise { opacity: 1; transform: none; }
   .link-underline { transition: none; }
   [data-parallax] { will-change: auto; }
+}
+
+/* ==== Electric-lime accent: text animation utilities ====
+   Same contract as Lane C: visible by default without JS, backwards
+   fill only, everything still under reduced motion. */
+
+/* Heading keyword: flat lime, for one word per heading. */
+.accent-word { color: var(--color-accent); }
+
+/* Accent keyword with a slow lime sheen sweep (gradient text).
+   Falls back to flat lime where background-clip: text is missing. */
+.lime-sheen { color: var(--color-accent); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lime-sheen {
+    background: linear-gradient(100deg, #a8d92e 0%, var(--color-accent) 30%, var(--color-accent-bright) 48%, #f2ffd2 55%, var(--color-accent) 68%, #a8d92e 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: chrome-sheen 5s ease-in-out infinite alternate;
+  }
+}
+
+/* Eyebrow scramble hook (JS drives the glyph churn): tabular figures
+   keep the width steady while characters cycle, and the scrambling
+   state reads lime until JS settles the final text. */
+.scramble { font-variant-numeric: tabular-nums; }
+.scramble.is-scrambling,
+.scramble[data-scrambling="true"] { color: var(--color-accent); }
+
+/* Typewriter caret: solid lime block blinking after the text.
+   Pure decoration via ::after — the text itself is never hidden. */
+.type-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.14em;
+  vertical-align: -0.12em;
+  background: var(--color-accent);
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+@keyframes caret-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* Card title: silver at rest; on card hover/focus the tracking opens
+   slightly and a lime-tinted shine band sweeps through the letters. */
+.card-title { color: #f4f4f5; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .card-title {
+    background-image: linear-gradient(100deg, #f4f4f5 0%, #f4f4f5 40%, var(--color-accent-bright) 50%, #f4f4f5 60%, #f4f4f5 100%);
+    background-size: 220% 100%;
+    background-position: 100% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition:
+      letter-spacing 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      background-position 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .card-title,
+  .group:focus-within .card-title,
+  .card-title:hover {
+    letter-spacing: 0.015em;
+    background-position: 0% 50%;
+  }
+}
+
+/* Button text roll (CSS only). Structure, single-line labels only:
+     <span class="btn-roll"><span>Label</span><span aria-hidden="true">Label</span></span>
+   The duplicate rolls up into place on hover/focus of the host
+   link/button (or a .group ancestor). Add .btn-roll-lime to make the
+   rolled-in copy lime (skip it on lime-filled buttons). */
+.btn-roll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.2;
+  height: 1.2em;
+}
+.btn-roll > span {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-roll-lime > span:last-child { color: var(--color-accent); }
+a:hover .btn-roll > span, a:focus-visible .btn-roll > span,
+button:hover .btn-roll > span, button:focus-visible .btn-roll > span,
+.group:hover .btn-roll > span, .group:focus-within .btn-roll > span,
+.btn-roll:hover > span {
+  transform: translateY(-100%);
+}
+
+/* FAQ answer reveal: fade + settle down into place. Runs when the
+   answer mounts (React) or its <details> opens; backwards fill only,
+   so the answer is fully visible with no JS / no animation support. */
+@keyframes faq-answer-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.faq-answer,
+details[open] > .faq-answer {
+  animation: faq-answer-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lime-sheen, .type-caret::after, .faq-answer,
+  details[open] > .faq-answer { animation: none; }
+  .type-caret::after { opacity: 1; }
+  .card-title { transition: none; }
+  .group:hover .card-title, .group:focus-within .card-title,
+  .card-title:hover { letter-spacing: inherit; background-position: 100% 50%; }
+  .btn-roll > span { transition: none; }
+  a:hover .btn-roll > span, a:focus-visible .btn-roll > span,
+  button:hover .btn-roll > span, button:focus-visible .btn-roll > span,
+  .group:hover .btn-roll > span, .group:focus-within .btn-roll > span,
+  .btn-roll:hover > span { transform: none; }
 }
