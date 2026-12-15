@@ -252,7 +252,7 @@ const services = [
 
 export function ClientServices() {
   return (
-    <section id="services" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-28 md:px-14 md:py-32">
+    <section id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-28 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
@@ -362,7 +362,7 @@ const faqs = [
 export function ClientFaq() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-24 md:px-14 md:py-32">
+    <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-24 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
       <div data-reveal className="mx-auto mt-12 max-w-3xl divide-y divide-white/10 border-y hairline">

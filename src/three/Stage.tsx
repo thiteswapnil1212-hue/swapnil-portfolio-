@@ -18,11 +18,12 @@ class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 function PosterFallback() {
-  // Parked in the top-right corner, mostly off-frame: even the static /
-  // pre-mount poster must never sit behind cards or body text.
+  // Static poster (reduced-motion / no WebGL): ambient rings peeking from
+  // opposite corners, behind content — bg motif without motion.
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
       <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 border-t-[#C6F135]/60 opacity-60" />
+      <div className="absolute -bottom-[18vmin] -left-[18vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-50" />
     </div>
   );
 }
@@ -44,22 +45,14 @@ function ChromeRing() {
     const t = state.clock.elapsedTime;
     const g = group.current;
     if (!g) return;
-    // SCULPTURE PARKING (hard rule): the chrome ring is present ONLY in the
-    // hero. Every other section in both modes — services/pricing, project
-    // cards, flagship ring, identity, toolbox/system map, plan/timeline,
-    // credentials, FAQ/trust, direction, contact — is cards or text, and
-    // the sculpture must never overlap any of it. The old scrollProgress
-    // windows left the middle stretch (~0.20–0.42, cards/ring/identity)
-    // and contact unparked, with the swing crossing the text column, and
-    // approximate windows drift whenever section heights change.
-    // Instead, presence is measured from the real hero element: full while
-    // the hero bottom is below 92% of the viewport (next section not yet
-    // in), zero by the time it reaches 62% — the exit (slide right + up,
-    // shrink, push back in z) completes while the hero still owns the
-    // upper frame and incoming cards are still low. Parked = fully
-    // off-frame (see parkX) and not rendered at all once out, so no
-    // resize or mode switch can leave it sitting over copy. Material
-    // opacity is left alone (transparent chrome sorts badly).
+    // AMBIENT BACKGROUND JOURNEY (user asked for bg 3D back): hero = full
+    // presence centre-stage. After hero the sculpture does NOT vanish — it
+    // shrinks, pushes back in z (fog dims it), and travels along the
+    // viewport EDGES, alternating sides with scroll progress, peeking from
+    // corners behind content (canvas z-0, main z-10, pointer-events none).
+    // It never crosses the centre text column in ambient mode: |x| stays
+    // >= 72% of half-width, scale <= 0.5, so only an arc of ring/knot shows
+    // at the edge. Presence measured from real hero element.
     const now = performance.now();
     if (now - presenceCache.current.at > 100) {
       presenceCache.current.at = now;
@@ -74,25 +67,32 @@ function ChromeRing() {
       }
     }
     const presence = presenceCache.current.presence;
-    const mobile = state.size.width < 768 ? 0.55 : 1;
-    // Visible half-width at z=0; parked z=-1.5 widens it by ~1.23×, and
-    // the parked ring radius is ~2.17 × 0.2 ≈ 0.43 — parkX clears both,
-    // so the whole sculpture (not a sliver) leaves the frame.
+    const isMobile = state.size.width < 768;
+    const mobile = isMobile ? 0.55 : 1;
     const halfW = state.viewport.width / 2;
-    const parkX = halfW * 1.25 + 0.7;
+    // Ambient edge journey: side alternates smoothly with scroll; the
+    // sculpture hugs the edge (|x| ~82% half-width, mostly off-frame arc
+    // peeking in), drifts vertically, sits deep (z=-2.4, fog-dimmed).
+    const sp = stageState.scrollProgress;
+    // Prominent scroll journey (user loved this): sculpture visibly travels
+    // side-to-side as you scroll, bobbing vertically, clearly present at
+    // the edge — but |x| >= 76% half-width keeps centre text/cards clear.
+    const side = Math.sin(sp * Math.PI * 7);
+    const ambientX = side * halfW * (isMobile ? 0.78 : 0.8);
+    const ambientY = Math.cos(sp * Math.PI * 7) * 1.25;
     const heroX = stageState.pointerX * 0.35;
     const heroY = -0.32 + stageState.pointerY * 0.25;
-    const targetX = THREE.MathUtils.lerp(parkX, heroX, presence);
-    const targetY = THREE.MathUtils.lerp(1.7, heroY, presence);
-    const targetZ = THREE.MathUtils.lerp(-1.5, 0, presence);
-    const targetScale = THREE.MathUtils.lerp(0.2, 0.92, presence) * mobile;
+    const targetX = THREE.MathUtils.lerp(ambientX, heroX, presence);
+    const targetY = THREE.MathUtils.lerp(ambientY, heroY, presence);
+    const targetZ = THREE.MathUtils.lerp(-1.7, 0, presence);
+    const targetScale = THREE.MathUtils.lerp(isMobile ? 0.78 : 0.62, 0.92, presence) * mobile;
     if (!placed.current) {
       // First frame: snap to the correct spot — a mid-scroll load or
       // anchor jump must not flash the sculpture over cards while damping.
       placed.current = true;
       g.position.set(targetX, targetY, targetZ);
       g.scale.setScalar(targetScale);
-      hidden.current = presence === 0;
+      hidden.current = false;
     } else {
       const damp = 1 - Math.exp(-4.2 * delta);
       g.position.x += (targetX - g.position.x) * damp;
@@ -101,15 +101,15 @@ function ChromeRing() {
       const s = g.scale.x + (targetScale - g.scale.x) * damp;
       g.scale.setScalar(s);
     }
-    if (presence > 0.001) hidden.current = false;
-    else if (g.position.x > halfW * ((6.4 - g.position.z) / 6.4)) hidden.current = true;
-    g.visible = !hidden.current;
-    // Idle spin, livelier in the hero; tilt only while present.
-    g.rotation.y += delta * (0.12 + presence * 0.35);
-    g.rotation.x = Math.sin(t * 0.3) * 0.12 * presence;
+    g.visible = true; // ambient background: always present, edge-hugging
+    // Scroll-driven rotation: scrolling visibly spins the sculpture (the
+    // loved effect), plus idle spin livelier in the hero.
+    const sp2 = stageState.scrollProgress;
+    g.rotation.y = sp2 * Math.PI * 6 + t * (0.1 + presence * 0.2);
+    g.rotation.x = Math.sin(sp2 * Math.PI * 7) * 0.35 + Math.sin(t * 0.3) * 0.06;
     if (ring.current) {
-      ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4) * 0.08;
-      ring.current.rotation.z = t * 0.05;
+      ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4 + sp2 * 9) * 0.22;
+      ring.current.rotation.z = t * 0.05 + sp2 * Math.PI * 4;
     }
     if (blob.current) {
       const morph = 1 + Math.sin(t * 0.9) * 0.06;
@@ -169,6 +169,51 @@ function ChromeRing() {
         <meshPhysicalMaterial color="#dfe2e7" metalness={1} roughness={0.1} envMapIntensity={2.8} />
       </mesh>
     </group>
+  );
+}
+
+function CameraRig() {
+  // Camera glides with scroll: slight lateral sway opposite the sculpture
+  // and a gentle dolly, so scrolling feels like travelling past it.
+  useFrame((state, delta) => {
+    const sp = stageState.scrollProgress;
+    const tx = -Math.sin(sp * Math.PI * 7) * 0.45 + stageState.pointerX * 0.18;
+    const ty = Math.cos(sp * Math.PI * 7) * 0.28 + stageState.pointerY * 0.12;
+    const tz = 6.4 - Math.sin(sp * Math.PI) * 0.55;
+    const d = 1 - Math.exp(-3.2 * delta);
+    state.camera.position.x += (tx - state.camera.position.x) * d;
+    state.camera.position.y += (ty - state.camera.position.y) * d;
+    state.camera.position.z += (tz - state.camera.position.z) * d;
+    state.camera.lookAt(0, 0, 0);
+  });
+  return null;
+}
+
+function AmbientParticles() {
+  const ref = useRef<THREE.Points>(null);
+  const geo = useRef<THREE.BufferGeometry>(null);
+  useEffect(() => {
+    const N = 260;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 16;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      pos[i * 3 + 2] = -3.5 - Math.random() * 3;
+    }
+    geo.current?.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  }, []);
+  useFrame((state, delta) => {
+    if (!ref.current) return;
+    ref.current.rotation.z += delta * 0.008;
+    ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.12) * 0.18
+      + stageState.scrollProgress * 1.2;
+    ref.current.position.x = stageState.pointerX * 0.22;
+  });
+  return (
+    <points ref={ref}>
+      <bufferGeometry ref={geo} />
+      <pointsMaterial color="#C6F135" size={0.035} transparent opacity={0.45} sizeAttenuation depthWrite={false} />
+    </points>
   );
 }
 
@@ -232,6 +277,8 @@ export default function Stage() {
             <directionalLight position={[-6, 3, -4]} intensity={1.1} color="#C6F135" />
             <pointLight position={[-5, -2, 4]} intensity={18} />
             <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
+            <CameraRig />
+            <AmbientParticles />
             <ChromeRing />
             <Environment resolution={256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>

@@ -726,7 +726,7 @@ const pricing = [
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A] px-5 py-28 md:px-14 md:py-32">
+    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-28 md:px-14 md:py-32">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
