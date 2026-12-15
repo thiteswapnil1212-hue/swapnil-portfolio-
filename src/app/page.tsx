@@ -15,6 +15,8 @@ import {
 import { ClientPlan } from "@/components/ClientPlan";
 import { usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
+import dynamic from "next/dynamic";
+const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
 
 /**
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
@@ -39,6 +41,7 @@ export default function Home() {
         transform animation makes this div the containing block for any
         fixed descendant, which pinned the pill to the page bottom
         instead of the viewport. */}
+    <Intro />
     <ScrollProgress />
     <CursorRing />
     <div key={mode} className="mode-fade">
