@@ -12,6 +12,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const viewport: Viewport = {
   themeColor: "#0b0c0a",
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
@@ -19,11 +20,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://swapnil-portfolio-silk.vercel.app",
   },
-  title: "Swapnil Thite — AI Products & Premium Websites",
+  title: "Swapnil Thite — Premium Websites & AI Products",
   description:
     "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
   openGraph: {
-    title: "Swapnil Thite — AI Products & Premium Websites",
+    title: "Swapnil Thite — Premium Websites & AI Products",
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
     type: "website",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Swapnil Thite — AI Products & Premium Websites",
+    title: "Swapnil Thite — Premium Websites & AI Products",
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
     images: ["/swapnil-aws.jpg"],

@@ -2,9 +2,7 @@ import {
   ArrowUpRight,
   Camera,
   Check,
-  ClipboardCheck,
   Clock3,
-  Eye,
   Globe,
   GraduationCap,
   KeyRound,
@@ -18,7 +16,6 @@ import {
   RefreshCcw,
   Rocket,
   Server,
-  ShieldCheck,
   Wallet,
   X,
   type LucideIcon,
@@ -26,10 +23,9 @@ import {
 
 /* =====================================================================
    CLIENT-ONLY: The detailed plan.
-   Six stages, package timelines, payment milestones, communication,
-   client checklist and honest guarantees. No sales promises, ever.
-   Mounted by the coordinator in client mode (replacing / augmenting
-   the short Process section).
+   ONE process explanation (the 6 stages), then only what the stages
+   don't already say: package timelines, payment, terms, add-ons,
+   communication, exclusions and the no-sales-guarantee. No repeats.
    ===================================================================== */
 
 const WA =
@@ -50,12 +46,11 @@ const stages: Stage[] = [
     title: "Discovery call / WhatsApp",
     duration: "Day 0–1",
     happens:
-      "A short conversation about your business, your goal and your budget — on WhatsApp or a call, whichever suits you. We fix the exact scope together: pages, features, and what is not included. No jargon, and no payment at this stage.",
+      "A short WhatsApp chat or call about your business, goal and budget. We fix the exact scope together — pages, features, and what is not included. No jargon, no payment at this stage.",
     youProvide: [
-      "What your business does and who it serves",
-      "Your goal — enquiries, bookings, sales, credibility",
-      "Any websites you like the look of (optional)",
-      "Your rough budget range",
+      "What your business does, who it serves, and your goal",
+      "Your rough budget range (reference sites optional)",
+      "Chatbot: common customer questions, prices, policies · Web app: who uses it, core features first",
     ],
     youReceive: [
       "A fixed quote for the agreed scope",
@@ -68,16 +63,15 @@ const stages: Stage[] = [
     title: "Design approval",
     duration: "1–7 days, by package",
     happens:
-      "You see the design before any building starts — layout, colours, typography and the order of sections. We adjust it until it looks right for your business. The build begins only after your approval, never before.",
+      "You see the design before any building starts — layout, colours, typography, section order — and we adjust it until it looks right. The build begins only after your approval.",
     youProvide: [
-      "Your logo, photos and text — or tell me what is missing",
-      "Honest feedback on the design draft",
-      "Your approval to move to the build",
+      "Logo (or just the name), real photos, services/prices, contact, hours, Maps/social links — or tell me what is missing",
+      "Honest feedback on the draft, then your approval to build",
     ],
     youReceive: [
       "A design draft you can open and review",
       "Changes to the draft until it is approved",
-      "A confirmed launch date based on the approved scope",
+      "A confirmed launch date for the approved scope",
     ],
   },
   {
@@ -85,7 +79,7 @@ const stages: Stage[] = [
     title: "Build with live preview",
     duration: "The main build window",
     happens:
-      "The approved design is built for real — mobile responsive, fast loading, WhatsApp and enquiry flows wired in. You get a live preview link from the start, so you watch it take shape instead of waiting for a surprise at the end. The 50% advance is due when this stage begins.",
+      "The approved design is built for real — mobile responsive, fast loading, WhatsApp and enquiry flows wired in — with a live preview link from the start, so you watch it take shape.",
     youProvide: [
       "Final text, prices and contact details",
       "Domain / hosting access, if you already have them",
@@ -93,7 +87,6 @@ const stages: Stage[] = [
     ],
     youReceive: [
       "A live preview link, updated as work progresses",
-      "WhatsApp progress updates at every stage change",
       "A working build — not screenshots of one",
     ],
   },
@@ -102,16 +95,15 @@ const stages: Stage[] = [
     title: "Revisions",
     duration: "1–5 days, by feedback speed",
     happens:
-      "Your included revision rounds (2–3, by package) are used here: text, photos, spacing, colours, section order — the polish that makes it yours. One consolidated list per round keeps this fast. Anything beyond the agreed scope is quoted first and built only if you approve the price.",
+      "Your included rounds (2–3, by package): text, photos, spacing, colours, section order. One consolidated list per round keeps it fast. Anything beyond scope is quoted first and built only if you approve the price.",
     youProvide: [
-      "One clear feedback list per revision round",
-      "Any replacement photos or corrected text",
+      "One clear feedback list per round",
+      "Replacement photos or corrected text",
       "Final approval of the preview",
     ],
     youReceive: [
       "The updated preview after every round",
       "A launch-ready version, checked on mobile and desktop",
-      "A price upfront for anything extra — never a surprise bill",
     ],
   },
   {
@@ -119,17 +111,14 @@ const stages: Stage[] = [
     title: "Launch + handover",
     duration: "Launch day",
     happens:
-      "Your site or tool goes live on your domain. We test the enquiry flow together — WhatsApp buttons, forms, links — so the first real customer never hits a broken button. The remaining 50% balance is due on launch, not before.",
+      "Your site or tool goes live on your domain, and we test the enquiry flow together — WhatsApp buttons, forms, links — so the first real customer never hits a broken button.",
     youProvide: [
       "Domain and hosting paid in your name (guidance included)",
       "Final go-ahead to publish",
-      "The 50% balance payment on launch",
     ],
     youReceive: [
       "Your live website / tool on your own domain",
-      "A handover walkthrough — what is where, how it works",
-      "Access details for everything set up for you",
-      "An invoice for every payment made",
+      "A handover walkthrough and access details for everything set up for you",
     ],
   },
   {
@@ -137,7 +126,7 @@ const stages: Stage[] = [
     title: "Support",
     duration: "7–30 days, by package",
     happens:
-      "After launch you are not left alone with it. During your support period, fixes and small text or photo changes are included. Bigger changes or new features are quoted first, then built — and after the support period, the optional Monthly Care Plan (₹999/month, below) keeps updates, backups and small fixes covered.",
+      "After launch you are not left alone with it: during your support period, fixes and small text or photo changes are included. Bigger changes are quoted first, then built.",
     youProvide: [
       "A short description or screenshot of any issue",
       "Small change requests (text, photo, price updates)",
@@ -145,7 +134,6 @@ const stages: Stage[] = [
     youReceive: [
       "Bug fixes during the support period",
       "Small text and photo changes included",
-      "Honest advice on what to improve next, if anything",
     ],
   },
 ];
@@ -189,47 +177,31 @@ const paymentMilestones = [
   {
     icon: Wallet,
     title: "50% to start the build",
-    body: "Discovery and design approval come first. The 50% advance is due only when the build stage begins — after you have seen and approved the design.",
+    body: "Due only when the build stage begins — after you have seen and approved the design. It books your slot in my schedule.",
   },
   {
     icon: Rocket,
     title: "50% balance on launch",
-    body: "The remaining half is due when your website or tool is live on your domain and tested with you. Never before launch, never in surprise instalments.",
+    body: "Due when your site or tool is live on your domain and tested with you. Never before launch, never in surprise instalments.",
   },
   {
     icon: ReceiptText,
     title: "Invoice for every payment",
-    body: "Payment is by UPI or bank transfer, with an invoice for each payment. Domain and hosting are paid directly by you, in your name — I tell you the exact amount before you spend anything.",
+    body: "UPI or bank transfer, invoiced each time. Domain and hosting are paid directly by you, in your name — exact amount told before you spend.",
   },
 ];
 
 const communication = [
   {
     icon: MessagesSquare,
-    title: "WhatsApp updates",
-    body: "One WhatsApp thread for the whole project. You get an update at every stage change and whenever the preview moves — you never have to chase to know where things stand.",
-  },
-  {
-    icon: Eye,
-    title: "Live preview link",
-    body: "From the build stage onwards you have a link you can open on your own phone or computer, any time. Feedback on the real thing, not on a description of it.",
+    title: "WhatsApp + live preview",
+    body: "One WhatsApp thread for the whole project, an update at every stage change, and a preview link you can open on your own phone any time — feedback on the real thing, never chasing for status.",
   },
   {
     icon: Clock3,
     title: "Honest response times",
-    body: "I am a student-builder, not a 24/7 agency desk: replies usually come the same day, not instantly at 2 AM. Urgent launch or support issues are prioritised. If a date is ever at risk, you hear it from me first — never at the last minute.",
+    body: "Replies usually come the same day, not instantly at 2 AM. Urgent launch or support issues are prioritised, and if a date is ever at risk you hear it from me first.",
   },
-];
-
-const checklist = [
-  "Business name, logo (or just the name — logo design is not included)",
-  "Real photos of your work, shop or team — phone photos are fine",
-  "Services / products list with prices, if you show them",
-  "Phone, WhatsApp number, address and opening hours",
-  "Google Maps and social media links, if you have them",
-  "Domain and hosting access — or buy them with my guidance",
-  "For a chatbot: your common customer questions, prices and policies",
-  "For a web app: who uses it, and the core features you need first",
 ];
 
 const notIncluded = [
@@ -238,25 +210,6 @@ const notIncluded = [
   { icon: PenTool, label: "Logo design" },
   { icon: Camera, label: "Professional photography" },
   { icon: Megaphone, label: "Paid advertising" },
-];
-
-const guarantees = [
-  {
-    title: "Design approval before build",
-    body: "Nothing is built until you have seen the design and said yes. Your approval is the gate, every time.",
-  },
-  {
-    title: "Fixed quote after scope",
-    body: "Once we agree the scope in discovery, your quote is fixed. It does not grow quietly while the work is running.",
-  },
-  {
-    title: "No surprise charges",
-    body: "Anything beyond the agreed scope gets a price first. You decide, then I build. No approval, no charge.",
-  },
-  {
-    title: "Support period included",
-    body: "Every package includes 7–30 days of post-launch support for fixes and small changes, stated on the card before you pay.",
-  },
 ];
 
 function SectionLabel({ children }: { children: string }) {
@@ -290,9 +243,9 @@ export function ClientPlan() {
           Exactly how your project <span className="accent-word text-[#C6F135]">runs.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-silver-300">
-          Six stages, start to support. For every stage: what happens, what you
-          provide, what you receive, and how long it typically takes. No black
-          box, no vague promises — this is the whole process, in the open.
+          Six stages, start to support — what happens, what you provide, what
+          you receive. This is the whole process, in the open; the blocks
+          after it cover only price, terms and add-ons.
         </p>
       </div>
 
@@ -312,19 +265,17 @@ export function ClientPlan() {
             </h3>
             <div className="mt-3 grid max-w-4xl gap-3 leading-relaxed text-silver-300 md:grid-cols-3 md:gap-6">
               <p>
-                I am a second-year B.E. (AI &amp; DS) student at DY Patil, Pune — not an
-                agency with a team behind me. You always deal with me directly, and the
-                person who designs your site is the person who builds it.
+                Second-year B.E. (AI &amp; DS) at DY Patil, Pune — not an agency.
+                You deal with me directly; who designs your site builds it.
               </p>
               <p>
-                Exams are part of my calendar, so I plan around them openly: if an exam
-                period falls near your project, you will know the dates before we start
-                and the timeline is set around them — never discovered mid-build.
+                Exams are on my calendar, planned around openly: if one falls
+                near your project, you know the dates before we start and the
+                timeline is set around them — never discovered mid-build.
               </p>
               <p>
-                That is also why I take small, well-defined scopes and work with a 50%
-                advance: it books your slot in my schedule and protects both of us — you
-                never pay in full upfront, and the work is committed on both sides.
+                So I take small, well-defined scopes. You never pay in full
+                upfront, and the work is committed on both sides.
               </p>
             </div>
           </div>
@@ -410,9 +361,8 @@ export function ClientPlan() {
           How long each <span className="accent-word text-[#C6F135]">build</span> takes.
         </h3>
         <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">
-          Typical total time from discovery to launch. The clock runs smoothly
-          when feedback and content arrive on time — if either is delayed, the
-          launch date shifts, and you will be told the new date upfront.
+          Typical discovery-to-launch time. If feedback or content is delayed,
+          the launch date shifts — and you are told the new date upfront.
         </p>
       </div>
       <div
@@ -647,7 +597,7 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
+        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
       >
         {communication.map((item) => (
           <article key={item.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
@@ -662,93 +612,34 @@ export function ClientPlan() {
         ))}
       </div>
 
-      {/* --------------------- Checklist + not included --------------------- */}
-      <div className="mt-20 grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div
-          data-reveal
-          className="min-w-0 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
-        >
-          <ClipboardCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
-          <h3 className="display mt-4 text-3xl font-semibold uppercase leading-tight">
-            What you need to <span className="accent-word text-[#C6F135]">provide.</span>
-          </h3>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-silver-300">
-            Do not worry if some of this is missing. I plan the structure,
-            guide the copy (full copywriting is an optional add-on, from ₹2,999),
-            and give you a simple photo list — real photos from
-            your own phone build more trust than stock images. Anything
-            missing is flagged before the build, never discovered mid-way.
-          </p>
-          <ul className="mt-6 grid gap-x-8 gap-y-3 text-sm leading-relaxed text-silver-300 sm:grid-cols-2">
-            {checklist.map((item) => (
-              <li key={item} className="flex gap-2">
-                <Check
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
-                  aria-hidden
-                />
-                <span className="min-w-0">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          data-reveal
-          className="min-w-0 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
-        >
-          <SectionLabel>NOT INCLUDED IN THE PRICE</SectionLabel>
-          <ul className="mt-5 divide-y divide-white/10">
-            {notIncluded.map((item) => (
-              <li
-                key={item.label}
-                className="flex items-center gap-3 py-3.5 text-sm text-silver-300"
-              >
-                <item.icon
-                  className="h-4 w-4 shrink-0 text-silver-500"
-                  aria-hidden
-                />
-                <span className="min-w-0">{item.label}</span>
-                <X className="ml-auto h-4 w-4 shrink-0 text-silver-500" aria-hidden />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-sm leading-relaxed text-silver-300">
-            Domain and hosting usually run ₹500–₹2,000 per year, paid directly
-            by you so they stay in your name. I will tell you the exact cost
-            before you pay anything.
-          </p>
-        </div>
-      </div>
-
-      {/* --------------------------- Guarantees ----------------------------- */}
-      <div data-reveal className="mt-20">
-        <SectionLabel>GUARANTEES — STATED HONESTLY</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          What I <span className="accent-word text-[#C6F135]">guarantee.</span> What I don&apos;t.
-        </h3>
-      </div>
+      {/* ------------------------- Not included ------------------------- */}
       <div
         data-reveal
-        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2"
+        className="mt-20 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
       >
-        {guarantees.map((guarantee) => (
-          <article
-            key={guarantee.title}
-            className="min-w-0 bg-[#141613] p-7 transition hover:bg-[#0B0C0A] md:p-8"
-          >
-            <ShieldCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
-            <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
-              {guarantee.title}
-            </h4>
-            <p className="mt-3 text-sm leading-relaxed text-silver-300">
-              {guarantee.body}
-            </p>
-          </article>
-        ))}
+        <SectionLabel>NOT INCLUDED IN THE PRICE</SectionLabel>
+        <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
+          {notIncluded.map((item) => (
+            <li
+              key={item.label}
+              className="flex items-center gap-3 border-b border-white/10 py-3.5 text-sm text-silver-300"
+            >
+              <item.icon className="h-4 w-4 shrink-0 text-silver-500" aria-hidden />
+              <span className="min-w-0">{item.label}</span>
+              <X className="ml-auto h-4 w-4 shrink-0 text-silver-500" aria-hidden />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-sm leading-relaxed text-silver-300">
+          Domain and hosting usually run ₹500–₹2,000 per year, paid directly by
+          you so they stay in your name.
+        </p>
       </div>
+
+      {/* --------------------- What I don't guarantee --------------------- */}
       <div
         data-reveal
-        className="mt-5 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+        className="mt-20 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
       >
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
@@ -759,12 +650,11 @@ export function ClientPlan() {
               No sales or customer guarantees.
             </h4>
             <p className="mt-3 max-w-3xl leading-relaxed text-silver-300">
-              I do not guarantee sales, customers, enquiries or Google
-              rankings — and you should be careful with anyone who does. A
-              website or AI tool is the shopfront and the system; results also
-              depend on your offer, your pricing, your traffic and how fast
-              enquiries are followed up. What I control, I guarantee above:
-              the design, the build, the timeline, the price and the support.
+              I do not guarantee sales, customers, enquiries or Google rankings —
+              be careful with anyone who does. A website is the shopfront;
+              results also depend on your offer, pricing, traffic and follow-up
+              speed. What I control is stated above: design approval before
+              build, fixed quote, no surprise charges, support included.
             </p>
           </div>
         </div>

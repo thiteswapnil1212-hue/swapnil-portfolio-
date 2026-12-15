@@ -33,10 +33,16 @@ import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards }
 export default function Home() {
   const mode = usePortfolioStore((s) => s.mode);
   return (
+    <>
+    {/* StickyCta lives OUTSIDE this keyed .mode-fade wrapper (and portals
+        to document.body): the retained `both` fill of the modeFade
+        transform animation makes this div the containing block for any
+        fixed descendant, which pinned the pill to the page bottom
+        instead of the viewport. */}
+    <ScrollProgress />
+    <CursorRing />
     <div key={mode} className="mode-fade">
-      <ScrollProgress />
       <TextFx />
-      <CursorRing />
       <Magnetic />
       <TiltCards />
       {mode === "recruiter" ? (
@@ -72,7 +78,12 @@ export default function Home() {
           {/* 9 */} <Contact />
         </>
       )}
-      <StickyCta variant={mode} />
     </div>
+    {/* Footer clearance: lets the last footer line scroll clear of the
+        fixed pill (Contact's own pb-16 only just matches the pill's
+        height + offset, and the safe-area inset pushes it higher). */}
+    <div aria-hidden className="h-[calc(1.5rem+env(safe-area-inset-bottom,0px))]" />
+    <StickyCta variant={mode} />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -325,9 +326,9 @@ export function ClientServices() {
 }
 
 const trust = [
-  ["Design first", "You see and approve the design before the build starts. Nothing moves forward without your yes."],
-  ["50% advance, balance on launch", "Half to start, half only when your site is live. No full payment upfront."],
-  ["Live preview while building", "A preview link from day one — you watch it take shape, no black box."],
+  ["You deal with me directly", "No agency layers, no handoffs. The person who quotes your project is the person who builds it and answers on WhatsApp."],
+  ["Honest scope, fixed quote", "What is included, what is not, and the exact price — written before work starts. No surprise charges later."],
+  ["Built for enquiries", "WhatsApp, click-to-call and forms placed where visitors actually decide — trust first, easy contact second."],
   ["Real business proof", "Mauli Interior runs on the same systems — a real Pune business, not a demo."],
 ];
 
@@ -417,8 +418,28 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
 /* --------------------------- Sticky mode CTAs --------------------------- */
 
 export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
-  return (
-    <div className="fixed inset-x-4 bottom-4 z-40 md:left-auto md:right-8 md:w-auto">
+  // Client-only mount guard: the pill portals to document.body, which
+  // does not exist during SSR. Rendering null until mounted also keeps
+  // the first client render identical to the server HTML (no hydration
+  // mismatch); the pill appears immediately after mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  if (!mounted) return null;
+
+  // Portal to <body> so no ancestor can hijack `position: fixed`: the
+  // .mode-fade wrapper's retained transform animation (fill `both`)
+  // creates a containing block for fixed descendants, which anchored
+  // this pill to the bottom of the whole page instead of the viewport.
+  // z-40 keeps it above page content (main is z-10) and below the
+  // project sheet (z-80) and resume modal (z-90). Bottom offset adds
+  // the mobile safe-area inset so the pill clears the home indicator.
+  return createPortal(
+    <div
+      data-sticky-cta={variant}
+      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 md:left-auto md:right-8 md:w-auto"
+    >
       {variant === "recruiter" ? (
         <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
       ) : (
@@ -426,6 +447,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
           <RollLabel text="WHATSAPP — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

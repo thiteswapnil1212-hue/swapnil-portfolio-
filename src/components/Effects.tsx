@@ -98,12 +98,18 @@ export function ScrollProgress() {
  *  1. Word reveal: every `main h2` plus any [data-words] element. Only
  *     plain text nodes are split (inner spans preserved); words rise in
  *     a strong 85ms/word stagger when the heading enters the viewport.
- *  2. Scramble: [data-scramble] eyebrows cycle glyphs then settle
- *     left-to-right onto the exact final text (~600ms, once, on view).
+ *  2. Scramble: [data-scramble] eyebrows BELOW the fold cycle glyphs
+ *     then settle left-to-right onto the exact final text (~320ms, once,
+ *     on view). Anything already in view at scan time — the hero eyebrow
+ *     on load, or a mode-switch remount in front of the reader — is set
+ *     straight to its final text: readable immediately, never garbled.
  *     Final text = attribute value if it holds text, else textContent.
- *  3. Count-up: [data-countup] stats/prices animate 900ms ease-out on
+ *  3. Count-up: [data-countup] stats/prices animate <=450ms ease-out on
  *     view; prefix/suffix (₹, +, /mo…), decimals and comma grouping are
- *     preserved and it lands exactly on the shipped value.
+ *     preserved and it lands exactly on the shipped value. Decimal stats
+ *     (CGPA 8.93) start within 0.15 of the target so a mid-animation
+ *     glance never reads as a different result; year-like values
+ *     (2029) are not counted at all.
  *  4. Parallax: [data-parallax] elements drift translateY against
  *     scroll (optional numeric speed, default 0.08, clamped ±0.3).
  *  A MutationObserver re-scans on DOM changes, so mode switches and
@@ -178,8 +184,15 @@ export function TextFx() {
       if (!Number.isFinite(target)) return;
       const decimals = num.includes(".") ? num.split(".")[1].length : 0;
       const grouped = num.includes(",");
-      // Years (2029) tick from the century floor; stats/prices (₹…) from 0.
-      const start = decimals > 0 || target < 1000 || prefix.includes("₹") ? 0 : Math.floor(target / 100) * 100;
+      // A year is a fact, not a score: never show 2024 on the way to 2029.
+      if (decimals === 0 && !grouped && !prefix && !suffix && target >= 1900 && target <= 2100) {
+        el.textContent = raw;
+        return;
+      }
+      // Decimal stats (CGPA 8.93) start a hair below the target — a
+      // mid-animation glance must never read as a wrong result (the
+      // audit caught 7.87). Prices/small counts may count from 0, fast.
+      const start = decimals > 0 ? Math.max(0, target - 0.15) : 0;
       el.style.fontVariantNumeric = "tabular-nums";
       const fmt = (v: number) =>
         prefix +
@@ -188,7 +201,7 @@ export function TextFx() {
           : v.toFixed(decimals)) +
         suffix;
       const t0 = performance.now();
-      const DURATION = 900;
+      const DURATION = decimals > 0 ? 400 : 450;
       const step = (now: number) => {
         const p = Math.min(1, (now - t0) / DURATION);
         const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
@@ -207,7 +220,7 @@ export function TextFx() {
       { threshold: 0.5, rootMargin: "0px 0px -4% 0px" },
     );
 
-    /* ---- 3. Eyebrow scramble ([data-scramble], once on view) ---- */
+    /* ---- 3. Eyebrow scramble ([data-scramble], below-fold only) ---- */
     const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>*+=";
     const scrambling = new Map<HTMLElement, string>(); // el -> final text
     const scramble = (el: HTMLElement) => {
@@ -219,7 +232,7 @@ export function TextFx() {
       const prevMinWidth = el.style.minWidth;
       if (el.offsetWidth) el.style.minWidth = `${el.offsetWidth}px`;
       const t0 = performance.now();
-      const DURATION = 600;
+      const DURATION = 320; // subtle settle, not a ~1s garble
       let lastCycle = 0;
       const step = (now: number) => {
         const p = Math.min(1, (now - t0) / DURATION);
@@ -294,7 +307,12 @@ export function TextFx() {
       document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
         if (el.dataset.scrambleDone) return;
         el.dataset.scrambleDone = "1";
-        if (aboveViewport(el)) { el.textContent = finalText(el, "data-scramble"); return; }
+        // Already on screen at scan time (hero eyebrow on load, or a
+        // mode-switch remount in front of the reader): final text now,
+        // no scramble. Only below-fold eyebrows get the subtle effect
+        // when scrolled into view.
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top < window.innerHeight) { el.textContent = finalText(el, "data-scramble"); return; }
         scrambleIO.observe(el);
       });
       document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {

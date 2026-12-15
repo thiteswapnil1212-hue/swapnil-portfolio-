@@ -24,7 +24,14 @@ const urlMode = modeFromUrl();
 /** Genuinely shared state only. Fresh visitors land in CLIENT mode (the
  *  paying audience; pricing + WhatsApp first). A returning visitor's
  *  persisted choice is respected, and a ?mode= deep link overrides both.
- *  Per-frame values live in refs. */
+ *  Per-frame values live in refs.
+ *
+ *  Storage key bumped to `-v2` (version 2) for the client-first launch:
+ *  a mode saved under the old `swapnil-portfolio-mode` key is simply
+ *  never read again, so anyone previously saved as "recruiter" resets
+ *  ONCE to the client default. From then on the toggle (and any ?mode=
+ *  deep link, via the microtask below) persists under the v2 key and is
+ *  respected on later visits exactly as before. */
 export const usePortfolioStore = create<PortfolioState>()(
   persist(
     (set) => ({
@@ -34,7 +41,8 @@ export const usePortfolioStore = create<PortfolioState>()(
       setSceneReady: (sceneReady) => set({ sceneReady }),
     }),
     {
-      name: "swapnil-portfolio-mode",
+      name: "swapnil-portfolio-mode-v2",
+      version: 2,
       partialize: (s) => ({ mode: s.mode }) as PortfolioState,
       // Persist rehydration would otherwise overwrite the URL choice with
       // the stored one. URL wins; stored value only counts if valid.

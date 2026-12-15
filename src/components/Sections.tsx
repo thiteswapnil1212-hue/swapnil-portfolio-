@@ -90,7 +90,7 @@ const roles = [
     name: "Product Builder",
     tag: "THE PROOF",
     detail:
-      "ANVIX and SkillGrid are live products — SkillGrid has ~15 external users so far. Swapnil owns idea, flow, design and testing, and builds with AI coding agents; that workflow is stated openly on every project.",
+      "ANVIX — an adaptive AI assistant — and SkillGrid are live products — SkillGrid has ~15 external users so far. Swapnil owns idea, flow, design and testing, and builds with AI coding agents; that workflow is stated openly on every project.",
     proof: "ANVIX · SkillGrid — live below · AI-assisted builds",
   },
   {
@@ -110,11 +110,17 @@ const roles = [
 ];
 
 export function Identity() {
+  const mode = usePortfolioStore((s) => s.mode);
   const [selected, setSelected] = useState(1);
-  const role = roles[selected];
+  // Recruiter mode must not carry the freelance offer: the Freelance
+  // Developer role tab is hidden there (Identity currently mounts only
+  // in recruiter mode, so recruiters see three roles).
+  const visibleRoles =
+    mode === "recruiter" ? roles.filter((r) => r.name !== "Freelance Developer") : roles;
+  const role = visibleRoles[Math.min(selected, visibleRoles.length - 1)];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
-      <Heading eyebrow="IDENTITY / 01" title="Four roles. One builder." accent="builder." />
+      <Heading eyebrow="IDENTITY / 01" title={visibleRoles.length === 4 ? "Four roles. One builder." : "Three roles. One builder."} accent="builder." />
       <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
@@ -123,7 +129,7 @@ export function Identity() {
             aria-hidden
             className="absolute left-1/2 top-1/2 aspect-square w-[118%] rounded-full transition-transform duration-700 ease-out"
             style={{
-              transform: `translate(-50%,-50%) rotate(${selected * 90}deg)`,
+              transform: `translate(-50%,-50%) rotate(${selected * (360 / visibleRoles.length)}deg)`,
               background: "conic-gradient(from -18deg, rgba(198,241,53,0.95) 0deg 36deg, transparent 36deg 360deg)",
               WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
               mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
@@ -149,7 +155,7 @@ export function Identity() {
 
         <div data-reveal>
           <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Roles">
-            {roles.map((r, i) => (
+            {visibleRoles.map((r, i) => (
               <button
                 key={r.name}
                 role="tab"
@@ -197,7 +203,7 @@ const skillTabs: Record<string, { name: string; note: string; logos: string[] }[
     { name: "Vercel deployment", logos: ["Vercel"], note: "Preview to production, env discipline" },
   ],
   "AI & Data": [
-    { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference in ANVIX" },
+    { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference in ANVIX, the adaptive AI assistant" },
     { name: "Prompt systems", logos: [], note: "Generated assistants, structured output" },
     { name: "Data Science fundamentals", logos: ["Python"], note: "AI & DS degree, applied in products" },
   ],
@@ -430,7 +436,7 @@ const nodes = [
   {
     name: "AI Products",
     icon: Bot,
-    proof: "ANVIX — a live AI assistant that adapts to each user: different suggestions, different assistants, generated from their own behaviour. 1,389 tests passing.",
+    proof: "ANVIX — a live adaptive AI assistant: different suggestions, different assistants, generated from each user's own behaviour. 1,389 tests passing.",
     href: "https://anvix-ai.vercel.app",
     cta: "OPEN ANVIX",
     service: "AI assistant / automation build for your business",
@@ -675,7 +681,7 @@ export function SystemMap() {
 export function Direction() {
   const mode = usePortfolioStore((s) => s.mode);
   const rows = [
-    ["Now Building", "ANVIX + SkillGrid — error-less first, features second. Both are live (SkillGrid: ~15 external users so far), so reliability beats novelty."],
+    ["Now Building", "ANVIX (adaptive AI assistant) + SkillGrid — error-less first, features second. Both are live (SkillGrid: ~15 external users so far), so reliability beats novelty."],
     ["Learning", "DSA depth and spoken English, daily. Building with AI coding agents is the strength — idea, flow, design and testing are his part; fundamentals are being built alongside it."],
     mode === "client"
       ? ["Open To", "Freelance projects — premium websites, AI tools and automation for real businesses. Design first, 50% advance, balance on launch."]
@@ -1092,10 +1098,14 @@ export function Contact() {
           <div>
             <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-100">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-              SWAPNIL THITE — WEB DESIGN &amp; AI PRODUCTS
+              {mode === "client"
+                ? "SWAPNIL THITE — WEB DESIGN & AI PRODUCTS"
+                : "SWAPNIL THITE — SOFTWARE ENGINEERING / AI PRODUCT INTERN"}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-silver-300">
-              Serving Pune / PCMC in person, and clients across India remotely.
+              {mode === "client"
+                ? "Serving Pune / PCMC in person, and clients across India remotely."
+                : "Based in Pune, India — open to remote internships."}
               <span className="block">Replies within a day.</span>
             </p>
             <a
@@ -1220,7 +1230,7 @@ const backendEvidence = [
   },
   {
     title: "AI systems, honestly scoped",
-    body: "ANVIX runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
+    body: "ANVIX, the adaptive AI assistant, runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
   },
   {
     title: "Testing",

@@ -79,6 +79,16 @@ export default function Nav() {
     "aria-current": active === id ? ("true" as const) : undefined,
   });
 
+  // Document title follows the audience mode, so a recruiter tab/bookmark
+  // never carries the freelance positioning (and vice versa). The static
+  // metadata title in layout.tsx matches the client default for SSR.
+  useEffect(() => {
+    document.title =
+      mode === "recruiter"
+        ? "Swapnil Thite — Software Engineering / AI Product Intern"
+        : "Swapnil Thite — Premium Websites & AI Products";
+  }, [mode]);
+
   // Scrollspy: chapter dot follows the section crossing viewport centre.
   useEffect(() => {
     const els = chapters
