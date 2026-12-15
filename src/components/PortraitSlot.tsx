@@ -17,6 +17,17 @@ import { UserRound } from "lucide-react";
  * (#C6F135) rides each ring as the single accent.
  */
 
+/**
+ * Proof chips cycled by dragging the hero ring: one chip per 120° of turn.
+ * Lines are the projects' real one-liners, shortened — no invented numbers.
+ */
+const PROOFS = [
+  { name: "ANVIX", line: "Adaptive AI assistant that learns each user." },
+  { name: "SkillGrid", line: "Placement prep — company-wise DSA, aptitude, mock tests." },
+  { name: "Mauli Interior", line: "Family furnishing business in Pune/PCMC — site + operations." },
+] as const;
+const STEP_DEG = 360 / PROOFS.length;
+
 function ChromeArc({ front = false }: { front?: boolean }) {
   const id = front ? "arcGradFront" : "arcGradBack";
   return (
@@ -56,10 +67,58 @@ export default function PortraitSlot({
   const drag = useRef<{ x: number; turn: number; vel: number } | null>(null);
   const dragTurn = useRef(0);
   const dragVel = useRef(0);
+  const hasDragged = useRef(false);
+  // Hero instance is the absolutely-positioned one; the reused portrait in
+  // later sections keeps the plain ring (no duplicated proof chips).
+  const isHero = className.includes("absolute");
+  const [proof, setProof] = useState(0);
+  const proofRef = useRef(0);
+
+  /** Chip follows the ring: nearest 120° step wins. */
+  const syncProof = () => {
+    const idx =
+      ((Math.round(dragTurn.current / STEP_DEG) % PROOFS.length) + PROOFS.length) %
+      PROOFS.length;
+    if (idx !== proofRef.current) {
+      proofRef.current = idx;
+      setProof(idx);
+    }
+  };
+
+  /** Jump/snap the ring to a proof chip (click or arrow keys). */
+  const goProof = (idx: number) => {
+    hasDragged.current = true;
+    dragVel.current = 0;
+    // Shortest rotation from the current turn to that chip's step.
+    const base = Math.round(dragTurn.current / 360) * 360 + idx * STEP_DEG;
+    const candidates = [base - 360, base, base + 360];
+    dragTurn.current = candidates.reduce((a, b) =>
+      Math.abs(b - dragTurn.current) < Math.abs(a - dragTurn.current) ? b : a,
+    );
+    syncProof();
+    applyTransforms(0, 0);
+  };
+
+  /** Layer transforms; cx/cy are eased pointer parallax (-0.5..0.5). */
+  const applyTransforms = (cx: number, cy: number) => {
+    // Different rates per layer = depth. Ring arcs travel furthest.
+    // Scroll rotates the ring: leaving the hero visibly turns the orbit,
+    // so the ring reports chapter progress, not just decoration.
+    const scrollTurn =
+      Math.min(window.scrollY / window.innerHeight, 1) * 46 + dragTurn.current;
+    if (backRef.current)
+      backRef.current.style.transform = `translate(calc(-50% + ${cx * 22}px), calc(-50% + ${cy * 15}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
+    if (photoRef.current)
+      photoRef.current.style.transform = `translate(${cx * 10}px, ${cy * 7}px) rotateY(${Math.sin((dragTurn.current * Math.PI) / 180) * 7}deg)`;
+    if (frontRef.current)
+      frontRef.current.style.transform = `translate(calc(-50% + ${cx * -17}px), calc(-50% + ${cy * -12}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
+  };
 
   useEffect(() => {
     // Image may finish loading before hydration attaches onLoad.
     if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setHasPhoto(true);
+    // Reduced motion: no parallax/inertia loop, but a deliberate drag or
+    // chip tap still turns the ring instantly via applyTransforms.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let tx = 0;
@@ -73,21 +132,20 @@ export default function PortraitSlot({
     const tick = () => {
       cx += (tx - cx) * 0.06;
       cy += (ty - cy) * 0.06;
-      // Different rates per layer = depth. Ring arcs travel furthest.
-      // Scroll rotates the ring: leaving the hero visibly turns the orbit,
-      // so the ring reports chapter progress, not just decoration.
       if (!drag.current && Math.abs(dragVel.current) > 0.02) {
         dragTurn.current += dragVel.current;
         dragVel.current *= 0.94;
+        syncProof();
+      } else if (!drag.current && hasDragged.current) {
+        // Inertia spent: settle onto the nearest proof chip (snap), so the
+        // ring always rests pointing at one named proof, never between two.
+        const target = Math.round(dragTurn.current / STEP_DEG) * STEP_DEG;
+        if (Math.abs(target - dragTurn.current) > 0.05) {
+          dragTurn.current += (target - dragTurn.current) * 0.12;
+          syncProof();
+        }
       }
-      const scrollTurn =
-        Math.min(window.scrollY / window.innerHeight, 1) * 46 + dragTurn.current;
-      if (backRef.current)
-        backRef.current.style.transform = `translate(calc(-50% + ${cx * 26}px), calc(-50% + ${cy * 18}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
-      if (photoRef.current)
-        photoRef.current.style.transform = `translate(${cx * 12}px, ${cy * 8}px) rotateY(${Math.sin((dragTurn.current * Math.PI) / 180) * 7}deg)`;
-      if (frontRef.current)
-        frontRef.current.style.transform = `translate(calc(-50% + ${cx * -20}px), calc(-50% + ${cy * -14}px)) rotate(${-14 + scrollTurn}deg) scaleY(0.42)`;
+      applyTransforms(cx, cy);
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -96,6 +154,8 @@ export default function PortraitSlot({
       window.removeEventListener("pointermove", onPointer);
       cancelAnimationFrame(raf);
     };
+    // applyTransforms/syncProof only touch refs + setState.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const arcBase =
@@ -103,9 +163,24 @@ export default function PortraitSlot({
 
   return (
     <div
-      className={`${className.includes("absolute") ? "" : "relative"} ${className} cursor-grab touch-pan-y select-none active:cursor-grabbing`}
-      role="img"
-      aria-label="Swapnil Thite portrait with orbit ring. Drag to rotate the ring."
+      // select-none + touch-pan-y: horizontal drag turns the ring without
+      // selecting page text or trapping vertical scroll on touch.
+      className={`${isHero ? "" : "relative"} ${className} cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] active:cursor-grabbing`}
+      style={{ touchAction: "pan-y" }}
+      role="group"
+      tabIndex={isHero ? 0 : undefined}
+      aria-label={
+        isHero
+          ? `Swapnil Thite portrait with orbit ring. Drag, or use arrow keys, to cycle proof: ${PROOFS[proof].name}.`
+          : "Swapnil Thite portrait with orbit ring. Drag to rotate the ring."
+      }
+      onDragStart={(e) => e.preventDefault()}
+      onKeyDown={(e) => {
+        if (!isHero) return;
+        if (e.key === "ArrowRight") goProof((proofRef.current + 1) % PROOFS.length);
+        if (e.key === "ArrowLeft")
+          goProof((proofRef.current + PROOFS.length - 1) % PROOFS.length);
+      }}
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, turn: dragTurn.current, vel: 0 };
         dragVel.current = 0;
@@ -114,9 +189,14 @@ export default function PortraitSlot({
       onPointerMove={(e) => {
         if (!drag.current) return;
         const dx = e.clientX - drag.current.x;
+        if (Math.abs(dx) > 4) hasDragged.current = true;
         const next = drag.current.turn + dx * 0.55;
         drag.current.vel = next - dragTurn.current;
         dragTurn.current = next;
+        syncProof();
+        // Reduced-motion has no rAF loop; keep the ring under the finger.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+          applyTransforms(0, 0);
       }}
       onPointerUp={() => {
         if (drag.current) dragVel.current = drag.current.vel;
@@ -139,6 +219,7 @@ export default function PortraitSlot({
           ref={imgRef}
           src="/swapnil-cutout.png"
           alt="Swapnil Thite"
+          draggable={false}
           onLoad={() => setHasPhoto(true)}
           onError={() => setHasPhoto(false)}
           className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
@@ -163,6 +244,46 @@ export default function PortraitSlot({
       >
         <ChromeArc front />
       </div>
+      {isHero && (
+        <div className="absolute inset-x-0 bottom-[16%] z-30 flex flex-col items-center gap-2 px-2 sm:bottom-[13%]">
+          {/* Preview of the proof the ring currently points at. Keyed so it
+              re-rises on every chip change; .rise is reduced-motion safe. */}
+          <p
+            key={PROOFS[proof].name}
+            aria-live="polite"
+            className="rise max-w-[300px] rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1.5 text-center text-[11px] font-medium leading-snug text-silver-100 backdrop-blur-sm"
+          >
+            <span className="font-semibold tracking-[0.14em] text-[#C6F135]">
+              {PROOFS[proof].name.toUpperCase()}
+            </span>{" "}
+            — {PROOFS[proof].line}
+          </p>
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Proof projects">
+            {PROOFS.map((p, i) => (
+              <button
+                key={p.name}
+                type="button"
+                role="tab"
+                aria-selected={i === proof}
+                aria-label={`Show proof: ${p.name}`}
+                // Stop the ring drag from starting on a chip tap.
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => goProof(i)}
+                className={`min-h-9 rounded-full px-3.5 text-[10px] font-semibold tracking-[0.16em] backdrop-blur-sm transition duration-300 motion-reduce:transition-none ${
+                  i === proof
+                    ? "bg-[#C6F135] text-[#0B0C0A]"
+                    : "border border-silver-100/30 bg-[#0B0C0A]/70 text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+                }`}
+              >
+                {p.name.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <span aria-hidden className="text-[9px] font-semibold tracking-[0.28em] text-silver-500">
+            DRAG THE RING
+          </span>
+        </div>
+      )}
     </div>
   );
 }
