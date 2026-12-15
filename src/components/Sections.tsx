@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -214,14 +214,43 @@ const skillTabs: Record<string, { name: string; note: string; logos: string[] }[
   ],
 };
 
-const orbitNodes: { label: string; logo: string; tab: string }[] = [
-  { label: "Next.js", logo: "nextdotjs", tab: "Frontend & 3D" },
-  { label: "React", logo: "react", tab: "Frontend & 3D" },
-  { label: "GSAP", logo: "greensock", tab: "Frontend & 3D" },
-  { label: "TypeScript", logo: "typescript", tab: "Frontend & 3D" },
-  { label: "Anthropic", logo: "anthropic", tab: "AI & Data" },
-  { label: "Supabase", logo: "supabase", tab: "Backend & DB" },
+/* Claim -> proof: each orbit logo clicks through to a live project that
+   actually uses it (stacks as listed on the project cards). GSAP's proof
+   is this page's own scroll choreography, so it has no card to open. */
+const orbitNodes: {
+  label: string;
+  logo: string;
+  tab: string;
+  proofId: string | null;
+  proofName: string;
+}[] = [
+  { label: "Next.js", logo: "nextdotjs", tab: "Frontend & 3D", proofId: "skillgrid", proofName: "SkillGrid" },
+  { label: "React", logo: "react", tab: "Frontend & 3D", proofId: "anvix", proofName: "ANVIX" },
+  { label: "GSAP", logo: "greensock", tab: "Frontend & 3D", proofId: null, proofName: "this page" },
+  { label: "TypeScript", logo: "typescript", tab: "Frontend & 3D", proofId: "skillgrid", proofName: "SkillGrid" },
+  { label: "Anthropic", logo: "anthropic", tab: "AI & Data", proofId: "anvix", proofName: "ANVIX" },
+  { label: "Supabase", logo: "supabase", tab: "Backend & DB", proofId: "skillgrid", proofName: "SkillGrid" },
 ];
+
+/* True while the element is on screen — idle animation pauses offscreen. */
+function useInView<T extends HTMLElement>(threshold = 0.15) {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, inView] as const;
+}
 
 /* The headline tool per category — shown in the orbit centre disc. */
 const categoryMain: Record<string, { label: string; logo: string }> = {
@@ -233,7 +262,56 @@ const categoryMain: Record<string, { label: string; logo: string }> = {
 
 export function Toolbox() {
   const [tab, setTab] = useState("Frontend & 3D");
+  const [hovered, setHovered] = useState<(typeof orbitNodes)[number] | null>(null);
+  const [orbitRef, orbitInView] = useInView<HTMLDivElement>(0.1);
+  const proofTimer = useRef<number | null>(null);
   const main = categoryMain[tab];
+  const captionNode =
+    hovered ?? orbitNodes.find((n) => n.label === main.label) ?? null;
+
+  useEffect(
+    () => () => {
+      if (proofTimer.current) window.clearTimeout(proofTimer.current);
+    },
+    [],
+  );
+
+  /* Click a logo -> land on the project that proves it: scroll to its
+     card, flash it lime, then open its detail sheet. If the card is
+     filtered out of the grid, fall back to the cards section. */
+  const openProof = (node: (typeof orbitNodes)[number]) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+    if (proofTimer.current) window.clearTimeout(proofTimer.current);
+    if (!node.proofId) {
+      // GSAP: the proof is this page — back to the top to watch it move.
+      document
+        .getElementById("hero")
+        ?.scrollIntoView({ behavior, block: "start" });
+      return;
+    }
+    const card = document.querySelector<HTMLElement>(
+      `[data-project-card="${node.proofId}"]`,
+    );
+    if (!card) {
+      document
+        .querySelector("[data-project-cards]")
+        ?.scrollIntoView({ behavior, block: "start" });
+      return;
+    }
+    card.scrollIntoView({ behavior, block: "center" });
+    card.classList.remove("toolbox-proof-flash");
+    // Restart the flash even on a repeat click.
+    void card.offsetWidth;
+    card.classList.add("toolbox-proof-flash");
+    proofTimer.current = window.setTimeout(
+      () => {
+        card.classList.remove("toolbox-proof-flash");
+        card.click();
+      },
+      reduced ? 60 : 1000,
+    );
+  };
   return (
     <section id="toolbox" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
       {/* Orbit rotation lives here (globals.css is shared): the rotor turns
@@ -259,24 +337,38 @@ export function Toolbox() {
         .toolbox-orbit:hover .toolbox-orbit-rotor,
         .toolbox-orbit:focus-within .toolbox-orbit-rotor,
         .toolbox-orbit:hover .toolbox-orbit-node,
-        .toolbox-orbit:focus-within .toolbox-orbit-node {
+        .toolbox-orbit:focus-within .toolbox-orbit-node,
+        .toolbox-orbit-paused .toolbox-orbit-rotor,
+        .toolbox-orbit-paused .toolbox-orbit-node {
           animation-play-state: paused;
+        }
+        @keyframes toolbox-proof-flash {
+          0% { box-shadow: 0 0 0 3px #C6F135, 0 0 64px rgba(198,241,53,0.55); }
+          100% { box-shadow: 0 0 0 0 rgba(198,241,53,0), 0 0 0 rgba(198,241,53,0); }
+        }
+        .toolbox-proof-flash {
+          animation: toolbox-proof-flash 1.1s ease-out;
         }
         @media (prefers-reduced-motion: reduce) {
           .toolbox-orbit-rotor,
-          .toolbox-orbit-node {
+          .toolbox-orbit-node,
+          .toolbox-proof-flash {
             animation: none;
           }
         }
       `}</style>
       <Heading eyebrow="TOOLBOX / 03" title="The vault is open." accent="vault" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
-        Skills are never gated behind a game. Hover or tap a logo on the orbit — it selects the category.
-        The list is information, always visible.
+        Skills are never gated behind a game. Hover a logo on the orbit to select its category —
+        click it to open a live project that uses it. The list is information, always visible.
       </p>
 
       <div className="mt-14 grid items-start gap-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div data-reveal className="toolbox-orbit relative mx-auto aspect-square w-full max-w-[440px]">
+        <div data-reveal>
+        <div
+          ref={orbitRef}
+          className={`toolbox-orbit relative mx-auto aspect-square w-full max-w-[440px] ${orbitInView ? "" : "toolbox-orbit-paused"}`}
+        >
           <div
             aria-hidden
             className="absolute inset-[9%] rounded-full border border-[#C6F135]/25"
@@ -343,13 +435,29 @@ export function Toolbox() {
                 >
                   <button
                     type="button"
-                    onClick={() => setTab(node.tab)}
-                    onMouseEnter={() => setTab(node.tab)}
-                    onFocus={() => setTab(node.tab)}
+                    onClick={() => {
+                      setTab(node.tab);
+                      openProof(node);
+                    }}
+                    onMouseEnter={() => {
+                      setTab(node.tab);
+                      setHovered(node);
+                    }}
+                    onMouseLeave={() => setHovered(null)}
+                    onFocus={() => {
+                      setTab(node.tab);
+                      setHovered(node);
+                    }}
+                    onBlur={() => setHovered(null)}
                     aria-pressed={isActive}
-                    aria-label={`Show ${node.tab} skills (${node.label})`}
+                    aria-label={
+                      node.proofId
+                        ? `${node.label}: show ${node.tab} skills, click to open ${node.proofName}, a live project using it`
+                        : `${node.label}: show ${node.tab} skills, click to scroll to the top and see it in this page`
+                    }
                     data-orbit-node={node.label}
                     data-orbit-tab={node.tab}
+                    data-orbit-proof={node.proofId ?? "this-page"}
                     className="toolbox-orbit-node group flex min-h-11 flex-col items-center gap-1.5 px-1 py-1"
                   >
                     <span
@@ -386,6 +494,28 @@ export function Toolbox() {
               );
             })}
           </div>
+        </div>
+        {/* Claim -> proof caption: names the project the hovered (or
+            selected category's main) logo opens. */}
+        <p
+          data-orbit-proof-caption={captionNode?.label ?? ""}
+          className="mt-4 flex min-h-6 items-center justify-center gap-2.5 text-center text-[11px] font-semibold tracking-[0.22em] text-silver-300"
+        >
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+          {captionNode ? (
+            <>
+              {captionNode.label.toUpperCase()} → PROOF:{" "}
+              <span className="text-[#C6F135]">
+                {captionNode.proofId
+                  ? captionNode.proofName.toUpperCase()
+                  : "THIS PAGE'S SCROLL CHOREOGRAPHY"}
+              </span>{" "}
+              · CLICK LOGO TO OPEN
+            </>
+          ) : (
+            <>HOVER A LOGO — CLICK TO OPEN ITS PROOF PROJECT</>
+          )}
+        </p>
         </div>
 
         <div data-reveal>
@@ -1242,7 +1372,70 @@ const backendEvidence = [
   },
 ];
 
+/* Request journey, in order: UI -> API -> Supabase (Auth/RLS) -> AI models.
+   One-liners and details are the existing evidence copy, condensed —
+   no new claims. */
+const backendFlow = [
+  {
+    title: "UI",
+    sub: "BROWSER · REACT UI",
+    line: "Recruiter / student in the browser — the React UI they see and click.",
+    detail:
+      "Next.js App Router with a server-rendered content shell, deployed on Vercel. The interface never holds secrets or grading logic.",
+  },
+  {
+    title: "API",
+    sub: "NEXT.JS API ROUTES",
+    line: "Server routes handle grading, XP and inference — work the client must not be trusted with.",
+    detail:
+      "Next.js server routes do the work the client must not be trusted with: AI chat and per-user inference, mock-test grading, code-execution verdicts, XP awards and certificate issue.",
+  },
+  {
+    title: "SUPABASE",
+    sub: "AUTH · POSTGRES · RLS",
+    line: "Supabase Auth + row-level security: users only ever reach their own data.",
+    detail:
+      "Supabase Auth with row-level security in ANVIX and SkillGrid, so users only ever reach their own data. Postgres holds profiles, question banks, attempts and XP in SkillGrid, and per-user assistants and chats in ANVIX. ANVIX account deletion is type-to-confirm and fails closed.",
+  },
+  {
+    title: "AI MODELS",
+    sub: "AI MODELS + CODE JUDGE",
+    line: "Multi-model routing in ANVIX; graded code verdicts in SkillGrid.",
+    detail:
+      "ANVIX, the adaptive AI assistant, runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
+  },
+];
+
+const BACKEND_STEP_MS = 1900;
+
 export function BackendEvidence() {
+  const [activeStep, setActiveStep] = useState(0);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [flowRef, flowInView] = useInView<HTMLDivElement>(0.2);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  /* Pulse advances only while on screen, unpinned, and motion is allowed. */
+  useEffect(() => {
+    if (!flowInView || pinned !== null || reducedMotion) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setActiveStep((s) => (s + 1) % backendFlow.length);
+      }
+    }, BACKEND_STEP_MS);
+    return () => window.clearInterval(id);
+  }, [flowInView, pinned, reducedMotion]);
+
+  const shownStep = pinned ?? activeStep;
+  const shown = backendFlow[shownStep];
+
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
       <Heading eyebrow="BACKEND & AI / RECRUITER" title="Under the hood." accent="hood." />
@@ -1251,37 +1444,181 @@ export function BackendEvidence() {
         tests, with the AI-assisted workflow stated plainly.
       </p>
 
-      <div data-reveal className="mt-12 overflow-x-auto rounded-2xl border hairline bg-[#141613] p-6 md:p-8">
-        <svg
-          viewBox="0 0 820 240"
-          role="img"
-          aria-label="Architecture: browser talks to a Next.js app (UI and API routes), which talks to Supabase (auth, Postgres with row-level security, realtime) and to AI models and the code judge."
-          className="mx-auto w-full min-w-[640px] max-w-4xl"
+      <div
+        ref={flowRef}
+        data-reveal
+        data-backend-flow={reducedMotion ? "numbered-steps" : pinned !== null ? "pinned" : flowInView ? "running" : "paused-offscreen"}
+        className="mt-12 rounded-2xl border hairline bg-[#141613] p-6 md:p-8"
+      >
+        {/* Lime pulse travels UI -> API -> Supabase (Auth/RLS) -> AI models;
+            the node it leaves is lit, the next lights on arrival. Clicking
+            a node pins it and shows its detail; reduced motion gets the
+            same journey as numbered steps with every line visible. */}
+        <style jsx global>{`
+          @keyframes backend-pulse-y {
+            from { top: 0; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            to { top: calc(100% - 8px); opacity: 0; }
+          }
+          @keyframes backend-pulse-x {
+            from { left: 0; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            to { left: calc(100% - 8px); opacity: 0; }
+          }
+          .backend-pulse-dot {
+            animation: backend-pulse-y ${BACKEND_STEP_MS}ms linear forwards;
+          }
+          @media (min-width: 768px) {
+            .backend-pulse-dot {
+              animation-name: backend-pulse-x;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .backend-pulse-dot {
+              animation: none;
+              display: none;
+            }
+          }
+        `}</style>
+
+        {reducedMotion ? (
+          <ol className="grid gap-3 md:grid-cols-4" aria-label="Request journey, step by step">
+            {backendFlow.map((node, i) => (
+              <li key={node.title}>
+                <button
+                  type="button"
+                  onClick={() => setPinned(pinned === i ? null : i)}
+                  aria-pressed={pinned === i}
+                  data-backend-node={node.title}
+                  className={`flex min-h-11 w-full flex-col items-start gap-1.5 rounded-xl border bg-[#0B0C0A] p-4 text-left transition ${
+                    pinned === i
+                      ? "border-[#C6F135] ring-2 ring-[#C6F135]/60"
+                      : "border-[#C6F135]/35 hover:border-[#C6F135]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C6F135] text-[11px] font-bold text-[#0B0C0A]">
+                      {i + 1}
+                    </span>
+                    <span className="display text-lg font-semibold uppercase tracking-wide text-silver-100">
+                      {node.title}
+                    </span>
+                  </span>
+                  <span className="text-[10px] font-semibold tracking-[0.2em] text-[#C6F135]">{node.sub}</span>
+                  <span className="text-sm leading-relaxed text-silver-300">{node.line}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div
+            role="group"
+            aria-label="Architecture: a request travels from the browser UI to Next.js API routes, to Supabase (auth, Postgres with row-level security), and to AI models and the code judge. Click a node for detail."
+            className="flex flex-col md:flex-row md:items-stretch"
+          >
+            {backendFlow.map((node, i) => {
+              const lit = shownStep === i;
+              return (
+                <div key={node.title} className="contents">
+                  {i > 0 && (
+                    <div
+                      aria-hidden
+                      className="relative mx-auto h-10 w-px shrink-0 bg-[#C6F135]/30 md:mx-1 md:my-auto md:h-px md:w-12 md:flex-none"
+                    >
+                      {pinned === null && flowInView && activeStep === i - 1 && (
+                        <span
+                          key={activeStep}
+                          className="backend-pulse-dot absolute left-[calc(50%-4px)] top-0 h-2 w-2 rounded-full bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.95)] md:left-0 md:top-[calc(50%-4px)]"
+                        />
+                      )}
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] leading-none text-[#C6F135] md:-right-1 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0">
+                        <span className="md:hidden">▾</span>
+                        <span className="hidden md:inline">▸</span>
+                      </span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPinned(pinned === i ? null : i);
+                      setActiveStep(i);
+                    }}
+                    aria-pressed={pinned === i}
+                    aria-label={`Step ${i + 1}: ${node.title}. ${node.line} Click for detail.`}
+                    data-backend-node={node.title}
+                    data-backend-lit={lit || undefined}
+                    className={`flex min-h-11 flex-col items-start gap-1.5 rounded-xl border bg-[#0B0C0A] p-4 text-left transition-all duration-500 md:flex-1 ${
+                      lit
+                        ? "border-[#C6F135] shadow-[0_0_36px_rgba(198,241,53,0.35)] ring-2 ring-[#C6F135]/60"
+                        : "border-[#C6F135]/35 hover:border-[#C6F135]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden
+                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition ${
+                          lit ? "bg-[#C6F135] text-[#0B0C0A]" : "border border-[#C6F135]/50 text-[#C6F135]"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className={`display text-lg font-semibold uppercase tracking-wide transition ${lit ? "text-[#C6F135]" : "text-silver-100"}`}>
+                        {node.title}
+                      </span>
+                      <span
+                        aria-hidden
+                        className={`h-2 w-2 rounded-full transition ${lit ? "bg-[#C6F135] shadow-[0_0_12px_rgba(198,241,53,1)]" : "bg-silver-100/25"}`}
+                      />
+                    </span>
+                    <span className="text-[10px] font-semibold tracking-[0.2em] text-[#C6F135]">{node.sub}</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* One-line explanation for the lit node; click pins the full detail. */}
+        <div
+          data-backend-detail={shown.title}
+          aria-live={pinned !== null ? "polite" : "off"}
+          className="mt-5 rounded-xl border border-[#C6F135]/30 bg-[#0B0C0A] px-5 py-4"
         >
-          <defs>
-            <marker id="be-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0L10 5L0 10z" fill="#C6F135" />
-            </marker>
-          </defs>
-          {[
-            { x: 10, y: 80, w: 150, title: "BROWSER", lines: ["Recruiter / student", "React UI"] },
-            { x: 240, y: 80, w: 190, title: "NEXT.JS APP", lines: ["UI + API routes", "grading · XP · inference"] },
-            { x: 510, y: 20, w: 300, title: "SUPABASE", lines: ["Auth · Postgres · row-level security", "realtime · question banks"] },
-            { x: 510, y: 140, w: 300, title: "AI MODELS + CODE JUDGE", lines: ["multi-model routing (ANVIX)", "graded code verdicts (SkillGrid)"] },
-          ].map((b) => (
-            <g key={b.title}>
-              <rect x={b.x} y={b.y} width={b.w} height="80" rx="12" fill="#0B0C0A" stroke="rgba(198,241,53,0.55)" />
-              <text x={b.x + 16} y={b.y + 30} fill="#C6F135" fontSize="13" fontWeight="700" letterSpacing="2">{b.title}</text>
-              {b.lines.map((line, i) => (
-                <text key={line} x={b.x + 16} y={b.y + 52 + i * 18} fill="#d6d8dd" fontSize="12.5">{line}</text>
-              ))}
-            </g>
-          ))}
-          <line x1="160" y1="120" x2="232" y2="120" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
-          <line x1="430" y1="105" x2="502" y2="62" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
-          <line x1="430" y1="135" x2="502" y2="178" stroke="#C6F135" strokeWidth="1.6" markerEnd="url(#be-arrow)" />
-          <text x="240" y="228" fill="#d6d8dd" fontSize="12">Deployed on Vercel · ANVIX 1,389 tests · SkillGrid 159 tests</text>
-        </svg>
+          {reducedMotion && pinned === null ? (
+            <p className="text-sm leading-relaxed text-silver-300">
+              Click any numbered step for its detail.
+            </p>
+          ) : (
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
+                STEP {shownStep + 1} / {backendFlow.length} · {shown.title}
+              </span>
+              <span key={shown.title} className="rise text-sm leading-relaxed text-silver-100">
+                {shown.line}
+              </span>
+            </p>
+          )}
+          {pinned !== null && (
+            <div className="rise">
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-silver-300">{shown.detail}</p>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  onClick={() => setPinned(null)}
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/60 px-5 text-[11px] font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+                >
+                  ▸ RESUME FLOW
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <p className="mt-5 text-sm text-silver-300">
+          Deployed on Vercel · ANVIX 1,389 tests · SkillGrid 159 tests
+        </p>
       </div>
 
       <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
