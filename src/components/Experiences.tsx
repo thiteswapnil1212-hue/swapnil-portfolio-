@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowDown,
@@ -94,7 +94,7 @@ export function RecruiterHero() {
         <div>
           <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
-            <span className="scramble" data-scramble="FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS">FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
+            <span>FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
           </p>
           <h1 aria-label="Swapnil Thite" className="display mt-6 font-semibold uppercase leading-[0.88] tracking-tight">
             <span className="block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">
@@ -118,7 +118,7 @@ export function RecruiterHero() {
             {dossierStats.map(([k, v]) => (
               <div key={k} className="bg-[#141613] px-4 py-4">
                 <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">{k}</dt>
-                <dd data-countup={v} className="display mt-1 text-3xl font-semibold text-[#C6F135]">{v}</dd>
+                <dd className="display mt-1 text-3xl font-semibold text-[#C6F135]">{v}</dd>
               </div>
             ))}
           </dl>
@@ -154,19 +154,79 @@ const timeline = [
 ];
 
 export function RecruiterTimeline() {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [current, setCurrent] = useState(0);
+
+  /* Line draws with scroll: lime progress line scaleY tracks how far
+     the viewport centre has travelled through the list; the entry at
+     that line is "current" and its dot pulses. Reduced motion: full
+     line drawn, first (2025 — NOW) entry marked, no pulse. */
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setProgress(1);
+      setCurrent(0);
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = list.getBoundingClientRect();
+      const lineY = window.innerHeight * 0.55;
+      const p = r.height > 0 ? Math.min(1, Math.max(0, (lineY - r.top) / r.height)) : 0;
+      setProgress(p);
+      let idx = 0;
+      list.querySelectorAll(":scope > li").forEach((li, i) => {
+        if (li.getBoundingClientRect().top <= lineY) idx = i;
+      });
+      setCurrent(idx);
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">TRACK RECORD / RECRUITER</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">The dossier.</h2>
-      <ol data-reveal className="relative mt-14 border-l border-silver-100/25 pl-8 md:ml-40 md:pl-14">
-        {timeline.map((t) => (
-          <li key={t.title} className="relative pb-12 last:pb-0">
-            <span aria-hidden className="absolute -left-[37px] top-1.5 h-3 w-3 rounded-full border-2 border-[#C6F135] bg-[#0B0C0A] md:-left-[61px]" />
-            <p className="text-[10px] font-semibold tracking-[0.3em] text-[#C6F135]">{t.when}</p>
-            <h3 className="display mt-2 text-3xl font-semibold uppercase md:text-4xl">{t.title}</h3>
-            <p className="mt-2 max-w-2xl leading-relaxed text-silver-300">{t.body}</p>
-          </li>
-        ))}
+      <ol ref={listRef} data-reveal className="relative mt-14 pl-8 md:ml-40 md:pl-14">
+        {/* Track + scroll-drawn progress line */}
+        <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-silver-100/25" />
+        <span
+          aria-hidden
+          className="absolute bottom-1 left-0 top-1 w-[2px] origin-top bg-gradient-to-b from-[#C6F135] to-[#D8FF5C] shadow-[0_0_12px_rgba(198,241,53,0.55)]"
+          style={{ transform: `scaleY(${progress})` }}
+        />
+        {timeline.map((t, i) => {
+          const isCurrent = i === current;
+          const isDone = i < current;
+          return (
+            <li key={t.title} aria-current={isCurrent ? "true" : undefined} className="relative pb-12 last:pb-0">
+              <span aria-hidden className="absolute -left-[37px] top-1.5 flex h-3 w-3 items-center justify-center md:-left-[61px]">
+                {isCurrent && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C6F135] opacity-60 motion-reduce:hidden" />
+                )}
+                <span
+                  className={`relative inline-flex h-3 w-3 rounded-full border-2 border-[#C6F135] transition-colors duration-300 ${
+                    isCurrent || isDone ? "bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.8)]" : "bg-[#0B0C0A]"
+                  }`}
+                />
+              </span>
+              <p className={`text-[10px] font-semibold tracking-[0.3em] transition-colors duration-300 ${isCurrent ? "text-[#D8FF5C]" : "text-[#C6F135]"}`}>{t.when}</p>
+              <h3 className="display mt-2 text-3xl font-semibold uppercase md:text-4xl">{t.title}</h3>
+              <p className="mt-2 max-w-2xl leading-relaxed text-silver-300">{t.body}</p>
+            </li>
+          );
+        })}
       </ol>
       <div data-reveal className="mt-14 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
@@ -190,7 +250,7 @@ export function ClientHero() {
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-32 text-center md:px-14 md:pt-40">
         <p className="text-[11px] font-semibold tracking-[0.34em] text-[#C6F135]">
-          <span className="scramble" data-scramble="FOR CLIENTS · PREMIUM WEBSITES & AI TOOLS · PUNE / REMOTE">FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
+          <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
         </p>
         <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.95] tracking-tight">
           <span className="block text-[10vw] sm:text-6xl lg:text-7xl">
@@ -443,7 +503,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
       {variant === "recruiter" ? (
         <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
       ) : (
-        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
+        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="btn-shine group flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
           <RollLabel text="WHATSAPP — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
       )}
