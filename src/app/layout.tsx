@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import "./fonts.css";
 import "./globals.css";
 import Nav from "@/components/Nav";
-import Intro from "@/components/Intro";
 import ScrollRig from "@/components/ScrollRig";
 import Stage from "@/three/StageMount";
 
@@ -17,6 +16,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://swapnil-portfolio-silk.vercel.app"),
+  alternates: {
+    canonical: "https://swapnil-portfolio-silk.vercel.app",
+  },
   title: "Swapnil Thite — AI Products & Premium Websites",
   description:
     "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
@@ -44,7 +46,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Stage />
         <ScrollRig />
         <Nav />
-        <Intro />
         <main className="relative z-10">{children}</main>
       </body>
     </html>

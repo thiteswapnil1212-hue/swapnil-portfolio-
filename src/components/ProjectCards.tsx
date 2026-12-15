@@ -2,17 +2,24 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, Github, MousePointerClick, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Github, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
 
 /**
- * EVERY project as a proper card, all 10 visible by default.
+ * Recruiter: every project as a proper card, all 10 visible by default.
+ * Client: 4 featured builds (Mauli Interior first and biggest, then ANVIX,
+ * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid;
+ * the Doctor Portfolio card is not shown to clients at all.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
+
+/** Client featured order — Mauli Interior first. Doctor Portfolio excluded. */
+const CLIENT_FEATURED_IDS = ["mauli", "anvix", "skillgrid", "codequest"];
+const CLIENT_HIDDEN_IDS = ["doctor"];
 
 type Filter = "all" | "flagship" | "hackathon" | "products" | "experiments";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -27,14 +34,20 @@ function Card({
   p,
   variant,
   number,
+  total,
   eager,
+  featured = false,
+  className = "",
   onOpen,
 }: {
   p: CardProject;
   variant: "recruiter" | "client";
-  /** Stable 1–10 position in the full set, so the count is always obvious. */
+  /** Stable position in the set shown for this variant, so the count is obvious. */
   number: number;
+  total: number;
   eager: boolean;
+  featured?: boolean;
+  className?: string;
   onOpen: (p: CardProject) => void;
 }) {
   return (
@@ -52,7 +65,7 @@ function Card({
       tabIndex={0}
       role="button"
       aria-label={`View details: ${p.name}`}
-      className="group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus:z-30 focus:border-[#C6F135] focus:outline-none"
+      className={`group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus:z-30 focus:border-[#C6F135] focus:outline-none ${featured ? "border-[#C6F135]/60" : ""} ${className}`}
     >
       {/* Back plate: visible card thickness when tilted */}
       <span aria-hidden className="absolute inset-0 -z-10 rounded-2xl border border-white/10 bg-[#17181c] [transform:translateZ(-22px)]" />
@@ -71,7 +84,7 @@ function Card({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={p.image}
-            alt={`${p.name} live website screenshot`}
+            alt={`${p.name} website screenshot`}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover object-top grayscale-[0.35] transition duration-700 group-hover:scale-[1.05] group-hover:grayscale-0"
@@ -79,27 +92,35 @@ function Card({
         ) : (
           <ProjectPreview id={p.id} name={p.name} decorative />
         )}
-        {/* Numbered badge: 01–10 across the full set, visible in every filter */}
+        {/* Numbered badge across the set shown for this variant */}
         <span
           aria-hidden
           className="absolute bottom-3 left-3 z-20 rounded-full bg-[#C6F135] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#0B0C0A] shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
         >
-          {String(number).padStart(2, "0")} / {allProjects.length}
+          {String(number).padStart(2, "0")} / {total}
         </span>
+        {featured && (
+          <span
+            aria-hidden
+            className="absolute bottom-3 right-3 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+          >
+            FEATURED
+          </span>
+        )}
       </div>
       <span className="absolute left-6 top-6 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
       </span>
-      {p.liveUrl && (
+      {(p.badge ?? (p.liveUrl ? "LIVE" : null)) && (
         <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" /> LIVE
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {(p.badge ?? "LIVE").toUpperCase()}
         </span>
       )}
       <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
         <h3 className="card-title display text-3xl font-semibold uppercase leading-none transition-all duration-500 [transform:translateZ(62px)] group-hover:tracking-[0.03em] group-hover:text-[#D8FF5C]">{p.name}</h3>
         <p className="mt-3 text-sm leading-relaxed text-silver-300 [transform:translateZ(38px)]">{p.oneLiner}</p>
         {variant === "recruiter" && (
-          <p className="mt-3 border-l-2 border-[#C6F135]/60 pl-3 text-sm leading-relaxed text-silver-500 [transform:translateZ(30px)]">
+          <p className="mt-3 border-l-2 border-[#C6F135]/60 pl-3 text-sm leading-relaxed text-silver-300 [transform:translateZ(30px)]">
             {p.contribution}
           </p>
         )}
@@ -122,7 +143,7 @@ function Card({
               onClick={(e) => e.stopPropagation()}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
             >
-              LIVE DEMO <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "LIVE DEMO"} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
           )}
           {p.githubUrl && (
@@ -137,7 +158,7 @@ function Card({
             </a>
           )}
           {!p.liveUrl && !p.githubUrl && (
-            <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-500">{(p.note ?? "").toUpperCase()}</span>
+            <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{(p.note ?? "").toUpperCase()}</span>
           )}
         </div>
       </div>
@@ -179,7 +200,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
         <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
           {p.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image} alt={`${p.name} live website screenshot`} className="h-full w-full object-cover object-top" />
+            <img src={p.image} alt={`${p.name} website screenshot`} className="h-full w-full object-cover object-top" />
           ) : (
             <ProjectPreview id={p.id} name={p.name} />
           )}
@@ -217,6 +238,20 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
           <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />MY CONTRIBUTION</h4>
           <p className="mt-2 border-l-2 border-[#C6F135]/70 pl-3 text-sm leading-relaxed text-silver-300">{p.contribution}</p>
 
+          <div className="mt-7 grid gap-6 md:grid-cols-2">
+            <div>
+              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />ROLE</h4>
+              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
+            </div>
+            <div>
+              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />RESULT</h4>
+              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.result}</p>
+            </div>
+          </div>
+
+          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />HOW IT WAS BUILT</h4>
+          <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
+
           <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />KEY FEATURES</h4>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {(detail?.features ?? []).map((f) => (
@@ -234,11 +269,16 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
               </li>
             ))}
           </ul>
+          {p.stackWhy && (
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
+              <span className="font-semibold text-silver-100">Why this stack: </span>{p.stackWhy}
+            </p>
+          )}
 
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t hairline pt-6">
             {p.liveUrl && (
               <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]">
-                OPEN LIVE DEMO <ArrowUpRight className="h-4 w-4" aria-hidden />
+                {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "OPEN LIVE DEMO"} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
             )}
             {p.githubUrl && (
@@ -247,7 +287,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
               </a>
             )}
             {!p.liveUrl && !p.githubUrl && (
-              <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-500">{(p.note ?? "").toUpperCase()}</span>
+              <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-300">{(p.note ?? "").toUpperCase()}</span>
             )}
             <button onClick={onClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]">
               CLOSE
@@ -261,20 +301,122 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
 
 export default function ProjectCards({ variant }: { variant: "recruiter" | "client" }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [selected, setSelected] = useState<CardProject | null>(null);
+
+  // Client set: Doctor Portfolio removed; featured 4 first (Mauli biggest),
+  // remaining builds keep client-rank order under "More builds".
+  const clientFeatured = useMemo(
+    () =>
+      CLIENT_FEATURED_IDS.map((id) => allProjects.find((p) => p.id === id)).filter(
+        (p): p is CardProject => Boolean(p),
+      ),
+    [],
+  );
+  const clientMore = useMemo(
+    () =>
+      allProjects
+        .filter((p) => !CLIENT_FEATURED_IDS.includes(p.id) && !CLIENT_HIDDEN_IDS.includes(p.id))
+        .sort((a, b) => a.clientRank - b.clientRank),
+    [],
+  );
+  const clientTotal = clientFeatured.length + clientMore.length;
+
   const rows = useMemo(() => {
-    const list = allProjects.filter((p) => filter === "all" || p.group === filter);
-    return [...list].sort((a, b) =>
-      variant === "client" ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
+    const list = allProjects.filter(
+      (p) =>
+        filter === "all" ||
+        p.group === filter ||
+        // PRODUCTS includes the flagship products, not only group:"products".
+        (filter === "products" && (p.id === "anvix" || p.id === "skillgrid")),
     );
-  }, [filter, variant]);
-  // Stable badge number per project in the full 10, independent of filter.
+    return [...list].sort((a, b) => a.recruiterRank - b.recruiterRank);
+  }, [filter]);
+  // Stable badge number per project in the set shown for this variant.
   const numberById = useMemo(() => {
-    const ordered = [...allProjects].sort((a, b) =>
-      variant === "client" ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
-    );
+    const ordered =
+      variant === "client"
+        ? [...clientFeatured, ...clientMore]
+        : [...allProjects].sort((a, b) => a.recruiterRank - b.recruiterRank);
     return new Map(ordered.map((p, i) => [p.id, i + 1]));
-  }, [variant]);
+  }, [variant, clientFeatured, clientMore]);
+
+  const detail = selected
+    ? createPortal(<DetailSheet p={selected} onClose={() => setSelected(null)} />, document.body)
+    : null;
+
+  if (variant === "client") {
+    // Mauli spans widest; ANVIX beside it; SkillGrid + CodeQuest share row two.
+    const featuredSpans = [
+      "sm:col-span-2 xl:col-span-4",
+      "xl:col-span-2",
+      "xl:col-span-3",
+      "sm:col-span-2 xl:col-span-3",
+    ];
+    return (
+      // No scroll-reveal wrapper here on purpose: the cards must never sit
+      // behind a GSAP opacity gate. They render visible, full stop.
+      <div data-project-cards>
+        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+          SHOWING <span className="text-[#C6F135]">{moreOpen ? clientTotal : clientFeatured.length}</span> OF {clientTotal} BUILDS · TAP A CARD FOR DETAILS
+        </p>
+        <div
+          data-cards-grid
+          data-cards-count={clientFeatured.length}
+          className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-6"
+        >
+          {clientFeatured.map((p, i) => (
+            <Card
+              key={p.id}
+              p={p}
+              variant={variant}
+              number={numberById.get(p.id) ?? i + 1}
+              total={clientTotal}
+              eager={i < 3}
+              featured
+              className={featuredSpans[i] ?? ""}
+              onOpen={setSelected}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          aria-controls="client-more-builds"
+          onClick={() => setMoreOpen((open) => !open)}
+          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135]"
+        >
+          {moreOpen ? "HIDE MORE BUILDS" : `MORE BUILDS (${clientMore.length})`}
+          <ChevronDown
+            className={`h-4 w-4 transition duration-300 ${moreOpen ? "rotate-180 text-[#C6F135]" : ""}`}
+            aria-hidden
+          />
+        </button>
+        {moreOpen && (
+          <div
+            id="client-more-builds"
+            data-cards-grid
+            data-cards-count={clientMore.length}
+            className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {clientMore.map((p, i) => (
+              <Card
+                key={p.id}
+                p={p}
+                variant={variant}
+                number={numberById.get(p.id) ?? clientFeatured.length + i + 1}
+                total={clientTotal}
+                eager={false}
+                onOpen={setSelected}
+              />
+            ))}
+          </div>
+        )}
+        {detail}
+      </div>
+    );
+  }
 
   return (
     // No scroll-reveal wrapper here on purpose: the cards must never sit
@@ -288,13 +430,13 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             aria-selected={filter === f.id}
             onClick={() => setFilter(f.id)}
             className={`min-h-11 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
-              filter === f.id ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-500 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+              filter === f.id ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
             }`}
           >
             {f.label}
           </button>
         ))}
-        <span className="ml-auto flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-500">
+        <span className="ml-auto flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
           SHOWING <span className="text-[#C6F135]">{rows.length}</span> OF 10 PROJECTS · TAP A CARD FOR DETAILS
         </span>
@@ -311,12 +453,13 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             p={p}
             variant={variant}
             number={numberById.get(p.id) ?? i + 1}
+            total={allProjects.length}
             eager={i < 3}
             onOpen={setSelected}
           />
         ))}
       </div>
-      {selected && createPortal(<DetailSheet p={selected} onClose={() => setSelected(null)} />, document.body)}
+      {detail}
     </div>
   );
 }

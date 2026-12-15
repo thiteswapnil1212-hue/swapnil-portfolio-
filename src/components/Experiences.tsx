@@ -103,6 +103,12 @@ export function RecruiterHero() {
               <Letters text="Thite" delay={580} />
             </span>
           </h1>
+          <p className="mt-6 text-sm font-semibold uppercase tracking-[0.22em] text-silver-100">
+            Software Engineering / AI Product Intern
+          </p>
+          <p className="mt-2 text-sm tracking-wide text-silver-300">
+            Next.js · TypeScript · Python · Supabase/PostgreSQL
+          </p>
           <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
             Second-year B.E. (AI &amp; DS) at DY Patil, Pune — I ship live products, not tutorial
             projects. ANVIX, SkillGrid and eight more builds below, every claim linked to proof.
@@ -110,7 +116,7 @@ export function RecruiterHero() {
           <dl className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map(([k, v]) => (
               <div key={k} className="bg-[#141613] px-4 py-4">
-                <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-500">{k}</dt>
+                <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">{k}</dt>
                 <dd data-countup={v} className="display mt-1 text-3xl font-semibold text-[#C6F135]">{v}</dd>
               </div>
             ))}
@@ -121,13 +127,13 @@ export function RecruiterHero() {
             </a>
             <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink" />
           </div>
-          <p className="mt-5 text-xs tracking-wide text-silver-500">
+          <p className="mt-5 text-xs tracking-wide text-silver-300">
             Remote · part-time · can start immediately · Pune, India
           </p>
         </div>
         <div data-parallax="0.05" className="relative mx-auto w-full max-w-[420px]">
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-500">
+          <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-300">
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">CLASS OF 2029</span>
@@ -141,9 +147,9 @@ export function RecruiterHero() {
 const timeline = [
   { when: "2025 — NOW", title: "ANVIX + SkillGrid, live", body: "Two products with real users, iterated in public commits. Reliability first: error-less before feature-rich." },
   { when: "HACKATHONS", title: "SIH · CodeQuest · SkillPath", body: "Smart India Hackathon internal round (Nirman Drushti), gamified DSA missions, adaptive learning portal with code arena." },
-  { when: "COLLEGE", title: "Smart Cinema — patent filed", body: "CEPL team project taken from build to patent documentation, guide-reviewed at DY Patil." },
+  { when: "COLLEGE", title: "Smart Cinema — patent application in process", body: "CEPL team project taken from build to patent documentation at DY Patil. The application was returned for corrections and is awaiting guide review — not yet granted or formally filed." },
   { when: "BUSINESS", title: "Mauli Interior operations", body: "Runs the family furnishing business online — website, Google presence, outreach systems with human approval." },
-  { when: "CERTIFIED", title: "JPMorgan · Deloitte · Anthropic · HP LIFE", body: "Virtual internships and certifications completed alongside the degree. CGPA 8.93." },
+  { when: "CERTIFIED", title: "Virtual programs · certifications", body: "JPMorgan Chase Quantitative Research Job Simulation; Goldman Sachs Credit Risk Virtual Experience Program; Deloitte Technology Virtual Experience Program; Anthropic AI Fluency: Framework & Foundations + Claude 101; HP LIFE Data Science & Analytics + AI for Beginners. These are Virtual Experience Program / Job Simulation credentials completed alongside the degree — not employment internships. CGPA 8.93." },
 ];
 
 export function RecruiterTimeline() {
@@ -164,7 +170,7 @@ export function RecruiterTimeline() {
       <div data-reveal className="mt-14 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Trophy className="h-4 w-4" aria-hidden /> HACKATHON BUILDER</span>
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Award className="h-4 w-4" aria-hidden /> PATENT FILED</span>
+        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Award className="h-4 w-4" aria-hidden /> PATENT APPLICATION — IN PROCESS</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><BadgeCheck className="h-4 w-4" aria-hidden /> CGPA 8.93</span>
       </div>
     </section>
@@ -185,16 +191,17 @@ export function ClientHero() {
         <p className="text-[11px] font-semibold tracking-[0.34em] text-[#C6F135]">
           <span className="scramble" data-scramble="FOR CLIENTS · PREMIUM WEBSITES & AI TOOLS · PUNE / REMOTE">FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
         </p>
-        <h1 aria-label="Your business, looking expensive online." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.92] tracking-tight">
-          <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
-            <Words text="Your business," />
+        <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.95] tracking-tight">
+          <span className="block text-[10vw] sm:text-6xl lg:text-7xl">
+            <Words text="A premium" />{" "}
+            <Words text="website" className="metallic-text" delay={300} />
           </span>
-          <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
-            <Words text="looking" className="metallic-text" delay={300} />{" "}
-            <Words text="expensive" className="text-[#C6F135]" delay={450} />
+          <span className="block text-[10vw] sm:text-6xl lg:text-7xl">
+            <Words text="that builds" delay={450} />{" "}
+            <Words text="trust" className="text-[#C6F135]" delay={750} />
           </span>
-          <span className="outline-text block text-[11vw] sm:text-6xl lg:text-8xl">
-            <Words text="online." delay={650} />
+          <span className="outline-text block text-[10vw] sm:text-6xl lg:text-7xl">
+            <Words text="and makes enquiries easy." delay={900} />
           </span>
         </h1>
         <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
@@ -212,7 +219,7 @@ export function ClientHero() {
         <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full" />
         </div>
-        <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-500">
+        <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
           SWAPNIL THITE · DESIGN FIRST · 50% ADVANCE · LIVE PREVIEW
         </p>
       </div>
@@ -223,7 +230,7 @@ export function ClientHero() {
 const services = [
   {
     name: "Landing Page", icon: Rocket, price: "₹9,999", delivery: "5–7 days",
-    note: "One premium page that sells the offer — hero, proof, WhatsApp call to action.",
+    note: "One premium page that presents the offer clearly — hero, proof, WhatsApp call to action.",
     points: ["1 page, custom design (no template look)", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
   },
   {
@@ -259,8 +266,8 @@ export function ClientServices() {
             <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)]`} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
             <div className="flex items-center justify-between [transform:translateZ(55px)]">
-              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>
-                0{i + 1}{i === 1 ? " · MOST BOOKED" : ""}
+              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
+                0{i + 1}{i === 1 ? " · RECOMMENDED" : ""}
               </p>
               <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-[#0B0C0A]/25 bg-[#0B0C0A] text-[#C6F135]" : "border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]"}`}>
                 <s.icon className="h-5 w-5" aria-hidden />
@@ -268,16 +275,16 @@ export function ClientServices() {
             </div>
             <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)]">{s.name}</h3>
             <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"}`}>{s.note}</p>
-            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-500"}`}>
+            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"}`}>
               {s.points.map((pt) => (
                 <li key={pt} className="flex gap-2"><ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} aria-hidden />{pt}</li>
               ))}
             </ul>
-            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>
+            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
             <p className={`display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
-              <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-500"}`}>FROM</span>
+              <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>FROM</span>
               {s.price}
             </p>
             <a
@@ -343,6 +350,7 @@ export function ClientTrust() {
 }
 
 const faqs = [
+  ["Are you a student? What about exams?", "Yes — I am a second-year B.E. (AI & DS) student at DY Patil, Pune, not an agency with a team behind me; you always deal with me directly. Exams are part of my calendar, so I plan around them openly: if an exam period falls near your project, you will know the dates before we start and the timeline is set around them — never discovered mid-build."],
   ["How long will it take?", "A landing page typically takes 5–7 days, a business website 2–3 weeks, and a web app depends on scope. The exact delivery date is fixed when you approve the design — and if anything risks that date, you will hear it from me first, never at the last minute."],
   ["Is the price final, or will it grow?", "The starting prices are listed above. Your final quote is fixed once, after we discuss the scope — there are no surprise charges in between. If you add a new feature later, you get its price first and decide before any work starts."],
   ["Are revisions included?", "Yes. Every plan includes design revision rounds (2–3 by plan) — that is the stage to change anything. After launch, small text and photo changes are covered during your support period. A full redesign is quoted separately, with the price shared upfront."],
@@ -366,7 +374,7 @@ export function ClientFaq() {
               className="group flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left"
             >
               <span className={`display text-xl font-semibold uppercase tracking-wide transition group-hover:text-[#D8FF5C] md:text-2xl ${open === i ? "text-[#C6F135]" : ""}`}>{q}</span>
-              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 ${open === i ? "rotate-180 text-[#C6F135]" : "text-silver-500 group-hover:text-[#C6F135]"}`} aria-hidden />
+              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 ${open === i ? "rotate-180 text-[#C6F135]" : "text-silver-300 group-hover:text-[#C6F135]"}`} aria-hidden />
             </button>
             {open === i && <p className="faq-answer max-w-2xl pb-6 leading-relaxed text-silver-300">{a}</p>}
           </div>
@@ -381,16 +389,23 @@ export function ClientFaq() {
 export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
+      {/* Client mode has no flagship ring section; this alias keeps the
+          existing client nav "work" anchor landing on the work cards. */}
+      {variant === "client" && <span id="work" aria-hidden className="absolute -top-24" />}
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">
-        {variant === "recruiter" ? "ALL PROJECTS / 10 PROJECTS" : "SELECTED WORK / 10 PROJECTS"}
+        {variant === "recruiter" ? "ALL PROJECTS / 10 PROJECTS" : "SELECTED WORK / FEATURED + MORE BUILDS"}
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
-        <span className="text-[#C6F135]">10</span> projects. Tap any card.
+        {variant === "recruiter" ? (
+          <><span className="text-[#C6F135]">10</span> projects. Tap any card.</>
+        ) : (
+          <>Featured <span className="text-[#C6F135]">work.</span> Tap any card.</>
+        )}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
           ? "All 10 projects are shown below — nothing is hidden. Tap any card to open its full details: problem, build, contribution, features and links."
-          : "All 10 projects are shown below, business work first. Tap any card to open its full details, or open the live demo to see it yourself."}
+          : "Four featured builds first — Mauli Interior, ANVIX, SkillGrid and CodeQuest AI. Tap any card to open its full details or the live demo, and expand More builds for the rest."}
       </p>
       <div className="mt-10">
         <ProjectCards variant={variant} />

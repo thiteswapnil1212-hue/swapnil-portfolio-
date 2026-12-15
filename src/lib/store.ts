@@ -10,12 +10,25 @@ interface PortfolioState {
   setSceneReady: (ready: boolean) => void;
 }
 
-/** Genuinely shared state only. Mode persists so a returning visitor
- *  lands in the experience they chose. Per-frame values live in refs. */
+/** Deep link: ?mode=recruiter | ?mode=client. Read synchronously at store
+ *  creation (client only) so the first client render already has the right
+ *  mode — no effect-after-paint swap. Invalid values are ignored. */
+function modeFromUrl(): AudienceMode | null {
+  if (typeof window === "undefined") return null;
+  const m = new URLSearchParams(window.location.search).get("mode");
+  return m === "recruiter" || m === "client" ? m : null;
+}
+
+const urlMode = modeFromUrl();
+
+/** Genuinely shared state only. Fresh visitors land in CLIENT mode (the
+ *  paying audience; pricing + WhatsApp first). A returning visitor's
+ *  persisted choice is respected, and a ?mode= deep link overrides both.
+ *  Per-frame values live in refs. */
 export const usePortfolioStore = create<PortfolioState>()(
   persist(
     (set) => ({
-      mode: "recruiter",
+      mode: urlMode ?? "client",
       setMode: (mode) => set({ mode }),
       sceneReady: false,
       setSceneReady: (sceneReady) => set({ sceneReady }),
@@ -23,9 +36,26 @@ export const usePortfolioStore = create<PortfolioState>()(
     {
       name: "swapnil-portfolio-mode",
       partialize: (s) => ({ mode: s.mode }) as PortfolioState,
+      // Persist rehydration would otherwise overwrite the URL choice with
+      // the stored one. URL wins; stored value only counts if valid.
+      merge: (persisted, current) => {
+        const stored = (persisted as Partial<PortfolioState> | undefined)?.mode;
+        return {
+          ...current,
+          mode: urlMode ?? (stored === "recruiter" || stored === "client" ? stored : current.mode),
+        };
+      },
     },
   ),
 );
+
+// Make a deep-link choice sticky: re-applying it after creation triggers
+// the persist write, so a later visit without the param keeps that mode.
+// (Microtask, not onRehydrateStorage — the store const is still in its TDZ
+// while persist hydrates synchronously during create().)
+if (urlMode) {
+  queueMicrotask(() => usePortfolioStore.setState({ mode: urlMode }));
+}
 
 /** Mutable scroll/pointer shared with the 3D stage without React re-renders. */
 export const stageState = {

@@ -1,7 +1,7 @@
 "use client";
 
 import ProjectRing from "@/components/ProjectRing";
-import { Contact, Credentials, Direction, Identity, SystemMap, Toolbox } from "@/components/Sections";
+import { BackendEvidence, Contact, Credentials, Direction, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
   ClientFaq,
   ClientHero,
@@ -26,8 +26,9 @@ import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards }
  *
  * Client = agency studio, outcome + price first, no academics:
  *   1 Hero -> 2 ClientServices (services + prices) -> 3 WorkCards
- *   -> 4 ProjectRing (flagships) -> 5 SystemMap -> 6 ClientPlan
+ *   (work anchor) -> 4 SystemMap -> 5 MauliCaseStudy -> 6 ClientPlan
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
+ *   (No ProjectRing in client mode — recruiter only.)
  */
 export default function Home() {
   const mode = usePortfolioStore((s) => s.mode);
@@ -48,7 +49,8 @@ export default function Home() {
           <ProjectRing />
           {/* 5 */} <Identity />
           {/* 6 */} <Toolbox />
-          {/* 7 */} <RecruiterTimeline />
+          {/* 7 */} <BackendEvidence />
+          {/* 8 */} <RecruiterTimeline />
           {/* 8 */} <Credentials />
           {/* 9 */} <Direction />
           {/* 10 */} <Contact />
@@ -58,10 +60,11 @@ export default function Home() {
           {/* 1 */} <ClientHero />
           {/* 2 — services + prices up front */}
           <ClientServices />
-          {/* 3 */} <WorkCards variant="client" />
-          {/* 4 — flagship ring */}
-          <ProjectRing />
-          {/* 5 */} <SystemMap />
+          {/* 3 — work cards (work anchor) */}
+          <WorkCards variant="client" />
+          {/* 4 */} <SystemMap />
+          {/* 5 — Mauli Interior case study */}
+          <MauliCaseStudy />
           {/* 6 — plan (replaces Process) */}
           <ClientPlan />
           {/* 7 */} <ClientTrust />
