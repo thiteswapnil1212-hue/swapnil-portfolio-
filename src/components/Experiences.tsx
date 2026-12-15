@@ -7,7 +7,6 @@ import {
   Award,
   BadgeCheck,
   ChevronDown,
-  Download,
   GraduationCap,
   ShieldCheck,
   Trophy,
@@ -19,8 +18,47 @@ import {
 import PortraitSlot from "@/components/PortraitSlot";
 import ProjectCards from "@/components/ProjectCards";
 import TechLogo from "@/components/TechLogo";
+import { ResumeButton } from "@/components/ResumeViewer";
 
 const WA = "https://wa.me/918208811046";
+
+/* Hero text reveal: letters/words rise on load via CSS (.letter-rise,
+   backwards fill only — fully visible with no JS, static under
+   reduced motion). Split spans are aria-hidden; the heading carries
+   the real text in aria-label for screen readers. */
+function Letters({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
+  return (
+    <span aria-hidden>
+      {text.split("").map((ch, i) => (
+        <span
+          key={i}
+          className={`letter-rise ${className}`}
+          style={{ animationDelay: `${delay + i * 55}ms` }}
+        >
+          {ch === " " ? "\u00A0" : ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Words({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
+  return (
+    <span aria-hidden>
+      {text.split(" ").map((w, i) => (
+        <span key={i}>
+          {i > 0 ? " " : null}
+          <span
+            className={`letter-rise ${className}`}
+            style={{ animationDelay: `${delay + i * 110}ms` }}
+          >
+            {w}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /* =====================================================================
    RECRUITER EXPERIENCE — technical dossier.
@@ -45,11 +83,15 @@ export function RecruiterHero() {
             <span aria-hidden className="h-2 w-2 rounded-full bg-silver-100" />
             FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS
           </p>
-          <h1 className="display mt-6 font-semibold uppercase leading-[0.88] tracking-tight">
-            <span className="metallic-text block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">Swapnil</span>
-            <span className="outline-text block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">Thite</span>
+          <h1 aria-label="Swapnil Thite" className="display mt-6 font-semibold uppercase leading-[0.88] tracking-tight">
+            <span className="block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">
+              <Letters text="Swapnil" className="metallic-text" />
+            </span>
+            <span className="outline-text block text-[15vw] sm:text-7xl lg:text-8xl xl:text-9xl">
+              <Letters text="Thite" delay={380} />
+            </span>
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
+          <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
             Second-year B.E. (AI &amp; DS) at DY Patil, Pune — I ship live products, not tutorial
             projects. ANVIX, SkillGrid and eight more builds below, every claim linked to proof.
           </p>
@@ -57,23 +99,21 @@ export function RecruiterHero() {
             {dossierStats.map(([k, v]) => (
               <div key={k} className="bg-[#0a0a0b] px-4 py-4">
                 <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-500">{k}</dt>
-                <dd className="display mt-1 text-3xl font-semibold">{v}</dd>
+                <dd data-countup={v} className="display mt-1 text-3xl font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a data-magnetic href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+            <a data-magnetic href="#cards" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
               SEE ALL 10 PROJECTS <ArrowDown className="h-4 w-4" aria-hidden />
             </a>
-            <a href="/Swapnil_Thite_Resume.pdf" download className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink">
-              <Download className="h-4 w-4" aria-hidden /> RESUME PDF
-            </a>
+            <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink" />
           </div>
           <p className="mt-5 text-xs tracking-wide text-silver-500">
             Remote · part-time · can start immediately · Pune, India
           </p>
         </div>
-        <div className="relative mx-auto w-full max-w-[420px]">
+        <div data-parallax="0.05" className="relative mx-auto w-full max-w-[420px]">
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-500">
             <span className="rounded-lg border hairline bg-ink/70 px-2 py-2.5">DY PATIL · PUNE</span>
@@ -133,24 +173,30 @@ export function ClientHero() {
         <p className="text-[11px] font-semibold tracking-[0.34em] text-silver-500">
           FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE
         </p>
-        <h1 className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.92] tracking-tight">
-          <span className="block text-[11vw] sm:text-6xl lg:text-8xl">Your business,</span>
-          <span className="metallic-text block text-[11vw] sm:text-6xl lg:text-8xl">looking expensive</span>
-          <span className="outline-text block text-[11vw] sm:text-6xl lg:text-8xl">online.</span>
+        <h1 aria-label="Your business, looking expensive online." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.92] tracking-tight">
+          <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
+            <Words text="Your business," />
+          </span>
+          <span className="block text-[11vw] sm:text-6xl lg:text-8xl">
+            <Words text="looking expensive" className="metallic-text" delay={220} />
+          </span>
+          <span className="outline-text block text-[11vw] sm:text-6xl lg:text-8xl">
+            <Words text="online." delay={440} />
+          </span>
         </h1>
-        <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
+        <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
           I build premium websites and AI tools for businesses — design first, live preview while
           building, launch link at the end. Starting at ₹9,999, 50% advance.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="inline-flex min-h-13 items-center gap-2 rounded-full bg-silver-100 px-8 py-3.5 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
+          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine inline-flex min-h-13 items-center gap-2 rounded-full bg-silver-100 px-8 py-3.5 text-xs font-semibold tracking-wider text-ink transition hover:bg-white">
             WHATSAPP DM — GET A QUOTE <ArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
-          <a href="#services" className="inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100">
+          <a href="#services" className="btn-shine inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100">
             SEE SERVICES + PRICES <ArrowDown className="h-4 w-4" aria-hidden />
           </a>
         </div>
-        <div className="relative mx-auto mt-14 w-full max-w-[340px]">
+        <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full" />
         </div>
         <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-500">
@@ -346,9 +392,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <div className="fixed inset-x-4 bottom-4 z-40 md:left-auto md:right-8 md:w-auto">
       {variant === "recruiter" ? (
-        <a href="/Swapnil_Thite_Resume.pdf" download className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-white">
-          <Download className="h-4 w-4" aria-hidden /> DOWNLOAD RESUME
-        </a>
+        <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-white" />
       ) : (
         <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-silver-100 px-6 text-xs font-semibold tracking-wider text-ink shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-white">
           WHATSAPP — GET A QUOTE <ArrowUpRight className="h-4 w-4" aria-hidden />

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, Github, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
 import TechLogo from "@/components/TechLogo";
+import { ProjectPreview } from "@/components/ProjectPreview";
 
 /**
  * EVERY project as a proper card, all 10 visible by default.
@@ -25,15 +26,21 @@ const FILTERS: { id: Filter; label: string }[] = [
 function Card({
   p,
   variant,
+  number,
+  eager,
   onOpen,
 }: {
   p: CardProject;
   variant: "recruiter" | "client";
+  /** Stable 1–10 position in the full set, so the count is always obvious. */
+  number: number;
+  eager: boolean;
   onOpen: (p: CardProject) => void;
 }) {
   return (
     <article
       data-project-card={p.id}
+      data-card-number={number}
       data-tilt3d
       onClick={() => onOpen(p)}
       onKeyDown={(e) => {
@@ -65,15 +72,20 @@ function Card({
           <img
             src={p.image}
             alt={`${p.name} live website screenshot`}
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
             className="h-full w-full object-cover object-top grayscale-[0.35] transition duration-700 group-hover:scale-[1.05] group-hover:grayscale-0"
           />
         ) : (
-          <div aria-hidden className="blueprint relative flex h-full w-full items-center justify-center bg-[radial-gradient(ellipse_70%_80%_at_50%_40%,#232529_0%,#0a0a0b_75%)]">
-            <span className="display metallic-text text-7xl font-semibold tracking-tight">{p.monogram}</span>
-            <span className="absolute inset-[12%] rounded-[50%] border border-silver-100/25 [transform:rotate(-14deg)_scaleY(0.42)]" />
-          </div>
+          <ProjectPreview id={p.id} name={p.name} decorative />
         )}
+        {/* Numbered badge: 01–10 across the full set, visible in every filter */}
+        <span
+          aria-hidden
+          className="absolute bottom-3 left-3 z-20 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+        >
+          {String(number).padStart(2, "0")} / {allProjects.length}
+        </span>
       </div>
       <span className="absolute left-6 top-6 z-20 rounded-full bg-ink/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
@@ -169,10 +181,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.image} alt={`${p.name} live website screenshot`} className="h-full w-full object-cover object-top" />
           ) : (
-            <div aria-hidden className="blueprint relative flex h-full w-full items-center justify-center bg-[radial-gradient(ellipse_70%_80%_at_50%_40%,#232529_0%,#0a0a0b_75%)]">
-              <span className="display metallic-text text-8xl font-semibold tracking-tight">{p.monogram}</span>
-              <span className="absolute inset-[14%] rounded-[50%] border border-silver-100/25 [transform:rotate(-14deg)_scaleY(0.42)]" />
-            </div>
+            <ProjectPreview id={p.id} name={p.name} />
           )}
           <button
             ref={closeRef}
@@ -256,9 +265,18 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       variant === "client" ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
     );
   }, [filter, variant]);
+  // Stable badge number per project in the full 10, independent of filter.
+  const numberById = useMemo(() => {
+    const ordered = [...allProjects].sort((a, b) =>
+      variant === "client" ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
+    );
+    return new Map(ordered.map((p, i) => [p.id, i + 1]));
+  }, [variant]);
 
   return (
-    <div data-reveal>
+    // No scroll-reveal wrapper here on purpose: the cards must never sit
+    // behind a GSAP opacity gate. They render visible, full stop.
+    <div data-project-cards>
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
         {FILTERS.map((f) => (
           <button
@@ -277,9 +295,21 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           SHOWING {rows.length} OF 10 PROJECTS · TAP A CARD FOR DETAILS
         </span>
       </div>
-      <div key={`${variant}-${filter}`} className="rise mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {rows.map((p) => (
-          <Card key={p.id} p={p} variant={variant} onOpen={setSelected} />
+      <div
+        key={`${variant}-${filter}`}
+        data-cards-grid
+        data-cards-count={rows.length}
+        className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+      >
+        {rows.map((p, i) => (
+          <Card
+            key={p.id}
+            p={p}
+            variant={variant}
+            number={numberById.get(p.id) ?? i + 1}
+            eager={i < 3}
+            onOpen={setSelected}
+          />
         ))}
       </div>
       {selected && createPortal(<DetailSheet p={selected} onClose={() => setSelected(null)} />, document.body)}

@@ -120,3 +120,100 @@ body::after {
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 [data-magnetic] { transition: transform 0.25s ease; will-change: transform; }
+
+/* ==== Lane C: text animations + premium motion utilities ====
+   No-JS safe: every reveal is visible by default; animations use
+   backwards fill only, and JS-added pending classes are the only
+   thing that ever pre-hides a word. Reduced motion: all off. */
+
+/* Hero letters/words rise on load (stagger via inline animation-delay). */
+@keyframes letter-rise {
+  from { opacity: 0; transform: translateY(0.55em) rotate(2deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+.letter-rise {
+  display: inline-block;
+  animation: letter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  will-change: transform, opacity;
+}
+/* Metallic letters keep the chrome sheen running after the rise. */
+.letter-rise.metallic-text {
+  animation:
+    letter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    chrome-sheen 9s ease-in-out infinite alternate;
+}
+
+/* Section-heading / subhead word reveal (TextFx splits plain text
+   nodes into .word-mask > .word-rise; inner spans are preserved).
+   Words are visible until JS adds .words-pending, then rise in
+   stagger when TextFx adds .words-in on intersection. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.word-rise { display: inline-block; will-change: transform, opacity; }
+.words-pending .word-rise { opacity: 0; transform: translateY(115%); }
+@keyframes word-rise {
+  from { opacity: 0; transform: translateY(115%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.words-in .word-rise {
+  animation: word-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--word-delay, 0ms);
+}
+
+/* Scroll progress: fixed silver bar, all sizes (ScrollProgress). */
+.scroll-progress-bar {
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #6f747d, #e8eaee 55%, #ffffff);
+  box-shadow: 0 0 12px rgba(232, 234, 238, 0.45);
+}
+
+/* Image/element parallax (TextFx [data-parallax]); transform is
+   JS-driven, never combine with [data-tilt3d] or [data-magnetic]. */
+[data-parallax] { will-change: transform; }
+
+/* Link underline sweep: silver line grows left-to-right on
+   hover/focus. Works on inline links; keep text colour as-is. */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+/* Button shine: a chrome light band sweeps across on hover/focus.
+   Needs a positioned, overflow-hidden host — the utility sets both;
+   content should sit in normal flow (band passes over, pointer-safe). */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+  transform: translateX(-130%) skewX(-12deg);
+}
+@keyframes btn-shine-sweep {
+  from { transform: translateX(-130%) skewX(-12deg); }
+  to { transform: translateX(130%) skewX(-12deg); }
+}
+.btn-shine:hover::after, .btn-shine:focus-visible::after {
+  animation: btn-shine-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-rise, .letter-rise.metallic-text,
+  .words-in .word-rise, .btn-shine:hover::after, .btn-shine:focus-visible::after {
+    animation: none;
+  }
+  .words-pending .word-rise { opacity: 1; transform: none; }
+  .link-underline { transition: none; }
+  [data-parallax] { will-change: auto; }
+}

@@ -27,23 +27,224 @@ export function CursorRing() {
   return <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border border-silver-100/70 mix-blend-difference md:block" />;
 }
 
-/** Magnetic pull on primary CTAs — job: draws the click, confirms target. */
+/** Magnetic pull on primary CTAs — job: draws the click, confirms target.
+ *  Delegated on document, so [data-magnetic] elements mounted later
+ *  (mode switch recruiter<->client) are covered with no re-scan. */
 export function Magnetic() {
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
-    const els = document.querySelectorAll<HTMLElement>("[data-magnetic]");
-    const cleanups: (() => void)[] = [];
-    els.forEach((el) => {
-      const move = (e: PointerEvent) => {
-        const r = el.getBoundingClientRect();
-        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let current: HTMLElement | null = null;
+    const reset = () => { if (current) current.style.transform = ""; current = null; };
+    const move = (e: PointerEvent) => {
+      const t = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>("[data-magnetic]") : null;
+      if (current && current !== t) reset();
+      current = t;
+      if (!t) return;
+      const r = t.getBoundingClientRect();
+      t.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+      reset();
+    };
+  }, []);
+  return null;
+}
+
+/** Scroll progress bar — fixed top, all sizes (desktop included),
+ *  silver scaleX fill. Independent of the Nav's #scroll-progress.
+ *  Job: always-visible "how far through the proof am I" cue. */
+export function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (ref.current) ref.current.style.transform = `scaleX(${p})`;
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
+      <div ref={ref} className="scroll-progress-bar h-full w-full" style={{ transform: "scaleX(0)" }} />
+    </div>
+  );
+}
+
+/** TextFx — one enhancer for three text/motion jobs, all no-JS safe
+ *  (markup ships final text; this only animates what is already there):
+ *  1. Word reveal: auto-enhances every `main h2` plus any [data-words]
+ *     element. Only plain text nodes are split (inner spans preserved),
+ *     words rise in stagger when the heading enters the viewport.
+ *  2. Count-up: [data-countup] elements animate their numeric part
+ *     (prefix/suffix like "+" preserved) once, on intersection.
+ *  3. Parallax: [data-parallax] elements drift translateY against
+ *     scroll (optional numeric speed, default 0.08, clamped ±0.3).
+ *  A MutationObserver re-scans on DOM changes, so mode switches and
+ *  late-mounted sections are enhanced without remounting TextFx.
+ *  Reduced motion: no splitting, no counting, no parallax. */
+export function TextFx() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const rafs = new Set<number>();
+
+    /* ---- 1. Word reveal ---- */
+    const splitWords = (el: HTMLElement) => {
+      let wordIndex = 0;
+      Array.from(el.childNodes).forEach((node) => {
+        if (node.nodeType !== Node.TEXT_NODE) return; // preserve inner spans
+        const text = node.textContent ?? "";
+        if (!text.trim()) return;
+        const frag = document.createDocumentFragment();
+        text.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const mask = document.createElement("span");
+          mask.className = "word-mask";
+          const word = document.createElement("span");
+          word.className = "word-rise";
+          word.style.setProperty("--word-delay", `${Math.min(wordIndex * 45, 540)}ms`);
+          word.textContent = part;
+          mask.appendChild(word);
+          frag.appendChild(mask);
+          wordIndex += 1;
+        });
+        node.replaceWith(frag);
+      });
+      return wordIndex;
+    };
+    const wordIO = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.remove("words-pending");
+        en.target.classList.add("words-in");
+        wordIO.unobserve(en.target);
+      }),
+      { threshold: 0.3, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    /* ---- 2. Count-up ---- */
+    const countUp = (el: HTMLElement) => {
+      const raw = (el.getAttribute("data-countup") || el.textContent || "").trim();
+      const m = raw.match(/^(\D*?)([\d,]*\.?\d+)(\D*)$/);
+      if (!m) return;
+      const [, prefix, num, suffix] = m;
+      const target = parseFloat(num.replace(/,/g, ""));
+      if (!Number.isFinite(target)) return;
+      const decimals = num.includes(".") ? num.split(".")[1].length : 0;
+      const grouped = num.includes(",");
+      // Years (2029) tick from the century floor, small stats from 0.
+      const start = decimals > 0 || target < 1000 ? 0 : Math.floor(target / 100) * 100;
+      const fmt = (v: number) =>
+        prefix +
+        (grouped
+          ? v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+          : v.toFixed(decimals)) +
+        suffix;
+      const t0 = performance.now();
+      const DURATION = 1400;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / DURATION);
+        const eased = 1 - Math.pow(1 - p, 4); // easeOutQuart
+        el.textContent = fmt(start + (target - start) * eased);
+        if (p < 1) rafs.add(requestAnimationFrame(step));
+        else el.textContent = raw; // land exactly on the shipped value
       };
-      const leave = () => { el.style.transform = ""; };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", leave);
-      cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); });
+      rafs.add(requestAnimationFrame(step));
+    };
+    const countIO = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        countIO.unobserve(en.target);
+        countUp(en.target as HTMLElement);
+      }),
+      { threshold: 0.6 },
+    );
+
+    /* ---- 3. Parallax ---- */
+    let parallaxEls: HTMLElement[] = [];
+    let parallaxRaf = 0;
+    const parallaxOffset = new WeakMap<HTMLElement, number>();
+    const applyParallax = () => {
+      parallaxRaf = 0;
+      const vh = window.innerHeight;
+      parallaxEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) return;
+        const speed = Math.max(-0.3, Math.min(0.3, parseFloat(el.getAttribute("data-parallax") || "") || 0.08));
+        // Subtract the offset already applied so the rect we measure
+        // is the untransformed layout position (no feedback drift).
+        const center = r.top + r.height / 2 - (parallaxOffset.get(el) ?? 0);
+        const offset = Math.max(-64, Math.min(64, (vh / 2 - center) * speed));
+        parallaxOffset.set(el, offset);
+        el.style.transform = `translateY(${offset.toFixed(1)}px)`;
+      });
+    };
+    const queueParallax = () => { if (!parallaxRaf) parallaxRaf = requestAnimationFrame(applyParallax); };
+
+    /* ---- Scan + re-scan on DOM change (mode switch) ---- */
+    const scan = () => {
+      document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
+        if (el.dataset.wordsDone) {
+          if (!el.classList.contains("words-in")) wordIO.observe(el);
+          return;
+        }
+        el.dataset.wordsDone = "1";
+        if (splitWords(el) === 0) return; // nothing plain to split; leave as-is
+        el.classList.add("words-pending");
+        wordIO.observe(el);
+      });
+      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
+        if (el.dataset.countupDone) return;
+        el.dataset.countupDone = "1";
+        countIO.observe(el);
+      });
+      parallaxEls = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+      queueParallax();
+    };
+    scan();
+    const mo = new MutationObserver((mutations) => {
+      // Ignore our own text-node writes (count-up frames); react only
+      // when real elements mount (mode switch, late sections).
+      const added = mutations.some((mu) =>
+        Array.from(mu.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE),
+      );
+      if (added) scan();
     });
-    return () => cleanups.forEach((c) => c());
+    mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("scroll", queueParallax, { passive: true });
+    window.addEventListener("resize", queueParallax, { passive: true });
+
+    return () => {
+      mo.disconnect();
+      wordIO.disconnect();
+      countIO.disconnect();
+      rafs.forEach((id) => cancelAnimationFrame(id));
+      cancelAnimationFrame(parallaxRaf);
+      window.removeEventListener("scroll", queueParallax);
+      window.removeEventListener("resize", queueParallax);
+      // Never leave content pre-hidden or offset if TextFx unmounts.
+      document.querySelectorAll<HTMLElement>(".words-pending").forEach((el) => el.classList.remove("words-pending"));
+      parallaxEls.forEach((el) => { el.style.transform = ""; });
+    };
   }, []);
   return null;
 }

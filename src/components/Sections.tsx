@@ -4,15 +4,19 @@ import { useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
+  Bot,
+  Building2,
   Check,
   Copy,
-  Download,
   Github,
+  LayoutDashboard,
   Linkedin,
+  Workflow,
 } from "lucide-react";
 import { usePortfolioStore } from "@/lib/store";
 import PortraitSlot from "@/components/PortraitSlot";
 import TechLogo from "@/components/TechLogo";
+import { ResumeButton } from "@/components/ResumeViewer";
 
 function Heading({ eyebrow, title, light = false }: { eyebrow: string; title: string; light?: boolean }) {
   return (
@@ -153,54 +157,178 @@ const skillTabs: Record<string, { name: string; note: string; logos: string[] }[
   ],
 };
 
-const cubes: { label: string; tab: string }[] = [
-  { label: "NEXT", tab: "Frontend & 3D" },
-  { label: "R3F", tab: "Frontend & 3D" },
-  { label: "GSAP", tab: "Frontend & 3D" },
-  { label: "TS", tab: "Frontend & 3D" },
-  { label: "AI", tab: "AI & Data" },
-  { label: "SQL", tab: "Backend & DB" },
+const orbitNodes: { label: string; logo: string; tab: string }[] = [
+  { label: "Next.js", logo: "nextdotjs", tab: "Frontend & 3D" },
+  { label: "React", logo: "react", tab: "Frontend & 3D" },
+  { label: "GSAP", logo: "greensock", tab: "Frontend & 3D" },
+  { label: "TypeScript", logo: "typescript", tab: "Frontend & 3D" },
+  { label: "Anthropic", logo: "anthropic", tab: "AI & Data" },
+  { label: "Supabase", logo: "supabase", tab: "Backend & DB" },
 ];
+
+/* The headline tool per category — shown in the orbit centre disc. */
+const categoryMain: Record<string, { label: string; logo: string }> = {
+  "Frontend & 3D": { label: "Next.js", logo: "nextdotjs" },
+  "Backend & DB": { label: "Supabase", logo: "supabase" },
+  "AI & Data": { label: "Anthropic", logo: "anthropic" },
+  Tools: { label: "GitHub", logo: "github" },
+};
 
 export function Toolbox() {
   const [tab, setTab] = useState("Frontend & 3D");
+  const main = categoryMain[tab];
   return (
     <section id="toolbox" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+      {/* Orbit rotation lives here (globals.css is shared): the rotor turns
+          slowly, each node counter-rotates so its logo stays upright.
+          Hover / keyboard focus pauses both; reduced motion stops them. */}
+      <style jsx global>{`
+        @keyframes toolbox-orbit-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes toolbox-orbit-counter {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+        .toolbox-orbit-rotor {
+          animation: toolbox-orbit-spin 64s linear infinite;
+          transform-origin: 50% 50%;
+        }
+        .toolbox-orbit-node {
+          animation: toolbox-orbit-counter 64s linear infinite;
+          transform-origin: 50% 50%;
+        }
+        .toolbox-orbit:hover .toolbox-orbit-rotor,
+        .toolbox-orbit:focus-within .toolbox-orbit-rotor,
+        .toolbox-orbit:hover .toolbox-orbit-node,
+        .toolbox-orbit:focus-within .toolbox-orbit-node {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .toolbox-orbit-rotor,
+          .toolbox-orbit-node {
+            animation: none;
+          }
+        }
+      `}</style>
       <Heading eyebrow="TOOLBOX / 03" title="The vault is open." />
-      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Skills are never gated behind a game. Tap a cube — it selects the category. The list is information, always visible.
+      <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
+        Skills are never gated behind a game. Hover or tap a logo on the orbit — it selects the category.
+        The list is information, always visible.
       </p>
 
-      <div className="mt-14 grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div data-reveal className="relative mx-auto aspect-square w-full max-w-[440px]">
-          <div className="absolute inset-0 rounded-full border border-silver-100/25" />
-          <div className="absolute inset-[13%] rounded-full border border-dashed border-silver-100/20" />
-          <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-silver-100/60 bg-panel">
-            <span className="display text-xl font-semibold tracking-[0.2em]">OPEN</span>
-          </div>
-          {cubes.map((cube, i) => {
-            const angle = (i / cubes.length) * Math.PI * 2 - Math.PI / 2;
-            const x = 50 + Math.cos(angle) * 43.5;
-            const y = 50 + Math.sin(angle) * 43.5;
-            const isActive = tab === cube.tab;
+      <div className="mt-14 grid items-start gap-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div data-reveal className="toolbox-orbit relative mx-auto aspect-square w-full max-w-[440px]">
+          <div
+            aria-hidden
+            className="absolute inset-[9%] rounded-full border border-silver-100/25"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 42%, rgba(244,244,245,0.10), rgba(244,244,245,0.03) 45%, rgba(5,5,5,0.55) 78%)",
+            }}
+          />
+          <div aria-hidden className="absolute inset-[21%] rounded-full border border-dashed border-silver-100/20" />
+          <div aria-hidden className="absolute inset-[33%] rounded-full border border-silver-100/10" />
+          {/* Tick dots on the inner ring so the orbit never reads empty */}
+          {Array.from({ length: 12 }).map((_, i) => {
+            const angle = (i / 12) * Math.PI * 2;
             return (
-              <button
-                key={cube.label}
-                onClick={() => setTab(cube.tab)}
-                aria-pressed={isActive}
-                aria-label={`Show ${cube.tab} skills`}
-                data-cube={cube.label}
-                className={`cube-float absolute flex h-14 w-14 items-center justify-center rounded-lg border text-[11px] font-bold tracking-widest shadow-[0_18px_40px_rgba(0,0,0,0.55)] transition-colors ${
-                  isActive
-                    ? "border-silver-100 bg-silver-100 text-ink"
-                    : "border-silver-100/50 bg-panel text-silver-100 hover:border-silver-100"
-                }`}
-                style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.45}s` }}
-              >
-                {cube.label}
-              </button>
+              <span
+                key={i}
+                aria-hidden
+                className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-silver-100/35"
+                style={{
+                  left: `${50 + Math.cos(angle) * 29}%`,
+                  top: `${50 + Math.sin(angle) * 29}%`,
+                }}
+              />
             );
           })}
+
+          {/* Centre disc: selected category's main logo + name */}
+          <div
+            data-orbit-center={tab}
+            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border border-silver-100/70 text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            style={{
+              background:
+                "radial-gradient(circle at 32% 26%, #43464f 0%, #17181c 52%, #050505 100%)",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={main.logo}
+              src={`/logos/${main.logo}.svg`}
+              alt={`${main.label} logo`}
+              data-orbit-center-logo={main.label}
+              className="rise h-10 w-10 object-contain"
+            />
+            <span className="display text-sm font-semibold uppercase tracking-[0.14em] text-silver-100">
+              {main.label}
+            </span>
+            <span className="px-3 text-[9px] font-semibold tracking-[0.22em] text-silver-500">
+              {tab.toUpperCase()}
+            </span>
+          </div>
+
+          {/* Rotating ring of real tech logos */}
+          <div className="toolbox-orbit-rotor absolute inset-0">
+            {orbitNodes.map((node, i) => {
+              const angle = (i / orbitNodes.length) * Math.PI * 2 - Math.PI / 2;
+              const x = 50 + Math.cos(angle) * 41;
+              const y = 50 + Math.sin(angle) * 41;
+              const isActive = tab === node.tab;
+              return (
+                <div
+                  key={node.label}
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${x}%`, top: `${y}%` }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setTab(node.tab)}
+                    onMouseEnter={() => setTab(node.tab)}
+                    onFocus={() => setTab(node.tab)}
+                    aria-pressed={isActive}
+                    aria-label={`Show ${node.tab} skills (${node.label})`}
+                    data-orbit-node={node.label}
+                    data-orbit-tab={node.tab}
+                    className="toolbox-orbit-node group flex min-h-11 flex-col items-center gap-1.5 px-1 py-1"
+                  >
+                    <span
+                      className={`flex h-14 w-14 items-center justify-center rounded-full border shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:scale-110 md:h-[72px] md:w-[72px] ${
+                        isActive
+                          ? "scale-110 border-silver-100 ring-2 ring-silver-100/50 ring-offset-2 ring-offset-ink"
+                          : "border-silver-100/45 group-hover:border-silver-100"
+                      }`}
+                      style={{
+                        background: isActive
+                          ? "linear-gradient(145deg, #ffffff 0%, #c9cbd1 45%, #8a8d94 72%, #e8eaee 100%)"
+                          : "radial-gradient(circle at 32% 26%, #3a3d44 0%, #141518 55%, #050505 100%)",
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/logos/${node.logo}.svg`}
+                        alt={`${node.label} logo`}
+                        loading="lazy"
+                        data-orbit-logo={node.label}
+                        className="h-8 w-8 object-contain transition md:h-9 md:w-9"
+                        style={isActive ? { filter: "brightness(0)" } : undefined}
+                      />
+                    </span>
+                    <span
+                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.18em] transition ${
+                        isActive ? "bg-silver-100 text-ink" : "bg-ink/85 text-silver-300"
+                      }`}
+                    >
+                      {node.label.toUpperCase()}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         <div data-reveal>
@@ -212,14 +340,14 @@ export function Toolbox() {
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
                 className={`min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition ${
-                  tab === t ? "bg-silver-100 text-ink" : "border hairline text-silver-500 hover:border-silver-100/60 hover:text-silver-100"
+                  tab === t ? "bg-silver-100 text-ink" : "border hairline bg-ink/70 text-silver-500 hover:border-silver-100/60 hover:text-silver-100"
                 }`}
               >
                 {t.toUpperCase()}
               </button>
             ))}
           </div>
-          <ul key={tab} className="rise mt-6 divide-y divide-white/10 border-y hairline bg-ink/85 px-4">
+          <ul key={tab} className="rise mt-6 divide-y divide-white/10 rounded-xl border hairline bg-ink/85 px-4 backdrop-blur-md">
             {skillTabs[tab].map((s, i) => (
               <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
                 <span className="display flex items-center gap-3 text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
@@ -249,6 +377,7 @@ export function Toolbox() {
 const nodes = [
   {
     name: "AI Products",
+    icon: Bot,
     proof: "ANVIX — a live AI assistant that adapts to each user: different suggestions, different assistants, generated from their own behaviour.",
     href: "https://anvix-ai.vercel.app",
     cta: "OPEN ANVIX",
@@ -256,6 +385,7 @@ const nodes = [
   },
   {
     name: "Web Apps",
+    icon: LayoutDashboard,
     proof: "SkillGrid — placement preparation with company-wise DSA, aptitude banks, mock tests, XP and duels. Live, with active student users.",
     href: "https://skill-grid-weld.vercel.app",
     cta: "OPEN SKILLGRID",
@@ -263,6 +393,7 @@ const nodes = [
   },
   {
     name: "Business Websites",
+    icon: Building2,
     proof: "Mauli Interior — the family furnishing business in Pune/PCMC, taken from offline-only to a premium website with outreach systems.",
     href: "https://mauliinterior-stores-web.vercel.app",
     cta: "OPEN MAULI SITE",
@@ -270,6 +401,7 @@ const nodes = [
   },
   {
     name: "Automation",
+    icon: Workflow,
     proof: "Email outreach, reply tracking and call-list systems running for Mauli Interior — prepare-and-report engines, human approval before anything sends.",
     href: "#contact",
     cta: "ASK ABOUT AUTOMATION",
@@ -293,81 +425,192 @@ export function SystemMap() {
       window.setTimeout(() => proofRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
     }
   };
-  const activeAngle = (active / nodes.length) * Math.PI * 2 - Math.PI / 2;
+  const nodePos = (i: number, radius = 41) => {
+    const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    return { x: 50 + Math.cos(angle) * radius, y: 50 + Math.sin(angle) * radius };
+  };
+  const activePos = nodePos(active);
   return (
     <section id="map" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
       <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} />
-      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
+      <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         {client
           ? "Four services. Every one of them is proven by a live product — tap a node, see the proof, then start."
           : "Four directions, one ring. Every node leads to a real, live proof — no dead ends, no mini-game."}
       </p>
 
-      <div className="mt-14 grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal className="relative mx-auto aspect-square w-full max-w-[520px]">
-          <div aria-hidden className="absolute inset-0 rounded-full border border-silver-100/25" />
-          <div aria-hidden className="absolute inset-[16%] rounded-full border border-dashed border-silver-100/15" />
-          <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100">
-            <line
-              x1="50"
-              y1="50"
-              x2={50 + Math.cos(activeAngle) * 50}
-              y2={50 + Math.sin(activeAngle) * 50}
-              stroke="rgba(232,234,238,0.55)"
-              strokeWidth="0.35"
-              strokeDasharray="1.6 1.6"
-              className="beam"
+      <div className="mt-14 grid items-center gap-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2">
+        <div>
+          <div data-reveal className="relative mx-auto aspect-square w-full max-w-[520px]">
+            {/* Filled stage: subtle radial disc + layered rings, never empty */}
+            <div
+              aria-hidden
+              className="absolute inset-[9%] rounded-full border border-silver-100/25"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 42%, rgba(244,244,245,0.12), rgba(244,244,245,0.04) 42%, rgba(5,5,5,0.6) 76%)",
+              }}
             />
-          </svg>
-          {nodes.map((n, i) => {
-            const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
-            const x = 50 + Math.cos(angle) * 50;
-            const y = 50 + Math.sin(angle) * 50;
-            const isActive = active === i;
-            return (
-              <button
-                key={n.name}
-                onClick={() => selectNode(i)}
-                aria-pressed={isActive}
-                className="group absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 px-2"
-                style={{ left: `${x}%`, top: `${y}%` }}
-              >
+            <div aria-hidden className="absolute inset-[19%] rounded-full border border-dashed border-silver-100/20" />
+            <div aria-hidden className="absolute inset-[29%] rounded-full border border-silver-100/10" />
+            <div aria-hidden className="absolute inset-[37%] rounded-full border border-dashed border-silver-100/10" />
+            {/* Orbit dots on the dashed ring */}
+            {Array.from({ length: 16 }).map((_, i) => {
+              const angle = (i / 16) * Math.PI * 2;
+              return (
                 <span
-                  className={`block rounded-full border-2 border-silver-100 transition-all duration-500 ${
-                    isActive ? "h-6 w-6 bg-silver-100" : "h-4 w-4 bg-ink group-hover:bg-silver-500"
+                  key={i}
+                  aria-hidden
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    i % 4 === 0 ? "h-2 w-2 bg-silver-100/60" : "h-1.5 w-1.5 bg-silver-100/30"
                   }`}
+                  style={{
+                    left: `${50 + Math.cos(angle) * 31}%`,
+                    top: `${50 + Math.sin(angle) * 31}%`,
+                  }}
                 />
-                <span
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.18em] transition ${
-                    isActive ? "bg-silver-100 text-ink" : "bg-ink/80 text-silver-300"
-                  }`}
+              );
+            })}
+            {/* Faint spokes to every node + animated beam to the active one */}
+            <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100">
+              {nodes.map((n, i) => {
+                const p = nodePos(i);
+                return (
+                  <line
+                    key={n.name}
+                    x1="50"
+                    y1="50"
+                    x2={p.x}
+                    y2={p.y}
+                    stroke="rgba(232,234,238,0.16)"
+                    strokeWidth="0.3"
+                  />
+                );
+              })}
+              <line
+                x1="50"
+                y1="50"
+                x2={activePos.x}
+                y2={activePos.y}
+                stroke="rgba(244,244,245,0.85)"
+                strokeWidth="0.55"
+                strokeDasharray="1.6 1.6"
+                className="beam"
+                data-map-beam={node.name}
+              />
+              <circle cx={activePos.x} cy={activePos.y} r="1.6" fill="none" stroke="rgba(244,244,245,0.7)" strokeWidth="0.35" />
+            </svg>
+
+            {nodes.map((n, i) => {
+              const p = nodePos(i);
+              const isActive = active === i;
+              const Icon = n.icon;
+              return (
+                <button
+                  key={n.name}
+                  type="button"
+                  onClick={() => selectNode(i)}
+                  aria-pressed={isActive}
+                  aria-label={`Show proof for ${n.name}`}
+                  data-map-node={n.name}
+                  className="group absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 px-2 py-1"
+                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 >
-                  {n.name.toUpperCase()}
-                </span>
-              </button>
-            );
-          })}
-          <span className="display absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-semibold">ST</span>
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-full border shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:scale-110 md:h-16 md:w-16 ${
+                      isActive
+                        ? "scale-110 border-silver-100 text-ink ring-2 ring-silver-100/50 ring-offset-2 ring-offset-ink"
+                        : "border-silver-100/50 text-silver-100 group-hover:border-silver-100"
+                    }`}
+                    style={{
+                      background: isActive
+                        ? "linear-gradient(145deg, #ffffff 0%, #c9cbd1 45%, #8a8d94 72%, #e8eaee 100%)"
+                        : "radial-gradient(circle at 32% 26%, #3a3d44 0%, #141518 55%, #050505 100%)",
+                    }}
+                  >
+                    <Icon className="h-6 w-6 md:h-7 md:w-7" aria-hidden data-map-icon={n.name} />
+                  </span>
+                  <span
+                    className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.18em] transition ${
+                      isActive ? "bg-silver-100 text-ink" : "bg-ink/85 text-silver-300 group-hover:text-silver-100"
+                    }`}
+                  >
+                    {n.name.toUpperCase()}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Centre: ST monogram in a solid chrome disc */}
+            <div
+              aria-hidden
+              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-silver-100/80 shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:h-28 md:w-28"
+              style={{
+                background:
+                  "linear-gradient(145deg, #ffffff 0%, #c9cbd1 42%, #7d8089 68%, #e8eaee 100%)",
+              }}
+            >
+              <span className="display text-3xl font-semibold tracking-[0.08em] text-ink md:text-4xl">ST</span>
+              <span className="mt-0.5 text-[8px] font-semibold tracking-[0.26em] text-neutral-600">
+                SWAPNIL THITE
+              </span>
+            </div>
+          </div>
+
+          {/* Legend */}
+          <ul
+            data-map-legend
+            className="mx-auto mt-6 flex max-w-[520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[10px] font-medium tracking-[0.18em] text-silver-500"
+          >
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-silver-100" /> SELECTED — PROOF OPEN
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full border border-silver-100/60 bg-ink" /> TAP A NODE TO SWITCH
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="inline-block h-0 w-6 border-t-2 border-dashed border-silver-100/70" /> BEAM = LIVE PROOF
+            </li>
+          </ul>
         </div>
 
         <div data-reveal>
-          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-silver-100/60 bg-panel p-8 shadow-[0_0_0_1px_rgba(244,244,245,0.25),0_24px_60px_rgba(0,0,0,0.5)] md:p-10">
+          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-silver-100/60 bg-ink/90 p-8 shadow-[0_0_0_1px_rgba(244,244,245,0.25),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10">
             <p className="text-[11px] font-semibold tracking-[0.28em] text-silver-500">
               NODE 0{active + 1} / 04{client ? ` · ${node.service.toUpperCase()}` : ""}
             </p>
             <h3 className="display mt-4 text-4xl font-semibold uppercase md:text-5xl">{node.name}</h3>
             <p className="mt-4 leading-relaxed text-silver-300">{node.proof}</p>
-            <a
-              href={node.href}
-              target={node.href.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
-              className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
-            >
-              {node.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={node.href}
+                target={node.href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                data-proof-link={node.name}
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-silver-100 px-7 text-xs font-semibold tracking-wider text-ink transition hover:bg-white"
+              >
+                {node.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+              <a
+                href="#cards"
+                data-proof-projects={node.name}
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-silver-100 hover:bg-silver-100 hover:text-ink"
+              >
+                SEE IN PROJECTS
+              </a>
+              {client && (
+                <a
+                  href="#services"
+                  data-proof-services={node.name}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-dashed border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-silver-100 hover:bg-silver-100 hover:text-ink"
+                >
+                  SEE SERVICES
+                </a>
+              )}
+            </div>
           </div>
           {client && (
-            <ol className="mt-6 grid grid-cols-4 overflow-hidden rounded-xl border hairline text-center">
+            <ol className="mt-6 grid grid-cols-4 overflow-hidden rounded-xl border hairline bg-ink/85 text-center backdrop-blur-md">
               {process.map((step, i) => (
                 <li key={step} className={`px-2 py-4 ${i > 0 ? "border-l hairline" : ""}`}>
                   <span className="block text-[10px] font-semibold tracking-[0.25em] text-silver-500">0{i + 1}</span>
@@ -522,13 +765,7 @@ export function Contact() {
             >
               <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME
             </a>
-            <a
-              href="/Swapnil_Thite_Resume.pdf"
-              download
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100"
-            >
-              <Download className="h-4 w-4" aria-hidden /> RESUME PDF
-            </a>
+            <ResumeButton label="VIEW RESUME" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-silver-100" />
           </div>
 
           <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">

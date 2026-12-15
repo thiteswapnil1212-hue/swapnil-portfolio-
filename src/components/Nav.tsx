@@ -3,25 +3,29 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
+import { ResumeButton } from "@/components/ResumeViewer";
 
+// Chapter dots follow the page.tsx section order exactly, per mode.
 const chaptersByMode = {
   recruiter: [
     { id: "hero", label: "Dossier" },
-    { id: "work", label: "Flagships" },
     { id: "cards", label: "All Projects" },
+    { id: "work", label: "Flagships" },
     { id: "identity", label: "Identity" },
     { id: "toolbox", label: "Skills" },
     { id: "timeline", label: "Track Record" },
     { id: "credentials", label: "Credentials" },
+    { id: "direction", label: "Direction" },
     { id: "contact", label: "Contact" },
   ],
   client: [
     { id: "hero", label: "Studio" },
-    { id: "services", label: "Services + Pricing" },
+    { id: "services", label: "Services + Prices" },
+    { id: "cards", label: "Work" },
     { id: "work", label: "Flagships" },
-    { id: "cards", label: "Selected Work" },
     { id: "map", label: "Services Map" },
-    { id: "process", label: "Process" },
+    { id: "plan", label: "Plan" },
+    { id: "why", label: "Why Me" },
     { id: "faq", label: "FAQ" },
     { id: "contact", label: "Contact" },
   ],
@@ -52,9 +56,8 @@ export default function Nav() {
 
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-50 h-[3px] bg-white/10 md:hidden">
-        <div id="scroll-progress" className="h-full origin-left scale-x-0 bg-silver-100" />
-      </div>
+      {/* Scroll progress bar lives in Effects' <ScrollProgress /> (page.tsx) —
+          no duplicate mobile bar here. */}
       <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-ink/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-14">
           <a href="#hero" className="display text-xl font-bold tracking-wide" aria-label="Swapnil Thite home">
@@ -70,7 +73,8 @@ export default function Nav() {
             ) : (
               <>
                 <a className="transition hover:text-silver-100" href="#services">SERVICES + PRICES</a>
-                <a className="transition hover:text-silver-100" href="#cards">SELECTED WORK</a>
+                <a className="transition hover:text-silver-100" href="#cards">WORK</a>
+                <a className="transition hover:text-silver-100" href="#plan">PLAN</a>
                 <a className="transition hover:text-silver-100" href="#faq">FAQ</a>
               </>
             )}
@@ -100,9 +104,7 @@ export default function Nav() {
               ))}
             </div>
             {mode === "recruiter" ? (
-              <a href="/Swapnil_Thite_Resume.pdf" download className="hidden rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:block">
-                RESUME
-              </a>
+              <ResumeButton label="RESUME" className="hidden items-center gap-1.5 rounded-full border border-silver-100/70 px-5 py-2 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:inline-flex" />
             ) : (
               <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="hidden rounded-full bg-silver-100 px-5 py-2 text-[11px] font-semibold tracking-wider text-ink transition hover:bg-white sm:block">
                 GET A QUOTE

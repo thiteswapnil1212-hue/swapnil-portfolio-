@@ -40,21 +40,47 @@ function ChromeRing() {
     const p = stageState.scrollProgress;
     const g = group.current;
     if (!g) return;
-    // Camera journey: hero centre -> drift down/right through scenes -> return at contact.
+    // Camera journey: hero centre -> drift through scenes -> return at contact.
     const journey = Math.sin(Math.min(p, 1) * Math.PI);
-    // Text zones (pricing/contact): sculpture shrinks and parks far right so
-    // rows and contact copy stay perfectly readable — readability is absolute.
-    const textZone =
-      THREE.MathUtils.smoothstep(p, 0.68, 0.76) * (1 - THREE.MathUtils.smoothstep(p, 0.9, 0.97));
+    // SCULPTURE PARKING — text-heavy zones: shrink to ~0.35 and park far to
+    // the side, clear of the centre text column, so copy stays perfectly
+    // readable (readability is absolute). Presence is kept in the hero
+    // (p < ~0.06), the flagship-ring stretch (~0.22–0.40) and contact
+    // (p > ~0.90). Ranges are approximate scrollProgress windows shared by
+    // both modes (section heights differ slightly recruiter vs client):
+    //   0.08–0.20  services/pricing (client) · project cards (recruiter)
+    //   0.42–0.58  toolbox (recruiter) · system map (client)
+    //   0.60–0.74  plan (client) · timeline/credentials (recruiter)
+    //   0.78–0.88  FAQ/trust (client) · direction (recruiter)
+    // Each window feathers in/out over ~0.04 of scroll. Material opacity is
+    // left alone (transparent chrome sorts badly) — scale + offset do it.
+    const bump = (a: number, b: number) =>
+      THREE.MathUtils.smoothstep(p, a - 0.04, a) *
+      (1 - THREE.MathUtils.smoothstep(p, b, b + 0.04));
+    const park = Math.max(
+      bump(0.08, 0.2),
+      bump(0.42, 0.58),
+      bump(0.6, 0.74),
+      bump(0.78, 0.88),
+    );
     const closing = THREE.MathUtils.smoothstep(p, 0.9, 1);
     const mobile = state.size.width < 768 ? 0.55 : 1;
+    // Park x sits beyond the text column: ~3.4 on desktop (ring radius
+    // 2.15 × 0.35 ≈ 0.75, so it spans ~2.65–4.15, at the frame edge),
+    // pulled in on narrow screens so a sliver stays visible, never centred.
+    const aspect = state.size.width / Math.max(state.size.height, 1);
+    const parkX = THREE.MathUtils.clamp(aspect * 2, 1.6, 3.4);
     // Journey swings left<->right between scenes so scroll visibly moves
     // the camera around the sculpture instead of it floating static.
     const swing = Math.sin(Math.min(p, 1) * Math.PI * 3) * 2.4;
-    const targetX =
-      swing + textZone * 1.8 + closing * 1.4 + stageState.pointerX * 0.35;
-    const targetY = -0.32 - journey * 0.95 + Math.sin(Math.min(p, 1) * Math.PI * 4) * 0.18 + stageState.pointerY * 0.25;
-    const targetScale = (0.92 - journey * 0.4 - textZone * 0.34 - closing * 0.3) * mobile;
+    const journeyX = swing + closing * 1.4 + stageState.pointerX * 0.35;
+    const targetX = THREE.MathUtils.lerp(journeyX, parkX, park);
+    const journeyY =
+      -0.32 - journey * 0.95 + Math.sin(Math.min(p, 1) * Math.PI * 4) * 0.18 + stageState.pointerY * 0.25;
+    // Parked: lift toward the top corner, out of the reading line.
+    const targetY = THREE.MathUtils.lerp(journeyY, 0.85, park);
+    const journeyScale = (0.92 - journey * 0.4 - closing * 0.3) * mobile;
+    const targetScale = THREE.MathUtils.lerp(journeyScale, 0.35 * mobile, park);
     const damp = 1 - Math.exp(-3.2 * delta);
     g.position.x += (targetX - g.position.x) * damp;
     g.position.y += (targetY - g.position.y) * damp;
@@ -65,7 +91,8 @@ function ChromeRing() {
       const full = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
       g.rotation.y += (full - g.rotation.y) * damp;
     } else {
-      g.rotation.y += delta * (0.12 + journey * 0.45);
+      // Parked sculpture idles slowly — present, never competing with text.
+      g.rotation.y += delta * (0.12 + journey * 0.45) * (1 - park * 0.7);
       g.rotation.x = Math.sin(Math.min(p, 1) * Math.PI * 2) * 0.22;
     }
     if (ring.current) {
