@@ -1468,7 +1468,7 @@ export function BackendEvidence() {
             to { left: calc(100% - 8px); opacity: 0; }
           }
           .backend-pulse-dot {
-            animation: backend-pulse-y ${BACKEND_STEP_MS}ms linear forwards;
+            animation: backend-pulse-y 1900ms linear forwards;
           }
           @media (min-width: 768px) {
             .backend-pulse-dot {
