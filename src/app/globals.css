@@ -7,8 +7,8 @@
   --color-accent-bright: #d8ff5c;
   --color-accent-dim: rgba(198, 241, 53, 0.14);
   --color-silver-100: #f4f4f5;
-  --color-silver-300: #c9cbd1;
-  --color-silver-500: #8a8d94;
+  --color-silver-300: #d6d8dd; /* small/muted text on charcoal — contrast-safe */
+  --color-silver-500: #a9acb3; /* lightened from #8a8d94 for small-text contrast */
   --color-chrome-line: rgba(220, 222, 228, 0.16);
   --font-display: "Clash Display", system-ui, sans-serif;
   --font-body: var(--font-inter), system-ui, sans-serif;

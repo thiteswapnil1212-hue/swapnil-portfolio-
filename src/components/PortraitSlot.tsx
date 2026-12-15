@@ -151,7 +151,7 @@ export default function PortraitSlot({
             <p className="whitespace-pre-line px-4 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
               {label}
             </p>
-            <p className="px-4 text-xs leading-relaxed text-silver-500">{sub}</p>
+            <p className="px-4 text-xs leading-relaxed text-silver-300">{sub}</p>
           </div>
         )}
       </div>

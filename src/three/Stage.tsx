@@ -18,9 +18,11 @@ class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 function PosterFallback() {
+  // Parked in the top-right corner, mostly off-frame: even the static /
+  // pre-mount poster must never sit behind cards or body text.
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center bg-[#0B0C0A]">
-      <div className="h-[62vmin] w-[62vmin] rounded-full border border-white/20 border-t-[#C6F135]/70" />
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
+      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 border-t-[#C6F135]/60 opacity-60" />
     </div>
   );
 }
@@ -29,6 +31,9 @@ function ChromeRing() {
   const group = useRef<THREE.Group>(null);
   const blob = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Group>(null);
+  const placed = useRef(false);
+  const hidden = useRef(false);
+  const presenceCache = useRef({ at: 0, presence: 1 });
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
 
   useEffect(() => {
@@ -37,64 +42,71 @@ function ChromeRing() {
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const p = stageState.scrollProgress;
     const g = group.current;
     if (!g) return;
-    // Camera journey: hero centre -> drift through scenes -> return at contact.
-    const journey = Math.sin(Math.min(p, 1) * Math.PI);
-    // SCULPTURE PARKING — text-heavy zones: shrink to ~0.35 and park far to
-    // the side, clear of the centre text column, so copy stays perfectly
-    // readable (readability is absolute). Presence is kept in the hero
-    // (p < ~0.06), the flagship-ring stretch (~0.22–0.40) and contact
-    // (p > ~0.90). Ranges are approximate scrollProgress windows shared by
-    // both modes (section heights differ slightly recruiter vs client):
-    //   0.08–0.20  services/pricing (client) · project cards (recruiter)
-    //   0.42–0.58  toolbox (recruiter) · system map (client)
-    //   0.60–0.74  plan (client) · timeline/credentials (recruiter)
-    //   0.78–0.88  FAQ/trust (client) · direction (recruiter)
-    // Each window feathers in/out over ~0.04 of scroll. Material opacity is
-    // left alone (transparent chrome sorts badly) — scale + offset do it.
-    const bump = (a: number, b: number) =>
-      THREE.MathUtils.smoothstep(p, a - 0.04, a) *
-      (1 - THREE.MathUtils.smoothstep(p, b, b + 0.04));
-    const park = Math.max(
-      bump(0.08, 0.2),
-      bump(0.42, 0.58),
-      bump(0.6, 0.74),
-      bump(0.78, 0.88),
-    );
-    const closing = THREE.MathUtils.smoothstep(p, 0.9, 1);
-    const mobile = state.size.width < 768 ? 0.55 : 1;
-    // Park x sits beyond the text column: ~3.4 on desktop (ring radius
-    // 2.15 × 0.35 ≈ 0.75, so it spans ~2.65–4.15, at the frame edge),
-    // pulled in on narrow screens so a sliver stays visible, never centred.
-    const aspect = state.size.width / Math.max(state.size.height, 1);
-    const parkX = THREE.MathUtils.clamp(aspect * 2, 1.6, 3.4);
-    // Journey swings left<->right between scenes so scroll visibly moves
-    // the camera around the sculpture instead of it floating static.
-    const swing = Math.sin(Math.min(p, 1) * Math.PI * 3) * 2.4;
-    const journeyX = swing + closing * 1.4 + stageState.pointerX * 0.35;
-    const targetX = THREE.MathUtils.lerp(journeyX, parkX, park);
-    const journeyY =
-      -0.32 - journey * 0.95 + Math.sin(Math.min(p, 1) * Math.PI * 4) * 0.18 + stageState.pointerY * 0.25;
-    // Parked: lift toward the top corner, out of the reading line.
-    const targetY = THREE.MathUtils.lerp(journeyY, 0.85, park);
-    const journeyScale = (0.92 - journey * 0.4 - closing * 0.3) * mobile;
-    const targetScale = THREE.MathUtils.lerp(journeyScale, 0.35 * mobile, park);
-    const damp = 1 - Math.exp(-3.2 * delta);
-    g.position.x += (targetX - g.position.x) * damp;
-    g.position.y += (targetY - g.position.y) * damp;
-    const s = g.scale.x + (targetScale - g.scale.x) * damp;
-    g.scale.setScalar(s);
-    if (closing > 0.85) {
-      // Contact loop: rotation settles to a full turn — loop closed signal.
-      const full = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
-      g.rotation.y += (full - g.rotation.y) * damp;
-    } else {
-      // Parked sculpture idles slowly — present, never competing with text.
-      g.rotation.y += delta * (0.12 + journey * 0.45) * (1 - park * 0.7);
-      g.rotation.x = Math.sin(Math.min(p, 1) * Math.PI * 2) * 0.22;
+    // SCULPTURE PARKING (hard rule): the chrome ring is present ONLY in the
+    // hero. Every other section in both modes — services/pricing, project
+    // cards, flagship ring, identity, toolbox/system map, plan/timeline,
+    // credentials, FAQ/trust, direction, contact — is cards or text, and
+    // the sculpture must never overlap any of it. The old scrollProgress
+    // windows left the middle stretch (~0.20–0.42, cards/ring/identity)
+    // and contact unparked, with the swing crossing the text column, and
+    // approximate windows drift whenever section heights change.
+    // Instead, presence is measured from the real hero element: full while
+    // the hero bottom is below 92% of the viewport (next section not yet
+    // in), zero by the time it reaches 62% — the exit (slide right + up,
+    // shrink, push back in z) completes while the hero still owns the
+    // upper frame and incoming cards are still low. Parked = fully
+    // off-frame (see parkX) and not rendered at all once out, so no
+    // resize or mode switch can leave it sitting over copy. Material
+    // opacity is left alone (transparent chrome sorts badly).
+    const now = performance.now();
+    if (now - presenceCache.current.at > 100) {
+      presenceCache.current.at = now;
+      const hero = document.getElementById("hero");
+      if (hero) {
+        const ratio = hero.getBoundingClientRect().bottom / Math.max(window.innerHeight, 1);
+        presenceCache.current.presence = THREE.MathUtils.smoothstep(ratio, 0.62, 0.92);
+      } else {
+        // No hero in DOM (shouldn't happen): fall back to scroll position.
+        presenceCache.current.presence =
+          1 - THREE.MathUtils.smoothstep(stageState.scrollProgress, 0.03, 0.08);
+      }
     }
+    const presence = presenceCache.current.presence;
+    const mobile = state.size.width < 768 ? 0.55 : 1;
+    // Visible half-width at z=0; parked z=-1.5 widens it by ~1.23×, and
+    // the parked ring radius is ~2.17 × 0.2 ≈ 0.43 — parkX clears both,
+    // so the whole sculpture (not a sliver) leaves the frame.
+    const halfW = state.viewport.width / 2;
+    const parkX = halfW * 1.25 + 0.7;
+    const heroX = stageState.pointerX * 0.35;
+    const heroY = -0.32 + stageState.pointerY * 0.25;
+    const targetX = THREE.MathUtils.lerp(parkX, heroX, presence);
+    const targetY = THREE.MathUtils.lerp(1.7, heroY, presence);
+    const targetZ = THREE.MathUtils.lerp(-1.5, 0, presence);
+    const targetScale = THREE.MathUtils.lerp(0.2, 0.92, presence) * mobile;
+    if (!placed.current) {
+      // First frame: snap to the correct spot — a mid-scroll load or
+      // anchor jump must not flash the sculpture over cards while damping.
+      placed.current = true;
+      g.position.set(targetX, targetY, targetZ);
+      g.scale.setScalar(targetScale);
+      hidden.current = presence === 0;
+    } else {
+      const damp = 1 - Math.exp(-4.2 * delta);
+      g.position.x += (targetX - g.position.x) * damp;
+      g.position.y += (targetY - g.position.y) * damp;
+      g.position.z += (targetZ - g.position.z) * damp;
+      const s = g.scale.x + (targetScale - g.scale.x) * damp;
+      g.scale.setScalar(s);
+    }
+    if (presence > 0.001) hidden.current = false;
+    else if (g.position.x > halfW * ((6.4 - g.position.z) / 6.4)) hidden.current = true;
+    g.visible = !hidden.current;
+    // Idle spin, livelier in the hero; tilt only while present.
+    g.rotation.y += delta * (0.12 + presence * 0.35);
+    g.rotation.x = Math.sin(t * 0.3) * 0.12 * presence;
     if (ring.current) {
       ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4) * 0.08;
       ring.current.rotation.z = t * 0.05;
