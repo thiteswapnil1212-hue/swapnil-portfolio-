@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+/** FLIP/modal geometry must settle before paint on the client only. */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, ChevronDown, Github, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
@@ -48,18 +54,20 @@ function Card({
   eager: boolean;
   featured?: boolean;
   className?: string;
-  onOpen: (p: CardProject) => void;
+  onOpen: (p: CardProject, from: DOMRect) => void;
 }) {
+  const detail = projectDetails[p.id];
+  const open = (el: HTMLElement) => onOpen(p, el.getBoundingClientRect());
   return (
     <article
       data-project-card={p.id}
       data-card-number={number}
       data-tilt3d
-      onClick={() => onOpen(p)}
+      onClick={(e) => open(e.currentTarget)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onOpen(p);
+          open(e.currentTarget);
         }
       }}
       tabIndex={0}
@@ -87,10 +95,28 @@ function Card({
             alt={`${p.name} website screenshot`}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
-            className="h-full w-full object-cover object-top grayscale-[0.35] transition duration-700 group-hover:scale-[1.05] group-hover:grayscale-0"
+            className="h-full w-full origin-top object-cover object-top grayscale-[0.35] transition duration-700 ease-out group-hover:scale-[1.09] group-hover:grayscale-0 group-focus-visible:scale-[1.09] group-focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <ProjectPreview id={p.id} name={p.name} decorative />
+        )}
+        {/* Problem -> Result slide-up on hover/focus: the screenshot zooms
+            behind it, so the card answers "why / what came of it" before
+            the tap. Real detail/result copy only; tap still opens sheet. */}
+        {detail && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-[105%] bg-gradient-to-t from-[#0B0C0A]/95 via-[#0B0C0A]/85 to-transparent px-4 pb-11 pt-10 opacity-0 transition duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+          >
+            <p className="line-clamp-2 text-[11px] leading-snug text-silver-300">
+              <span className="font-semibold tracking-[0.18em] text-[#C6F135]">PROBLEM </span>
+              {detail.problem}
+            </p>
+            <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-silver-100">
+              <span className="font-semibold tracking-[0.18em] text-[#C6F135]">RESULT → </span>
+              {p.result}
+            </p>
+          </div>
         )}
         {/* Numbered badge across the set shown for this variant */}
         <span
@@ -166,35 +192,98 @@ function Card({
   );
 }
 
-function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
+function DetailSheet({
+  p,
+  from,
+  onClose,
+}: {
+  p: CardProject;
+  /** Rect of the tapped card — the sheet expands out of it (FLIP). */
+  from: DOMRect | null;
+  onClose: () => void;
+}) {
   const detail = projectDetails[p.id];
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+
+  // Expand-from-card: start the panel exactly over the tapped card
+  // (translated + scaled), then play to identity in ~0.45s. Closing
+  // reverses into the card. Reduced motion: plain appear/disappear.
+  useIsoLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !from || prefersReducedMotion()) return;
+    const to = panel.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const sx = Math.max(from.width / to.width, 0.2);
+    const sy = Math.max(from.height / to.height, 0.2);
+    panel.style.transformOrigin = "center";
+    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+    panel.style.opacity = "0.4";
+    if (backdropRef.current) backdropRef.current.style.opacity = "0";
+    const raf = requestAnimationFrame(() => {
+      panel.style.transition =
+        "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease";
+      panel.style.transform = "translate(0, 0) scale(1, 1)";
+      panel.style.opacity = "1";
+      if (backdropRef.current) {
+        backdropRef.current.style.transition = "opacity 0.35s ease";
+        backdropRef.current.style.opacity = "1";
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [from]);
+
+  const requestClose = () => {
+    if (closing.current) return;
+    const panel = panelRef.current;
+    if (!panel || !from || prefersReducedMotion()) {
+      onClose();
+      return;
+    }
+    closing.current = true;
+    const to = panel.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    panel.style.transition =
+      "transform 0.28s cubic-bezier(0.55, 0, 0.55, 0.2), opacity 0.24s ease";
+    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(from.width / to.width, 0.2)}, ${Math.max(from.height / to.height, 0.2)})`;
+    panel.style.opacity = "0.3";
+    if (backdropRef.current) backdropRef.current.style.opacity = "0";
+    window.setTimeout(onClose, 280);
+  };
 
   useEffect(() => {
     closeRef.current?.focus();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [onClose]);
+    // requestClose reads refs + onClose; bind once per sheet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div
+      ref={backdropRef}
       data-project-detail={p.id}
       className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
+      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${p.name} details`}
     >
       <div
-        className="rise max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] sm:rounded-3xl"
+        ref={panelRef}
+        className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] will-change-transform sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
@@ -206,7 +295,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
           )}
           <button
             ref={closeRef}
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close details"
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#0B0C0A]/85 text-silver-100 transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
           >
@@ -289,7 +378,7 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
             {!p.liveUrl && !p.githubUrl && (
               <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-300">{(p.note ?? "").toUpperCase()}</span>
             )}
-            <button onClick={onClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]">
+            <button onClick={requestClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]">
               CLOSE
             </button>
           </div>
@@ -302,7 +391,23 @@ function DetailSheet({ p, onClose }: { p: CardProject; onClose: () => void }) {
 export default function ProjectCards({ variant }: { variant: "recruiter" | "client" }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [moreOpen, setMoreOpen] = useState(false);
-  const [selected, setSelected] = useState<CardProject | null>(null);
+  const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect } | null>(null);
+  const openCard = (p: CardProject, from: DOMRect) => setSelected({ p, from });
+  // Filter FLIP: rects captured before the filter changes; survivors glide
+  // to their new cells in ~0.4s, entrants fade/scale in. Transform lives on
+  // a wrapper so it never fights the card's own 3D tilt transform.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const prevRects = useRef<Map<string, DOMRect> | null>(null);
+  const captureRects = () => {
+    const grid = gridRef.current;
+    if (!grid || prefersReducedMotion()) return;
+    prevRects.current = new Map(
+      Array.from(grid.querySelectorAll<HTMLElement>("[data-flip-id]")).map((el) => [
+        el.dataset.flipId as string,
+        el.getBoundingClientRect(),
+      ]),
+    );
+  };
 
   // Client set: Doctor Portfolio removed; featured 4 first (Mauli biggest),
   // remaining builds keep client-rank order under "More builds".
@@ -341,8 +446,39 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     return new Map(ordered.map((p, i) => [p.id, i + 1]));
   }, [variant, clientFeatured, clientMore]);
 
+  useIsoLayoutEffect(() => {
+    const prev = prevRects.current;
+    const grid = gridRef.current;
+    if (!prev || !grid) return;
+    prevRects.current = null;
+    grid.querySelectorAll<HTMLElement>("[data-flip-id]").forEach((el) => {
+      const before = prev.get(el.dataset.flipId as string);
+      const after = el.getBoundingClientRect();
+      el.style.transition = "none";
+      if (!before) {
+        // Entering card: fade + settle from slightly small.
+        el.style.opacity = "0";
+        el.style.transform = "scale(0.96) translateY(10px)";
+      } else {
+        const dx = before.left - after.left;
+        const dy = before.top - after.top;
+        if (!dx && !dy) return;
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+      requestAnimationFrame(() => {
+        el.style.transition =
+          "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease";
+        el.style.transform = "";
+        el.style.opacity = "";
+      });
+    });
+  }, [rows]);
+
   const detail = selected
-    ? createPortal(<DetailSheet p={selected} onClose={() => setSelected(null)} />, document.body)
+    ? createPortal(
+        <DetailSheet p={selected.p} from={selected.from} onClose={() => setSelected(null)} />,
+        document.body,
+      )
     : null;
 
   if (variant === "client") {
@@ -376,7 +512,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
               eager={i < 3}
               featured
               className={featuredSpans[i] ?? ""}
-              onOpen={setSelected}
+              onOpen={openCard}
             />
           ))}
         </div>
@@ -401,15 +537,18 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
           >
             {clientMore.map((p, i) => (
-              <Card
-                key={p.id}
-                p={p}
-                variant={variant}
-                number={numberById.get(p.id) ?? clientFeatured.length + i + 1}
-                total={clientTotal}
-                eager={false}
-                onOpen={setSelected}
-              />
+              // Staggered rise on expand (.rise is reduced-motion safe).
+              <div key={p.id} className="rise h-full" style={{ animationDelay: `${i * 45}ms` }}>
+                <Card
+                  p={p}
+                  variant={variant}
+                  number={numberById.get(p.id) ?? clientFeatured.length + i + 1}
+                  total={clientTotal}
+                  eager={false}
+                  className="h-full"
+                  onOpen={openCard}
+                />
+              </div>
             ))}
           </div>
         )}
@@ -428,7 +567,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             key={f.id}
             role="tab"
             aria-selected={filter === f.id}
-            onClick={() => setFilter(f.id)}
+            onClick={() => { captureRects(); setFilter(f.id); }}
             className={`min-h-11 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
               filter === f.id ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
             }`}
@@ -442,21 +581,23 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         </span>
       </div>
       <div
-        key={`${variant}-${filter}`}
+        ref={gridRef}
         data-cards-grid
         data-cards-count={rows.length}
         className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
       >
         {rows.map((p, i) => (
-          <Card
-            key={p.id}
-            p={p}
-            variant={variant}
-            number={numberById.get(p.id) ?? i + 1}
-            total={allProjects.length}
-            eager={i < 3}
-            onOpen={setSelected}
-          />
+          <div key={p.id} data-flip-id={p.id} className="h-full will-change-transform">
+            <Card
+              p={p}
+              variant={variant}
+              number={numberById.get(p.id) ?? i + 1}
+              total={allProjects.length}
+              eager={i < 3}
+              className="h-full"
+              onOpen={openCard}
+            />
+          </div>
         ))}
       </div>
       {detail}
