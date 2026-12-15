@@ -1,10 +1,41 @@
 "use client";
 
-import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { stageState, usePortfolioStore } from "@/lib/store";
+
+/**
+ * GROUP C — background 3D as SECTION GUIDE (one persistent canvas).
+ *
+ * The sculpture keeps the scroll journey the user loves, but now travels
+ * with intent: ScrollRig publishes which section owns the viewport centre
+ * (guideId / guideT / heroPresence / scrollVelocity on stageState — shape
+ * duplicated there, keep in sync; store.ts is outside this lane), and each
+ * section has a SAFE-ZONE pose:
+ *  - Headings are left-aligned almost everywhere, so right parks are the
+ *    default; left parks sit further out, smaller, in the BOTTOM corner,
+ *    below the heading band. FAQ's centred column frees both edges.
+ *  - Dense sections (card grids, plan, backend) shrink + push deep into
+ *    fog + dim; sparse sections let it come closer and brighter.
+ *  - Side flips cross BEHIND content: mid-crossing it shrinks, sinks in z
+ *    and dims, so it never sits on a heading while travelling.
+ *  - Form hints per section: ring opens over projects, a node network
+ *    fades in for toolbox / system map / backend, the lime arc becomes a
+ *    track dial for timeline / credentials / plan, and the ring closes
+ *    down at contact. The lime arc length IS scroll progress.
+ * Hero keeps full centre-stage presence (the loved opening), blended out
+ * by heroPresence as the hero leaves.
+ */
+
+interface GuideState {
+  guideId?: string;
+  guideT?: number;
+  heroPresence?: number;
+  scrollVelocity?: number;
+}
+const guide = stageState as typeof stageState & GuideState;
 
 class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -18,134 +49,310 @@ class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 function PosterFallback() {
-  // Static poster (reduced-motion / no WebGL): ambient rings peeking from
-  // opposite corners, behind content — bg motif without motion.
+  // Static poster (reduced-motion / save-data / no WebGL): the guide motif
+  // frozen — chrome rings parked in opposite corners, one lime arc.
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
-      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 border-t-[#C6F135]/60 opacity-60" />
+      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-60" />
+      <div
+        className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full opacity-70"
+        style={{
+          background:
+            "conic-gradient(from -90deg, rgba(198,241,53,0.75) 0deg 70deg, transparent 70deg 360deg)",
+          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+          mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+        }}
+      />
       <div className="absolute -bottom-[18vmin] -left-[18vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-50" />
     </div>
   );
 }
 
-function ChromeRing() {
+interface Pose {
+  /** -1 left park, +1 right park (headings live left, so right is home). */
+  side: -1 | 1;
+  /** Vertical park as a fraction of half-height: + top corner, - bottom. */
+  y: number;
+  scale: number;
+  z: number;
+  /** 0..1 material brightness (fog does the rest). */
+  dim: number;
+  ringOpen: number;
+  nodes: number;
+  arcTrack: number;
+  close: number;
+}
+
+const POSES: Record<string, Pose> = {
+  // Recruiter flow
+  cards:      { side: 1,  y: 0.52,  scale: 0.5,  z: -2.5, dim: 0.62, ringOpen: 0.8, nodes: 0,    arcTrack: 0.25, close: 0 },
+  work:       { side: 1,  y: -0.55, scale: 0.46, z: -2.7, dim: 0.58, ringOpen: 1,   nodes: 0,    arcTrack: 0.3,  close: 0 },
+  identity:   { side: -1, y: -0.58, scale: 0.56, z: -1.9, dim: 0.85, ringOpen: 0.25, nodes: 0.15, arcTrack: 0.2, close: 0 },
+  toolbox:    { side: 1,  y: 0.5,   scale: 0.52, z: -2.3, dim: 0.72, ringOpen: 0.1, nodes: 0.85, arcTrack: 0.15, close: 0 },
+  "backend-evidence": { side: -1, y: -0.6, scale: 0.47, z: -2.6, dim: 0.6, ringOpen: 0, nodes: 1, arcTrack: 0.1, close: 0 },
+  timeline:   { side: 1,  y: 0.48,  scale: 0.54, z: -2.1, dim: 0.8,  ringOpen: 0.3, nodes: 0,    arcTrack: 1,    close: 0 },
+  credentials:{ side: -1, y: -0.58, scale: 0.5,  z: -2.4, dim: 0.68, ringOpen: 0.2, nodes: 0.1,  arcTrack: 0.9,  close: 0 },
+  // Light section: sculpture is behind an opaque panel — park tiny/deep.
+  direction:  { side: 1,  y: -0.62, scale: 0.38, z: -3.4, dim: 0.35, ringOpen: 0,   nodes: 0,    arcTrack: 0.4,  close: 0 },
+  // Client flow
+  services:   { side: 1,  y: 0.52,  scale: 0.48, z: -2.6, dim: 0.6,  ringOpen: 0.45, nodes: 0,   arcTrack: 0.2,  close: 0 },
+  map:        { side: -1, y: -0.58, scale: 0.52, z: -2.3, dim: 0.72, ringOpen: 0.1, nodes: 0.9,  arcTrack: 0.15, close: 0 },
+  "case-study": { side: 1, y: 0.5,  scale: 0.52, z: -2.3, dim: 0.74, ringOpen: 0.55, nodes: 0.2, arcTrack: 0.3, close: 0 },
+  plan:       { side: -1, y: -0.6,  scale: 0.46, z: -2.7, dim: 0.58, ringOpen: 0.15, nodes: 0.1, arcTrack: 1,    close: 0 },
+  why:        { side: 1,  y: 0.52,  scale: 0.56, z: -2.0, dim: 0.84, ringOpen: 0.35, nodes: 0.1, arcTrack: 0.35, close: 0 },
+  faq:        { side: -1, y: -0.5,  scale: 0.52, z: -2.2, dim: 0.76, ringOpen: 0.3, nodes: 0,    arcTrack: 0.5,  close: 0 },
+  pricing:    { side: 1,  y: -0.58, scale: 0.46, z: -2.7, dim: 0.58, ringOpen: 0.2, nodes: 0,    arcTrack: 0.6,  close: 0 },
+  // Finale: ring closes, arc completes, comes a little closer/brighter.
+  contact:    { side: 1,  y: 0.46,  scale: 0.62, z: -1.5, dim: 0.95, ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1 },
+};
+
+const DEFAULT_POSE: Pose = { side: 1, y: 0.52, scale: 0.5, z: -2.5, dim: 0.65, ringOpen: 0.3, nodes: 0, arcTrack: 0.3, close: 0 };
+
+/** Deterministic node-network shell (seeded, no per-render randomness). */
+function useNodeNetwork(lite: boolean) {
+  return useMemo(() => {
+    const N = lite ? 10 : 16;
+    const pts: THREE.Vector3[] = [];
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let i = 0; i < N; i++) {
+      // Fibonacci-ish shell with jitter, radius around the knot.
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / N);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i + rand() * 0.5;
+      const r = 1.45 + rand() * 0.55;
+      pts.push(
+        new THREE.Vector3(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi) * 0.82,
+          r * Math.sin(phi) * Math.sin(theta),
+        ),
+      );
+    }
+    const linePos: number[] = [];
+    for (let i = 0; i < N; i++) {
+      // Connect each node to its two nearest neighbours.
+      const near = pts
+        .map((p, j) => ({ j, d: p.distanceTo(pts[i]) }))
+        .filter((e) => e.j !== i)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 2);
+      for (const { j } of near) {
+        if (j > i) linePos.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(linePos), 3));
+    return { pts, geo };
+  }, [lite]);
+}
+
+function ChromeRing({ lite }: { lite: boolean }) {
   const group = useRef<THREE.Group>(null);
   const blob = useRef<THREE.Mesh>(null);
+  const core = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Group>(null);
+  const track = useRef<THREE.Mesh>(null);
+  const arcMesh = useRef<THREE.Mesh>(null);
+  const nodesGroup = useRef<THREE.Group>(null);
+  const nodeLines = useRef<THREE.LineSegments>(null);
   const placed = useRef(false);
-  const hidden = useRef(false);
-  const presenceCache = useRef({ at: 0, presence: 1 });
+  const rotY = useRef(0);
+  const ringZ = useRef(0);
+  const prevSp = useRef(0);
+  // Damped form weights so hints morph, never pop.
+  const form = useRef({ ringOpen: 0, nodes: 0, arcTrack: 0, close: 0, dim: 1 });
+  const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
+  const network = useNodeNetwork(lite);
 
   useEffect(() => {
     setSceneReady(true);
   }, [setSceneReady]);
 
+  useEffect(() => {
+    // Cache base material intensities for per-section dimming.
+    mats.current = [];
+    group.current?.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      const mat = mesh.material as THREE.MeshPhysicalMaterial | undefined;
+      if (mat && "envMapIntensity" in mat && !mat.transparent) {
+        mats.current.push({ mat, env: mat.envMapIntensity, emissive: mat.emissiveIntensity ?? 0 });
+      }
+    });
+    return () => network.geo.dispose();
+  }, [network]);
+
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const g = group.current;
     if (!g) return;
-    // AMBIENT BACKGROUND JOURNEY (user asked for bg 3D back): hero = full
-    // presence centre-stage. After hero the sculpture does NOT vanish — it
-    // shrinks, pushes back in z (fog dims it), and travels along the
-    // viewport EDGES, alternating sides with scroll progress, peeking from
-    // corners behind content (canvas z-0, main z-10, pointer-events none).
-    // It never crosses the centre text column in ambient mode: |x| stays
-    // >= 72% of half-width, scale <= 0.5, so only an arc of ring/knot shows
-    // at the edge. Presence measured from real hero element.
-    const now = performance.now();
-    if (now - presenceCache.current.at > 100) {
-      presenceCache.current.at = now;
-      const hero = document.getElementById("hero");
-      if (hero) {
-        const ratio = hero.getBoundingClientRect().bottom / Math.max(window.innerHeight, 1);
-        presenceCache.current.presence = THREE.MathUtils.smoothstep(ratio, 0.62, 0.92);
-      } else {
-        // No hero in DOM (shouldn't happen): fall back to scroll position.
-        presenceCache.current.presence =
-          1 - THREE.MathUtils.smoothstep(stageState.scrollProgress, 0.03, 0.08);
-      }
-    }
-    const presence = presenceCache.current.presence;
+    const dt = Math.min(delta, 0.05);
+    const sp = THREE.MathUtils.clamp(stageState.scrollProgress, 0, 1);
+    const presence = THREE.MathUtils.clamp(
+      guide.heroPresence ?? 1 - THREE.MathUtils.smoothstep(sp, 0.03, 0.08),
+      0,
+      1,
+    );
+    const pose = POSES[guide.guideId ?? ""] ?? DEFAULT_POSE;
     const isMobile = state.size.width < 768;
-    const mobile = isMobile ? 0.55 : 1;
     const halfW = state.viewport.width / 2;
-    // Ambient edge journey: side alternates smoothly with scroll; the
-    // sculpture hugs the edge (|x| ~82% half-width, mostly off-frame arc
-    // peeking in), drifts vertically, sits deep (z=-2.4, fog-dimmed).
-    const sp = stageState.scrollProgress;
-    // Prominent scroll journey (user loved this): sculpture visibly travels
-    // side-to-side as you scroll, bobbing vertically, clearly present at
-    // the edge — but |x| >= 76% half-width keeps centre text/cards clear.
-    const side = Math.sin(sp * Math.PI * 7);
-    const ambientX = side * halfW * (isMobile ? 0.78 : 0.8);
-    const ambientY = Math.cos(sp * Math.PI * 7) * 1.25;
+    const halfH = state.viewport.height / 2;
+
+    // --- Safe-zone target -------------------------------------------------
+    // Right parks: centre at 88% half-width, inner rim ~84% of screen
+    // width — clear of left headings, peeking behind card edges.
+    // Left parks: further out (97%), smaller, bottom corner only.
+    // Mobile: text is full-width, so park harder into the corner, smaller.
+    const xFrac = isMobile ? 0.98 : pose.side > 0 ? 0.88 : 0.97;
+    const guideX = pose.side * halfW * xFrac;
+    const guideY = pose.y * halfH * (isMobile ? 0.78 : 1);
+    const guideScale = pose.scale * (isMobile ? 0.72 : 1);
     const heroX = stageState.pointerX * 0.35;
     const heroY = -0.32 + stageState.pointerY * 0.25;
-    const targetX = THREE.MathUtils.lerp(ambientX, heroX, presence);
-    const targetY = THREE.MathUtils.lerp(ambientY, heroY, presence);
-    const targetZ = THREE.MathUtils.lerp(-1.7, 0, presence);
-    const targetScale = THREE.MathUtils.lerp(isMobile ? 0.78 : 0.62, 0.92, presence) * mobile;
+
+    const targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
+    const targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
+    let targetZ = THREE.MathUtils.lerp(pose.z, 0, presence);
+    let targetScale = THREE.MathUtils.lerp(guideScale, 0.92 * (isMobile ? 0.62 : 1), presence);
+
     if (!placed.current) {
-      // First frame: snap to the correct spot — a mid-scroll load or
-      // anchor jump must not flash the sculpture over cards while damping.
+      // First frame: snap — a mid-scroll load / anchor jump must not
+      // flash the sculpture across cards while damping catches up.
       placed.current = true;
       g.position.set(targetX, targetY, targetZ);
       g.scale.setScalar(targetScale);
-      hidden.current = false;
+      rotY.current = sp * Math.PI * 6;
+      prevSp.current = sp;
+      form.current.dim = THREE.MathUtils.lerp(pose.dim, 1, presence);
     } else {
-      const damp = 1 - Math.exp(-4.2 * delta);
+      // Transit guard: while crossing the centre column (side flip or
+      // hero exit), shrink + sink + dim so travel happens deep behind
+      // content, never on top of a heading.
+      const crossing =
+        presence < 0.5 ? THREE.MathUtils.clamp(1 - Math.abs(g.position.x) / (halfW * 0.6), 0, 1) : 0;
+      targetScale *= 1 - 0.42 * crossing;
+      targetZ -= 1.5 * crossing;
+      const damp = 1 - Math.exp(-2.7 * dt); // ~1s visible travel
       g.position.x += (targetX - g.position.x) * damp;
       g.position.y += (targetY - g.position.y) * damp;
       g.position.z += (targetZ - g.position.z) * damp;
-      const s = g.scale.x + (targetScale - g.scale.x) * damp;
-      g.scale.setScalar(s);
+      g.scale.setScalar(g.scale.x + (targetScale - g.scale.x) * damp);
+      form.current.dim +=
+        ((THREE.MathUtils.lerp(pose.dim, 1, presence) * (1 - 0.45 * crossing)) - form.current.dim) *
+        (1 - Math.exp(-3.2 * dt));
     }
-    g.visible = true; // ambient background: always present, edge-hugging
-    // Scroll-driven rotation: scrolling visibly spins the sculpture (the
-    // loved effect), plus idle spin livelier in the hero.
-    const sp2 = stageState.scrollProgress;
-    g.rotation.y = sp2 * Math.PI * 6 + t * (0.1 + presence * 0.2);
-    g.rotation.x = Math.sin(sp2 * Math.PI * 7) * 0.35 + Math.sin(t * 0.3) * 0.06;
+
+    // --- Form hints (damped weights) --------------------------------------
+    const f = form.current;
+    const fd = 1 - Math.exp(-2.4 * dt);
+    f.ringOpen += (pose.ringOpen * (1 - presence) - f.ringOpen) * fd;
+    f.nodes += (pose.nodes * (1 - presence) - f.nodes) * fd;
+    f.arcTrack += (pose.arcTrack * (1 - presence) - f.arcTrack) * fd;
+    f.close += (pose.close * (1 - presence) - f.close) * fd;
+
+    // Scroll spin (the loved effect), integrated so form hints can ease
+    // it down when the ring turns to face the reader (open / dial / close).
+    const facing = Math.max(f.ringOpen, f.arcTrack, f.close);
+    const dSp = sp - prevSp.current;
+    prevSp.current = sp;
+    rotY.current += dSp * Math.PI * 6 * (1 - 0.72 * facing) + dt * (0.1 + presence * 0.2) * (1 - 0.6 * facing);
+    g.rotation.y = rotY.current;
+    g.rotation.x =
+      Math.sin(sp * Math.PI * 7) * 0.22 * (1 - facing) + Math.sin(t * 0.3) * 0.05 - f.arcTrack * 0.12;
+
     if (ring.current) {
-      ring.current.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.4 + sp2 * 9) * 0.22;
-      ring.current.rotation.z = t * 0.05 + sp2 * Math.PI * 4;
+      // Open: ring grows + turns face-on. Close: contracts face-on.
+      // Arc-track: settles into a dial. Idle: the old tilted orbit.
+      const tilt =
+        THREE.MathUtils.lerp(Math.PI / 2.6, 0.32, Math.max(f.ringOpen, f.close)) -
+        f.arcTrack * 0.55;
+      ring.current.rotation.x = tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing);
+      ringZ.current += dt * 0.05 * (1 - facing) + dSp * Math.PI * 4 * (1 - 0.8 * facing);
+      ring.current.rotation.z = ringZ.current;
+      const rs = 1 + f.ringOpen * 0.2 - f.close * 0.24 + f.arcTrack * 0.08;
+      ring.current.scale.setScalar(rs);
+    }
+    if (track.current) {
+      // Faint full track the lime progress arc runs against; brightens
+      // when the section asks for the dial (timeline / plan / credentials).
+      const m = track.current.material as THREE.MeshBasicMaterial;
+      m.opacity = 0.1 + f.arcTrack * 0.3;
+      track.current.scale.setScalar(1 + f.arcTrack * 0.14);
+    }
+    if (arcMesh.current) {
+      // Lime arc = scroll progress, revealed via index drawRange on a
+      // full torus (indices are ordered along the tube). Starts at top,
+      // grows clockwise (mirrored x + DoubleSide emissive).
+      const TUBULAR = 128;
+      const RADIAL = 16;
+      const frac = Math.max(sp, 0.02);
+      arcMesh.current.geometry.setDrawRange(0, Math.floor(frac * TUBULAR) * RADIAL * 6);
+      const m = arcMesh.current.material as THREE.MeshPhysicalMaterial;
+      m.emissiveIntensity = (0.55 + f.arcTrack * 0.7 + f.close * 0.5) * Math.max(f.dim, 0.35);
     }
     if (blob.current) {
       const morph = 1 + Math.sin(t * 0.9) * 0.06;
-      blob.current.scale.set(morph, 2 - morph, morph);
-      blob.current.rotation.y = -t * 0.18;
+      const shrink = 1 - f.ringOpen * 0.16 - f.close * 0.3 - f.nodes * 0.12;
+      blob.current.scale.set(morph * shrink, (2 - morph) * shrink, morph * shrink);
+      blob.current.rotation.y = -t * 0.18 * (1 - 0.5 * facing);
       blob.current.rotation.x = Math.sin(t * 0.5) * 0.25;
+    }
+    if (core.current) {
+      core.current.scale.setScalar(1 + f.close * 0.35 + Math.sin(t * 1.4) * 0.04);
+    }
+    if (nodesGroup.current) {
+      const w = f.nodes;
+      nodesGroup.current.visible = w > 0.02;
+      if (nodesGroup.current.visible) {
+        nodesGroup.current.scale.setScalar(0.55 + 0.45 * w);
+        nodesGroup.current.rotation.y = t * 0.14;
+        nodesGroup.current.rotation.x = Math.sin(t * 0.22) * 0.18;
+        nodesGroup.current.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          const mat = mesh.material as THREE.MeshPhysicalMaterial | undefined;
+          if (mat && mat.transparent) mat.opacity = w;
+        });
+        if (nodeLines.current) {
+          (nodeLines.current.material as THREE.LineBasicMaterial).opacity = w * 0.4;
+        }
+      }
+    }
+
+    // --- Dimming ------------------------------------------------------------
+    for (const { mat, env, emissive } of mats.current) {
+      mat.envMapIntensity = env * (0.35 + 0.65 * f.dim);
+      if (emissive > 0 && mat !== (arcMesh.current?.material as THREE.Material)) {
+        mat.emissiveIntensity = emissive * (0.4 + 0.6 * f.dim);
+      }
     }
   });
 
   return (
     <group ref={group}>
-      {/* Liquid chrome sculpture: twisted ribbon knot + small core.
-          Reads as liquid metal, not a dark ball — thin forms catch rim light. */}
+      {/* Liquid chrome sculpture: twisted ribbon knot + small core. */}
       <mesh ref={blob}>
-        <torusKnotGeometry args={[0.72, 0.21, 220, 36]} />
-        <meshPhysicalMaterial
-          color="#f2f3f5"
-          metalness={1}
-          roughness={0.07}
-          envMapIntensity={3.4}
-          clearcoat={0.5}
-        />
+        <torusKnotGeometry args={[0.72, 0.21, lite ? 140 : 220, lite ? 24 : 36]} />
+        <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.07} envMapIntensity={3.4} clearcoat={0.5} />
       </mesh>
-      <mesh>
-        <icosahedronGeometry args={[0.34, 24]} />
+      <mesh ref={core}>
+        <icosahedronGeometry args={[0.34, lite ? 12 : 24]} />
         <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.05} envMapIntensity={3.6} />
       </mesh>
-      {/* Chrome orbit ring — the recurring motif, with one short
-          electric-lime emissive arc segment as the accent. */}
+      {/* Chrome orbit ring + lime progress arc on its faint track. */}
       <group ref={ring}>
         <mesh>
-          <torusGeometry args={[1.85, 0.075, 28, 180]} />
+          <torusGeometry args={[1.85, 0.075, lite ? 20 : 28, lite ? 120 : 180]} />
           <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={3.4} />
         </mesh>
-        <mesh rotation={[0, 0, 0.55]}>
-          <torusGeometry args={[1.85, 0.08, 28, 48, 0.85]} />
+        <mesh ref={track} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[1.85, 0.028, 10, lite ? 90 : 140]} />
+          <meshBasicMaterial color="#C6F135" transparent opacity={0.1} depthWrite={false} />
+        </mesh>
+        <mesh ref={arcMesh} rotation={[0, 0, Math.PI / 2]} scale={[-1, 1, 1]}>
+          <torusGeometry args={[1.85, 0.085, 16, 128]} />
           <meshPhysicalMaterial
             color="#C6F135"
             emissive="#C6F135"
@@ -153,19 +360,41 @@ function ChromeRing() {
             metalness={0.35}
             roughness={0.3}
             envMapIntensity={1.6}
+            side={THREE.DoubleSide}
           />
         </mesh>
       </group>
       <mesh rotation={[Math.PI / 1.7, 0.5, 0]}>
-        <torusGeometry args={[2.15, 0.016, 16, 180]} />
+        <torusGeometry args={[2.15, 0.016, 12, lite ? 110 : 180]} />
         <meshPhysicalMaterial color="#c9cbd1" metalness={1} roughness={0.12} envMapIntensity={2.6} />
       </mesh>
+      {/* Node network — backend / toolbox / system-map hint. */}
+      <group ref={nodesGroup} visible={false}>
+        <lineSegments ref={nodeLines} geometry={network.geo}>
+          <lineBasicMaterial color="#C6F135" transparent opacity={0} depthWrite={false} />
+        </lineSegments>
+        {network.pts.map((p, i) => (
+          <mesh key={i} position={p}>
+            <icosahedronGeometry args={[i % 4 === 0 ? 0.085 : 0.055, 1]} />
+            <meshPhysicalMaterial
+              color={i % 4 === 0 ? "#D8FF5C" : "#e8eaee"}
+              emissive={i % 4 === 0 ? "#C6F135" : "#000000"}
+              emissiveIntensity={i % 4 === 0 ? 0.5 : 0}
+              metalness={0.9}
+              roughness={0.12}
+              envMapIntensity={2.6}
+              transparent
+              opacity={0}
+            />
+          </mesh>
+        ))}
+      </group>
       <mesh position={[1.85, 0.55, 0.2]}>
-        <sphereGeometry args={[0.11, 32, 32]} />
+        <sphereGeometry args={[0.11, lite ? 20 : 32, lite ? 20 : 32]} />
         <meshPhysicalMaterial color="#D8FF5C" emissive="#C6F135" emissiveIntensity={0.35} metalness={0.6} roughness={0.08} envMapIntensity={2} />
       </mesh>
       <mesh position={[-1.6, -0.9, -0.3]}>
-        <sphereGeometry args={[0.07, 32, 32]} />
+        <sphereGeometry args={[0.07, lite ? 20 : 32, lite ? 20 : 32]} />
         <meshPhysicalMaterial color="#dfe2e7" metalness={1} roughness={0.1} envMapIntensity={2.8} />
       </mesh>
     </group>
@@ -173,14 +402,16 @@ function ChromeRing() {
 }
 
 function CameraRig() {
-  // Camera glides with scroll: slight lateral sway opposite the sculpture
-  // and a gentle dolly, so scrolling feels like travelling past it.
+  // Camera leans AWAY from the guide's park side and dollies gently with
+  // overall progress — travelling past it, never chasing it into text.
   useFrame((state, delta) => {
     const sp = stageState.scrollProgress;
-    const tx = -Math.sin(sp * Math.PI * 7) * 0.45 + stageState.pointerX * 0.18;
-    const ty = Math.cos(sp * Math.PI * 7) * 0.28 + stageState.pointerY * 0.12;
-    const tz = 6.4 - Math.sin(sp * Math.PI) * 0.55;
-    const d = 1 - Math.exp(-3.2 * delta);
+    const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
+    const side = (POSES[guide.guideId ?? ""] ?? DEFAULT_POSE).side;
+    const tx = -side * 0.38 * (1 - presence) + stageState.pointerX * 0.18;
+    const ty = Math.cos(sp * Math.PI * 5) * 0.16 * (1 - presence) + stageState.pointerY * 0.12;
+    const tz = 6.4 - Math.sin(sp * Math.PI) * 0.45;
+    const d = 1 - Math.exp(-3.2 * Math.min(delta, 0.05));
     state.camera.position.x += (tx - state.camera.position.x) * d;
     state.camera.position.y += (ty - state.camera.position.y) * d;
     state.camera.position.z += (tz - state.camera.position.z) * d;
@@ -189,11 +420,11 @@ function CameraRig() {
   return null;
 }
 
-function AmbientParticles() {
+function AmbientParticles({ lite }: { lite: boolean }) {
   const ref = useRef<THREE.Points>(null);
   const geo = useRef<THREE.BufferGeometry>(null);
   useEffect(() => {
-    const N = 260;
+    const N = lite ? 110 : 260;
     const pos = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 16;
@@ -201,18 +432,18 @@ function AmbientParticles() {
       pos[i * 3 + 2] = -3.5 - Math.random() * 3;
     }
     geo.current?.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  }, []);
+  }, [lite]);
   useFrame((state, delta) => {
     if (!ref.current) return;
     ref.current.rotation.z += delta * 0.008;
-    ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.12) * 0.18
-      + stageState.scrollProgress * 1.2;
+    ref.current.position.y =
+      Math.sin(state.clock.elapsedTime * 0.12) * 0.18 + stageState.scrollProgress * 1.2;
     ref.current.position.x = stageState.pointerX * 0.22;
   });
   return (
     <points ref={ref}>
       <bufferGeometry ref={geo} />
-      <pointsMaterial color="#C6F135" size={0.035} transparent opacity={0.45} sizeAttenuation depthWrite={false} />
+      <pointsMaterial color="#C6F135" size={0.035} transparent opacity={0.4} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -221,10 +452,12 @@ export default function Stage() {
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(true);
   const [staticMode, setStaticMode] = useState(false);
-  const [dpr, setDpr] = useState(1.5);
+  const [lite, setLite] = useState(false);
+  const [dpr, setDpr] = useState(1.25);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let webgl = true;
     try {
@@ -233,17 +466,32 @@ export default function Stage() {
     } catch {
       webgl = false;
     }
-    if (reduced || saveData || !webgl) {
+    if (reduced.matches || saveData || !webgl) {
       setStaticMode(true);
       return;
     }
-    setDpr(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.75));
+    // DPR cap: 1.5 desktop / 1.25 mobile / 1 on low-core or low-memory.
+    const lowEnd =
+      (navigator.hardwareConcurrency ?? 8) <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    const applySize = () => {
+      const mobile = window.innerWidth < 768;
+      setLite(mobile || lowEnd);
+      setDpr(Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : mobile ? 1.25 : 1.5));
+    };
+    applySize();
     // Lazy: mount after first paint so canvas never blocks content/SEO.
     const id = window.requestIdleCallback
       ? window.requestIdleCallback(() => setMounted(true))
       : window.setTimeout(() => setMounted(true), 60);
+    // Pause offscreen / inactive tab / reduced-motion switched on live.
     const onVis = () => setActive(!document.hidden);
+    const onReduced = () => {
+      if (reduced.matches) setStaticMode(true);
+    };
     document.addEventListener("visibilitychange", onVis);
+    reduced.addEventListener?.("change", onReduced);
+    window.addEventListener("resize", applySize);
     const onPointer = (e: PointerEvent) => {
       stageState.pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
       stageState.pointerY = -(e.clientY / window.innerHeight - 0.5) * 2;
@@ -251,23 +499,39 @@ export default function Stage() {
     window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
       document.removeEventListener("visibilitychange", onVis);
+      reduced.removeEventListener?.("change", onReduced);
+      window.removeEventListener("resize", applySize);
       window.removeEventListener("pointermove", onPointer);
       if (window.cancelIdleCallback && typeof id === "number") window.cancelIdleCallback(id);
     };
   }, []);
+
+  useEffect(() => {
+    // Fixed canvas is normally always onscreen; IO guards embeds/iframes.
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setActive(entry.isIntersecting && !document.hidden),
+      { threshold: 0.01 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mounted]);
 
   if (staticMode) return <PosterFallback />;
   if (!mounted) return <PosterFallback />;
 
   return (
     <StageErrorBoundary>
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+      <div ref={wrapRef} aria-hidden className="pointer-events-none fixed inset-0 z-0">
         <Canvas
           dpr={dpr}
           frameloop={active ? "always" : "never"}
           camera={{ position: [0, 0, 6.4], fov: 42 }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          onCreated={({ gl }) => { gl.toneMappingExposure = 1.6; }}
+          gl={{ antialias: !lite, alpha: true, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.toneMappingExposure = 1.6;
+          }}
         >
           <Suspense fallback={null}>
             <fog attach="fog" args={["#0B0C0A", 8, 16]} />
@@ -278,9 +542,9 @@ export default function Stage() {
             <pointLight position={[-5, -2, 4]} intensity={18} />
             <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
             <CameraRig />
-            <AmbientParticles />
-            <ChromeRing />
-            <Environment resolution={256}>
+            <AmbientParticles lite={lite} />
+            <ChromeRing lite={lite} />
+            <Environment resolution={lite ? 128 : 256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
                 <Lightformer form="circle" intensity={12} position={[0, 5, -9]} scale={2} />
                 <Lightformer intensity={7} position={[0, 6, 2]} scale={[6, 0.7, 1]} />
