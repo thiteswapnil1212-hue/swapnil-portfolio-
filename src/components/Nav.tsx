@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useAnimationControls } from "motion/react";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 import { ResumeButton } from "@/components/ResumeViewer";
@@ -68,10 +68,85 @@ const socialLinks = [
   },
 ];
 
+/* Mode-toggle morph: the audience swap itself is instant (new content is
+   clickable from the first frame — nothing ever overlays or blocks it),
+   while the toggle's orientation dial, label and progress hairline play
+   a 1.8s morph in the fixed header so the switch reads as a deliberate
+   re-orientation, not a page glitch. Rapid clicks simply re-target the
+   dial/timer; reduced motion collapses everything to an instant swap. */
+const MORPH_MS = 1800;
+const MORPH_EASE = [0.22, 1, 0.36, 1] as const;
+
 export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
+  const [morph, setMorph] = useState<{ id: number; reduced: boolean; active: boolean } | null>(null);
+  const morphSeq = useRef(0);
+  const morphTimer = useRef<number | null>(null);
+  /* Dial rest angle points at the selected side of the toggle:
+     recruiter (left tab) = -90deg, client (right tab) = +90deg. The ref
+     holds the accumulated target so an interrupted spin re-targets from
+     wherever the dial currently is instead of snapping back. */
+  const dialAngle = useRef(mode === "client" ? 90 : -90);
+  const dialControls = useAnimationControls();
+
+  useEffect(
+    () => () => {
+      if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
+      dialControls.stop();
+    },
+    [dialControls],
+  );
+
+  const switchMode = (next: AudienceMode) => {
+    if (next === mode) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const seq = ++morphSeq.current;
+    if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
+    setMorph({ id: seq, reduced, active: true });
+    morphTimer.current = window.setTimeout(() => {
+      if (morphSeq.current === seq)
+        setMorph((m) => (m && m.id === seq ? { ...m, active: false } : m));
+    }, MORPH_MS);
+
+    /* Spin the dial at least a half-turn (a full extra turn when the
+       short way would be a barely-visible nudge), clockwise toward
+       Client, counter-clockwise toward Recruiter, landing pointing at
+       the newly selected tab. */
+    const base = next === "client" ? 90 : -90;
+    const dir = next === "client" ? 1 : -1;
+    const raw = (((base - dialAngle.current) * dir) % 360 + 360) % 360;
+    dialAngle.current += dir * (raw < 180 ? raw + 360 : raw);
+    if (reduced) {
+      dialControls.set({ rotate: dialAngle.current });
+    } else {
+      void dialControls.start({
+        rotate: dialAngle.current,
+        transition: { duration: MORPH_MS / 1000, ease: [...MORPH_EASE] },
+      });
+    }
+
+    setMode(next);
+
+    /* Shareable URL without a history entry or reload; other params are
+       preserved and the stale section hash is dropped (we land on hero). */
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", next);
+      url.hash = "";
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      /* Sandboxed frames can reject replaceState; the swap still stands. */
+    }
+
+    /* Land on the new mode's hero immediately. Instant (not smooth) on
+       purpose: Lenis (ScrollRig) owns animated scrolling and would fight
+       a native smooth scrollTo, and the morph plays in the fixed header
+       either way. */
+    setActive("hero");
+    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }));
+  };
   const chapters = chaptersByMode[mode];
   const navLink = (id: string) => ({
     className: `link-underline pb-1 transition hover:text-[#C6F135] focus-visible:text-[#C6F135] ${active === id ? "text-[#C6F135]" : ""}`,
@@ -168,28 +243,93 @@ export default function Nav() {
                 </a>
               ))}
             </nav>
-            <div className="relative flex rounded-full border hairline p-1" role="tablist" aria-label="Audience mode">
-              {(["recruiter", "client"] as AudienceMode[]).map((m) => (
-                <button
-                  key={m}
-                  role="tab"
-                  aria-selected={mode === m}
-                  aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
-                  onClick={() => setMode(m)}
-                  className={`relative inline-flex min-h-10 items-center justify-center rounded-full px-3 text-[11px] font-semibold tracking-wider transition sm:px-4 ${
-                    mode === m ? "text-[#0B0C0A]" : "text-silver-300 hover:text-silver-100"
-                  }`}
+            <div className="relative">
+              <div
+                className={`relative flex items-center rounded-full border hairline p-1 transition-colors duration-500 ${
+                  morph?.active ? "border-[#C6F135]/60" : ""
+                }`}
+                role="tablist"
+                aria-label="Audience mode"
+                data-mode-morphing={morph?.active ? "true" : undefined}
+              >
+                {/* Orientation dial: ring + marker dot rotate to point at
+                    the selected tab over the morph (see switchMode). */}
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none ml-1.5 mr-1 inline-flex h-5 w-5 shrink-0"
+                  initial={{ rotate: dialAngle.current }}
+                  animate={dialControls}
                 >
-                  {mode === m && (
-                    <motion.span
-                      layoutId="mode-pill"
-                      className="absolute inset-0 rounded-full bg-[#C6F135]"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  <svg viewBox="0 0 24 24" fill="none" className="h-full w-full">
+                    <circle cx="12" cy="12" r="9" stroke="rgba(214,216,221,0.28)" strokeWidth="1.5" />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      stroke="#C6F135"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeDasharray="16 40.55"
+                      transform="rotate(-90 12 12)"
                     />
-                  )}
-                  <span className="relative">{m === "recruiter" ? "RECRUITER" : "CLIENT"}</span>
-                </button>
-              ))}
+                    <circle cx="12" cy="3" r="1.8" fill="#C6F135" />
+                    <circle cx="12" cy="12" r="1.2" fill="#D6D8DD" />
+                  </svg>
+                </motion.span>
+                {(["recruiter", "client"] as AudienceMode[]).map((m) => (
+                  <button
+                    key={m}
+                    role="tab"
+                    aria-selected={mode === m}
+                    aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
+                    onClick={() => switchMode(m)}
+                    className={`relative inline-flex min-h-10 items-center justify-center rounded-full px-2.5 text-[11px] font-semibold tracking-wider transition duration-500 sm:px-4 ${
+                      mode === m ? "text-[#0B0C0A]" : "text-silver-300 hover:text-silver-100"
+                    }`}
+                  >
+                    {mode === m && (
+                      <motion.span
+                        layoutId="mode-pill"
+                        className="absolute inset-0 rounded-full bg-[#C6F135]"
+                        transition={{ duration: 0.85, ease: [...MORPH_EASE] }}
+                      />
+                    )}
+                    <span className="relative">{m === "recruiter" ? "RECRUITER" : "CLIENT"}</span>
+                  </button>
+                ))}
+              </div>
+              {/* Morph progress hairline — purely decorative, never blocks. */}
+              {morph?.active && !morph.reduced && (
+                <motion.span
+                  key={morph.id}
+                  aria-hidden
+                  className="pointer-events-none absolute -bottom-[5px] left-3 right-3 h-px origin-left bg-[#C6F135]"
+                  initial={{ scaleX: 0, opacity: 1 }}
+                  animate={{ scaleX: 1, opacity: 0 }}
+                  transition={{
+                    duration: MORPH_MS / 1000,
+                    ease: [...MORPH_EASE],
+                    opacity: { duration: 0.3, delay: MORPH_MS / 1000 - 0.3 },
+                  }}
+                />
+              )}
+              {/* Orientation label: names the view you just landed in while
+                  the morph plays, then fades. Always in the DOM as a polite
+                  live region so the switch is announced; pointer-events
+                  none, so it can never block the hero beneath it. */}
+              <motion.span
+                role="status"
+                aria-live="polite"
+                className="pointer-events-none absolute right-0 top-full z-10 mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-[#0B0C0A]/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-lg backdrop-blur-md"
+                initial={false}
+                animate={morph?.active ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
+                transition={
+                  morph?.reduced ? { duration: 0 } : { duration: 0.35, ease: [...MORPH_EASE] }
+                }
+              >
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+                {mode === "client" ? "Client view" : "Recruiter view"}
+              </motion.span>
             </div>
             {mode === "recruiter" ? (
               <ResumeButton label="RESUME" className="hidden min-h-10 items-center gap-1.5 rounded-full border border-silver-100/70 px-5 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:inline-flex" />
