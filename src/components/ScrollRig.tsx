@@ -9,6 +9,31 @@ import { stageState } from "@/lib/store";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/**
+ * Section-guide feed for the 3D stage (GROUP C). ScrollRig is the scroll
+ * authority, so it also publishes WHICH section owns the viewport centre
+ * onto stageState (extra fields, no React re-renders; shape duplicated in
+ * src/three/Stage.tsx — keep in sync, store.ts is outside this lane):
+ *   guideId        id of the section crossing 45% viewport height
+ *   guideT         0..1 progress through that section
+ *   heroPresence   1 while the hero fills the screen, 0 once it leaves
+ *   scrollVelocity smoothed px/s, signed
+ * Stage turns guideId into a safe-zone pose (edge park opposite the text,
+ * shrink/dim behind dense content, form hint per section).
+ */
+interface GuideState {
+  guideId?: string;
+  guideT?: number;
+  heroPresence?: number;
+  scrollVelocity?: number;
+}
+const guide = stageState as typeof stageState & GuideState;
+
+const smoothstep = (x: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 /** One scroll authority: GSAP ticker drives Lenis; ScrollTrigger reads Lenis. */
 export default function ScrollRig() {
   useEffect(() => {
@@ -30,16 +55,88 @@ export default function ScrollRig() {
       bar.style.background = "linear-gradient(90deg, #C6F135, #D8FF5C)";
       bar.style.boxShadow = "0 0 12px rgba(198,241,53,0.45)";
     }
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      stageState.scrollProgress = max > 0 ? window.scrollY / max : 0;
-      if (bar) bar.style.transform = `scaleX(${stageState.scrollProgress})`;
+
+    // --- Section guide measurement (rAF-throttled, passive) -------------
+    let sections: HTMLElement[] = [];
+    const collect = () => {
+      const seen = new Set<string>();
+      sections = Array.from(document.querySelectorAll<HTMLElement>("section[id]")).filter((el) => {
+        if (!el.id || seen.has(el.id) || el.offsetHeight === 0) return false;
+        seen.add(el.id);
+        return true;
+      });
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    collect();
+
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    let raf = 0;
+
+    const measure = () => {
+      raf = 0;
+      const vh = Math.max(window.innerHeight, 1);
+      const max = document.documentElement.scrollHeight - vh;
+      stageState.scrollProgress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (bar) bar.style.transform = `scaleX(${stageState.scrollProgress})`;
+
+      const now = performance.now();
+      const dt = Math.max(now - lastT, 1);
+      const v = ((window.scrollY - lastY) / dt) * 1000;
+      guide.scrollVelocity = (guide.scrollVelocity ?? 0) * 0.7 + v * 0.3;
+      lastY = window.scrollY;
+      lastT = now;
+
+      // Hero presence from the real hero element (mode-proof).
+      const hero = document.getElementById("hero");
+      guide.heroPresence = hero
+        ? smoothstep(hero.getBoundingClientRect().bottom / vh, 0.62, 0.92)
+        : 1 - smoothstep(stageState.scrollProgress, 0.03, 0.08);
+
+      // Section owning the 45% line; fall back to the nearest section
+      // (marquee / gaps) so the guide never has no target.
+      if (sections.length && !sections[0].isConnected) collect();
+      const line = vh * 0.45;
+      let best: HTMLElement | null = null;
+      let bestDist = Infinity;
+      for (const el of sections) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom >= line) {
+          best = el;
+          break;
+        }
+        const dist = r.bottom < line ? line - r.bottom : r.top - line;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = el;
+        }
+      }
+      if (best) {
+        const r = best.getBoundingClientRect();
+        guide.guideId = best.id;
+        guide.guideT = Math.min(1, Math.max(0, (line - r.top) / Math.max(r.height, 1)));
+      }
+    };
+    const queue = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    // Mode switch swaps the whole section set without a scroll event.
+    let moTimer = 0;
+    const mo = new MutationObserver(() => {
+      window.clearTimeout(moTimer);
+      moTimer = window.setTimeout(() => {
+        collect();
+        queue();
+      }, 60);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
 
     // Reduced motion: no reveal animation — content is visible by
-    // default in markup, so simply never hide it.
+    // default in markup, so simply never hide it. (Guide + progress bar
+    // above still update; the stage itself renders a static poster.)
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const reveals = gsap.utils.toArray<HTMLElement>("[data-reveal]");
       // Stagger siblings sharing a parent so groups cascade visibly.
@@ -69,7 +166,13 @@ export default function ScrollRig() {
         );
       });
     }
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      mo.disconnect();
+      window.clearTimeout(moTimer);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   return null;
