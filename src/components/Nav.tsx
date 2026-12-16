@@ -33,7 +33,7 @@ const chaptersByMode = {
   ],
   client: [
     { id: "hero", label: "Studio" },
-    { id: "services", label: "Services + Prices" },
+    { id: "services", label: "Services" },
     { id: "cards", label: "Work" },
     { id: "map", label: "Services Map" },
     { id: "case-study", label: "Case Study" },
@@ -445,7 +445,7 @@ export default function Nav() {
               </>
             ) : (
               <>
-                <a {...navLink("services")} href="#services">SERVICES + PRICES</a>
+                <a {...navLink("services")} href="#services">SERVICES</a>
                 <a {...navLink("cards")} href="#cards">WORK</a>
                 <a {...navLink("plan")} href="#plan">PLAN</a>
                 <a {...navLink("faq")} href="#faq">FAQ</a>
@@ -566,7 +566,7 @@ export default function Nav() {
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
                 {mode === "client"
-                  ? "Client view · services + pricing"
+                  ? "Client view"
                   : "Recruiter view · projects + proof"}
               </motion.span>
             </div>
