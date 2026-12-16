@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useAnimationControls } from "motion/react";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 import { ResumeButton } from "@/components/ResumeViewer";
 
@@ -209,7 +209,7 @@ export default function Nav() {
   };
   const chapters = chaptersByMode[mode];
   const navLink = (id: string) => ({
-    className: `link-underline whitespace-nowrap pb-1 transition hover:text-[#C6F135] focus-visible:text-[#C6F135] ${active === id ? "text-[#C6F135]" : ""}`,
+    className: `link-underline inline-block whitespace-nowrap pb-1 transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${active === id ? "text-[#C6F135]" : ""}`,
     style: active === id ? { backgroundSize: "100% 1px" } : undefined,
     "aria-current": active === id ? ("true" as const) : undefined,
   });
@@ -273,7 +273,7 @@ export default function Nav() {
           <span className="flex shrink-0 items-center gap-4">
             <a
               href="#hero"
-              className="display inline-flex min-h-10 items-center text-xl font-bold tracking-wide"
+              className="display inline-flex min-h-10 items-center text-xl font-bold tracking-wide transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
               aria-label={
                 mode === "recruiter"
                   ? "Swapnil Thite — Software Engineering / AI Product Intern, home"
@@ -319,7 +319,7 @@ export default function Nav() {
                   aria-label={label}
                   title={label}
                   {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border hairline text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:text-[#C6F135] sm:h-10 sm:w-10"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border hairline text-silver-300 transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:h-10 sm:w-10"
                 >
                   <Icon className="h-[18px] w-[18px]" aria-hidden />
                 </a>
@@ -365,15 +365,22 @@ export default function Nav() {
                     aria-selected={mode === m}
                     aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
                     onClick={() => switchMode(m)}
-                    className={`relative inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-700 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
-                      mode === m ? "text-[#0B0C0A]" : "text-silver-300 hover:text-silver-100"
+                    className={`relative inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
+                      mode === m
+                        ? "text-[#0B0C0A]"
+                        : "text-silver-300 hover:bg-white/[0.06] hover:text-silver-100"
                     }`}
                   >
                     {mode === m && (
                       <motion.span
                         layoutId="mode-pill"
-                        className="absolute inset-0 rounded-full bg-[#C6F135]"
-                        transition={{ duration: 1.15, ease: [...MORPH_EASE] }}
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-[#C6F135] shadow-[0_6px_24px_rgba(198,241,53,0.35)]"
+                        transition={
+                          morph?.reduced
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 320, damping: 32, mass: 0.9 }
+                        }
                       />
                     )}
                     <span className="relative">{m === "recruiter" ? "RECRUITER" : "CLIENT"}</span>
@@ -416,10 +423,21 @@ export default function Nav() {
               </motion.span>
             </div>
             {mode === "recruiter" ? (
-              <ResumeButton label="RESUME" className="hidden min-h-10 items-center gap-1.5 rounded-full border border-silver-100/70 px-5 text-[11px] font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink sm:inline-flex" />
+              <ResumeButton label="RESUME" className="hidden min-h-10 items-center gap-1.5 rounded-full border border-silver-100/70 px-5 text-[11px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-silver-100 hover:text-ink hover:shadow-[0_10px_30px_rgba(214,216,221,0.18)] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex" />
             ) : (
-              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="group hidden min-h-10 items-center rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] sm:inline-flex">
-                <RollLabel text="GET A QUOTE" />
+              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="group relative hidden min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex">
+                {/* Shine sweep on hover/focus — decorative, never blocks. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
+                />
+                <span className="relative">
+                  <RollLabel text="GET A QUOTE" />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="relative h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                />
               </a>
             )}
           </div>
@@ -434,7 +452,7 @@ export default function Nav() {
             href={`#${c.id}`}
             title={c.label}
             aria-label={c.label}
-            className="group flex h-6 w-6 items-center justify-center"
+            className="group flex h-6 w-6 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             <span
               aria-hidden
