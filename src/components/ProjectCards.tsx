@@ -18,7 +18,7 @@ import { usePortfolioStore } from "@/lib/store";
  * Recruiter: every project as a proper card, all 10 visible by default.
  * Client: 4 featured builds (Mauli Interior first and biggest, then ANVIX,
  * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid —
- * all 10 shown, Doctor Portfolio included with a PRIVATE label.
+ * all 10 shown, Doctor Portfolio included, labelled PRIVATE · CONCEPT.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
@@ -187,11 +187,9 @@ function Card({
       <span className="absolute left-6 top-6 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
       </span>
-      {(p.badge ?? (p.liveUrl ? "LIVE" : p.id === "doctor" ? "PRIVATE" : null)) && (
-        <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
-          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {(p.badge ?? (p.liveUrl ? "LIVE" : "PRIVATE")).toUpperCase()}
-        </span>
-      )}
+      <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+        <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {p.badge.toUpperCase()}
+      </span>
       <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
         <h3 className="card-title display text-3xl font-semibold uppercase leading-none transition-all duration-500 [transform:translateZ(62px)] group-hover:tracking-[0.03em] group-hover:text-[#D8FF5C]">{p.name}</h3>
         <p className="mt-3 text-sm leading-relaxed text-silver-300 [transform:translateZ(38px)]">{p.oneLiner}</p>
@@ -219,7 +217,7 @@ function Card({
               onClick={(e) => e.stopPropagation()}
               className="group/cta inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
             >
-              {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "LIVE DEMO"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+              {p.badge === "Live" ? "LIVE SITE" : "OPEN DEMO"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           )}
           {variant !== "client" && p.githubUrl && (
@@ -244,82 +242,7 @@ function Card({
 
 type ArchNode = { label: string; sub?: string };
 
-/**
- * Architecture flow per project, drawn only from what the card/detail copy
- * already states (stack, features, honest status) — a simplified system
- * flow, not a deployment diagram. If the content data later grows an
- * `arch` / `architecture` field (string[], node objects, or "A -> B -> C"),
- * that data wins over this fallback.
- */
-const ARCH_FLOWS: Record<string, ArchNode[]> = {
-  anvix: [
-    { label: "User chats", sub: "real conversations, per account" },
-    { label: "Next.js app + API routes", sub: "realtime chat surface" },
-    { label: "Per-user inference", sub: "needs inferred from own behaviour" },
-    { label: "Multi-model AI routing", sub: "no single-provider lock-in" },
-    { label: "Supabase", sub: "auth · Postgres · row-level security" },
-    { label: "Personalised assistants", sub: "proposed under “For you”" },
-  ],
-  skillgrid: [
-    { label: "Student practises", sub: "company-wise DSA + aptitude" },
-    { label: "Next.js + TypeScript UI", sub: "mock tests · duels · daily plan" },
-    { label: "Server routes", sub: "grading + XP where client can't tamper" },
-    { label: "Question banks", sub: "1,152 aptitude + 4,772 DSA / 90 companies" },
-    { label: "Supabase", sub: "auth · database · row-level security" },
-    { label: "XP · leaderboards · results", sub: "feedback loop back to the student" },
-  ],
-  mauli: [
-    { label: "Customer finds the shop", sub: "Google presence · referrals" },
-    { label: "Premium website", sub: "real product photos" },
-    { label: "Enquiry", sub: "WhatsApp and calls — where the shop works" },
-    { label: "Human-approved outreach", sub: "email reply-tracking + call follow-ups" },
-    { label: "Shop + workshop", sub: "real Pune/PCMC furnishing business" },
-  ],
-  codequest: [
-    { label: "Learner starts a mission", sub: "level-by-level DSA practice" },
-    { label: "Mission UI (Next.js)", sub: "gamified progression" },
-    { label: "Deterministic rules engine", sub: "adaptive practice — honestly not an LLM" },
-    { label: "Next level unlocked", sub: "consistency over homework feel" },
-  ],
-  skillpath: [
-    { label: "Student enters portal", sub: "adaptive learning path" },
-    { label: "Code arena (Next.js)", sub: "practice surface" },
-    { label: "In-browser execution", sub: "Python / JS run without a judge service" },
-    { label: "Viva flow", sub: "explain and defend the solution" },
-    { label: "Mentor feedback", sub: "what to learn next" },
-  ],
-  nirman: [
-    { label: "Infrastructure project data", sub: "registry of monitored projects" },
-    { label: "Monitoring views (TypeScript)", sub: "typed data model across views" },
-    { label: "Risk analysis", sub: "planned / in progress — not finished" },
-    { label: "Team review", sub: "SIH internal-round build" },
-  ],
-  stocksense: [
-    { label: "Trader writes a plan", sub: "before any order" },
-    { label: "Pre-trade guardrail", sub: "pass / resize / stop" },
-    { label: "Deterministic engines", sub: "risk + cost — reproducible, not prediction" },
-    { label: "Journal + audit trail", sub: "every verdict reviewable" },
-    { label: "Reviewed trade", sub: "public site runs on demo data" },
-  ],
-  doctor: [
-    { label: "Patient visits", sub: "mobile-first" },
-    { label: "Premium portfolio website", sub: "fast pages, no heavy backend" },
-    { label: "Trust + contact", sub: "private client engagement" },
-  ],
-  visionswipe: [
-    { label: "Hand in front of camera", sub: "touch-free input" },
-    { label: "MediaPipe hand tracking", sub: "landmark detection" },
-    { label: "Gesture detection (OpenCV)", sub: "Python pipeline" },
-    { label: "Gesture-to-action mapping", sub: "no custom model training claimed" },
-    { label: "System control", sub: "working experiment on GitHub" },
-  ],
-  smartcinema: [
-    { label: "Cinema operations", sub: "room for smart automation" },
-    { label: "Smart cinema system", sub: "college CEPL team build" },
-    { label: "System documentation", sub: "build taken to patent paperwork" },
-    { label: "Patent application", sub: "corrections pending guide review" },
-  ],
-};
+/** Architecture comes from the card data (architecture field) — one copy only. */
 
 function normalizeArch(raw: unknown): ArchNode[] | null {
   if (!raw) return null;
@@ -357,8 +280,7 @@ function ArchitectureDiagram({ p }: { p: CardProject }) {
     normalizeArch((p as unknown as Record<string, unknown>).arch) ??
     normalizeArch((p as unknown as Record<string, unknown>).architecture);
   const nodes: ArchNode[] =
-    fromData ??
-    ARCH_FLOWS[p.id] ?? [
+    fromData ?? [
       { label: "User", sub: p.oneLiner },
       { label: p.name, sub: p.stack.join(" · ") },
       { label: "Result", sub: p.result },
@@ -601,7 +523,7 @@ export function DetailSheet({
             transition: "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease",
             willChange: "transform, opacity",
           };
-  const isDemo = Boolean(p.badge && p.badge !== "LIVE");
+  const isDemo = p.badge !== "Live";
   const liveLabel = isDemo ? "OPEN DEMO" : "OPEN LIVE SITE";
   const liveDisplay = p.liveUrl ? p.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
   const whatsappCta = (
@@ -883,12 +805,10 @@ export function DetailSheet({
             ) : (
               <ProjectPreview id={p.id} name={p.name} />
             )}
-            {(p.badge ?? (p.liveUrl ? "LIVE" : p.id === "doctor" ? "PRIVATE" : null)) && (
-              <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
-                <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" />
-                {(p.badge ?? (p.liveUrl ? "LIVE" : "PRIVATE")).toUpperCase()}
-              </span>
-            )}
+            <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" />
+              {p.badge.toUpperCase()}
+            </span>
           </div>
 
           <div className="p-6 md:p-9">
@@ -964,7 +884,7 @@ export function DetailSheet({
             <div className="mt-8">
               <SectionTitle>FEATURES</SectionTitle>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {(detail?.features ?? []).map((f) => (
+                {p.features.map((f) => (
                   <li key={f} className="flex gap-2 text-sm leading-relaxed text-silver-300">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden /> {f}
                   </li>
@@ -1137,7 +1057,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   }, [measurePill]);
 
   // Client set: all 10 shown; featured 4 first (Mauli biggest), remaining
-  // 6 (Doctor Portfolio included, PRIVATE-labelled) under "More builds".
+  // 6 (Doctor Portfolio included, PRIVATE · CONCEPT) under "More builds".
   const clientFeatured = useMemo(
     () =>
       CLIENT_FEATURED_IDS.map((id) => allProjects.find((p) => p.id === id)).filter(
