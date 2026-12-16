@@ -257,8 +257,8 @@ export function ScrollProgress() {
    and every animation below is still under reduced motion. */
 const FX_CSS = `
 .fx-word{display:inline-block}
-.fx-words-in .fx-word{animation:fx-word-in .65s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
-@keyframes fx-word-in{from{opacity:.55;transform:translateY(.22em)}to{opacity:1;transform:none}}
+.fx-words-in .fx-word{animation:fx-word-in .85s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
+@keyframes fx-word-in{from{opacity:0;transform:translateY(.65em) rotate(2deg);filter:blur(6px)}60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
 h2 .accent-word{background:transparent!important;padding-inline:0!important}
 #direction h2 .accent-word{color:#0B0C0A!important;box-shadow:inset 0 -.16em 0 #C6F135}
 .fx-cred{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,background-color .35s ease}
@@ -423,7 +423,7 @@ export function TextFx() {
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           const word = document.createElement("span");
           word.className = "fx-word";
-          word.style.setProperty("--fx-word-delay", `${Math.min(i * 55, 550)}ms`);
+          word.style.setProperty("--fx-word-delay", `${Math.min(i * 80, 720)}ms`);
           word.textContent = part;
           frag.appendChild(word);
           i += 1;
