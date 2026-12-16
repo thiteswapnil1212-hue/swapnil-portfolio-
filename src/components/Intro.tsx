@@ -50,7 +50,7 @@ type Phase = "hidden" | "showing" | "exiting" | "done";
 /** Must match the zustand persist key in lib/store.ts. */
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 /** Hero portrait both modes paint first (PortraitSlot). */
-const PORTRAIT_SRC = "/swapnil-cutout.png";
+const PORTRAIT_SRC = "/swapnil-cutout.webp";
 
 /* Timeline: assets may settle sooner, but the name/chips need their moment;
    assets may settle later, but the veil never overstays. Exit starts at
