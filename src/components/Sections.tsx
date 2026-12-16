@@ -272,6 +272,33 @@ function useInView<T extends HTMLElement>(threshold = 0.15) {
   return [ref, inView] as const;
 }
 
+/* Latches true the first time the element enters the viewport — for
+   one-shot on-view animations (bars, sweeps) that must not replay or
+   reverse on scroll-back. Falls back to visible without IO. */
+function useSeenOnce<T extends HTMLElement>(threshold = 0.2) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, seen] as const;
+}
+
 /* The headline tool per category — shown in the orbit centre disc. */
 const categoryMain: Record<string, { label: string; logo: string }> = {
   "Frontend & 3D": { label: "Next.js", logo: "nextdotjs" },
@@ -907,12 +934,98 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 /* ---------------------------------- Pricing ----------------------------------- */
 
+/* Durations match ClientPlan/Experiences package timelines.
+   durationWeeks is the upper bound, only for relative bar length. */
 const pricing = [
-  { name: "Landing Page", price: "9,999", note: "One page, one offer", popular: false },
-  { name: "Business Website", price: "19,999", note: "Multi-page business site", popular: true },
-  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp/website assistant + follow-up flows", popular: false },
-  { name: "Web App / MVP", price: "49,999", note: "Auth, database, dashboard — a working product", popular: false },
+  { name: "Landing Page", price: "9,999", note: "One page, one offer", popular: false, duration: "5–7 days", durationWeeks: 1 },
+  { name: "Business Website", price: "19,999", note: "Multi-page business site", popular: true, duration: "2–3 weeks", durationWeeks: 3 },
+  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp/website assistant + follow-up flows", popular: false, duration: "1–2 weeks", durationWeeks: 2 },
+  { name: "Web App / MVP", price: "49,999", note: "Auth, database, dashboard — a working product", popular: false, duration: "4–8 weeks", durationWeeks: 8 },
 ];
+
+function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) {
+  const [rowRef, seen] = useSeenOnce<HTMLDivElement>(0.35);
+  return (
+    <div
+      ref={rowRef}
+      data-pricing-row={item.name}
+      data-pricing-seen={seen || undefined}
+      className={`grid gap-2 px-3 py-6 transition-colors duration-300 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-start md:gap-8 md:px-5 ${
+        item.popular
+          ? "relative z-10 my-2 rounded-2xl border-2 border-[#C6F135] bg-[#C6F135]/[0.09] shadow-[0_18px_50px_rgba(198,241,53,0.18)]"
+          : "border-b hairline hover:bg-white/[0.03]"
+      }`}
+    >
+      <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
+      <h3 className="display flex flex-wrap items-center gap-3 text-3xl font-semibold uppercase leading-tight md:text-4xl">
+        {item.name}
+        {item.popular && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
+          </span>
+        )}
+      </h3>
+      <div className="min-w-0">
+        <p className="flex items-start gap-2 text-silver-300">
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+          {item.note}
+        </p>
+        {/* Duration bar: length is relative to the longest package
+            (8 weeks); the label carries the real timeline. */}
+        <div className="mt-4" data-pricing-duration={item.duration}>
+          <p className="flex items-baseline justify-between gap-3 text-[10px] font-semibold tracking-[0.22em] text-silver-300">
+            <span>DURATION</span>
+            <span className="text-[#C6F135]">{item.duration.toUpperCase()}</span>
+          </p>
+          <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-[#C6F135] transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ width: seen ? `${(item.durationWeeks / 8) * 100}%` : "0%" }}
+            />
+          </div>
+        </div>
+        {/* 50/50 split: both halves grow from the centre seam on view. */}
+        <div className="mt-3" data-pricing-split="50/50">
+          <div aria-hidden className="flex h-1.5 gap-1 overflow-hidden">
+            <div
+              className="h-full w-1/2 origin-right rounded-l-full bg-[#C6F135] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
+            />
+            <div
+              className="h-full w-1/2 origin-left rounded-r-full bg-silver-100/70 transition-transform delay-150 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
+            />
+          </div>
+          <p className="mt-1.5 flex justify-between gap-3 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
+            <span><span className="text-[#C6F135]">50%</span> ADVANCE</span>
+            <span><span className="text-silver-100">50%</span> ON LAUNCH</span>
+          </p>
+        </div>
+      </div>
+      <div className="md:text-right">
+        {/* Price is static text — never counted up. */}
+        <p className={`display whitespace-nowrap font-semibold ${item.popular ? "text-3xl text-[#C6F135] md:text-4xl" : "text-2xl text-silver-100 md:text-3xl"}`}>
+          <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+          <span className="text-[#C6F135]">₹</span>
+          <span>{item.price}</span>
+        </p>
+        <a
+          href={`https://wa.me/918208811046?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${item.name}.`)}`}
+          target="_blank"
+          rel="noreferrer"
+          data-magnetic
+          className={`btn-shine group mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition active:scale-[.97] ${
+            item.popular
+              ? "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
+              : "border hairline text-silver-100 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+          }`}
+        >
+          <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function Pricing() {
   return (
@@ -923,48 +1036,7 @@ export function Pricing() {
       </p>
       <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-2 py-2 md:px-3">
         {pricing.map((item, i) => (
-          <div
-            key={item.name}
-            className={`grid gap-2 px-3 py-6 transition-colors duration-300 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 md:px-5 ${
-              item.popular
-                ? "relative z-10 my-2 rounded-2xl border-2 border-[#C6F135] bg-[#C6F135]/[0.09] shadow-[0_18px_50px_rgba(198,241,53,0.18)]"
-                : "border-b hairline hover:bg-white/[0.03]"
-            }`}
-          >
-            <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
-            <h3 className="display flex flex-wrap items-center gap-3 text-3xl font-semibold uppercase leading-tight md:text-4xl">
-              {item.name}
-              {item.popular && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
-                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
-                </span>
-              )}
-            </h3>
-            <p className="flex items-start gap-2 text-silver-300">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
-              {item.note}
-            </p>
-            <div className="md:text-right">
-              <p className={`display whitespace-nowrap font-semibold ${item.popular ? "text-3xl text-[#C6F135] md:text-4xl" : "text-2xl text-silver-100 md:text-3xl"}`}>
-                <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
-                <span className="text-[#C6F135]">₹</span>
-                <span data-countup={item.price}>{item.price}</span>
-              </p>
-              <a
-                href={`https://wa.me/918208811046?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${item.name}.`)}`}
-                target="_blank"
-                rel="noreferrer"
-                data-magnetic
-                className={`btn-shine group mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition active:scale-[.97] ${
-                  item.popular
-                    ? "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
-                    : "border hairline text-silver-100 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
-                }`}
-              >
-                <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-              </a>
-            </div>
-          </div>
+          <PricingRow key={item.name} item={item} i={i} />
         ))}
       </div>
       <div data-reveal className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
@@ -1322,6 +1394,9 @@ export function Contact() {
     openingTimer.current = window.setTimeout(() => setOpening(null), 2600);
   };
   const [enquiry, setEnquiry] = useState({ name: "", business: "", need: "Business Website (from ₹19,999)", budget: "Not sure yet" });
+  /* Selects carry defaults, so progress counts them only once the
+     visitor actually confirms/changes them — ring starts at 0/4. */
+  const [enquiryTouched, setEnquiryTouched] = useState({ need: false, budget: false });
 
   /* No fake backend: the form only composes a message. Sending happens in
      WhatsApp or the visitor's own email app, under their control. */
@@ -1339,8 +1414,22 @@ export function Contact() {
   /* Editing any field makes the composed message new again, so the
      previous handoff confirmation no longer applies. */
   const [enquiryErrors, setEnquiryErrors] = useState<{ name?: string; business?: string }>({});
+  const enquiryValid = Boolean(enquiry.name.trim() && enquiry.business.trim());
+  const enquiryFilled =
+    (enquiry.name.trim() ? 1 : 0) +
+    (enquiry.business.trim() ? 1 : 0) +
+    (enquiryTouched.need ? 1 : 0) +
+    (enquiryTouched.budget ? 1 : 0);
+  const previewLines = [
+    { label: "Name", value: enquiry.name.trim(), filled: Boolean(enquiry.name.trim()) },
+    { label: "Business", value: enquiry.business.trim(), filled: Boolean(enquiry.business.trim()) },
+    { label: "I need", value: enquiry.need, filled: enquiryTouched.need },
+    { label: "Budget", value: enquiry.budget, filled: enquiryTouched.budget },
+  ];
   const updateEnquiry = (patch: Partial<typeof enquiry>) => {
     setEnquiry({ ...enquiry, ...patch });
+    if (patch.need !== undefined) setEnquiryTouched((t) => ({ ...t, need: true }));
+    if (patch.budget !== undefined) setEnquiryTouched((t) => ({ ...t, budget: true }));
     setHandoff(null);
     setEnquiryErrors((prev) => ({
       ...prev,
@@ -1556,6 +1645,62 @@ export function Contact() {
               </select>
             </div>
           </div>
+          {/* Live preview: the exact message being composed, building
+              line by line as fields fill. Ring = fields confirmed. */}
+          <div
+            data-enquiry-preview={enquiryFilled}
+            className="mt-7 flex flex-col items-start gap-5 rounded-xl border border-[#C6F135]/30 bg-[#0B0C0A] p-5 min-[480px]:flex-row md:p-6"
+          >
+            <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`Enquiry ${enquiryFilled} of 4 fields complete`}>
+              <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64" fill="none" aria-hidden>
+                <circle cx="32" cy="32" r="27" stroke="rgba(244,244,245,0.14)" strokeWidth="5" />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="27"
+                  stroke="#C6F135"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  pathLength={1}
+                  strokeDasharray={1}
+                  className="transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                  style={{ strokeDashoffset: 1 - enquiryFilled / 4 }}
+                />
+              </svg>
+              <span aria-hidden className="display absolute inset-0 flex items-center justify-center text-base font-semibold text-silver-100">
+                {enquiryFilled}<span className="text-silver-300">/4</span>
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+                MESSAGE PREVIEW
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-silver-100">
+                Hi Swapnil, I want a quote for a project.
+              </p>
+              <ul className="mt-1.5 space-y-1.5">
+                {previewLines.map((line) => (
+                  <li
+                    key={line.label}
+                    data-preview-line={line.label}
+                    data-preview-filled={line.filled || undefined}
+                    className={`flex items-start gap-2 text-sm leading-relaxed transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                      line.filled ? "translate-x-0 text-silver-100 opacity-100" : "translate-x-1 text-silver-300 opacity-45"
+                    }`}
+                  >
+                    <Check
+                      aria-hidden
+                      className={`mt-0.5 h-4 w-4 shrink-0 transition-opacity duration-500 motion-reduce:transition-none ${line.filled ? "text-[#C6F135] opacity-100" : "opacity-0"}`}
+                    />
+                    <span className="min-w-0 break-words">
+                      <span className={line.filled ? "text-[#C6F135]" : ""}>{line.label}:</span>{" "}
+                      {line.value || "—"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
               href={enquiryWhatsApp}
@@ -1563,7 +1708,12 @@ export function Contact() {
               rel="noreferrer"
               data-magnetic
               onClick={(e) => { if (validateEnquiry(e)) markHandoff("whatsapp"); }}
-              className="btn-shine group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97] sm:min-w-[248px]"
+              data-enquiry-whatsapp={enquiryValid ? "ready" : "incomplete"}
+              className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-xs font-semibold tracking-wider transition-all duration-500 active:scale-[.97] motion-reduce:transition-none sm:min-w-[248px] ${
+                enquiryValid
+                  ? "btn-shine bg-[#C6F135] text-[#0B0C0A] shadow-[0_14px_40px_rgba(198,241,53,0.35)] hover:bg-[#D8FF5C]"
+                  : "border border-silver-100/35 text-silver-300 hover:border-[#C6F135]/60 hover:text-silver-100"
+              }`}
             >
               {opening === "whatsapp" ? (
                 <>
@@ -1698,6 +1848,78 @@ const credentials: { org: string; title: string; kind: string; id?: string }[] =
   { org: "Patent application in process", title: "Smart Cinema — application returned for corrections, awaiting guide review. No patent number claimed.", kind: "College CEPL team project" },
 ];
 
+function CredentialCard({ c, i }: { c: (typeof credentials)[number]; i: number }) {
+  const [cardRef, seen] = useSeenOnce<HTMLElement>(0.3);
+  /* Column stagger (3-col grid) so the sweep travels row by row,
+     left to right, as each row enters. */
+  const delay = `${(i % 3) * 160}ms`;
+  return (
+    <article
+      ref={cardRef}
+      data-credential={c.org}
+      data-credential-seen={seen || undefined}
+      className="group relative isolate overflow-hidden bg-[#141613] p-7 transition hover:bg-[#0B0C0A]"
+    >
+      {/* Lime verification sweep behind the text — IDs stay fully
+          readable throughout; nothing flips or masks. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
+        style={{
+          transform: seen ? "translateX(101%)" : "translateX(-101%)",
+          transitionDelay: delay,
+          background:
+            "linear-gradient(100deg, transparent 20%, rgba(198,241,53,0.16) 50%, transparent 80%)",
+        }}
+      />
+      <div className="flex items-center justify-between gap-3">
+        <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="#C6F135"
+            strokeWidth="1.8"
+            pathLength={1}
+            strokeDasharray={1}
+            className="transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ strokeDashoffset: seen ? 0 : 1, transitionDelay: delay }}
+          />
+          <path
+            d="M8.2 12.4 L10.8 15 L15.8 9.4"
+            stroke="#C6F135"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength={1}
+            strokeDasharray={1}
+            className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{
+              strokeDashoffset: seen ? 0 : 1,
+              transitionDelay: seen ? `calc(${delay} + 450ms)` : delay,
+            }}
+          />
+        </svg>
+        <span className="rounded-full border border-[#C6F135]/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#C6F135]">
+          {c.kind.toUpperCase()}
+        </span>
+      </div>
+      <h3 className="display mt-4 pb-[0.06em] text-2xl font-semibold uppercase leading-[1.12] [overflow-wrap:break-word]">{c.org}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-silver-300">{c.title}</p>
+      {c.id ? (
+        <p className="mt-4 break-all border-t hairline pt-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
+          <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
+          {c.id}
+        </p>
+      ) : (
+        <p className="mt-4 border-t hairline pt-3 text-[11px] font-medium tracking-[0.14em] text-silver-300">
+          NO CREDENTIAL ID LISTED
+        </p>
+      )}
+    </article>
+  );
+}
+
 export function Credentials() {
   return (
     <section id="credentials" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
@@ -1706,27 +1928,8 @@ export function Credentials() {
         Exact titles and IDs as issued. No public verification link exists for these, so none is shown.
       </p>
       <div data-reveal className="mt-8 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {credentials.map((c) => (
-          <article key={`${c.org}-${c.title}`} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
-            <div className="flex items-center justify-between gap-3">
-              <BadgeCheck className="h-6 w-6 text-[#C6F135] transition group-hover:text-[#D8FF5C]" aria-hidden />
-              <span className="rounded-full border border-[#C6F135]/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#C6F135]">
-                {c.kind.toUpperCase()}
-              </span>
-            </div>
-            <h3 className="display mt-4 pb-[0.06em] text-2xl font-semibold uppercase leading-[1.12] [overflow-wrap:break-word]">{c.org}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-silver-300">{c.title}</p>
-            {c.id ? (
-              <p className="mt-4 break-all border-t hairline pt-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
-                <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
-                {c.id}
-              </p>
-            ) : (
-              <p className="mt-4 border-t hairline pt-3 text-[11px] font-medium tracking-[0.14em] text-silver-300">
-                NO CREDENTIAL ID LISTED
-              </p>
-            )}
-          </article>
+        {credentials.map((c, i) => (
+          <CredentialCard key={`${c.org}-${c.title}`} c={c} i={i} />
         ))}
       </div>
       <p data-reveal className="mt-6 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
@@ -1803,11 +2006,18 @@ const backendFlow = [
   },
 ];
 
+/* Flow node -> matching evidence card(s) below, by index into
+   backendEvidence: UI -> how it gets built (idea/flow/design),
+   API -> API routes, Supabase -> auth + schema, AI -> AI systems.
+   Testing is cross-cutting, so it dims with the rest on select. */
+const backendEvidenceForFlow: number[][] = [[5], [2], [0, 1], [3]];
+
 const BACKEND_STEP_MS = 1900;
 
 export function BackendEvidence() {
   const [activeStep, setActiveStep] = useState(0);
   const [pinned, setPinned] = useState<number | null>(null);
+  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [flowRef, flowInView] = useInView<HTMLDivElement>(0.2);
 
@@ -1830,8 +2040,13 @@ export function BackendEvidence() {
     return () => window.clearInterval(id);
   }, [flowInView, pinned, reducedMotion]);
 
-  const shownStep = pinned ?? activeStep;
+  const shownStep = hoveredStep ?? pinned ?? activeStep;
   const shown = backendFlow[shownStep];
+  /* Select/hover (not the auto-pulse) spotlights the matching
+     evidence card(s); the rest dim until hover/selection clears. */
+  const spotlightStep = hoveredStep ?? pinned;
+  const spotlightCards =
+    spotlightStep === null ? null : backendEvidenceForFlow[spotlightStep];
 
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
@@ -1886,6 +2101,10 @@ export function BackendEvidence() {
                 <button
                   type="button"
                   onClick={() => setPinned(pinned === i ? null : i)}
+                  onMouseEnter={() => setHoveredStep(i)}
+                  onMouseLeave={() => setHoveredStep(null)}
+                  onFocus={() => setHoveredStep(i)}
+                  onBlur={() => setHoveredStep(null)}
                   aria-pressed={pinned === i}
                   data-backend-node={node.title}
                   className={`flex min-h-11 w-full flex-col items-start gap-1.5 rounded-xl border bg-[#0B0C0A] p-4 text-left transition ${
@@ -1941,6 +2160,10 @@ export function BackendEvidence() {
                       setPinned(pinned === i ? null : i);
                       setActiveStep(i);
                     }}
+                    onMouseEnter={() => setHoveredStep(i)}
+                    onMouseLeave={() => setHoveredStep(null)}
+                    onFocus={() => setHoveredStep(i)}
+                    onBlur={() => setHoveredStep(null)}
                     aria-pressed={pinned === i}
                     aria-label={`Step ${i + 1}: ${node.title}. ${node.line} Click for detail.`}
                     data-backend-node={node.title}
@@ -1982,7 +2205,7 @@ export function BackendEvidence() {
           aria-live={pinned !== null ? "polite" : "off"}
           className="mt-5 rounded-xl border border-[#C6F135]/30 bg-[#0B0C0A] px-5 py-4"
         >
-          {reducedMotion && pinned === null ? (
+          {reducedMotion && spotlightStep === null ? (
             <p className="text-sm leading-relaxed text-silver-300">
               Click any numbered step for its detail.
             </p>
@@ -2018,13 +2241,28 @@ export function BackendEvidence() {
       </div>
 
       <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {backendEvidence.map((item, i) => (
-          <article key={item.title} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
+        {backendEvidence.map((item, i) => {
+          const spotlighted = spotlightCards?.includes(i) ?? false;
+          const dimmed = spotlightCards !== null && !spotlighted;
+          return (
+          <article
+            key={item.title}
+            data-backend-evidence={item.title}
+            data-backend-spotlight={spotlighted || undefined}
+            className={`group relative p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              spotlighted
+                ? "z-10 bg-[#0B0C0A] opacity-100 ring-2 ring-inset ring-[#C6F135] shadow-[inset_0_0_36px_rgba(198,241,53,0.10)]"
+                : dimmed
+                  ? "bg-[#141613] opacity-35 saturate-50"
+                  : "bg-[#141613] opacity-100 hover:bg-[#0B0C0A]"
+            }`}
+          >
             <span className="display text-3xl font-semibold text-[#C6F135]">0{i + 1}</span>
             <h3 className="display mt-3 text-xl font-semibold uppercase leading-tight">{item.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-silver-300">{item.body}</p>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
