@@ -1065,6 +1065,52 @@ export function MauliCaseStudy() {
   );
 }
 
+/* --------------------------- Hire me on (client only) --------------------------- */
+/* Verified live profiles only (2026-12-16). Contra/Guru are not live yet,
+   so they are deliberately absent — never invent a profile URL. */
+const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: string; note: string }> = [
+  { name: "Fiverr", href: "https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you", logo: "/logos/fiverr.svg", note: "Website gig — fixed packages" },
+  { name: "Upwork", href: "https://www.upwork.com/freelancers/~01e7d272b1c2030501", logo: "/logos/upwork.svg", note: "Web developer & AI chatbot builder" },
+  { name: "Freelancer", href: "https://www.freelancer.com/u/SwapnilThite", logo: "/logos/freelancer.svg", note: "@SwapnilThite" },
+  { name: "PeoplePerHour", href: "https://www.peopleperhour.com/freelancer/swapnil-thite-web-developer-and-ai-chatbot-zxnvyxvv", logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGPUlEQVRYhbWXa2yWZxnHf9f9PM97ol1hUMEipbyFrrREOiysUEGjThmwQsTozszoBzVKlkmU6D6oQaam6k7JggecpJtKzGIQ3RezDDcxc445A02pRHqgHZQCfXt4D8/hvvzwUhDTdq3AP7mTJ7mv6/r9n/vOfRJmoH3gbq+qWOo4yVqrblWozkMgRoXnbCQ9QHt/9/FTjRBOt6ZMJ2g4Pa9GSdyn4rZYldqY8ZIGh4KCYvDEJUTIRzYnSIfgHg4J2hae/mfndRk4v5wFCX3vblQfTph4mR8ovkZYBcVBiaEIiqKA4OJIAk88stZmUD0wHETfu+3M2/0zNpBpmLMpZp2n4sarzhYskR9ASTnOykacVWsw6Wpk9hxQwV7KEHZ2Efz1TYK3jxMyhCFBwsTIRXo6IHyk8vRbh6ZtYGRNyZfj6rSiXrwwVkDmLcT9zOfxWj6FWbR4qkEj6u4j96s/kPvZC4Q6iCcpFA1ykexa3PXGU1MmA4yt9b4UNpdqYe1sHWso1fxXd6jt69GZKuzp10v379L+9Ao9m27Ugeom7a5avXNKeL7Z2Rh+JJ4PNpRorimlwb69oVo7Y/hVWR3Z+xPtT6+8bKLR765ctWVC+OiHWeB/zOnSOxNaaHY13P/d8DrI12jk8Z9qf3qFDlSv1jPpxp6eRbdXjHPN+Ec8xW4vKYvDII/5+Hach3c77zpf01TJ1z9Hct1dhJqlxJhFxjOPjfcJQP4TLI3FOUYgpba0HOeZN6H8fWjvv4gOPoP29SArmnA+/UWk5JYpYfbsWfL79hO2n8KpX07yC5/FvGce9p0BLqy/B6uXsGrG8oSr0uP7RLSZb+l2NNqI6vPfLg79uR4N7qvRwh1ovsnVXANa+No9qr4/+YwPDenw5s16IT1fB9OVej69UIfuulft8Kiqqo7+4Ofan67VzNLVemZJwx4Ac7CemBi2YQUpmwV37nAA7JHfQG8nUppCkjGktAT76mHsyX9M+vfhkZeJOt7ASAojMYykCE4eJXj1KADJ+zfjModAA4xoyx8hZramSSPU4ivUrYPy4jqX7EXEBXEs4oC4FsGH7PCkBnQkg1w+BoQIQREidLiYYyrm461aSaR5BK2pr6xbahDqxJW4WmD5+ivFpHEjknIRzSPGR8IsZvES5LaGSQ24a5sxt9yKkAUiIIeTmIvXtPpKTGzdB1BCksbEY45bZ1ylEtFib0Xt1Wr1G5CdzyIVaSSZwtSvxv3mfqRs7qQGTHoZye8/iVNdjUnGcKuWMevJVkxV5ZUYp6YKAQwKEq4Qu5VjYuR2DRXZ8yd4/0evrZrNQOYilC8ENzYp/L+luSx6fgApn48kk9f0BUf/xtCDDyLiEamOuOjVvWBCpcqKbQaSZAqprJqkEwRbbKrGqPIcRiEEHb04I9D/I80MIQQkRTFCq2uEHlQAhb6TN92A7TqNEKJYVO1x40e0E2pBDNDx2k03EP39dYyAr2Fgw5EOc6qLfyt04Am0H4XB3psG14Gz2LdexxMHJew81nuu09SfwBc4hKOQGUFf+eVNMxD8/kVs5ixxRxAND20C3wAULAc0ZERiwKGn4WLfDYfr4ABB27O4MY8swZi1hQNw+ThOHOaUjTiABwwOoL94FFRvqAH/x4+h57pJxQ3ihG3zui50XDEAUAjYoz7dkhB4+SD8dm90o+Bh2xNEL/2a+Kw4WS30+WH0nQkD85vYotvwdZuovVtUD+657ltR8PwPNbe2RAtNszW4o8wfbihtmdJttJWd+klR3SZqN6G29V7VwZlfSnWwT8PHd2jhg676G0o0Wj9bR9eUPvq/vAmv5VELO42hFRFP8wrlC+DuryAfegDKKydKuarBXvSVF7AvPo2+04frJbCBBgXf7E4dzf1oWgYAtIUWFZ4QjyUEoD4wuwzqmmF5M1TUIqW3FmNHLxZ30Y6/wInX4FIGMYDjEuW02w+cR1JH/N9NxJnyaZbdQkVM+IZjeAiXUiKBQFF7OXP82hoBShHqCbiK+oxoQNvQGHvn/pkzkzGm9TgtbKbWdXlAlC0IteISL4IvpzvFJasRBVE6EQ77BdriL9H+brWnZWBcJ+qJLa2iJhaj1gbUGcMuBaMRraq0R0J7z0k6l53Cn27N/wClZBcXLaClcQAAAABJRU5ErkJggg==", note: "Web developer & AI chatbot" },
+  { name: "Truelancer", href: "https://www.truelancer.com/freelancer/tluser287d132", logo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgSEgkIBwgVCgkLDRYXFhIXDRUdFRUWIB0iIhgVHxcYHy0gJB0rHRocJTEhJSkrLi4uFyszOD8sNyg5LisBCgoKDgwNGhAQFy0mHyUrNy0tKy4vLTcrNzcsNzcwLi0rLSstLS0tLS0tLy0tNy0rLS0tKys3Ny0rKystKy0rK//AABEIADAAMAMBEQACEQEDEQH/xAAaAAABBQEAAAAAAAAAAAAAAAABAAMFBgcE/8QALRAAAQMCBAIJBQAAAAAAAAAAAwABAgQFBhESQSGBEyIxNFJUcZKxBxVRYYL/xAAaAQEAAgMBAAAAAAAAAAAAAAAAAwQCBQYB/8QAJhEAAgIBAwEJAQAAAAAAAAAAAAECAwQFESFBExQVIjEzNFFSEv/aAAwDAQACEQMRAD8A2t3QAQCQCQCQBZ3QENiuoKOnMUE9E2y4t6qxjRUrEmUNSslXjuUXyZ/9/ufm5e51te71/RyfiOR+2Jr/AHLzcvc6yWPU+g8Qyf2wvf7lvVy9zrLu9S6DxHJ/bGpYluPZCrk/9Oo5V09ImazsnrNmh4SqTEpgGqJ6ySzzfmtTkRUbGkdTptkrMdSk+RrGvdKjl8sssT3UR6t8WRl2vZlt/wCjjf5OWtuAhs+p+v8AjdRzuUUT040rGcAbm5ernl+lB2zmWpYvZHeB9lLEqTNbwT3Sn5/LrW5Xus6zSfixHMX0xiUxgU0NZJPHJubLGiSjPdk2oVysocY+pCWDBA46TXR+kn4Nm9VLZkt8RKOJpMY+azl/RU/qVZIDqImCPSM0OxuxsuCU+ZckWoR7KxbejG/pnYxkqJFMPUMMM8nbg+fBLfKj3AXa2Pf0Rb77gYUtR7W/Rz8G3JeVZLXEiXL0qM/NXwydwlTGHTBBUQ0Ei75tzdR3yUp7ouadVKqhRkuSZUJeEgKtj62TMGEwjeZRy2bjkrGPLaWzNXqtLsq3iuUDAFrmEM5mG8Cklu3HJMmSctkNKpcKt5LllqVc2gkAXZABAB2bdAJmbZAFAFmQH//Z", note: "Pune, India" },
+];
+
+export function HireMeOn() {
+  return (
+    <section className="mx-auto w-full max-w-6xl px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
+      <Heading eyebrow="HIRE ME ON" title="Prefer a platform? Find me there." accent="platform" />
+      <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
+        Same work, same person — hire through the platform you trust, or message me directly on WhatsApp below.
+      </p>
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {HIRE_PLATFORMS.map((p) => (
+          <a
+            key={p.name}
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-reveal
+            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#C6F135]/60 active:scale-[0.97] motion-reduce:transition-none"
+          >
+            {p.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain" loading="lazy" /></span>
+            ) : (
+              <span aria-hidden className="flex h-7 items-center rounded-md border border-white/15 px-1.5 text-[10px] font-bold tracking-widest text-zinc-300">{p.mono}</span>
+            )}
+            <span className="flex items-center gap-1 text-sm font-semibold text-zinc-100">
+              {p.name}
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+            </span>
+            <span className="text-xs leading-relaxed text-zinc-500">{p.note}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------- S7 Contact ----------------------------------- */
 
 const EMAIL = "thiteswapnil1212@gmail.com";
