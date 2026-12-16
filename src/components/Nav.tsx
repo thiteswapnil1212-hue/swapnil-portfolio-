@@ -253,10 +253,11 @@ export default function Nav() {
         <motion.div
           key={morph.id}
           aria-hidden
+          data-morph-sweep="true"
           className="pointer-events-none fixed inset-y-0 left-0 z-30 w-[45vw]"
           style={{
             background:
-              "linear-gradient(100deg, transparent 0%, rgba(198,241,53,0.06) 42%, rgba(214,216,221,0.10) 55%, transparent 100%)",
+              "linear-gradient(100deg, transparent 0%, rgba(198,241,53,0.16) 42%, rgba(214,216,221,0.22) 55%, transparent 100%)",
           }}
           initial={{ x: morph.dir > 0 ? "-55vw" : "115vw", opacity: 0, skewX: -8 * morph.dir }}
           animate={{ x: morph.dir > 0 ? "115vw" : "-55vw", opacity: [0, 1, 1, 0] }}
