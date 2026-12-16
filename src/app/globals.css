@@ -150,8 +150,29 @@ body::after {
 
 /* Hero letters/words rise on load (stagger via inline animation-delay). */
 @keyframes letter-rise {
-  from { opacity: 0; transform: translateY(0.55em) rotate(2deg); }
-  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+  from { opacity: 0; transform: translateY(0.7em) rotate(2.5deg); filter: blur(8px); }
+  60% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); filter: blur(0); }
+}
+/* Entry sync (2026-12-16): hero text animations must play AFTER the
+   intro curtain lifts, not behind it. layout.tsx arms html.intro-armed
+   pre-paint; Intro adds .intro-done the moment exit begins (skip /
+   interaction / failsafe too), releasing every paused hero animation
+   in stagger as the curtain reveals the page. No JS / reduced motion:
+   never armed, text simply visible. */
+html.intro-armed:not(.intro-done) .letter-rise,
+html.intro-armed:not(.intro-done) #hero p,
+html.intro-armed:not(.intro-done) #hero dl,
+html.intro-armed:not(.intro-done) #hero a { animation-play-state: paused; }
+@keyframes hero-text-in {
+  from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+html.intro-armed #hero p { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.55s; }
+html.intro-armed #hero dl { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.8s; }
+html.intro-armed #hero a { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.95s; }
+@media (prefers-reduced-motion: reduce) {
+  html.intro-armed #hero p, html.intro-armed #hero dl, html.intro-armed #hero a { animation: none; }
 }
 .letter-rise {
   display: inline-block;
