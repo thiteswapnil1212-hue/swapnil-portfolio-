@@ -13,7 +13,6 @@ import {
   LifeBuoy,
   Megaphone,
   MessageCircle,
-  MessagesSquare,
   PenTool,
   ReceiptText,
   RefreshCcw,
@@ -27,8 +26,8 @@ import {
 /* =====================================================================
    CLIENT-ONLY: The detailed plan.
    ONE process explanation (the 6 stages), then only what the stages
-   don't already say: package timelines, payment, terms, add-ons,
-   communication, exclusions and the no-sales-guarantee. No repeats.
+   and service cards don't already say: payment, terms, add-ons,
+   exclusions and the no-sales-guarantee. No repeats.
    ===================================================================== */
 
 const WA =
@@ -141,50 +140,6 @@ const stages: Stage[] = [
   },
 ];
 
-const packageTimelines: {
-  name: string;
-  price: string;
-  total: string;
-  revisions: string;
-  support: string;
-  bar: string;
-  recommended?: boolean;
-}[] = [
-  {
-    name: "Landing Page",
-    price: "₹9,999",
-    total: "5–7 days",
-    revisions: "2 revision rounds",
-    support: "7 days support",
-    bar: "18%",
-  },
-  {
-    name: "AI Chatbot & Automation",
-    price: "₹14,999",
-    total: "1–2 weeks",
-    revisions: "2 revision rounds",
-    support: "14 days support",
-    bar: "36%",
-  },
-  {
-    name: "Business Website",
-    price: "₹19,999",
-    total: "2–3 weeks",
-    revisions: "3 revision rounds",
-    support: "14 days support",
-    bar: "56%",
-    recommended: true,
-  },
-  {
-    name: "Web App / MVP",
-    price: "₹49,999",
-    total: "4–8 weeks",
-    revisions: "2 rounds, within scope",
-    support: "30 days support",
-    bar: "100%",
-  },
-];
-
 const paymentMilestones = [
   {
     icon: Wallet,
@@ -199,20 +154,7 @@ const paymentMilestones = [
   {
     icon: ReceiptText,
     title: "Invoice for every payment",
-    body: "UPI/bank transfer, invoiced. Domain/hosting paid by you, in your name; amount confirmed first.",
-  },
-];
-
-const communication = [
-  {
-    icon: MessagesSquare,
-    title: "WhatsApp + live preview",
-    body: "One WhatsApp thread, an update at each stage, live preview on your phone.",
-  },
-  {
-    icon: Clock3,
-    title: "Honest response times",
-    body: "Usually same-day replies. Urgent launch/support issues first. Date risks flagged early.",
+    body: "UPI/bank transfer, with an invoice you can keep.",
   },
 ];
 
@@ -407,33 +349,34 @@ export function ClientPlan() {
           How your project <span className="accent-word text-[#C6F135]">runs.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-silver-300">
-          Six stages: what happens, what you provide, what you receive.
+          Six stages: what happens, what you provide, what you receive. Delayed
+          feedback or content moves the launch date; the new date is confirmed upfront.
         </p>
       </div>
 
-      {/* ------------- Student / exam honesty — stated up front ------------- */}
+      {/* ------------- Student / exam honesty — explicit, not the lead ------------- */}
       <div
         data-reveal
-        className="mt-10 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+        className="mt-10 rounded-2xl border hairline bg-[#141613] p-6 md:p-7"
       >
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
             <GraduationCap className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="display text-2xl font-semibold uppercase leading-tight md:text-3xl">
-              I am a{" "}
-              <span className="accent-word text-[#C6F135]">student.</span>
+            <h3 className="display text-xl font-semibold uppercase leading-tight md:text-2xl">
+              Direct builder —{" "}
+              <span className="accent-word text-[#C6F135]">student,</span> exams planned in.
             </h3>
             <div className="mt-3 grid max-w-4xl gap-3 leading-relaxed text-silver-300 md:grid-cols-3 md:gap-6">
               <p>
-                Second-year B.E. (AI &amp; DS), DY Patil, Pune. You deal with me directly.
+                Second-year B.E. (AI &amp; DS), DY Patil, Pune.
               </p>
               <p>
                 Exam dates are shared before we start; timelines are planned around them.
               </p>
               <p>
-                Small, defined scopes only. Never full payment upfront.
+                Small, defined scopes only — sized to finish properly.
               </p>
             </div>
           </div>
@@ -553,74 +496,6 @@ export function ClientPlan() {
           );
         })}
       </ol>
-
-      {/* ----------------------- Package timeline cards ---------------------- */}
-      <div data-reveal className="mt-14 md:mt-16">
-        <SectionLabel>TIMELINE BY PACKAGE</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          How long each <span className="accent-word text-[#C6F135]">build</span> takes.
-        </h3>
-        <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">
-          Discovery to launch. Delayed feedback/content moves the date; new date confirmed upfront.
-        </p>
-      </div>
-      <div
-        data-reveal
-        className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {packageTimelines.map((pkg, i) => (
-          <article
-            key={pkg.name}
-            className={`group relative flex min-w-0 flex-col rounded-2xl border p-7 transition ${
-              pkg.recommended
-                ? "border-2 border-[#C6F135] bg-[#C6F135]/[0.07] shadow-[0_24px_60px_rgba(198,241,53,0.18)] ring-1 ring-[#C6F135]/50"
-                : "hairline bg-[#141613] hover:border-[#C6F135]/60"
-            }`}
-          >
-            {pkg.recommended && (
-              <span className="absolute -top-4 left-6 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
-                <Check className="h-4 w-4" aria-hidden /> RECOMMENDED
-              </span>
-            )}
-            <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
-              <span className="text-[#C6F135]">0{i + 1}</span> · FROM{" "}
-              <span className="text-[#C6F135]">₹</span>
-              <span data-countup={pkg.price.replace("₹", "")}>{pkg.price.replace("₹", "")}</span>
-            </p>
-            <h4 className="display mt-3 text-2xl font-semibold uppercase leading-tight">
-              {pkg.name}
-            </h4>
-            <p className="display mt-5 text-4xl font-semibold leading-none text-[#C6F135]">
-              {pkg.total}
-            </p>
-            <span
-              aria-hidden
-              className="mt-4 block h-1 overflow-hidden rounded-full bg-white/10"
-            >
-              <span
-                className="block h-full rounded-full bg-gradient-to-r from-[#C6F135]/60 via-[#C6F135] to-[#D8FF5C]"
-                style={{ width: pkg.bar }}
-              />
-            </span>
-            <ul className="mt-5 space-y-2 border-t hairline pt-5 text-sm text-silver-300">
-              <li className="flex gap-2">
-                <RefreshCcw
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
-                  aria-hidden
-                />
-                {pkg.revisions}
-              </li>
-              <li className="flex gap-2">
-                <LifeBuoy
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]"
-                  aria-hidden
-                />
-                {pkg.support}
-              </li>
-            </ul>
-          </article>
-        ))}
-      </div>
 
       {/* ------------------------ Payment milestones ------------------------ */}
       <div data-reveal className="mt-14 md:mt-16">
@@ -762,9 +637,6 @@ export function ClientPlan() {
             Copywriting
             <span className="text-[#C6F135]">from ₹2,999</span>
           </h4>
-          <p className="mt-3 text-sm leading-relaxed text-silver-300">
-            Copywriting, if you need it:
-          </p>
           <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-300">
             {[
               "Headline and hero text that says what you do, clearly",
@@ -782,30 +654,6 @@ export function ClientPlan() {
             Priced by page count, fixed before work starts.
           </p>
         </article>
-      </div>
-
-      {/* -------------------------- Communication --------------------------- */}
-      <div data-reveal className="mt-14 md:mt-16">
-        <SectionLabel>COMMUNICATION</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
-          You always know where it <span className="accent-word text-[#C6F135]">stands.</span>
-        </h3>
-      </div>
-      <div
-        data-reveal
-        className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
-      >
-        {communication.map((item) => (
-          <article key={item.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
-            <item.icon className="h-6 w-6 text-[#C6F135]" aria-hidden />
-            <h4 className="display mt-4 text-2xl font-semibold uppercase leading-tight">
-              {item.title}
-            </h4>
-            <p className="mt-3 text-sm leading-relaxed text-silver-300">
-              {item.body}
-            </p>
-          </article>
-        ))}
       </div>
 
       {/* ------------------------- Not included ------------------------- */}
@@ -859,7 +707,7 @@ export function ClientPlan() {
         <p className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
           Stage one costs <span className="accent-word text-[#C6F135]">nothing.</span>
           <span className="block text-silver-500">
-            Start with the discovery chat.
+            Start with the discovery chat — usually same-day replies.
           </span>
         </p>
         <a
