@@ -232,7 +232,7 @@ export function ClientPlan() {
   return (
     <section
       id="plan"
-      className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32"
+      className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24"
     >
       <div data-reveal>
         <SectionLabel>THE DETAILED PLAN / CLIENT</SectionLabel>
@@ -252,7 +252,7 @@ export function ClientPlan() {
       {/* ------------- Student / exam honesty — stated up front ------------- */}
       <div
         data-reveal
-        className="mt-12 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+        className="mt-10 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
       >
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
@@ -283,7 +283,7 @@ export function ClientPlan() {
       </div>
 
       {/* ------------------------- 6-stage timeline ------------------------- */}
-      <ol className="relative mt-16">
+      <ol className="relative mt-12">
         <span
           aria-hidden
           className="absolute bottom-6 left-[27px] top-6 w-px bg-gradient-to-b from-[#C6F135] via-[#C6F135]/35 to-[#C6F135]/5 md:left-[35px]"
@@ -292,7 +292,7 @@ export function ClientPlan() {
           <li
             key={stage.title}
             data-reveal
-            className="relative min-w-0 pb-8 pl-[72px] last:pb-0 md:pl-28"
+            className="relative min-w-0 pb-6 pl-[72px] last:pb-0 md:pl-28"
           >
             <span className="absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C6F135] bg-[#141613] shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:h-[72px] md:w-[72px]">
               <span className="display text-xl font-semibold text-[#C6F135] md:text-2xl">
@@ -355,7 +355,7 @@ export function ClientPlan() {
       </ol>
 
       {/* ----------------------- Package timeline cards ---------------------- */}
-      <div data-reveal className="mt-20">
+      <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>TIMELINE BY PACKAGE</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
           How long each <span className="accent-word text-[#C6F135]">build</span> takes.
@@ -367,7 +367,7 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
+        className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
       >
         {packageTimelines.map((pkg, i) => (
           <article
@@ -415,7 +415,7 @@ export function ClientPlan() {
       </div>
 
       {/* ------------------------ Payment milestones ------------------------ */}
-      <div data-reveal className="mt-20">
+      <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>PAYMENT MILESTONES</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
           Half to start. Half on <span className="accent-word text-[#C6F135]">launch.</span>
@@ -423,7 +423,7 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
+        className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
       >
         {paymentMilestones.map((milestone) => (
           <article key={milestone.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
@@ -439,7 +439,7 @@ export function ClientPlan() {
       </div>
 
       {/* ------------------- Cancellation & ownership terms ------------------ */}
-      <div data-reveal className="mt-20">
+      <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>CANCELLATION &amp; OWNERSHIP</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
           Clear terms, before you{" "}
@@ -448,7 +448,7 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
+        className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
       >
         <article className="min-w-0 bg-[#141613] p-7 md:p-8">
           <RefreshCcw className="h-6 w-6 text-[#C6F135]" aria-hidden />
@@ -516,14 +516,14 @@ export function ClientPlan() {
       </div>
 
       {/* ------------------------- Optional add-ons -------------------------- */}
-      <div data-reveal className="mt-20">
+      <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>OPTIONAL ADD-ONS</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
           Only if you{" "}
           <span className="accent-word text-[#C6F135]">need</span> them.
         </h3>
       </div>
-      <div data-reveal className="mt-10 grid gap-5 md:grid-cols-2">
+      <div data-reveal className="mt-8 grid gap-5 md:grid-cols-2">
         <article className="flex min-w-0 flex-col rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-8">
           <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
             AFTER LAUNCH · CANCEL ANY MONTH
@@ -589,7 +589,7 @@ export function ClientPlan() {
       </div>
 
       {/* -------------------------- Communication --------------------------- */}
-      <div data-reveal className="mt-20">
+      <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>COMMUNICATION</SectionLabel>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
           You always know where it <span className="accent-word text-[#C6F135]">stands.</span>
@@ -597,7 +597,7 @@ export function ClientPlan() {
       </div>
       <div
         data-reveal
-        className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
+        className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
       >
         {communication.map((item) => (
           <article key={item.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
@@ -615,7 +615,7 @@ export function ClientPlan() {
       {/* ------------------------- Not included ------------------------- */}
       <div
         data-reveal
-        className="mt-20 rounded-2xl border hairline bg-[#141613] p-7 md:p-9"
+        className="mt-14 rounded-2xl md:mt-16 border hairline bg-[#141613] p-7 md:p-9"
       >
         <SectionLabel>NOT INCLUDED IN THE PRICE</SectionLabel>
         <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
@@ -639,7 +639,7 @@ export function ClientPlan() {
       {/* --------------------- What I don't guarantee --------------------- */}
       <div
         data-reveal
-        className="mt-20 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+        className="mt-14 rounded-2xl md:mt-16 border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
       >
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
@@ -663,7 +663,7 @@ export function ClientPlan() {
       {/* -------------------------------- CTA -------------------------------- */}
       <div
         data-reveal
-        className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-10"
+        className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-8"
       >
         <p className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
           Stage one costs <span className="accent-word text-[#C6F135]">nothing.</span>
