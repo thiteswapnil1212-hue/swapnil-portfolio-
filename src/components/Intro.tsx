@@ -66,6 +66,13 @@ const WEIGHT_PORTRAIT = 0.55;
 const WEIGHT_DISPLAY_FONT = 0.25;
 const WEIGHT_FONTS_READY = 0.2;
 
+/* Staged beats so the ~3.1s feels earned: ring -> letters -> cycling
+   craft words -> proof chips -> curtain. Mode-appropriate, honest. */
+const BEAT_WORDS: Record<Mode, string[]> = {
+  recruiter: ["NEXT.JS", "AI PRODUCTS", "SUPABASE"],
+  client: ["WEBSITES", "AI PRODUCTS", "AUTOMATION"],
+};
+
 const ROLE_LINE: Record<Mode, string> = {
   recruiter: "Software Engineering / AI Product Intern",
   client: "Premium Websites & AI Tools · Pune / Remote",
@@ -162,6 +169,7 @@ export default function Intro() {
   const [phase, setPhase] = useState<Phase>(initial.show ? "showing" : "hidden");
   /* 0..1, advanced only by real asset-settled events in the effect below. */
   const [progress, setProgress] = useState(0);
+  const [beat, setBeat] = useState(0);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -200,6 +208,9 @@ export default function Intro() {
     /* Hard cap: gone by ~3.45s even if an asset never settles. The arc is
        left wherever real progress put it — no fake completion. */
     later(beginExit, EXIT_START_CAP_MS);
+    /* Craft-word beats land after the name assembles. */
+    later(() => setBeat(1), 1500);
+    later(() => setBeat(2), 2050);
 
     /* --- Real progress: settle weighted segments on load events only. --- */
     let settledWeight = 0;
@@ -369,6 +380,19 @@ export default function Intro() {
         .intro-spin-slow { animation: intro-spin-slow 26s linear infinite; }
         .intro-dial { animation: intro-spin-slow 40s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-pulse-dot { animation: intro-pulse-dot 1.4s ease-in-out infinite; }
+        @keyframes intro-spark {
+          0% { opacity: 0; transform: translate(-50%,-50%) scale(0.4); }
+          18% { opacity: 1; }
+          100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+        }
+        .intro-spark { animation: intro-spark 1.5s cubic-bezier(0.22,1,0.36,1) backwards; }
+        @keyframes intro-word {
+          0% { opacity: 0; transform: translateY(10px); filter: blur(5px); letter-spacing: 0.55em; }
+          100% { opacity: 1; transform: translateY(0); filter: blur(0); letter-spacing: 0.34em; }
+        }
+        .intro-word { animation: intro-word 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+        @keyframes intro-scan { from { transform: translateX(-40vw); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(40vw); opacity: 0; } }
+        .intro-scan { animation: intro-scan 1.9s cubic-bezier(0.76,0,0.24,1) 0.35s both; }
       `}</style>
 
       {/* Charcoal veil: fully opaque from frame 1 (root is solid #0B0C0A
@@ -395,6 +419,7 @@ export default function Intro() {
         }}
       />
 
+      <div aria-hidden="true" className="intro-scan pointer-events-none absolute left-1/2 top-[44%] h-px w-56 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.55)] to-transparent" />
       {/* Ghost monogram + concentric stage rings fill the empty field. */}
       <span
         aria-hidden="true"
@@ -433,6 +458,13 @@ export default function Intro() {
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
         <div className="intro-breathe relative h-[min(30vh,13.5rem)] w-[min(30vh,13.5rem)] sm:h-60 sm:w-60 lg:h-72 lg:w-72">
+          {Array.from({ length: 14 }).map((_, i) => {
+            const a = (i / 14) * Math.PI * 2;
+            const d = 58 + (i % 3) * 16;
+            return (
+              <span key={i} aria-hidden="true" className="intro-spark pointer-events-none absolute left-1/2 top-1/2 z-10 h-1 w-1 rounded-full bg-[#C6F135]" style={{ ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`, ["--dy" as string]: `${Math.round(Math.sin(a) * d)}px`, animationDelay: `${650 + i * 70}ms`, boxShadow: "0 0 8px rgba(198,241,53,0.9)" }} />
+            );
+          })}
           <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
             <defs>
               <linearGradient id="intro-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -537,8 +569,20 @@ export default function Intro() {
           <span aria-hidden="true" className="h-px w-10 bg-gradient-to-l from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
         </div>
 
+        {/* Cycling craft word + beat dots: the middle beat. */}
+        <div className="intro-rise mt-4 flex h-6 items-center gap-3" style={{ animationDelay: "950ms" }}>
+          <span key={beat} className="intro-word text-[11px] font-semibold uppercase text-[#e9ebef] sm:text-xs">
+            {BEAT_WORDS[mode][beat]}
+          </span>
+          <span aria-hidden="true" className="flex gap-1.5">
+            {BEAT_WORDS[mode].map((_, i) => (
+              <span key={i} className="h-1 w-4 rounded-full transition-all duration-500" style={{ backgroundColor: i <= beat ? "#C6F135" : "rgba(220,222,228,0.22)" }} />
+            ))}
+          </span>
+        </div>
+
         {/* Proof chips land staggered on final values only — no count-up. */}
-        <div className="mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
           {PROOF_CHIPS[mode].map(([value, label], i) => (
             <span
               key={label}
@@ -551,7 +595,7 @@ export default function Intro() {
             </span>
           ))}
         </div>
-        <div className="mt-7 flex items-end gap-1.5" aria-hidden="true">
+        <div className="mt-5 hidden items-end gap-1.5 sm:flex" aria-hidden="true">
           {Array.from({ length: 36 }).map((_, i) => {
             const centre = 1 - Math.abs(i - 17.5) / 18;
             return (
@@ -566,21 +610,18 @@ export default function Intro() {
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
-        className="intro-rise absolute bottom-[max(2rem,env(safe-area-inset-bottom))] inset-x-0 z-10 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] transition-opacity duration-[450ms]"
+        className="intro-rise absolute bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.25rem))] inset-x-0 z-10 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] transition-opacity duration-[450ms]"
         style={{ animationDelay: "2050ms", opacity: exiting ? 0 : undefined }}
       >
         TAP · SCROLL · ANY KEY TO ENTER
       </p>
 
-      {/* SKIP: visible from the first frame (no entrance animation), the one
-          element that takes pointer events. tabIndex -1 keeps it out of the
-          tab order inside this aria-hidden overlay — keyboard users finish
-          with any key, screen-reader users already have the real content. */}
+      {/* SKIP: small, bottom-centre, clearly tappable (44px), subtle. */}
       <button
         type="button"
         tabIndex={-1}
         onClick={() => { document.documentElement.classList.add("intro-done"); setPhase("done"); }}
-        className="pointer-events-auto absolute right-7 top-[max(1.75rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[rgba(220,222,228,0.32)] bg-[#141613] px-6 text-[11px] font-semibold tracking-[0.3em] text-[#f4f4f5] shadow-[0_10px_36px_rgba(0,0,0,0.5)] transition-opacity duration-[450ms] hover:border-[#C6F135] hover:text-[#C6F135] sm:right-9"
+        className="pointer-events-auto absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-all duration-[450ms] hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
         style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : "auto" }}
       >
         SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
