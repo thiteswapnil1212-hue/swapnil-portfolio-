@@ -1,5 +1,6 @@
 "use client";
 
+import { PORTRAIT_WEBP } from "@/lib/portrait";
 import { useEffect, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 
@@ -272,7 +273,8 @@ export default function PortraitSlot({
             picture is display:contents so the img keeps positioning
             against this layer exactly as before — no geometry change. */}
         <picture className="contents">
-          <source srcSet="/swapnil-cutout.webp" type="image/webp" />
+          <source srcSet={PORTRAIT_WEBP} type="image/webp" />
+          
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imgRef}
