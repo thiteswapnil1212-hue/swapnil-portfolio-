@@ -1008,19 +1008,66 @@ export function Pricing() {
 const mauliCaseStudy = [
   {
     step: "The Problem",
+    frameLabel: "01 · THE PROBLEM — NO WEBSITE TO SEND CUSTOMERS TO",
     body: "Mauli Interior is my family's furnishing business — a shop in Moshi and a workshop in Bhosari, serving Pune/PCMC. Like most local businesses, it ran on walk-ins, calls and word of mouth. Online, it barely existed: no website to send a customer to, and no proper Google presence when someone searched for furnishing nearby.",
   },
   {
     step: "What Was Built",
+    frameLabel: "02 · WHAT WAS BUILT — WEBSITE + GOOGLE + OUTREACH",
     body: "The same system I offer clients: a premium website showing the work properly, a Google presence so the business is findable in search and maps, and outreach systems — email and call lists with reply tracking, where a human approves before anything sends. WhatsApp and call buttons are wired in, so an interested visitor can reach the shop in one tap.",
   },
   {
     step: "The Result",
+    frameLabel: "03 · THE RESULT — LIVE, FINDABLE, ENQUIRABLE",
     body: "The honest result: Mauli Interior now has a real online presence — a live website and Google listing that customers can find, open and enquire from. Enquiries come in and are tracked through WhatsApp and calls. I will not invent enquiry or sales numbers here; what I can show you is the live site and the system behind it, running for a real business.",
   },
 ];
 
+/* Proof-stage choreography per step: the chrome frame re-tilts, the real
+   screenshot's tone lifts from muted (offline) to full colour (live),
+   and the lime highlight ring travels down the page as the story moves
+   Problem -> Built -> Result. Literal class strings only. */
+const mauliFrameTilt = ["-rotate-[1.4deg]", "rotate-[0.7deg]", "-rotate-[0.5deg]"];
+const mauliFrameTone = [
+  "grayscale-[55%] brightness-[0.72]",
+  "grayscale-0 brightness-100",
+  "grayscale-0 brightness-105 saturate-[1.08]",
+];
+const mauliRingPos = [
+  "inset-x-[6%] top-[7%] h-[34%]",
+  "inset-x-[6%] top-[36%] h-[34%]",
+  "inset-x-[6%] top-[65%] h-[28%]",
+];
+const mauliRailFill = ["h-1/3", "h-2/3", "h-full"];
+
 export function MauliCaseStudy() {
+  const [activeStep, setActiveStep] = useState(0);
+  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+
+  /* Scroll drives the story: whichever step crosses the viewport's
+     centre band becomes active and re-aims the proof frame. Hover,
+     click and keyboard focus select a step directly; the next scroll
+     crossing takes over again. */
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const i = stepRefs.current.indexOf(entry.target as HTMLElement);
+            if (i >= 0) setActiveStep(i);
+          }
+        }
+      },
+      { rootMargin: "-38% 0px -48% 0px", threshold: 0 },
+    );
+    stepRefs.current.forEach((el) => {
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  const active = mauliCaseStudy[activeStep];
   return (
     <section id="case-study" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
@@ -1028,17 +1075,158 @@ export function MauliCaseStudy() {
         My own family&apos;s business was the first client. This is what was built for it —
         and exactly what your business gets.
       </p>
-      <div data-reveal className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 lg:grid-cols-3">
-        {mauliCaseStudy.map((item, i) => (
-          <article key={item.step} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A] md:p-9">
-            <span className="display text-4xl font-semibold text-[#C6F135] transition group-hover:text-[#D8FF5C]">
-              0{i + 1}
-            </span>
-            <span aria-hidden className="mt-3 block h-0.5 w-8 rounded-full bg-[#C6F135]/50 transition-all group-hover:w-full group-hover:bg-[#C6F135]" />
-            <h3 className="display mt-4 text-2xl font-semibold uppercase leading-tight">{item.step}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-silver-300">{item.body}</p>
-          </article>
-        ))}
+      <div className="mt-10 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+        {/* Proof stage: real screenshot of the live site in a tilted
+            chrome browser frame; sticky on desktop while steps scroll. */}
+        <div data-reveal className="relative min-w-0 lg:sticky lg:top-28">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-[radial-gradient(ellipse_70%_60%_at_50%_42%,rgba(198,241,53,0.14),transparent_70%)]"
+          />
+          <figure
+            data-mauli-frame
+            data-mauli-active-step={activeStep + 1}
+            className={`relative overflow-hidden rounded-2xl border border-silver-100/40 bg-[#141613] shadow-[0_36px_90px_rgba(0,0,0,0.65)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:rotate-0 motion-reduce:transition-none ${mauliFrameTilt[activeStep]}`}
+          >
+            {/* Browser chrome bar */}
+            <div className="flex items-center gap-3 border-b hairline bg-[linear-gradient(180deg,#2b2e33_0%,#17181c_55%,#0B0C0A_100%)] px-4 py-3">
+              <span aria-hidden className="flex shrink-0 items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-silver-100/40" />
+                <span className="h-2.5 w-2.5 rounded-full bg-silver-100/25" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#C6F135]" />
+              </span>
+              <span className="min-w-0 flex-1 truncate rounded-full bg-[#0B0C0A] px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-silver-300 ring-1 ring-white/10">
+                mauliinterior-stores-web.vercel.app
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#C6F135] px-2.5 py-1 text-[9px] font-bold tracking-[0.2em] text-[#0B0C0A]">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#0B0C0A]" />
+                LIVE
+              </span>
+            </div>
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/projects/mauli.jpg"
+                alt="Screenshot of the live Mauli Interior website"
+                loading="lazy"
+                className={`aspect-[16/10] w-full object-cover object-top transition-[filter] duration-700 motion-reduce:transition-none ${mauliFrameTone[activeStep]}`}
+              />
+              {/* Highlight ring travels down the screenshot per step */}
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute rounded-xl border-2 border-[#C6F135] shadow-[0_0_36px_rgba(198,241,53,0.45),inset_0_0_36px_rgba(198,241,53,0.12)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${mauliRingPos[activeStep]}`}
+              />
+              <span
+                key={active.frameLabel}
+                className="rise pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-full bg-[#0B0C0A]/90 px-3.5 py-2 text-[9px] font-semibold leading-relaxed tracking-[0.18em] text-[#C6F135] ring-1 ring-[#C6F135]/60 sm:text-[10px]"
+              >
+                {active.frameLabel}
+              </span>
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t hairline bg-[#0B0C0A] px-4 py-3">
+              <span className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">
+                REAL SCREENSHOT · LIVE MAULI INTERIOR WEBSITE
+              </span>
+              <span className="flex items-center gap-1.5" role="group" aria-label="Case study steps">
+                {mauliCaseStudy.map((item, i) => (
+                  <button
+                    key={item.step}
+                    type="button"
+                    onClick={() => setActiveStep(i)}
+                    aria-pressed={activeStep === i}
+                    aria-label={`Show step ${i + 1}: ${item.step}`}
+                    data-mauli-dot={i + 1}
+                    className={`flex min-h-8 min-w-8 items-center justify-center rounded-full text-[10px] font-bold tracking-widest transition active:scale-[.94] motion-reduce:transition-none ${
+                      activeStep === i
+                        ? "bg-[#C6F135] text-[#0B0C0A]"
+                        : "border border-silver-100/30 text-silver-300 hover:border-[#C6F135] hover:text-[#C6F135]"
+                    }`}
+                  >
+                    0{i + 1}
+                  </button>
+                ))}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* Steps: scroll / hover / click / focus to select */}
+        <div data-reveal className="relative min-w-0">
+          <span aria-hidden className="absolute bottom-4 left-0 top-4 hidden w-px bg-white/10 sm:block" />
+          <span
+            aria-hidden
+            className={`absolute left-0 top-4 hidden w-px bg-[#C6F135] shadow-[0_0_12px_rgba(198,241,53,0.8)] transition-[height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${mauliRailFill[activeStep]}`}
+            style={{ maxHeight: "calc(100% - 2rem)" }}
+          />
+          <div className="space-y-4 sm:pl-6">
+            {mauliCaseStudy.map((item, i) => {
+              const isActive = activeStep === i;
+              return (
+                <article
+                  key={item.step}
+                  ref={(el) => {
+                    stepRefs.current[i] = el;
+                  }}
+                  data-mauli-step={i + 1}
+                  data-mauli-step-active={isActive || undefined}
+                  onClick={() => setActiveStep(i)}
+                  onMouseEnter={() => setActiveStep(i)}
+                  className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-7 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-none md:p-8 ${
+                    isActive
+                      ? "-translate-y-1 border-[#C6F135] bg-[#0B0C0A] shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35),0_18px_50px_rgba(198,241,53,0.14)]"
+                      : "hairline bg-[#141613] hover:-translate-y-0.5 hover:border-[#C6F135]/60"
+                  }`}
+                >
+                  {/* Lime edge grows on the active step */}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-y-0 left-0 w-1 origin-top bg-[#C6F135] shadow-[0_0_16px_rgba(198,241,53,0.9)] transition-transform duration-500 motion-reduce:transition-none ${
+                      isActive ? "scale-y-100" : "scale-y-0 group-hover:scale-y-50"
+                    }`}
+                  />
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span
+                      aria-hidden
+                      className={`display flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-semibold transition duration-500 motion-reduce:transition-none ${
+                        isActive
+                          ? "bg-[#C6F135] text-[#0B0C0A] shadow-[0_10px_28px_rgba(198,241,53,0.45)]"
+                          : "border border-[#C6F135]/50 text-[#C6F135]"
+                      }`}
+                    >
+                      0{i + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveStep(i)}
+                      onFocus={() => setActiveStep(i)}
+                      aria-pressed={isActive}
+                      className="min-h-11 text-left"
+                    >
+                      <span className={`display block text-2xl font-semibold uppercase leading-tight transition-colors duration-300 motion-reduce:transition-none ${isActive ? "text-[#C6F135]" : ""}`}>
+                        {item.step}
+                      </span>
+                    </button>
+                    <span
+                      aria-hidden
+                      className={`ml-auto text-[9px] font-semibold tracking-[0.22em] transition-colors duration-300 motion-reduce:transition-none ${
+                        isActive ? "text-[#C6F135]" : "text-silver-300/70"
+                      }`}
+                    >
+                      {isActive ? "SHOWING ON SCREEN" : "TAP TO PREVIEW"}
+                    </span>
+                  </div>
+                  <span
+                    aria-hidden
+                    className={`mt-4 block h-0.5 rounded-full transition-all duration-500 motion-reduce:transition-none ${
+                      isActive ? "w-full bg-[#C6F135]" : "w-8 bg-[#C6F135]/50 group-hover:w-16"
+                    }`}
+                  />
+                  <p className="mt-4 text-sm leading-relaxed text-silver-300">{item.body}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </div>
       <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
@@ -1078,8 +1266,8 @@ const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: 
 
 export function HireMeOn() {
   return (
-    <section className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
-      <Heading eyebrow="HIRE ME ON" title="Hire me on your platform." accent="platform" />
+    <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
+      <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
         Same work, same person — hire through the platform you trust, or message me directly on WhatsApp below.
       </p>
@@ -1091,11 +1279,11 @@ export function HireMeOn() {
             target="_blank"
             rel="noopener noreferrer"
             data-reveal
-            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-[#111310]/90 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#C6F135]/60 active:scale-[0.97] motion-reduce:transition-none"
+            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-[#111310]/90 p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
           >
             {p.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain" loading="lazy" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)_55%,rgba(0,0,0,0.35))] shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:border-[#C6F135]/70 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_28px_rgba(198,241,53,0.35)] group-focus-visible:-translate-y-1 motion-reduce:translate-y-0 motion-reduce:transition-none"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain transition duration-500 group-hover:scale-110 motion-reduce:transition-none" loading="lazy" /></span>
             ) : (
               <span aria-hidden className="flex h-7 items-center rounded-md border border-white/15 px-1.5 text-[10px] font-bold tracking-widest text-zinc-300">{p.mono}</span>
             )}
