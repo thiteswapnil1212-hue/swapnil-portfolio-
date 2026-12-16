@@ -81,23 +81,23 @@ function Heading({
 const roles = [
   {
     name: "AI & DS Student",
-    tag: "THE FOUNDATION",
+    tag: "01",
     detail:
-      "Second-year B.E. in Artificial Intelligence & Data Science at DY Patil Institute of Technology, Pimpri Pune — graduating 2029, CGPA 8.93. Concepts first, then shipped products to prove them.",
+      "B.E. Artificial Intelligence & Data Science, DY Patil Institute of Technology, Pimpri Pune. Graduating 2029 · CGPA 8.93.",
     proof: "DY Patil · Pimpri, Pune",
   },
   {
     name: "Product Builder",
-    tag: "THE PROOF",
+    tag: "02",
     detail:
-      "ANVIX — an adaptive AI assistant — and SkillGrid are live products — SkillGrid has ~15 external users so far. Swapnil owns idea, flow, design and testing, and builds with AI coding agents; that workflow is stated openly on every project.",
+      "ANVIX (adaptive AI assistant) and SkillGrid are live; SkillGrid has ~15 external users. I own idea, flow, design and testing, and build with AI coding agents.",
     proof: "ANVIX · SkillGrid — live below · AI-assisted builds",
   },
   {
     name: "Business Operator",
-    tag: "THE GROUND TRUTH",
+    tag: "03",
     detail:
-      "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, email and call outreach. Real customers, real operations, no demo data.",
+      "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, outreach.",
     proof: "Mauli Interior · Moshi / Bhosari",
   },
   {
@@ -120,7 +120,7 @@ export function Identity() {
   const role = visibleRoles[Math.min(selected, visibleRoles.length - 1)];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="IDENTITY / 01" title={visibleRoles.length === 4 ? "Four roles. One builder." : "Three roles. One builder."} accent="builder." />
+      <Heading eyebrow="IDENTITY / 01" title={visibleRoles.length === 4 ? "Four roles. One builder." : "About."} accent="builder." />
       <div className="mt-8 grid items-start gap-8 md:mt-10 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
@@ -212,25 +212,25 @@ export function Identity() {
 
 const skillTabs: Record<string, { name: string; note: string; logos: string[] }[]> = {
   "Frontend & 3D": [
-    { name: "Next.js · React · TypeScript", logos: ["Next.js","React","TypeScript"], note: "App Router, server-rendered content shell" },
-    { name: "Three.js · React Three Fiber · Drei", logos: ["Three.js","React"], note: "Real-time chrome, one persistent canvas" },
-    { name: "GSAP · ScrollTrigger · Lenis", logos: ["GSAP"], note: "Scroll choreography, one scroll authority" },
-    { name: "Tailwind CSS · Lucide · Motion", logos: ["Tailwind CSS"], note: "Design system + small UI interactions" },
+    { name: "Next.js · React · TypeScript", logos: ["Next.js","React","TypeScript"], note: "App Router, server-rendered shell" },
+    { name: "Three.js · React Three Fiber · Drei", logos: ["Three.js","React"], note: "Real-time 3D, one canvas" },
+    { name: "GSAP · ScrollTrigger · Lenis", logos: ["GSAP"], note: "Scroll animation" },
+    { name: "Tailwind CSS · Lucide · Motion", logos: ["Tailwind CSS"], note: "Design system, UI motion" },
   ],
   "Backend & DB": [
     { name: "Supabase · PostgreSQL", logos: ["Supabase","PostgreSQL"], note: "Auth, row level security, realtime" },
-    { name: "REST APIs", logos: [], note: "Typed content, verified integrations" },
-    { name: "Vercel deployment", logos: ["Vercel"], note: "Preview to production, env discipline" },
+    { name: "REST APIs", logos: [], note: "Typed, verified integrations" },
+    { name: "Vercel deployment", logos: ["Vercel"], note: "Preview → production" },
   ],
   "AI & Data": [
-    { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference in ANVIX, the adaptive AI assistant" },
+    { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference (ANVIX)" },
     { name: "Prompt systems", logos: [], note: "Generated assistants, structured output" },
-    { name: "Data Science fundamentals", logos: ["Python"], note: "AI & DS degree, applied in products" },
+    { name: "Data Science fundamentals", logos: ["Python"], note: "Applied in live products" },
   ],
   Tools: [
-    { name: "GitHub · Figma", logos: ["GitHub","Figma"], note: "Design-first, reviewed commits" },
-    { name: "Blender", logos: ["Blender"], note: "Custom 3D assets for the stage" },
-    { name: "Playwright · Lighthouse", logos: [], note: "Screenshot + performance verification" },
+    { name: "GitHub · Figma", logos: ["GitHub","Figma"], note: "Reviewed commits" },
+    { name: "Blender", logos: ["Blender"], note: "Custom 3D assets" },
+    { name: "Playwright · Lighthouse", logos: [], note: "Visual + performance checks" },
   ],
 };
 
@@ -397,10 +397,9 @@ export function Toolbox() {
           }
         }
       `}</style>
-      <Heading eyebrow="TOOLBOX / 03" title="The vault is open." accent="vault" />
+      <Heading eyebrow="TOOLBOX / 03" title="Skills." accent="vault" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
-        Skills are never gated behind a game. Hover a logo on the orbit to select its category —
-        click it to open a live project that uses it. The list is information, always visible.
+        Click a logo to open a live project that uses it.
       </p>
 
       <div className="mt-8 grid items-start gap-10 md:mt-10 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -606,7 +605,7 @@ export function Toolbox() {
           </ul>
           <p className="mt-5 flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-silver-300">
             <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-            EVERY TOOL ABOVE IS USED IN A LIVE PROJECT ON THIS PAGE.
+            
           </p>
         </div>
       </div>
@@ -620,15 +619,15 @@ const nodes = [
   {
     name: "AI Products",
     icon: Bot,
-    proof: "ANVIX — a live adaptive AI assistant: different suggestions, different assistants, generated from each user's own behaviour. 1,389 tests passing.",
+    proof: "ANVIX — live adaptive AI assistant. Suggestions and assistants adapt to each user. 1,389 tests passing.",
     href: "https://anvix-ai.vercel.app",
     cta: "OPEN ANVIX",
-    service: "AI assistant / automation build for your business",
+    service: "AI assistant / automation",
   },
   {
     name: "Web Apps",
     icon: LayoutDashboard,
-    proof: "SkillGrid — placement preparation with 1,152 aptitude + 4,772 company-DSA questions across 90 companies, mock tests, XP and duels. Live, with ~15 external users so far.",
+    proof: "SkillGrid — live placement-prep app: 1,152 aptitude + 4,772 company-DSA questions, 90 companies, mock tests, XP, duels. ~15 external users.",
     href: "https://skill-grid-weld.vercel.app",
     cta: "OPEN SKILLGRID",
     service: "Full web app — auth, database, dashboards",
@@ -636,15 +635,15 @@ const nodes = [
   {
     name: "Business Websites",
     icon: Building2,
-    proof: "Mauli Interior — the family furnishing business in Pune/PCMC, taken from offline-only to a premium website with outreach systems.",
+    proof: "Mauli Interior, Pune/PCMC — family furnishing business moved online: website + outreach systems.",
     href: "https://mauliinterior-stores-web.vercel.app",
     cta: "OPEN MAULI SITE",
-    service: "Premium business website that looks expensive",
+    service: "Business website",
   },
   {
     name: "Automation",
     icon: Workflow,
-    proof: "Email outreach, reply tracking and call-list systems running for Mauli Interior — prepare-and-report engines, human approval before anything sends.",
+    proof: "Mauli Interior outreach: email, reply tracking, call lists. Nothing sends without human approval.",
     href: "#contact",
     cta: "ASK ABOUT AUTOMATION",
     service: "Outreach / follow-up automation, human-approved",
@@ -675,7 +674,7 @@ export function SystemMap() {
       <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} accent={client ? "guided." : "path."} />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         {client
-          ? "Four services. Every one of them is proven by a live product — tap a node, see the proof, then start."
+          ? "Four services, each backed by a live product. Tap a node to see it."
           : "Four directions, one ring. Every node leads to a real, live proof — no dead ends, no mini-game."}
       </p>
 
@@ -866,15 +865,15 @@ export function SystemMap() {
 export function Direction() {
   const mode = usePortfolioStore((s) => s.mode);
   const rows = [
-    ["Now Building", "ANVIX (adaptive AI assistant) + SkillGrid — error-less first, features second. Both are live (SkillGrid: ~15 external users so far), so reliability beats novelty."],
-    ["Learning", "DSA depth and spoken English, daily. Building with AI coding agents is the strength — idea, flow, design and testing are his part; fundamentals are being built alongside it."],
+    ["Now Building", "ANVIX + SkillGrid. Both live — reliability before new features."],
+    ["Learning", "DSA and spoken English, daily. Fundamentals alongside AI-assisted building."],
     mode === "client"
       ? ["Open To", "Freelance projects — premium websites, AI tools and automation for real businesses. Design first, 50% advance, balance on launch."]
-      : ["Open To", "Remote internships (part-time, can start immediately) in AI products and web apps — the live proof is above, and the resume is in the contact section."],
+      : ["Open To", "Remote part-time internships in AI products and web apps. Available immediately."],
   ];
   return (
     <section id="direction" className="relative bg-[#f4f4f2] px-5 py-14 text-neutral-900 md:px-14 md:py-20">
-      <Heading eyebrow="CURRENT DIRECTION / 05" title="Building the next thing." accent="next" light />
+      <Heading eyebrow="CURRENT DIRECTION / 05" title="Current focus." accent="next" light />
       <div data-reveal className="mt-8 border-t border-neutral-300 md:mt-10">
         {rows.map(([title, body], i) => (
           <article
@@ -889,7 +888,7 @@ export function Direction() {
       </div>
       <p data-reveal className="mt-8 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-neutral-600">
         <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135] ring-1 ring-[#0B0C0A]/20" />
-        NO FAKE METRICS. NO FAKE TESTIMONIALS. EVERY CLAIM LINKS TO PROOF.
+        
       </p>
     </section>
   );
@@ -909,9 +908,9 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 /* ---------------------------------- Pricing ----------------------------------- */
 
 const pricing = [
-  { name: "Landing Page", price: "9,999", note: "One premium page that sells the offer", popular: false },
-  { name: "Business Website", price: "19,999", note: "Multi-page site for a real business", popular: true },
-  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp / website assistant, follow-up flows", popular: false },
+  { name: "Landing Page", price: "9,999", note: "One page, one offer", popular: false },
+  { name: "Business Website", price: "19,999", note: "Multi-page business site", popular: true },
+  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp/website assistant + follow-up flows", popular: false },
   { name: "Web App / MVP", price: "49,999", note: "Auth, database, dashboard — a working product", popular: false },
 ];
 
@@ -920,8 +919,7 @@ export function Pricing() {
     <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
-        50% advance to start, balance on launch.
+        Starting prices. Final quote after a scope discussion. 50% advance; balance on launch.
       </p>
       <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-2 py-2 md:px-3">
         {pricing.map((item, i) => (
@@ -979,8 +977,7 @@ export function Pricing() {
             <span className="text-[#C6F135]">₹999<span className="text-base text-silver-300">/month</span></span>
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-silver-300">
-            Updates, backups, small fixes and an uptime check every month, so your site stays
-            fast, safe and current after launch. Cancel any month — no lock-in.
+            Updates, backups, small fixes, monthly uptime check. Cancel any month.
           </p>
         </article>
         <article className="rounded-2xl border hairline bg-[#141613] p-7">
@@ -992,8 +989,7 @@ export function Pricing() {
             <span className="text-[#C6F135]">from ₹2,999</span>
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-silver-300">
-            No words for your website? I write the page copy for you — headline, services and
-            about sections in clear English, based on a short conversation about your business.
+            Headline, services and about copy in clear English, from a short conversation.
           </p>
         </article>
       </div>
@@ -1008,18 +1004,18 @@ export function Pricing() {
 const mauliCaseStudy = [
   {
     step: "The Problem",
-    frameLabel: "01 · THE PROBLEM — NO WEBSITE TO SEND CUSTOMERS TO",
-    body: "Mauli Interior is my family's furnishing business — a shop in Moshi and a workshop in Bhosari, serving Pune/PCMC. Like most local businesses, it ran on walk-ins, calls and word of mouth. Online, it barely existed: no website to send a customer to, and no proper Google presence when someone searched for furnishing nearby.",
+    frameLabel: "01 · THE PROBLEM",
+    body: "Family furnishing business — shop in Moshi, workshop in Bhosari, Pune/PCMC. It ran on walk-ins, calls and word of mouth: no website, weak Google presence.",
   },
   {
     step: "What Was Built",
-    frameLabel: "02 · WHAT WAS BUILT — WEBSITE + GOOGLE + OUTREACH",
-    body: "The same system I offer clients: a premium website showing the work properly, a Google presence so the business is findable in search and maps, and outreach systems — email and call lists with reply tracking, where a human approves before anything sends. WhatsApp and call buttons are wired in, so an interested visitor can reach the shop in one tap.",
+    frameLabel: "02 · WHAT WAS BUILT",
+    body: "Website, Google search/maps presence, and email/call outreach with reply tracking — human approval before anything sends. One-tap WhatsApp and call buttons.",
   },
   {
     step: "The Result",
-    frameLabel: "03 · THE RESULT — LIVE, FINDABLE, ENQUIRABLE",
-    body: "The honest result: Mauli Interior now has a real online presence — a live website and Google listing that customers can find, open and enquire from. Enquiries come in and are tracked through WhatsApp and calls. I will not invent enquiry or sales numbers here; what I can show you is the live site and the system behind it, running for a real business.",
+    frameLabel: "03 · THE RESULT",
+    body: "Live website and Google listing customers can find and enquire from via WhatsApp or call. No invented enquiry or sales numbers — the live site is the proof.",
   },
 ];
 
@@ -1072,8 +1068,7 @@ export function MauliCaseStudy() {
     <section id="case-study" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        My own family&apos;s business was the first client. This is what was built for it —
-        and exactly what your business gets.
+        First client: my family&apos;s business. Same system, offered to yours.
       </p>
       <div className="mt-10 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
         {/* Proof stage: real screenshot of the live site in a tilted
@@ -1125,7 +1120,7 @@ export function MauliCaseStudy() {
             </div>
             <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t hairline bg-[#0B0C0A] px-4 py-3">
               <span className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">
-                REAL SCREENSHOT · LIVE MAULI INTERIOR WEBSITE
+                
               </span>
               <span className="flex items-center gap-1.5" role="group" aria-label="Case study steps">
                 {mauliCaseStudy.map((item, i) => (
@@ -1231,7 +1226,7 @@ export function MauliCaseStudy() {
       <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-          MAULI INTERIOR · SHOP IN MOSHI · WORKSHOP IN BHOSARI · PUNE/PCMC
+          
         </p>
         <a
           href="https://mauliinterior-stores-web.vercel.app"
@@ -1256,7 +1251,7 @@ export function MauliCaseStudy() {
 /* --------------------------- Hire me on (client only) --------------------------- */
 /* Verified live profiles only (2026-12-16) — all 7 platforms. */
 const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: string; note: string }> = [
-  { name: "Fiverr", href: "https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you", logo: "/logos/fiverr.svg", note: "Website gig — fixed packages" },
+  { name: "Fiverr", href: "https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you", logo: "/logos/fiverr.svg", note: "Website gig" },
   { name: "Upwork", href: "https://www.upwork.com/freelancers/~01e7d272b1c2030501", logo: "/logos/upwork.svg", note: "Web developer & AI chatbot builder" },
   { name: "Freelancer", href: "https://www.freelancer.com/u/SwapnilThite", logo: "/logos/freelancer.svg", note: "@SwapnilThite" },
   { name: "PeoplePerHour", href: "https://www.peopleperhour.com/freelancer/swapnil-thite-web-developer-and-ai-chatbot-zxnvyxvv", logo: "data:image/png;base64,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", note: "Web developer & AI chatbot" },
@@ -1270,7 +1265,7 @@ export function HireMeOn() {
     <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-        Same work, same person — hire through the platform you trust, or message me directly on WhatsApp below.
+        Prefer a platform? Hire there — or WhatsApp me directly.
       </p>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {HIRE_PLATFORMS.map((p) => (
@@ -1355,8 +1350,8 @@ export function Contact() {
   };
   const validateEnquiry = (e: MouseEvent) => {
     const errors: { name?: string; business?: string } = {};
-    if (!enquiry.name.trim()) errors.name = "Please add your name so I know who I am replying to.";
-    if (!enquiry.business.trim()) errors.business = "Please add your business name and area.";
+    if (!enquiry.name.trim()) errors.name = "Add your name.";
+    if (!enquiry.business.trim()) errors.business = "Add business name and area.";
     setEnquiryErrors(errors);
     if (errors.name || errors.business) {
       e.preventDefault();
@@ -1408,20 +1403,20 @@ export function Contact() {
         <div>
           <Heading
             eyebrow="CLOSING LOOP / 06"
-            title={mode === "client" ? "Have a project? Let's build it." : "Open to internships. Let's talk."}
+            title={mode === "client" ? "Have a project? Let's build it." : "Contact."}
             accent="build it."
           />
           <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
             {mode === "client"
-              ? "Tell me what your business needs. You get a design first, a build second, and a live link at the end — the same process behind every product above."
-              : "Internship, collaboration, or a product idea — the fastest way to reach me is WhatsApp or email. Resume is one tap below."}
+              ? "Tell me what you need. Design first, then build, then launch."
+              : "Open to remote part-time internships — available immediately. WhatsApp or email is fastest."}
           </p>
 
           <p data-reveal className="mt-5 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
             <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
             {mode === "client"
-              ? "Open for freelance projects — design first, 50% advance, balance on launch."
-              : "Open to remote internships (part-time, can start immediately)."}
+              ? ""
+              : ""}
           </p>
           <div data-reveal className="mt-10 flex flex-wrap gap-3">
             <a
@@ -1475,7 +1470,7 @@ export function Contact() {
         <div data-reveal className="relative mx-auto w-full max-w-[340px]">
           <PortraitSlot
             label={"SWAPNIL\nTHITE"}
-            sub="Loop closed — same ring, full turn."
+            sub="Pune, India"
             className="aspect-[3/4] w-full"
           />
         </div>
@@ -1487,8 +1482,7 @@ export function Contact() {
             Tell me about your <span className="accent-word text-[#C6F135]">project.</span>
           </h3>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
-            Four quick fields. This form does not submit anywhere — it writes the message for
-            you, then opens WhatsApp (or your email app) with it ready to send.
+            This form opens WhatsApp or email with your message ready. Nothing is submitted here.
           </p>
           <div className="mt-7 grid gap-5 sm:grid-cols-2">
             <div>
@@ -1646,8 +1640,8 @@ export function Contact() {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-silver-300">
               {mode === "client"
-                ? "Serving Pune / PCMC in person, and clients across India remotely."
-                : "Based in Pune, India — open to remote internships."}
+                ? "Pune/PCMC in person · remote across India."
+                : "Pune, India."}
               <span className="block">Replies within a day.</span>
             </p>
             <a
@@ -1677,7 +1671,7 @@ export function Contact() {
           </div>
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-5 text-[11px] tracking-[0.22em] text-silver-300">
-          <span>{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
+          <span>{mode === "client" ? "" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
           <a href="#hero" className="group inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135] active:scale-[.97]">
             BACK TO TOP <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
@@ -1707,10 +1701,9 @@ const credentials: { org: string; title: string; kind: string; id?: string }[] =
 export function Credentials() {
   return (
     <section id="credentials" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." accent="Verified," />
+      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Credentials." accent="Verified," />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Exact program titles, with credential IDs shown as issued. Where no public
-        verification link exists, none is invented — the ID text is the record.
+        Exact titles and IDs as issued. No public verification link exists for these, so none is shown.
       </p>
       <div data-reveal className="mt-8 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
         {credentials.map((c) => (
@@ -1752,27 +1745,27 @@ export function Credentials() {
 const backendEvidence = [
   {
     title: "Auth & access control",
-    body: "Supabase Auth with row-level security in ANVIX and SkillGrid, so users only ever reach their own data. ANVIX account deletion is type-to-confirm and fails closed.",
+    body: "Supabase Auth + row-level security in ANVIX and SkillGrid. ANVIX account deletion: type-to-confirm, fails closed.",
   },
   {
     title: "Database schema",
-    body: "Postgres schemas behind both products: users and profiles, question banks (1,152 aptitude + 4,772 company-DSA across 90 companies), attempts, XP and leaderboards in SkillGrid; per-user assistants and chats in ANVIX.",
+    body: "SkillGrid: 1,152 aptitude + 4,772 company-DSA questions (90 companies), attempts, XP, leaderboards. ANVIX: per-user assistants and chats.",
   },
   {
     title: "API routes",
-    body: "Next.js server routes do the work the client must not be trusted with: AI chat and per-user inference, mock-test grading, code-execution verdicts, XP awards and certificate issue.",
+    body: "Next.js server routes: AI chat, per-user inference, grading, code verdicts, XP, certificates.",
   },
   {
     title: "AI systems, honestly scoped",
-    body: "ANVIX, the adaptive AI assistant, runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
+    body: "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use deterministic rules where correctness matters.",
   },
   {
     title: "Testing",
-    body: "ANVIX: 1,389 tests passing. SkillGrid: 159 tests. Builds are checked against the live product, not only against the test suite.",
+    body: "ANVIX: 1,389 tests. SkillGrid: 159 tests. Verified against the live product.",
   },
   {
     title: "How the code gets written",
-    body: "Swapnil builds with AI coding agents. His role is idea, flow, design and testing — product decisions, UX, and verifying live behaviour. That split is stated here and on every project card.",
+    body: "Built with AI coding agents. My role: idea, flow, design, testing, live verification.",
   },
 ];
 
@@ -1783,21 +1776,21 @@ const backendFlow = [
   {
     title: "UI",
     sub: "BROWSER · REACT UI",
-    line: "Recruiter / student in the browser — the React UI they see and click.",
+    line: "React UI in the browser.",
     detail:
       "Next.js App Router with a server-rendered content shell, deployed on Vercel. The interface never holds secrets or grading logic.",
   },
   {
     title: "API",
     sub: "NEXT.JS API ROUTES",
-    line: "Server routes handle grading, XP and inference — work the client must not be trusted with.",
+    line: "Grading, XP and inference run server-side.",
     detail:
-      "Next.js server routes do the work the client must not be trusted with: AI chat and per-user inference, mock-test grading, code-execution verdicts, XP awards and certificate issue.",
+      "Next.js server routes: AI chat, per-user inference, grading, code verdicts, XP, certificates.",
   },
   {
     title: "SUPABASE",
     sub: "AUTH · POSTGRES · RLS",
-    line: "Supabase Auth + row-level security: users only ever reach their own data.",
+    line: "Auth + row-level security; users see only their own data.",
     detail:
       "Supabase Auth with row-level security in ANVIX and SkillGrid, so users only ever reach their own data. Postgres holds profiles, question banks, attempts and XP in SkillGrid, and per-user assistants and chats in ANVIX. ANVIX account deletion is type-to-confirm and fails closed.",
   },
@@ -1806,7 +1799,7 @@ const backendFlow = [
     sub: "AI MODELS + CODE JUDGE",
     line: "Multi-model routing in ANVIX; graded code verdicts in SkillGrid.",
     detail:
-      "ANVIX, the adaptive AI assistant, runs per-user inference and generated assistants with multi-model routing. Where correctness matters more than generation — StockSense risk/cost engines, CodeQuest practice — the logic is deterministic rules, labelled as such.",
+      "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use deterministic rules where correctness matters.",
   },
 ];
 
@@ -1842,10 +1835,9 @@ export function BackendEvidence() {
 
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="BACKEND & AI / RECRUITER" title="Under the hood." accent="hood." />
+      <Heading eyebrow="BACKEND & AI / RECRUITER" title="Backend & AI." accent="hood." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        The engineering behind the live products — auth, schema, API routes and
-        tests, with the AI-assisted workflow stated plainly.
+        Auth, schema, API routes and tests behind the live products.
       </p>
 
       <div
