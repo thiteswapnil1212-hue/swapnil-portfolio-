@@ -15,6 +15,13 @@
 }
 
 html { scroll-behavior: auto; overflow-x: clip; }
+/* Anchor jumps must land clear of the fixed 64px header. Desktop section
+   top padding already absorbs it (measured eyebrow at y=96 > header 65),
+   but on phones the same padding left eyebrows hidden under the header
+   (measured y=66 under a then-149px header) — offset only there. */
+@media (max-width: 639px) {
+  html { scroll-padding-top: 76px; }
+}
 body {
   background: var(--color-ink);
   color: #f4f4f5;
@@ -103,12 +110,15 @@ body {
   .metallic-text, .arc-spin { animation: none; }
 }
 
-/* Film grain: kills flat digital black, luxury-print texture. */
+/* Film grain: kills flat digital black, luxury-print texture.
+   z-35 keeps it over page content but UNDER the chrome (header, chapter
+   rail, sticky CTA — all z-40), the cursor ring and modals, so UI text
+   and buttons stay clean instead of speckled. */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 35;
   pointer-events: none;
   opacity: 0.055;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
@@ -345,4 +355,14 @@ details[open] > .faq-answer {
   button:hover .btn-roll > span, button:focus-visible .btn-roll > span,
   .group:hover .btn-roll > span, .group:focus-within .btn-roll > span,
   .btn-roll:hover > span { transform: none; }
+}
+
+/* ==== QA sweep 2026-12-16: background 3D must never fight text ====
+   The fixed Stage canvas (src/three/Stage.tsx, z-0 behind main) parks
+   its chrome planet beside the text on desktop, but on phones there is
+   no safe zone: at full brightness its rings cross headings and body
+   copy and read as scribble over the words. Dim the canvas on small
+   screens so type always wins; the proper pose fix belongs in Stage. */
+@media (max-width: 767px) {
+  canvas { opacity: 0.45; }
 }
