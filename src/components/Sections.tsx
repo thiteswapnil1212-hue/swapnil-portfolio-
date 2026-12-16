@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -38,7 +38,7 @@ function Heading({
   return (
     <div data-reveal>
       <p
-        className={`flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] ${
+        className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11px] font-semibold leading-relaxed tracking-[0.3em] ${
           light ? "text-neutral-600" : "text-silver-300"
         }`}
       >
@@ -53,7 +53,7 @@ function Heading({
             <span className="text-[#C6F135]">/ {chapter}</span>
           ))}
       </p>
-      <h2 className={`display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl ${light ? "text-neutral-900" : ""}`}>
+      <h2 className={`display mt-4 max-w-full pb-[0.08em] text-[clamp(2.25rem,10.5vw,3rem)] font-semibold uppercase leading-[1.02] [overflow-wrap:break-word] [text-wrap:balance] md:text-7xl ${light ? "text-neutral-900" : ""}`}>
         {at >= 0 && accent ? (
           <>
             {title.slice(0, at)}
@@ -195,7 +195,7 @@ export function Identity() {
             ))}
           </div>
           <div key={role.name} className="rise mt-3 rounded-xl border hairline bg-[#141613] p-7 md:p-9">
-            <h3 className="display text-3xl font-semibold uppercase md:text-4xl">{role.name}</h3>
+            <h3 className="display pb-[0.06em] text-3xl font-semibold uppercase leading-[1.08] [overflow-wrap:break-word] md:text-4xl">{role.name}</h3>
             <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">{role.detail}</p>
             <p className="mt-6 flex items-center gap-2.5 border-t border-[#C6F135]/30 pt-5 text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
@@ -823,7 +823,7 @@ export function SystemMap() {
                 {client ? ` · ${node.service.toUpperCase()}` : ""}
               </span>
             </p>
-            <h3 className="display mt-4 text-4xl font-semibold uppercase md:text-5xl">{node.name}</h3>
+            <h3 className="display mt-4 pb-[0.06em] text-4xl font-semibold uppercase leading-[1.05] [overflow-wrap:break-word] md:text-5xl">{node.name}</h3>
             <p className="mt-4 leading-relaxed text-silver-300">{node.proof}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -923,22 +923,22 @@ export function Pricing() {
         Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
         50% advance to start, balance on launch.
       </p>
-      <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-4 md:px-6">
+      <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-2 py-2 md:px-3">
         {pricing.map((item, i) => (
           <div
             key={item.name}
-            className={`grid gap-2 border-b py-6 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 ${
+            className={`grid gap-2 px-3 py-6 transition-colors duration-300 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 md:px-5 ${
               item.popular
-                ? "-mx-4 border-[#C6F135] bg-[#C6F135]/[0.06] px-4 shadow-[inset_3px_0_0_#C6F135] md:-mx-6 md:px-6"
-                : "hairline"
+                ? "relative z-10 my-2 rounded-2xl border-2 border-[#C6F135] bg-[#C6F135]/[0.09] shadow-[0_18px_50px_rgba(198,241,53,0.18)]"
+                : "border-b hairline hover:bg-white/[0.03]"
             }`}
           >
             <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
             <h3 className="display flex flex-wrap items-center gap-3 text-3xl font-semibold uppercase leading-tight md:text-4xl">
               {item.name}
               {item.popular && (
-                <span className="rounded-full bg-[#C6F135] px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#0B0C0A]">
-                  RECOMMENDED
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
+                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
                 </span>
               )}
             </h3>
@@ -947,7 +947,7 @@ export function Pricing() {
               {item.note}
             </p>
             <div className="md:text-right">
-              <p className="display whitespace-nowrap text-2xl font-semibold text-silver-100 md:text-3xl">
+              <p className={`display whitespace-nowrap font-semibold ${item.popular ? "text-3xl text-[#C6F135] md:text-4xl" : "text-2xl text-silver-100 md:text-3xl"}`}>
                 <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
                 <span className="text-[#C6F135]">₹</span>
                 <span data-countup={item.price}>{item.price}</span>
@@ -997,16 +997,6 @@ export function Pricing() {
           </p>
         </article>
       </div>
-      <a
-        data-reveal
-        href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project."
-        target="_blank"
-        rel="noreferrer"
-        data-magnetic
-        className="btn-shine group mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97]"
-      >
-        <WhatsAppIcon /> DM FOR QUOTE <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-      </a>
     </section>
   );
 }
@@ -1118,9 +1108,27 @@ export function Contact() {
   const enquiryMailto = `mailto:${EMAIL}?subject=${encodeURIComponent("Project enquiry — website / AI tool")}&body=${encodeURIComponent(enquiryMessage)}`;
   /* Editing any field makes the composed message new again, so the
      previous handoff confirmation no longer applies. */
+  const [enquiryErrors, setEnquiryErrors] = useState<{ name?: string; business?: string }>({});
   const updateEnquiry = (patch: Partial<typeof enquiry>) => {
     setEnquiry({ ...enquiry, ...patch });
     setHandoff(null);
+    setEnquiryErrors((prev) => ({
+      ...prev,
+      ...(patch.name !== undefined && patch.name.trim() ? { name: undefined } : {}),
+      ...(patch.business !== undefined && patch.business.trim() ? { business: undefined } : {}),
+    }));
+  };
+  const validateEnquiry = (e: MouseEvent) => {
+    const errors: { name?: string; business?: string } = {};
+    if (!enquiry.name.trim()) errors.name = "Please add your name so I know who I am replying to.";
+    if (!enquiry.business.trim()) errors.business = "Please add your business name and area.";
+    setEnquiryErrors(errors);
+    if (errors.name || errors.business) {
+      e.preventDefault();
+      document.getElementById(errors.name ? "enquiry-name" : "enquiry-business")?.focus();
+      return false;
+    }
+    return true;
   };
 
   const copyEmail = async () => {
@@ -1259,8 +1267,11 @@ export function Contact() {
                 placeholder="e.g. Rahul Patil"
                 value={enquiry.name}
                 onChange={(e) => updateEnquiry({ name: e.target.value })}
-                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
+                aria-invalid={Boolean(enquiryErrors.name)}
+                aria-describedby={enquiryErrors.name ? "enquiry-name-error" : undefined}
+                className={`mt-2 min-h-12 w-full rounded-xl border bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:outline-none ${enquiryErrors.name ? "border-red-400 focus:border-red-400" : "hairline focus:border-[#C6F135]"}`}
               />
+              {enquiryErrors.name && <p id="enquiry-name-error" role="alert" className="mt-2 text-xs text-red-300">{enquiryErrors.name}</p>}
             </div>
             <div>
               <label htmlFor="enquiry-business" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
@@ -1273,8 +1284,11 @@ export function Contact() {
                 placeholder="e.g. Patil Furniture, Moshi"
                 value={enquiry.business}
                 onChange={(e) => updateEnquiry({ business: e.target.value })}
-                className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
+                aria-invalid={Boolean(enquiryErrors.business)}
+                aria-describedby={enquiryErrors.business ? "enquiry-business-error" : undefined}
+                className={`mt-2 min-h-12 w-full rounded-xl border bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:outline-none ${enquiryErrors.business ? "border-red-400 focus:border-red-400" : "hairline focus:border-[#C6F135]"}`}
               />
+              {enquiryErrors.business && <p id="enquiry-business-error" role="alert" className="mt-2 text-xs text-red-300">{enquiryErrors.business}</p>}
             </div>
             <div>
               <label htmlFor="enquiry-need" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
@@ -1319,7 +1333,7 @@ export function Contact() {
               target="_blank"
               rel="noreferrer"
               data-magnetic
-              onClick={() => markHandoff("whatsapp")}
+              onClick={(e) => { if (validateEnquiry(e)) markHandoff("whatsapp"); }}
               className="btn-shine group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97] sm:min-w-[248px]"
             >
               {opening === "whatsapp" ? (
@@ -1334,7 +1348,7 @@ export function Contact() {
             </a>
             <a
               href={enquiryMailto}
-              onClick={() => markHandoff("email")}
+              onClick={(e) => { if (validateEnquiry(e)) markHandoff("email"); }}
               className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] sm:min-w-[248px]"
             >
               {opening === "email" ? (
@@ -1410,14 +1424,6 @@ export function Contact() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href="https://wa.me/918208811046"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
-            >
-              <WhatsAppIcon className="h-4 w-4" /> WHATSAPP
-            </a>
-            <a
               href="https://linkedin.com/in/swapnil-thite"
               target="_blank"
               rel="noreferrer"
@@ -1480,7 +1486,7 @@ export function Credentials() {
                 {c.kind.toUpperCase()}
               </span>
             </div>
-            <h3 className="display mt-4 text-2xl font-semibold uppercase">{c.org}</h3>
+            <h3 className="display mt-4 pb-[0.06em] text-2xl font-semibold uppercase leading-[1.12] [overflow-wrap:break-word]">{c.org}</h3>
             <p className="mt-2 text-sm leading-relaxed text-silver-300">{c.title}</p>
             {c.id ? (
               <p className="mt-4 break-all border-t hairline pt-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
