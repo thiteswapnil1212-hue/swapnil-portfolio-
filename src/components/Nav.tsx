@@ -68,22 +68,34 @@ const socialLinks = [
   },
 ];
 
-/* Mode-toggle morph: the audience swap itself is instant (new content is
-   clickable from the first frame — nothing ever overlays or blocks it),
-   while the toggle's orientation dial, label and progress hairline play
-   a 1.8s morph in the fixed header so the switch reads as a deliberate
-   re-orientation, not a page glitch. Rapid clicks simply re-target the
-   dial/timer; reduced motion collapses everything to an instant swap. */
-const MORPH_MS = 1800;
+/* Mode-toggle morph (~2.8s, premium re-orientation): the audience swap
+   itself is instant (new content is clickable from the first frame —
+   nothing ever overlays with pointer events or blocks it), while the
+   header dial/label/hairline, a pointer-events-none light sweep, the
+   hero pitch + stats/pricing crossfade-rise, and the Stage sculpture's
+   side-crossing (Stage.tsx springs on the same mode change) all play
+   over the morph so the switch reads deliberate, not a page glitch.
+   Rapid clicks re-target everything mid-flight (dial controls, WAAPI
+   hero animations cancelled + restarted, sculpture spring reverses);
+   reduced motion collapses everything to an instant swap. */
+const MORPH_MS = 2800;
 const MORPH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
-  const [morph, setMorph] = useState<{ id: number; reduced: boolean; active: boolean } | null>(null);
+  const [morph, setMorph] = useState<{
+    id: number;
+    reduced: boolean;
+    active: boolean;
+    dir: 1 | -1;
+  } | null>(null);
   const morphSeq = useRef(0);
   const morphTimer = useRef<number | null>(null);
+  /* In-flight hero crossfade-rise animations (WAAPI), so a rapid
+     re-click cancels and restarts them instead of stacking. */
+  const heroAnims = useRef<Animation[]>([]);
   /* Dial rest angle points at the selected side of the toggle:
      recruiter (left tab) = -90deg, client (right tab) = +90deg. The ref
      holds the accumulated target so an interrupted spin re-targets from
@@ -94,6 +106,7 @@ export default function Nav() {
   useEffect(
     () => () => {
       if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
+      heroAnims.current.forEach((a) => a.cancel());
       dialControls.stop();
     },
     [dialControls],
@@ -104,7 +117,9 @@ export default function Nav() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seq = ++morphSeq.current;
     if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
-    setMorph({ id: seq, reduced, active: true });
+    heroAnims.current.forEach((a) => a.cancel());
+    heroAnims.current = [];
+    setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1 });
     morphTimer.current = window.setTimeout(() => {
       if (morphSeq.current === seq)
         setMorph((m) => (m && m.id === seq ? { ...m, active: false } : m));
@@ -119,11 +134,14 @@ export default function Nav() {
     const raw = (((base - dialAngle.current) * dir) % 360 + 360) % 360;
     dialAngle.current += dir * (raw < 180 ? raw + 360 : raw);
     if (reduced) {
-      dialControls.set({ rotate: dialAngle.current });
+      dialControls.set({ rotate: dialAngle.current, scale: 1 });
     } else {
+      /* Full 2.8s dial turn with a gentle swell mid-crossing; starting
+         again mid-flight re-targets from the current angle (interrupt). */
       void dialControls.start({
         rotate: dialAngle.current,
-        transition: { duration: MORPH_MS / 1000, ease: [...MORPH_EASE] },
+        scale: [1, 1.28, 1],
+        transition: { duration: MORPH_MS / 1000, ease: [...MORPH_EASE], times: [0, 0.45, 1] },
       });
     }
 
@@ -145,11 +163,53 @@ export default function Nav() {
        a native smooth scrollTo, and the morph plays in the fixed header
        either way. */
     setActive("hero");
-    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }));
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      if (reduced || morphSeq.current !== seq) return;
+      /* Hero content morph: the swapped pitch block and the
+         stats/pricing block crossfade + rise with a stagger, timed to
+         settle as the sculpture finishes crossing (~2.8s). WAAPI only —
+         pointer events are never touched, so CTAs stay clickable
+         throughout; a re-click cancels these above and restarts.
+         Selectors are structural with guards: if the hero layout ever
+         changes, this simply no-ops instead of breaking the swap. */
+      const hero = document.getElementById("hero");
+      const band = hero?.lastElementChild?.firstElementChild;
+      const blocks = band ? Array.from(band.children) : [];
+      blocks.forEach((el, i) => {
+        if (!(el instanceof HTMLElement)) return;
+        heroAnims.current.push(
+          el.animate(
+            [
+              { opacity: 0.1, transform: "translateY(30px)", filter: "blur(6px)" },
+              { opacity: 1, transform: "translateY(0px)", filter: "blur(0px)" },
+            ],
+            {
+              duration: 1700,
+              delay: 200 + i * 280,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "backwards",
+            },
+          ),
+        );
+      });
+      /* Side rails carry Tailwind transforms — fade opacity only. */
+      hero?.querySelectorAll(".vertical-label").forEach((el) => {
+        if (!(el instanceof HTMLElement)) return;
+        heroAnims.current.push(
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 1900,
+            delay: 350,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "backwards",
+          }),
+        );
+      });
+    });
   };
   const chapters = chaptersByMode[mode];
   const navLink = (id: string) => ({
-    className: `link-underline pb-1 transition hover:text-[#C6F135] focus-visible:text-[#C6F135] ${active === id ? "text-[#C6F135]" : ""}`,
+    className: `link-underline whitespace-nowrap pb-1 transition hover:text-[#C6F135] focus-visible:text-[#C6F135] ${active === id ? "text-[#C6F135]" : ""}`,
     style: active === id ? { backgroundSize: "100% 1px" } : undefined,
     "aria-current": active === id ? ("true" as const) : undefined,
   });
@@ -185,9 +245,31 @@ export default function Nav() {
     <>
       {/* Scroll progress bar lives in Effects' <ScrollProgress /> (page.tsx) —
           no duplicate mobile bar here. */}
+      {/* Morph light sweep: a soft lime/silver band crosses the viewport
+          in the toggle's direction over the full 2.8s, echoing the
+          sculpture's side-crossing. Pointer-events-none, below the
+          header, unmounts when the morph timer ends. */}
+      {morph?.active && !morph.reduced && (
+        <motion.div
+          key={morph.id}
+          aria-hidden
+          className="pointer-events-none fixed inset-y-0 left-0 z-30 w-[45vw]"
+          style={{
+            background:
+              "linear-gradient(100deg, transparent 0%, rgba(198,241,53,0.06) 42%, rgba(214,216,221,0.10) 55%, transparent 100%)",
+          }}
+          initial={{ x: morph.dir > 0 ? "-55vw" : "115vw", opacity: 0, skewX: -8 * morph.dir }}
+          animate={{ x: morph.dir > 0 ? "115vw" : "-55vw", opacity: [0, 1, 1, 0] }}
+          transition={{ duration: MORPH_MS / 1000, ease: [...MORPH_EASE], times: [0, 0.18, 0.75, 1] }}
+        />
+      )}
       <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-[#0B0C0A]/70 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center justify-between gap-x-3 px-5 py-1.5 sm:h-16 sm:flex-nowrap sm:py-0 md:px-10 xl:px-14">
-          <span className="flex items-center gap-4">
+        {/* QA fix (2026-12-16): one compact row at every width. The old
+            mobile header wrapped to two rows / 149px tall, covering
+            section eyebrows on anchor jumps and eating ~18% of a phone
+            viewport while scrolling. */}
+        <div className="mx-auto flex h-16 max-w-[1440px] flex-nowrap items-center justify-between gap-x-2 px-4 sm:gap-x-3 sm:px-5 md:px-10 xl:px-14">
+          <span className="flex shrink-0 items-center gap-4">
             <a
               href="#hero"
               className="display inline-flex min-h-10 items-center text-xl font-bold tracking-wide"
@@ -200,12 +282,12 @@ export default function Nav() {
               ST<span aria-hidden className="text-[#C6F135]">.</span>
             </a>
             {mode === "recruiter" && (
-              <span className="hidden text-[10px] font-semibold tracking-[0.22em] text-silver-300 min-[1400px]:block">
+              <span className="hidden whitespace-nowrap text-[10px] font-semibold tracking-[0.18em] text-silver-300 min-[1400px]:block">
                 SOFTWARE ENGINEERING / AI PRODUCT INTERN
               </span>
             )}
           </span>
-          <nav className="hidden items-center gap-5 text-xs font-medium tracking-[0.18em] text-silver-300 lg:flex xl:gap-9" aria-label="Sections">
+          <nav className="hidden shrink-0 items-center gap-4 text-[11px] font-medium tracking-[0.12em] text-silver-300 lg:flex xl:gap-7 xl:text-xs xl:tracking-[0.18em]" aria-label="Sections">
             {mode === "recruiter" ? (
               <>
                 <a {...navLink("cards")} href="#cards">ALL PROJECTS</a>
@@ -222,12 +304,11 @@ export default function Nav() {
             )}
             <a {...navLink("contact")} href="#contact">CONTACT</a>
           </nav>
-          <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 sm:flex-nowrap sm:gap-3">
-            {/* On phones the profile links take their own header row so all
-                three stay visible at a full 40px tap size; from sm up they
-                sit inline before the mode toggle. */}
+          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5 sm:gap-3">
+            {/* Profile links stay inline at every width (36px on phones,
+                40px from sm) so the header is a single 64px row. */}
             <nav
-              className="order-3 flex basis-full items-center justify-end gap-2 sm:order-none sm:basis-auto"
+              className="flex items-center justify-end gap-1.5 sm:gap-2"
               aria-label="Profiles and email"
             >
               {socialLinks.map(({ href, label, Icon, external }) => (
@@ -237,7 +318,7 @@ export default function Nav() {
                   aria-label={label}
                   title={label}
                   {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border hairline text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:text-[#C6F135]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border hairline text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:text-[#C6F135] sm:h-10 sm:w-10"
                 >
                   <Icon className="h-[18px] w-[18px]" aria-hidden />
                 </a>
@@ -245,7 +326,7 @@ export default function Nav() {
             </nav>
             <div className="relative">
               <div
-                className={`relative flex items-center rounded-full border hairline p-1 transition-colors duration-500 ${
+                className={`relative flex items-center rounded-full border hairline p-1 transition-colors duration-700 ${
                   morph?.active ? "border-[#C6F135]/60" : ""
                 }`}
                 role="tablist"
@@ -256,7 +337,7 @@ export default function Nav() {
                     the selected tab over the morph (see switchMode). */}
                 <motion.span
                   aria-hidden
-                  className="pointer-events-none ml-1.5 mr-1 inline-flex h-5 w-5 shrink-0"
+                  className="pointer-events-none ml-1.5 mr-1 hidden h-5 w-5 shrink-0 min-[480px]:inline-flex"
                   initial={{ rotate: dialAngle.current }}
                   animate={dialControls}
                 >
@@ -283,7 +364,7 @@ export default function Nav() {
                     aria-selected={mode === m}
                     aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
                     onClick={() => switchMode(m)}
-                    className={`relative inline-flex min-h-10 items-center justify-center rounded-full px-2.5 text-[11px] font-semibold tracking-wider transition duration-500 sm:px-4 ${
+                    className={`relative inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-700 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
                       mode === m ? "text-[#0B0C0A]" : "text-silver-300 hover:text-silver-100"
                     }`}
                   >
@@ -291,7 +372,7 @@ export default function Nav() {
                       <motion.span
                         layoutId="mode-pill"
                         className="absolute inset-0 rounded-full bg-[#C6F135]"
-                        transition={{ duration: 0.85, ease: [...MORPH_EASE] }}
+                        transition={{ duration: 1.15, ease: [...MORPH_EASE] }}
                       />
                     )}
                     <span className="relative">{m === "recruiter" ? "RECRUITER" : "CLIENT"}</span>
@@ -324,11 +405,13 @@ export default function Nav() {
                 initial={false}
                 animate={morph?.active ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
                 transition={
-                  morph?.reduced ? { duration: 0 } : { duration: 0.35, ease: [...MORPH_EASE] }
+                  morph?.reduced ? { duration: 0 } : { duration: 0.5, ease: [...MORPH_EASE] }
                 }
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
-                {mode === "client" ? "Client view" : "Recruiter view"}
+                {mode === "client"
+                  ? "Client view · services + pricing"
+                  : "Recruiter view · projects + proof"}
               </motion.span>
             </div>
             {mode === "recruiter" ? (
@@ -341,7 +424,9 @@ export default function Nav() {
           </div>
         </div>
       </header>
-      <div className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1 lg:flex">
+      {/* Chapter rail sits on its own blurred pill so the dots never read
+          as stray marks over card/text edges at the right margin. */}
+      <div className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1 rounded-full border hairline bg-[#0B0C0A]/55 py-2 backdrop-blur-md lg:flex">
         {chapters.map((c) => (
           <a
             key={c.id}
@@ -352,7 +437,7 @@ export default function Nav() {
           >
             <span
               aria-hidden
-              className={`block rounded-full transition-all duration-300 ${active === c.id ? "h-2.5 w-2.5 bg-[#C6F135]" : "h-1.5 w-1.5 bg-silver-300/70 group-hover:bg-[#C6F135]/70"}`}
+              className={`block rounded-full transition-all duration-500 ${active === c.id ? "h-2.5 w-2.5 bg-[#C6F135]" : "h-1.5 w-1.5 bg-silver-300/70 group-hover:bg-[#C6F135]/70"}`}
             />
           </a>
         ))}
