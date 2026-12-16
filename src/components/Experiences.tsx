@@ -279,14 +279,37 @@ export function ClientHero() {
             SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
         </div>
+        {/* Honest trust strip — stated in the hero, not buried in the
+            plan below: who builds it, how payment splits, and that the
+            client sees a live preview before the final payment. */}
+        <ul aria-label="How working with me works" className="mx-auto mt-9 grid max-w-3xl gap-px overflow-hidden rounded-2xl border hairline bg-white/10 text-left sm:grid-cols-3">
+          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
+            <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
+            <span className="text-sm leading-snug text-silver-300">
+              <strong className="block font-semibold text-silver-100">Student builder</strong>
+              Second-year B.E. (AI &amp; DS), Pune — you deal with me directly, no agency.
+            </span>
+          </li>
+          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
+            <span className="text-sm leading-snug text-silver-300">
+              <strong className="block font-semibold text-silver-100">50% advance</strong>
+              Half to start the build, balance only on launch. Invoice for every payment.
+            </span>
+          </li>
+          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
+            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
+            <span className="text-sm leading-snug text-silver-300">
+              <strong className="block font-semibold text-silver-100">Live preview first</strong>
+              You review the live preview before the final payment is due.
+            </span>
+          </li>
+        </ul>
         <div data-parallax="0.05" className="relative mx-auto mt-10 w-full max-w-[340px]">
           {/* Fade mask: the cut-out's torso edge dissolves into the
               stage instead of ending in a hard accidental crop. */}
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)]" />
         </div>
-        <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
-          SWAPNIL THITE · DESIGN FIRST · 50% ADVANCE · LIVE PREVIEW
-        </p>
       </div>
     </section>
   );
@@ -327,12 +350,17 @@ export function ClientServices() {
       </p>
       <div data-reveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
-          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]" : "hairline bg-[#141613] transition-colors hover:border-[#C6F135]/60"}`}>
+          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-2 border-[#D8FF5C] bg-[#C6F135] text-[#0B0C0A] shadow-[0_28px_70px_rgba(198,241,53,0.28)] ring-1 ring-[#C6F135]/60" : "hairline bg-[#141613] transition-colors hover:border-[#C6F135]/60"}`}>
+            {i === 1 && (
+              <span className="absolute -top-4 left-6 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)] [transform:translateZ(90px)]">
+                <BadgeCheck className="h-4 w-4" aria-hidden /> RECOMMENDED
+              </span>
+            )}
             <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)]`} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
             <div className="flex items-center justify-between [transform:translateZ(55px)]">
               <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
-                0{i + 1}{i === 1 ? " · RECOMMENDED" : ""}
+                0{i + 1}{i === 1 ? " · MOST BUSINESSES START HERE" : ""}
               </p>
               <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-[#0B0C0A]/25 bg-[#0B0C0A] text-[#C6F135]" : "border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]"}`}>
                 <s.icon className="h-5 w-5" aria-hidden />
@@ -492,12 +520,14 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // and footer copy. Fades/slides out (and stops taking taps) rather
   // than popping; reappears when contact scrolls away.
   const [contactInView, setContactInView] = useState(false);
-  // Mobile only: stay hidden through the hero, where the pill sat over
-  // the portrait and its caption/chips (the hero already carries its own
-  // WhatsApp/resume CTA, so nothing is lost). It slides in once the hero
-  // has scrolled almost fully past, and hides again if the visitor
-  // scrolls back up into it. Desktop shows the pill from the start, as
-  // before. isMobile mirrors Tailwind's md breakpoint (768px).
+  // Stay hidden through the hero: on mobile the pill sat over the
+  // portrait and its caption/chips, and in client mode it duplicated
+  // the hero's own WhatsApp CTA on desktop too (two identical lime
+  // WhatsApp buttons in one viewport). The hero CTA carries the action
+  // there; the pill slides in once the hero has scrolled almost fully
+  // past, and hides again if the visitor scrolls back up into it.
+  // Recruiter desktop keeps showing the resume pill from the start.
+  // isMobile mirrors Tailwind's md breakpoint (768px).
   const [isMobile, setIsMobile] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   useEffect(() => {
@@ -538,7 +568,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   }, [variant]);
   if (!mounted) return null;
 
-  const hidden = contactInView || (isMobile && !pastHero);
+  const hidden = contactInView || (!pastHero && (isMobile || variant === "client"));
   // Smaller on mobile (40px tall, tighter padding, 11px label, softer
   // shadow) so it covers less text/photo while scrolling; md: restores
   // the exact previous desktop size. The charcoal ring keeps the lime
