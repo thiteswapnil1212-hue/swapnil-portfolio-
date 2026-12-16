@@ -36,6 +36,23 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "experiments", label: "EXPERIMENTS" },
 ];
 
+/* Count eyebrow: full wording from sm up; on mobile a short
+   "SHOWING 10/10 · TAP A CARD" on ONE nowrap line (the long form
+   orphan-wrapped "DETAILS" onto its own line at phone width). */
+function ShowingEyebrow({ shown, total, noun }: { shown: number; total: number; noun: string }) {
+  return (
+    <>
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+      <span className="whitespace-nowrap sm:hidden">
+        SHOWING <span className="text-[#C6F135]">{shown}/{total}</span> · TAP A CARD
+      </span>
+      <span className="hidden whitespace-nowrap sm:inline">
+        SHOWING <span className="text-[#C6F135]">{shown}</span> OF {total} {noun} · TAP A CARD FOR DETAILS
+      </span>
+    </>
+  );
+}
+
 function Card({
   p,
   variant,
@@ -192,6 +209,214 @@ function Card({
   );
 }
 
+type ArchNode = { label: string; sub?: string };
+
+/**
+ * Architecture flow per project, drawn only from what the card/detail copy
+ * already states (stack, features, honest status) — a simplified system
+ * flow, not a deployment diagram. If the content data later grows an
+ * `arch` / `architecture` field (string[], node objects, or "A -> B -> C"),
+ * that data wins over this fallback.
+ */
+const ARCH_FLOWS: Record<string, ArchNode[]> = {
+  anvix: [
+    { label: "User chats", sub: "real conversations, per account" },
+    { label: "Next.js app + API routes", sub: "realtime chat surface" },
+    { label: "Per-user inference", sub: "needs inferred from own behaviour" },
+    { label: "Multi-model AI routing", sub: "no single-provider lock-in" },
+    { label: "Supabase", sub: "auth · Postgres · row-level security" },
+    { label: "Personalised assistants", sub: "proposed under “For you”" },
+  ],
+  skillgrid: [
+    { label: "Student practises", sub: "company-wise DSA + aptitude" },
+    { label: "Next.js + TypeScript UI", sub: "mock tests · duels · daily plan" },
+    { label: "Server routes", sub: "grading + XP where client can't tamper" },
+    { label: "Question banks", sub: "1,152 aptitude + 4,772 DSA / 90 companies" },
+    { label: "Supabase", sub: "auth · database · row-level security" },
+    { label: "XP · leaderboards · results", sub: "feedback loop back to the student" },
+  ],
+  mauli: [
+    { label: "Customer finds the shop", sub: "Google presence · referrals" },
+    { label: "Premium website", sub: "real product photos" },
+    { label: "Enquiry", sub: "WhatsApp and calls — where the shop works" },
+    { label: "Human-approved outreach", sub: "email reply-tracking + call follow-ups" },
+    { label: "Shop + workshop", sub: "real Pune/PCMC furnishing business" },
+  ],
+  codequest: [
+    { label: "Learner starts a mission", sub: "level-by-level DSA practice" },
+    { label: "Mission UI (Next.js)", sub: "gamified progression" },
+    { label: "Deterministic rules engine", sub: "adaptive practice — honestly not an LLM" },
+    { label: "Next level unlocked", sub: "consistency over homework feel" },
+  ],
+  skillpath: [
+    { label: "Student enters portal", sub: "adaptive learning path" },
+    { label: "Code arena (Next.js)", sub: "practice surface" },
+    { label: "In-browser execution", sub: "Python / JS run without a judge service" },
+    { label: "Viva flow", sub: "explain and defend the solution" },
+    { label: "Mentor feedback", sub: "what to learn next" },
+  ],
+  nirman: [
+    { label: "Infrastructure project data", sub: "registry of monitored projects" },
+    { label: "Monitoring views (TypeScript)", sub: "typed data model across views" },
+    { label: "Risk analysis", sub: "planned / in progress — not finished" },
+    { label: "Team review", sub: "SIH internal-round build" },
+  ],
+  stocksense: [
+    { label: "Trader writes a plan", sub: "before any order" },
+    { label: "Pre-trade guardrail", sub: "pass / resize / stop" },
+    { label: "Deterministic engines", sub: "risk + cost — reproducible, not prediction" },
+    { label: "Journal + audit trail", sub: "every verdict reviewable" },
+    { label: "Reviewed trade", sub: "public site runs on demo data" },
+  ],
+  doctor: [
+    { label: "Patient visits", sub: "mobile-first" },
+    { label: "Premium portfolio website", sub: "fast pages, no heavy backend" },
+    { label: "Trust + contact", sub: "private client engagement" },
+  ],
+  visionswipe: [
+    { label: "Hand in front of camera", sub: "touch-free input" },
+    { label: "MediaPipe hand tracking", sub: "landmark detection" },
+    { label: "Gesture detection (OpenCV)", sub: "Python pipeline" },
+    { label: "Gesture-to-action mapping", sub: "no custom model training claimed" },
+    { label: "System control", sub: "working experiment on GitHub" },
+  ],
+  smartcinema: [
+    { label: "Cinema operations", sub: "room for smart automation" },
+    { label: "Smart cinema system", sub: "college CEPL team build" },
+    { label: "System documentation", sub: "build taken to patent paperwork" },
+    { label: "Patent application", sub: "corrections pending guide review" },
+  ],
+};
+
+function normalizeArch(raw: unknown): ArchNode[] | null {
+  if (!raw) return null;
+  if (typeof raw === "string") {
+    const parts = raw.split(/\s*(?:->|→|>)\s*/).filter(Boolean);
+    return parts.length > 1 ? parts.map((label) => ({ label })) : null;
+  }
+  const list = Array.isArray(raw)
+    ? raw
+    : Array.isArray((raw as { nodes?: unknown }).nodes)
+      ? ((raw as { nodes: unknown[] }).nodes as unknown[])
+      : null;
+  if (!list || list.length === 0) return null;
+  const nodes: ArchNode[] = [];
+  for (const item of list) {
+    if (typeof item === "string") nodes.push({ label: item });
+    else if (item && typeof item === "object") {
+      const o = item as Record<string, unknown>;
+      const label = o.label ?? o.title ?? o.name;
+      if (typeof label === "string" && label) {
+        const sub = o.sub ?? o.detail ?? o.desc ?? o.description;
+        nodes.push({ label, sub: typeof sub === "string" ? sub : undefined });
+      }
+    }
+  }
+  return nodes.length > 0 ? nodes : null;
+}
+
+/** Vertical SVG flow: readable at phone width, scrolls with the sheet. */
+function ArchitectureDiagram({ p }: { p: CardProject }) {
+  const detail = projectDetails[p.id] as unknown as Record<string, unknown> | undefined;
+  const fromData =
+    normalizeArch(detail?.arch) ??
+    normalizeArch(detail?.architecture) ??
+    normalizeArch((p as unknown as Record<string, unknown>).arch) ??
+    normalizeArch((p as unknown as Record<string, unknown>).architecture);
+  const nodes: ArchNode[] =
+    fromData ??
+    ARCH_FLOWS[p.id] ?? [
+      { label: "User", sub: p.oneLiner },
+      { label: p.name, sub: p.stack.join(" · ") },
+      { label: "Result", sub: p.result },
+    ];
+  const W = 680;
+  const boxW = 540;
+  const boxH = 62;
+  const gap = 34;
+  const H = nodes.length * boxH + (nodes.length - 1) * gap + 8;
+  const x = (W - boxW) / 2;
+  return (
+    <figure className="mt-3 overflow-hidden rounded-2xl border hairline bg-[#101110] px-2 py-4 sm:px-6">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="mx-auto block h-auto w-full max-w-xl"
+        role="img"
+        aria-label={`${p.name} architecture flow: ${nodes.map((n) => n.label).join(", then ")}`}
+      >
+        <defs>
+          <marker id="arch-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#C6F135" />
+          </marker>
+        </defs>
+        {nodes.map((n, i) => {
+          const y = 4 + i * (boxH + gap);
+          const last = i === nodes.length - 1;
+          return (
+            <g key={`${n.label}-${i}`}>
+              {i > 0 && (
+                <line
+                  x1={W / 2}
+                  y1={y - gap + 4}
+                  x2={W / 2}
+                  y2={y - 6}
+                  stroke="#C6F135"
+                  strokeWidth="2"
+                  markerEnd="url(#arch-arrow)"
+                />
+              )}
+              <rect
+                x={x}
+                y={y}
+                width={boxW}
+                height={boxH}
+                rx="14"
+                fill={last ? "#1C2410" : "#171914"}
+                stroke={last ? "#C6F135" : "rgba(198,241,53,0.35)"}
+                strokeWidth={last ? 1.6 : 1}
+              />
+              <circle cx={x + 34} cy={y + boxH / 2} r="15" fill="#C6F135" />
+              <text
+                x={x + 34}
+                y={y + boxH / 2 + 5}
+                textAnchor="middle"
+                fontSize="14"
+                fontWeight="700"
+                fill="#0B0C0A"
+                fontFamily="ui-monospace, monospace"
+              >
+                {i + 1}
+              </text>
+              <text x={x + 66} y={n.sub ? y + 27 : y + 38} fontSize="19" fontWeight="600" fill="#F2F4EC">
+                {n.label}
+              </text>
+              {n.sub && (
+                <text x={x + 66} y={y + 48} fontSize="14.5" fill="#AEB4A4">
+                  {n.sub}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="mt-2 px-2 text-center text-[11px] leading-relaxed text-silver-300">
+        {fromData
+          ? "Architecture — how the pieces connect, top to bottom."
+          : "Simplified flow from this project's actual stack and features — not a deployment diagram."}
+      </figcaption>
+    </figure>
+  );
+}
+
+function SectionTitle({ children }: { children: string }) {
+  return (
+    <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+      {children}
+    </h4>
+  );
+}
+
 function DetailSheet({
   p,
   from,
@@ -207,10 +432,15 @@ function DetailSheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const isDemo = Boolean(p.badge && p.badge !== "LIVE");
+  const liveLabel = isDemo ? "OPEN DEMO" : "OPEN LIVE SITE";
+  const liveDisplay = p.liveUrl ? p.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
 
   // Expand-from-card: start the panel exactly over the tapped card
   // (translated + scaled), then play to identity in ~0.45s. Closing
   // reverses into the card. Reduced motion: plain appear/disappear.
+  // The transform is cleared once settled so nothing transformed sits
+  // between the finger/wheel and the inner scroll region.
   useIsoLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel || !from || prefersReducedMotion()) return;
@@ -223,6 +453,7 @@ function DetailSheet({
     panel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
     panel.style.opacity = "0.4";
     if (backdropRef.current) backdropRef.current.style.opacity = "0";
+    let clearTimer = 0;
     const raf = requestAnimationFrame(() => {
       panel.style.transition =
         "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease";
@@ -232,8 +463,17 @@ function DetailSheet({
         backdropRef.current.style.transition = "opacity 0.35s ease";
         backdropRef.current.style.opacity = "1";
       }
+      clearTimer = window.setTimeout(() => {
+        if (closing.current) return;
+        panel.style.transition = "";
+        panel.style.transform = "";
+        panel.style.opacity = "";
+      }, 500);
     });
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(clearTimer);
+    };
   }, [from]);
 
   const requestClose = () => {
@@ -256,16 +496,43 @@ function DetailSheet({
   };
 
   useEffect(() => {
-    closeRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    // Body scroll lock: html + body, restored exactly on close. Lenis is
+    // kept out of the sheet separately via data-lenis-prevent below —
+    // without it Lenis preventDefaults every wheel event on the window
+    // and the sheet can never scroll (the reported bug).
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") requestClose();
+      if (e.key === "Escape") {
+        requestClose();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", onKey);
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
     // requestClose reads refs + onClose; bind once per sheet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -275,112 +542,224 @@ function DetailSheet({
     <div
       ref={backdropRef}
       data-project-detail={p.id}
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={requestClose}
+      data-lenis-prevent
+      className="fixed inset-0 z-[80] flex items-end justify-center overscroll-contain bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+      onWheel={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"
       aria-label={`${p.name} details`}
     >
       <div
         ref={panelRef}
-        className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] will-change-transform sm:rounded-3xl"
+        className="flex max-h-[94svh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] sm:max-h-[90svh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
-          {p.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image} alt={`${p.name} website screenshot`} className="h-full w-full object-cover object-top" />
-          ) : (
-            <ProjectPreview id={p.id} name={p.name} />
+        {/* Always-visible bar: name, live link, scroll hint, close. */}
+        <div className="flex shrink-0 items-center gap-3 border-b hairline bg-[#141613] px-4 py-3 sm:px-6">
+          <span className="hidden shrink-0 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] sm:inline-block">
+            {p.groupLabel.toUpperCase()}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold uppercase tracking-wider text-silver-100">
+            {p.name}
+          </span>
+          <span aria-hidden className="hidden shrink-0 items-center gap-1 text-[10px] font-semibold tracking-[0.2em] text-silver-300 md:flex">
+            SCROLL <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#C6F135] motion-reduce:animate-none" />
+          </span>
+          {p.liveUrl && (
+            <a
+              href={p.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] sm:px-5"
+            >
+              {isDemo ? "DEMO" : "LIVE SITE"} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
           )}
           <button
             ref={closeRef}
             onClick={requestClose}
             aria-label="Close details"
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#0B0C0A]/85 text-silver-100 transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border hairline bg-[#0B0C0A]/85 text-silver-100 transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
-          <span className="absolute left-4 top-4 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135]">
-            {p.groupLabel.toUpperCase()}
-          </span>
         </div>
 
-        <div className="p-6 md:p-9">
-          <h3 className="card-title display text-4xl font-semibold uppercase leading-none md:text-5xl">
-            {p.name}
-            <span aria-hidden className="mt-3 block h-1 w-14 rounded-full bg-[#C6F135]" />
-          </h3>
-          <p className="mt-3 text-base leading-relaxed text-silver-300">{p.oneLiner}</p>
-
-          <div className="mt-7 grid gap-6 md:grid-cols-2">
-            <div>
-              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />THE PROBLEM</h4>
-              <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.problem}</p>
-            </div>
-            <div>
-              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />WHAT WAS BUILT</h4>
-              <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.built}</p>
-            </div>
+        {/* THE scroll region. data-lenis-prevent (wheel + touch) keeps
+            Lenis from swallowing events; overscroll-contain stops the
+            page behind from chaining; pan-y lets touch drags scroll. */}
+        <div
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+          data-modal-scroll
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] [touch-action:pan-y] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#C6F135]/60 [&::-webkit-scrollbar-track]:bg-[#101110] [&::-webkit-scrollbar]:w-2"
+          style={{ scrollbarColor: "rgba(198,241,53,0.6) #101110", scrollbarWidth: "thin" }}
+        >
+          <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
+            {p.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={p.image}
+                alt={`${p.name} website screenshot`}
+                draggable={false}
+                className="h-full w-full select-none object-cover object-top"
+              />
+            ) : (
+              <ProjectPreview id={p.id} name={p.name} />
+            )}
+            {(p.badge ?? (p.liveUrl ? "LIVE" : null)) && (
+              <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" />
+                {(p.badge ?? "LIVE").toUpperCase()}
+              </span>
+            )}
           </div>
 
-          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />MY CONTRIBUTION</h4>
-          <p className="mt-2 border-l-2 border-[#C6F135]/70 pl-3 text-sm leading-relaxed text-silver-300">{p.contribution}</p>
+          <div className="p-6 md:p-9">
+            <h3 className="card-title display text-4xl font-semibold uppercase leading-none md:text-5xl">
+              {p.name}
+              <span aria-hidden className="mt-3 block h-1 w-14 rounded-full bg-[#C6F135]" />
+            </h3>
+            <p className="mt-3 text-base leading-relaxed text-silver-300">{p.oneLiner}</p>
 
-          <div className="mt-7 grid gap-6 md:grid-cols-2">
-            <div>
-              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />ROLE</h4>
-              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
+            {/* Live URL first and prominent — not buried at the bottom. */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {p.liveUrl && (
+                <a
+                  href={p.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_14px_36px_rgba(198,241,53,0.25)] transition hover:bg-[#D8FF5C]"
+                >
+                  {liveLabel} <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+              )}
+              {p.githubUrl && (
+                <a
+                  href={p.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                >
+                  <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
+                </a>
+              )}
+              {!p.liveUrl && !p.githubUrl && (
+                <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-300">
+                  {(p.note ?? "").toUpperCase()}
+                </span>
+              )}
             </div>
-            <div>
-              <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />RESULT</h4>
-              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.result}</p>
+            {liveDisplay && (
+              <p className="mt-3 break-all font-mono text-xs text-silver-300">
+                <span className="font-semibold tracking-[0.18em] text-[#C6F135]">{isDemo ? "DEMO URL " : "LIVE URL "}</span>
+                {liveDisplay}
+              </p>
+            )}
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div>
+                <SectionTitle>THE PROBLEM</SectionTitle>
+                <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.problem}</p>
+              </div>
+              <div>
+                <SectionTitle>WHAT WAS BUILT</SectionTitle>
+                <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.built}</p>
+              </div>
             </div>
-          </div>
 
-          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />HOW IT WAS BUILT</h4>
-          <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
+            <div className="mt-8">
+              <SectionTitle>MY CONTRIBUTION</SectionTitle>
+              <p className="mt-2 border-l-2 border-[#C6F135]/70 pl-3 text-sm leading-relaxed text-silver-300">
+                {p.contribution}
+              </p>
+            </div>
 
-          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />KEY FEATURES</h4>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {(detail?.features ?? []).map((f) => (
-              <li key={f} className="flex gap-2 text-sm leading-relaxed text-silver-300">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden /> {f}
-              </li>
-            ))}
-          </ul>
+            <div className="mt-8">
+              <SectionTitle>KEY FEATURES</SectionTitle>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {(detail?.features ?? []).map((f) => (
+                  <li key={f} className="flex gap-2 text-sm leading-relaxed text-silver-300">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden /> {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <h4 className="mt-7 flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />STACK</h4>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {p.stack.map((s) => (
-              <li key={s} className="inline-flex items-center gap-2 rounded-full border border-[#C6F135]/30 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300">
-                <TechLogo name={s} className="h-4 w-4" /> {s.toUpperCase()}
-              </li>
-            ))}
-          </ul>
-          {p.stackWhy && (
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
-              <span className="font-semibold text-silver-100">Why this stack: </span>{p.stackWhy}
-            </p>
-          )}
+            <div className="mt-8">
+              <SectionTitle>ARCHITECTURE</SectionTitle>
+              <ArchitectureDiagram p={p} />
+            </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 border-t hairline pt-6">
-            {p.liveUrl && (
-              <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]">
-                {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "OPEN LIVE DEMO"} <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </a>
-            )}
-            {p.githubUrl && (
-              <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]">
-                <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
-              </a>
-            )}
-            {!p.liveUrl && !p.githubUrl && (
-              <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-300">{(p.note ?? "").toUpperCase()}</span>
-            )}
-            <button onClick={requestClose} className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]">
-              CLOSE
-            </button>
+            <div className="mt-8">
+              <SectionTitle>TECH STACK</SectionTitle>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {p.stack.map((s) => (
+                  <li
+                    key={s}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#C6F135]/30 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300"
+                  >
+                    <TechLogo name={s} className="h-4 w-4" /> {s.toUpperCase()}
+                  </li>
+                ))}
+              </ul>
+              {p.stackWhy && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
+                  <span className="font-semibold text-silver-100">Why this stack: </span>
+                  {p.stackWhy}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div>
+                <SectionTitle>ROLE</SectionTitle>
+                <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
+              </div>
+              <div>
+                <SectionTitle>RESULT</SectionTitle>
+                <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.result}</p>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <SectionTitle>HOW IT WAS BUILT</SectionTitle>
+              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-t hairline pt-6">
+              {p.liveUrl && (
+                <a
+                  href={p.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+                >
+                  {liveLabel} <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+              )}
+              {p.githubUrl && (
+                <a
+                  href={p.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                >
+                  <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
+                </a>
+              )}
+              <button
+                onClick={requestClose}
+                className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              >
+                CLOSE
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -493,9 +872,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       // No scroll-reveal wrapper here on purpose: the cards must never sit
       // behind a GSAP opacity gate. They render visible, full stop.
       <div data-project-cards>
-        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-          SHOWING <span className="text-[#C6F135]">{moreOpen ? clientTotal : clientFeatured.length}</span> OF {clientTotal} BUILDS · TAP A CARD FOR DETAILS
+        <p className="flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300 sm:text-[11px] sm:tracking-[0.22em]">
+          <ShowingEyebrow shown={moreOpen ? clientTotal : clientFeatured.length} total={clientTotal} noun="BUILDS" />
         </p>
         <div
           data-cards-grid
@@ -575,9 +953,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             {f.label}
           </button>
         ))}
-        <span className="ml-auto flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-          SHOWING <span className="text-[#C6F135]">{rows.length}</span> OF 10 PROJECTS · TAP A CARD FOR DETAILS
+        <span className="ml-auto flex basis-full items-center gap-2.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300 sm:basis-auto sm:text-[11px] sm:tracking-[0.22em]">
+          <ShowingEyebrow shown={rows.length} total={10} noun="PROJECTS" />
         </span>
       </div>
       <div
