@@ -57,9 +57,9 @@ const PORTRAIT_SRC = "/swapnil-cutout.png";
    max(asset-settled, FLOOR) capped at EXIT_START_CAP, then EXIT_MS of fade:
    fully gone by 3000 + 450 = 3450ms from mount, worst case. User asked
    2026-12-16 for a longer, richer opening; skip/interaction still instant. */
-const FLOOR_MS = 2600;
-const EXIT_START_CAP_MS = 3000;
-const EXIT_MS = 450;
+const FLOOR_MS = 2400;
+const EXIT_START_CAP_MS = 2550;
+const EXIT_MS = 600;
 
 /* Real-progress weights. Each segment settles only on its load event. */
 const WEIGHT_PORTRAIT = 0.55;
@@ -83,7 +83,7 @@ const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   client: [
     ["₹9,999", "FROM"],
     ["50%", "ADVANCE"],
-    ["9", "BUILDS SHOWN"],
+    ["10", "BUILDS SHOWN"],
     ["LIVE", "PREVIEW"],
   ],
 };
@@ -291,8 +291,13 @@ export default function Intro() {
     <div
       aria-hidden="true"
       data-intro-phase={phase}
-      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#0B0C0A] transition-opacity duration-[450ms] ease-out"
-      style={{ opacity: exiting ? 0 : 1 }}
+      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#0B0C0A] will-change-transform"
+      style={{
+        transform: exiting ? "translateY(-101%)" : "translateY(0)",
+        borderBottomLeftRadius: exiting ? "50% 4.5rem" : "0",
+        borderBottomRightRadius: exiting ? "50% 4.5rem" : "0",
+        transition: "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 600ms cubic-bezier(0.76, 0, 0.24, 1)",
+      }}
     >
       {/* Self-contained keyframes (single-file lane; no globals.css edit).
           Backwards fill only: every element's resting state is its final
@@ -303,8 +308,13 @@ export default function Intro() {
           to { stroke-dashoffset: 0; opacity: 1; }
         }
         @keyframes intro-letter {
-          from { opacity: 0; transform: translateY(0.55em) rotate(2deg); }
-          to { opacity: 1; transform: translateY(0) rotate(0deg); }
+          0% { opacity: 0; transform: translateY(0.85em) rotate(3deg); filter: blur(6px); }
+          60% { opacity: 1; filter: blur(0); }
+          100% { opacity: 1; transform: translateY(0) rotate(0deg); filter: blur(0); }
+        }
+        @keyframes intro-chrome-sweep {
+          from { background-position: 120% 50%; }
+          to { background-position: -80% 50%; }
         }
         @keyframes intro-rise {
           from { opacity: 0; transform: translateY(14px); }
@@ -312,16 +322,18 @@ export default function Intro() {
         }
         .intro-chrome-ring {
           stroke-dasharray: 502.7;
-          animation: intro-ring-draw 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+          filter: drop-shadow(0 0 6px rgba(233,235,239,0.35));
+          animation: intro-ring-draw 1.9s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .intro-letter {
           display: inline-block;
-          animation: intro-letter 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+          animation: intro-letter 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards, intro-chrome-sweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
           will-change: transform, opacity;
         }
         .intro-chrome-text {
           color: #e9ebef;
-          background: linear-gradient(105deg, #f5f6f8 0%, #9ba0a8 38%, #e8eaee 55%, #6f747d 78%, #dfe2e7 100%);
+          background: linear-gradient(105deg, #6f747d 0%, #9ba0a8 22%, #ffffff 42%, #e8eaee 52%, #8b9099 68%, #dfe2e7 100%);
+          background-size: 220% 100%;
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -359,9 +371,8 @@ export default function Intro() {
       {/* Charcoal veil: fully opaque from frame 1 (root is solid #0B0C0A
           too) — nav/sticky pill stay covered; fades only on exit. */}
       <div
-        className="absolute inset-0 transition-opacity duration-[450ms] ease-out"
+        className="absolute inset-0"
         style={{
-          opacity: exiting ? 0 : 1,
           backgroundColor: "#0B0C0A",
           backgroundImage:
             "radial-gradient(ellipse 85% 70% at 50% 42%, #23261e 0%, #141613 55%, #0B0C0A 88%)",
@@ -369,9 +380,8 @@ export default function Intro() {
       />
       {/* Faint blueprint grid, same whisper as the hero stage. */}
       <div
-        className="absolute inset-0 transition-opacity duration-[450ms] ease-out"
+        className="absolute inset-0"
         style={{
-          opacity: exiting ? 0 : 1,
           backgroundImage:
             "linear-gradient(rgba(205,222,178,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(205,222,178,0.04) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
@@ -411,10 +421,11 @@ export default function Intro() {
       </p>
 
       <div
-        className="relative z-10 flex w-full max-w-5xl flex-col items-center px-5 text-center transition-all duration-[450ms] ease-out"
+        className="relative z-10 flex w-full max-w-5xl flex-col items-center px-5 text-center"
         style={{
           opacity: exiting ? 0 : 1,
-          transform: exiting ? "translateY(-10px) scale(0.99)" : "none",
+          transform: exiting ? "translateY(-56px) scale(0.985)" : "none",
+          transition: "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), opacity 420ms ease-out",
         }}
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
@@ -476,12 +487,12 @@ export default function Intro() {
               style={{
                 opacity: progress > 0 ? 1 : 0,
                 transition:
-                  "stroke-dashoffset 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
+                  "stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
                 filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))",
               }}
             />
             {progress > 0 && (
-              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 350ms cubic-bezier(0.22,1,0.36,1), cy 350ms cubic-bezier(0.22,1,0.36,1)" }} />
+              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 650ms cubic-bezier(0.22,1,0.36,1), cy 650ms cubic-bezier(0.22,1,0.36,1)" }} />
             )}
             <g className="intro-orbit">
               <ellipse cx="100" cy="100" rx="94" ry="37" fill="none" stroke="rgba(198,241,53,0.38)" strokeWidth="1" transform="rotate(-24 100 100)" />
@@ -546,6 +557,9 @@ export default function Intro() {
           })}
         </div>
       </div>
+
+      {/* Lime edge rides the curtain's bottom lip during exit reveal. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transition: "opacity 200ms ease-out", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
