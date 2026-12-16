@@ -173,6 +173,11 @@ export default function Intro() {
   }, [phase]);
 
   useEffect(() => {
+    /* Hand over from the SSR pre-intro cover (layout.tsx #intro-cover,
+       z-199) — this overlay is z-200 and already opaque, so removing
+       the cover now is seamless. Also runs when reduced-motion hid the
+       intro, so the cover never traps the page. */
+    document.getElementById("intro-cover")?.remove();
     if (!initial.show) return;
 
     let cancelled = false;
