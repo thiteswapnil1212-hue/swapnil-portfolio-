@@ -8,7 +8,7 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronDown, Github, MessageCircle, MousePointerClick, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Github, MessageCircle, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
@@ -451,10 +451,12 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 export function DetailSheet({
-  p,
+  p: initialProject,
   from,
   onClose,
   variant,
+  navList,
+  onNavigate,
 }: {
   p: CardProject;
   /** Rect of the tapped card — the sheet expands out of it (FLIP). */
@@ -463,15 +465,142 @@ export function DetailSheet({
   /** Client = simple sheet (result, live demo, WhatsApp); recruiter = full.
       Omitted (project ring) falls back to the current audience mode. */
   variant?: "recruiter" | "client";
+  /** Ordered projects prev/next cycles through — the grid passes its
+      currently visible/filtered set. Omitted (project ring): all projects
+      in the current mode's rank order, matching the ring's own order. */
+  navList?: CardProject[];
+  /** Controlled navigation: the grid keeps `selected` in sync. Omitted
+      (project ring): the sheet tracks the current project itself. */
+  onNavigate?: (p: CardProject) => void;
 }) {
   const mode = usePortfolioStore((s) => s.mode);
   const isClient = (variant ?? mode) === "client";
+  const [internalProject, setInternalProject] = useState<CardProject | null>(null);
+  const p = onNavigate ? initialProject : (internalProject ?? initialProject);
+  const navProjects = useMemo(() => {
+    const list =
+      navList && navList.length > 0
+        ? navList
+        : [...allProjects].sort((a, b) =>
+            isClient ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
+          );
+    // The open project is always cyclable, even if a caller passes a
+    // list that somehow excludes it.
+    return list.some((item) => item.id === p.id) ? list : [p, ...list];
+  }, [navList, isClient, p]);
+  const navTotal = navProjects.length;
+  const navIndex = Math.max(
+    0,
+    navProjects.findIndex((item) => item.id === p.id),
+  );
+  const prevProject = navTotal > 1 ? navProjects[(navIndex - 1 + navTotal) % navTotal] : null;
+  const nextProject = navTotal > 1 ? navProjects[(navIndex + 1) % navTotal] : null;
+  const [navPhase, setNavPhase] = useState<{ dir: 1 | -1; stage: "out" | "inFrom" | "in" } | null>(
+    null,
+  );
+  const navTimers = useRef<number[]>([]);
+  const navBusy = useRef(false);
+  const navigateRef = useRef<((dir: 1 | -1) => void) | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
+  const suppressClickUntil = useRef(0);
+  const currentIdRef = useRef(p.id);
+  useEffect(() => {
+    currentIdRef.current = p.id;
+  }, [p.id]);
+  // Preload neighbour screenshots so a prev/next swap never flashes blank.
+  useEffect(() => {
+    if (navTotal < 2) return;
+    [prevProject, nextProject].forEach((item) => {
+      if (item?.image) {
+        const img = new Image();
+        img.src = item.image;
+      }
+    });
+    // prev/next are derived from navIndex + navProjects.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navIndex, navProjects, navTotal]);
+  useEffect(
+    () => () => {
+      navTimers.current.forEach((id) => window.clearTimeout(id));
+    },
+    [],
+  );
   const detail = projectDetails[p.id];
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const [isClosing, setIsClosing] = useState(false);
+
+  // Prev/next: slide the scroll content out toward the travel direction,
+  // swap the project (scroll back to top), slide the new content in from
+  // the opposite side. Header/footer stay put. Reduced motion: instant
+  // swap, no transform. Wraps around at both ends of the visible set.
+  const navigate = (dir: 1 | -1) => {
+    if (closing.current || navBusy.current || navTotal < 2) return;
+    const next = navProjects[(navIndex + dir + navTotal) % navTotal];
+    if (!next || next.id === p.id) return;
+    const swap = () => {
+      if (onNavigate) onNavigate(next);
+      else setInternalProject(next);
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    };
+    if (prefersReducedMotion()) {
+      swap();
+      return;
+    }
+    navBusy.current = true;
+    setNavPhase({ dir, stage: "out" });
+    const later = (fn: () => void, ms: number) => {
+      navTimers.current.push(window.setTimeout(fn, ms));
+    };
+    later(() => {
+      if (closing.current) {
+        navBusy.current = false;
+        setNavPhase(null);
+        return;
+      }
+      swap();
+      setNavPhase({ dir, stage: "inFrom" });
+      // Double rAF: the offset start state must paint before transitioning.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (closing.current) return;
+          setNavPhase({ dir, stage: "in" });
+          later(() => {
+            setNavPhase(null);
+            navBusy.current = false;
+          }, 300);
+        }),
+      );
+    }, 180);
+  };
+  useEffect(() => {
+    navigateRef.current = navigate;
+  });
+  const navContentStyle = !navPhase
+    ? undefined
+    : navPhase.stage === "out"
+      ? {
+          transform: `translateX(${-navPhase.dir * 24}px)`,
+          opacity: 0,
+          transition: "transform 0.18s ease-in, opacity 0.18s ease-in",
+          willChange: "transform, opacity",
+        }
+      : navPhase.stage === "inFrom"
+        ? {
+            transform: `translateX(${navPhase.dir * 24}px)`,
+            opacity: 0,
+            transition: "none",
+            willChange: "transform, opacity",
+          }
+        : {
+            transform: "translateX(0)",
+            opacity: 1,
+            transition: "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease",
+            willChange: "transform, opacity",
+          };
   const isDemo = Boolean(p.badge && p.badge !== "LIVE");
   const liveLabel = isDemo ? "OPEN DEMO" : "OPEN LIVE SITE";
   const liveDisplay = p.liveUrl ? p.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
@@ -535,6 +664,11 @@ export function DetailSheet({
 
   const requestClose = () => {
     if (closing.current) return;
+    // A pending prev/next swap must never land mid-exit.
+    navTimers.current.forEach((id) => window.clearTimeout(id));
+    navTimers.current = [];
+    navBusy.current = false;
+    setNavPhase(null);
     const panel = panelRef.current;
     if (!panel || prefersReducedMotion()) {
       onClose();
@@ -548,12 +682,21 @@ export function DetailSheet({
     panel.style.willChange = "transform, opacity";
     panel.style.transition =
       "transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease";
-    if (from) {
-      // Reverse of the expand: shrink back into the tapped card.
+    // After prev/next, shrink into the CURRENT project's card when it is
+    // on screen; otherwise fall back to the originally tapped card rect.
+    const cardRect = document
+      .querySelector<HTMLElement>(`[data-project-card="${p.id}"]`)
+      ?.getBoundingClientRect();
+    const target =
+      cardRect && cardRect.width > 0 && cardRect.bottom > 0 && cardRect.top < window.innerHeight
+        ? cardRect
+        : from;
+    if (target) {
+      // Reverse of the expand: shrink back into the card.
       const to = panel.getBoundingClientRect();
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-      panel.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(from.width / to.width, 0.2)}, ${Math.max(from.height / to.height, 0.2)})`;
+      const dx = target.left + target.width / 2 - (to.left + to.width / 2);
+      const dy = target.top + target.height / 2 - (to.top + to.height / 2);
+      panel.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(target.width / to.width, 0.2)}, ${Math.max(target.height / to.height, 0.2)})`;
     } else {
       panel.style.transform = "translateY(14px) scale(0.96)";
     }
@@ -582,6 +725,16 @@ export function DetailSheet({
         requestClose();
         return;
       }
+      if (
+        (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        navigateRef.current?.(e.key === "ArrowRight" ? 1 : -1);
+        return;
+      }
       if (e.key === "Tab" && panelRef.current) {
         const focusables = panelRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -603,7 +756,13 @@ export function DetailSheet({
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", onKey);
-      previouslyFocused?.focus?.({ preventScroll: true });
+      // Focus returns to the card of the project last viewed (prev/next
+      // may have moved past the tapped card), else the tapped element.
+      const cardEl = document.querySelector<HTMLElement>(
+        `[data-project-card="${currentIdRef.current}"]`,
+      );
+      if (cardEl && cardEl.tabIndex >= 0) cardEl.focus({ preventScroll: true });
+      else previouslyFocused?.focus?.({ preventScroll: true });
     };
     // requestClose reads refs + onClose; bind once per sheet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -629,6 +788,42 @@ export function DetailSheet({
         ref={panelRef}
         className="flex max-h-[94svh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[#C6F135]/40 bg-[#141613] shadow-[0_40px_120px_rgba(0,0,0,0.8)] sm:max-h-[90svh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
+        onClickCapture={(e) => {
+          // The click trailing a swipe must not fire the CTA under it.
+          if (Date.now() < suppressClickUntil.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        onTouchStart={(e) => {
+          if (e.touches.length !== 1) {
+            touchStart.current = null;
+            return;
+          }
+          const t = e.touches[0];
+          touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start || e.changedTouches.length !== 1) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          // Horizontal-dominant swipe only — vertical drags stay scrolling
+          // (the scroll region is touch-action: pan-y).
+          if (
+            Date.now() - start.t < 700 &&
+            Math.abs(dx) > 56 &&
+            Math.abs(dx) > Math.abs(dy) * 1.6
+          ) {
+            suppressClickUntil.current = Date.now() + 400;
+            navigate(dx < 0 ? 1 : -1);
+          }
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
+        }}
       >
         {/* Always-visible bar: name, live link, scroll hint, close. */}
         <div className="flex shrink-0 items-center gap-3 border-b hairline bg-[#141613] px-4 py-3 sm:px-6">
@@ -665,13 +860,17 @@ export function DetailSheet({
             Lenis from swallowing events; overscroll-contain stops the
             page behind from chaining; pan-y lets touch drags scroll. */}
         <div
+          ref={scrollRef}
           data-lenis-prevent
           data-lenis-prevent-wheel
           data-lenis-prevent-touch
           data-modal-scroll
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] [touch-action:pan-y] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#C6F135]/60 [&::-webkit-scrollbar-track]:bg-[#101110] [&::-webkit-scrollbar]:w-2"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable] [touch-action:pan-y] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#C6F135]/60 [&::-webkit-scrollbar-track]:bg-[#101110] [&::-webkit-scrollbar]:w-2"
           style={{ scrollbarColor: "rgba(198,241,53,0.6) #101110", scrollbarWidth: "thin" }}
         >
+          {/* Prev/next slide wrapper: only the content moves, the header
+              and footer bars stay fixed. Transform exists only mid-swap. */}
+          <div style={navContentStyle}>
           <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
             {p.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -848,7 +1047,47 @@ export function DetailSheet({
               </button>
             </div>
           </div>
+          </div>
         </div>
+
+        {/* Prev/next bar: always visible, thumb-reachable on mobile,
+            never crowds the header. Cycles the visible/filtered set. */}
+        {navTotal > 1 && (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t hairline bg-[#141613] px-4 py-2.5 sm:px-6">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label={prevProject ? `Previous project: ${prevProject.name}` : "Previous project"}
+              className="group/nav inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border hairline px-4 text-[11px] font-semibold tracking-wider text-silver-100 transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none sm:px-5"
+            >
+              <ChevronLeft className="h-4 w-4 transition-transform duration-300 ease-out group-hover/nav:-translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+              PREV
+            </button>
+            <div className="flex min-w-0 flex-col items-center gap-1.5">
+              <span aria-hidden className="font-mono text-[11px] font-semibold tracking-[0.22em] text-silver-300">
+                <span className="text-[#C6F135]">{navIndex + 1}</span> / {navTotal}
+              </span>
+              <span aria-hidden className="h-1 w-16 overflow-hidden rounded-full bg-white/10 sm:w-24">
+                <span
+                  className="block h-full rounded-full bg-[#C6F135] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                  style={{ width: `${((navIndex + 1) / navTotal) * 100}%` }}
+                />
+              </span>
+              <span className="sr-only" aria-live="polite">
+                {p.name}, project {navIndex + 1} of {navTotal}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(1)}
+              aria-label={nextProject ? `Next project: ${nextProject.name}` : "Next project"}
+              className="group/nav inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border hairline px-4 text-[11px] font-semibold tracking-wider text-silver-100 transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none sm:px-5"
+            >
+              NEXT
+              <ChevronRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover/nav:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -970,9 +1209,26 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     });
   }, [rows]);
 
+  // Prev/next cycles exactly what is on screen: the recruiter filter's
+  // rows, or the client featured set (all 10 once "More builds" is open).
+  const visibleProjects =
+    variant === "client"
+      ? moreOpen
+        ? [...clientFeatured, ...clientMore]
+        : clientFeatured
+      : rows;
   const detail = selected
     ? createPortal(
-        <DetailSheet p={selected.p} from={selected.from} variant={variant} onClose={() => setSelected(null)} />,
+        <DetailSheet
+          p={selected.p}
+          from={selected.from}
+          variant={variant}
+          navList={visibleProjects}
+          onNavigate={(next) =>
+            setSelected((sel) => (sel ? { ...sel, p: next } : sel))
+          }
+          onClose={() => setSelected(null)}
+        />,
         document.body,
       )
     : null;
