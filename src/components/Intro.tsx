@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Useful loading intro — ~3.1s premium, never blocking.
@@ -23,7 +24,10 @@ import { useEffect, useRef, useState } from "react";
  *   page underneath is fully rendered and reachable. The overlay itself is
  *   pointer-events-none (only SKIP takes clicks), so clicks/scroll/keys
  *   reach the page AND finish the intro instantly. Nothing is focus-trapped
- *   or scroll-locked.
+ *   or scroll-locked. Visually it is OPAQUE solid charcoal at z-200 from
+ *   the first frame (no fade-in), so nav (z-40), sticky pill (z-40),
+ *   scroll bar (z-50) and cursor ring (z-70) never show through it; the
+ *   only fade is the 450ms exit hand-over to the already-painted hero.
  *
  * Integration (parent applies — this file is the whole lane):
  *   In src/app/page.tsx, OUTSIDE the keyed .mode-fade wrapper (its retained
@@ -268,23 +272,29 @@ export default function Intro() {
   const exiting = phase === "exiting";
   const mode = initial.mode;
 
-  /* Ring geometry: chrome r=72 (C≈452.4), lime progress r=62 (C≈389.6). */
-  const CHROME_C = 2 * Math.PI * 72;
-  const LIME_C = 2 * Math.PI * 62;
+  /* Ring geometry: chrome r=80 (C=502.7), lime progress r=68 (C=427.3). */
+  const LIME_C = 427.3;
+  /* Lime end-dot sits exactly where real progress put the arc — no fake %. */
+  const dotAngle = ((progress * 360 - 90) * Math.PI) / 180;
+  const dotX = 100 + 68 * Math.cos(dotAngle);
+  const dotY = 100 + 68 * Math.sin(dotAngle);
 
-  return (
+  /* Portal to body: <main className="relative z-10"> caps this overlay
+     stacking context at 10, so nav/pill (z-40, outside main) painted
+     over the intro despite z-[200] inside. */
+  return createPortal(
     <div
       aria-hidden="true"
       data-intro-phase={phase}
-      className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#0B0C0A] transition-opacity duration-[450ms] ease-out"
+      style={{ opacity: exiting ? 0 : 1 }}
     >
       {/* Self-contained keyframes (single-file lane; no globals.css edit).
           Backwards fill only: every element's resting state is its final
           state, so text/values are correct even if animation never runs. */}
       <style>{`
-        @keyframes intro-veil-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes intro-ring-draw {
-          from { stroke-dashoffset: ${CHROME_C.toFixed(1)}; opacity: 0.25; }
+          from { stroke-dashoffset: 502.7; opacity: 0.25; }
           to { stroke-dashoffset: 0; opacity: 1; }
         }
         @keyframes intro-letter {
@@ -296,7 +306,7 @@ export default function Intro() {
           to { opacity: 1; transform: translateY(0); }
         }
         .intro-chrome-ring {
-          stroke-dasharray: ${CHROME_C.toFixed(1)};
+          stroke-dasharray: 502.7;
           animation: intro-ring-draw 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .intro-letter {
@@ -319,25 +329,37 @@ export default function Intro() {
         @keyframes intro-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes intro-orbit-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
         @keyframes intro-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-        @keyframes intro-shine { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+        @keyframes intro-shine { from { transform: translateX(-130%) skewX(-18deg); opacity: 1; } 70% { opacity: 1; } to { transform: translateX(340%) skewX(-18deg); opacity: 0; } }
         @keyframes intro-tick { from { opacity: 0; transform: scaleY(0.3); } to { opacity: 1; transform: scaleY(1); } }
         .intro-orbit { animation: intro-orbit 7s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-orbit-rev { animation: intro-orbit-rev 11s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-breathe { animation: intro-breathe 3.2s ease-in-out infinite; }
         .intro-shine { animation: intro-shine 1.6s cubic-bezier(0.22,1,0.36,1) 1.15s both; }
         .intro-tick { animation: intro-tick 0.5s cubic-bezier(0.22,1,0.36,1) backwards; transform-origin: center; }
+        @keyframes intro-ghost { from { opacity: 0; transform: translate(-50%,-50%) scale(0.94); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+        @keyframes intro-frame { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
+        @keyframes intro-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes intro-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .intro-ghost {
+          color: transparent;
+          -webkit-text-stroke: 1px rgba(232,234,238,0.09);
+          animation: intro-ghost 1.8s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        .intro-frame { animation: intro-frame 1.1s cubic-bezier(0.22,1,0.36,1) both; }
+        .intro-spin-slow { animation: intro-spin-slow 26s linear infinite; }
+        .intro-dial { animation: intro-spin-slow 40s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+        .intro-pulse-dot { animation: intro-pulse-dot 1.4s ease-in-out infinite; }
       `}</style>
 
-      {/* Charcoal veil: near-opaque so the assembly reads as the moment,
-          fading in fast (140ms) so a post-hydration mount never pops, and
-          fading out on exit to hand over to the already-painted hero. */}
+      {/* Charcoal veil: fully opaque from frame 1 (root is solid #0B0C0A
+          too) — nav/sticky pill stay covered; fades only on exit. */}
       <div
         className="absolute inset-0 transition-opacity duration-[450ms] ease-out"
         style={{
           opacity: exiting ? 0 : 1,
-          animation: exiting ? undefined : "intro-veil-in 140ms ease-out both",
-          background:
-            "radial-gradient(ellipse 80% 65% at 50% 42%, #20231c 0%, #141613 52%, #0b0c0a 85%)",
+          backgroundColor: "#0B0C0A",
+          backgroundImage:
+            "radial-gradient(ellipse 85% 70% at 50% 42%, #23261e 0%, #141613 55%, #0B0C0A 88%)",
         }}
       />
       {/* Faint blueprint grid, same whisper as the hero stage. */}
@@ -355,16 +377,44 @@ export default function Intro() {
         }}
       />
 
+      {/* Ghost monogram + concentric stage rings fill the empty field. */}
+      <span
+        aria-hidden="true"
+        className="display intro-ghost pointer-events-none absolute left-1/2 top-1/2 select-none text-[62vw] font-semibold leading-none tracking-tighter sm:text-[30rem] lg:text-[36rem]"
+      >
+        ST
+      </span>
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[44%] h-[min(92vw,44rem)] w-[min(92vw,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(220,222,228,0.07)]" />
+      <div aria-hidden="true" className="intro-spin-slow pointer-events-none absolute left-1/2 top-[44%] h-[min(108vw,54rem)] w-[min(108vw,54rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[rgba(198,241,53,0.10)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[40%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(198,241,53,0.13)_0%,transparent_68%)] sm:h-96 sm:w-96" />
+
+      {/* Editorial frame + corner ticks + side labels (desktop field). */}
+      <div aria-hidden="true" className="intro-frame pointer-events-none absolute inset-3 border border-[rgba(220,222,228,0.10)] transition-opacity duration-[450ms] sm:inset-5" style={{ opacity: exiting ? 0 : 1 }}>
+        <span className="absolute -left-px -top-px h-5 w-5 border-l-2 border-t-2 border-[#C6F135]" />
+        <span className="absolute -right-px -top-px h-5 w-5 border-r-2 border-t-2 border-[#C6F135]" />
+        <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#C6F135]" />
+        <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#C6F135]" />
+      </div>
+      <p aria-hidden="true" className="intro-rise absolute left-9 top-9 hidden text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] sm:block" style={{ animationDelay: "500ms", opacity: exiting ? 0 : undefined }}>
+        EST. PUNE <span className="text-[#C6F135]">·</span> INDIA
+      </p>
+      <p aria-hidden="true" className="absolute left-10 top-1/2 hidden -translate-y-1/2 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
+        PORTFOLIO — DESIGN · BUILD · SHIP
+      </p>
+      <p aria-hidden="true" className="absolute right-10 top-1/2 hidden -translate-y-1/2 rotate-180 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
+        {mode === "recruiter" ? "RECRUITER EDITION" : "CLIENT EDITION"}
+      </p>
+
       <div
-        className="relative flex flex-col items-center px-5 text-center transition-all duration-[450ms] ease-out"
+        className="relative z-10 flex w-full max-w-5xl flex-col items-center px-5 text-center transition-all duration-[450ms] ease-out"
         style={{
           opacity: exiting ? 0 : 1,
           transform: exiting ? "translateY(-10px) scale(0.99)" : "none",
         }}
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
-        <div className="intro-breathe relative h-36 w-36 sm:h-44 sm:w-44">
-          <svg viewBox="0 0 160 160" className="h-full w-full" role="presentation">
+        <div className="intro-breathe relative h-[min(30vh,13.5rem)] w-[min(30vh,13.5rem)] sm:h-60 sm:w-60 lg:h-72 lg:w-72">
+          <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
             <defs>
               <linearGradient id="intro-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#f5f6f8" />
@@ -374,107 +424,128 @@ export default function Intro() {
                 <stop offset="100%" stopColor="#dfe2e7" />
               </linearGradient>
             </defs>
+            {/* Outer dashed dial + tick ring, slowly turning. */}
+            <g className="intro-dial">
+              <circle cx="100" cy="100" r="97" fill="none" stroke="rgba(198,241,53,0.22)" strokeWidth="1" strokeDasharray="2 7" />
+              {Array.from({ length: 60 }).map((_, i) => {
+                const a = (i * 6 * Math.PI) / 180;
+                const long = i % 15 === 0;
+                const r1 = long ? 86 : 89.5;
+                return (
+                  <line
+                    key={i}
+                    x1={100 + r1 * Math.cos(a)}
+                    y1={100 + r1 * Math.sin(a)}
+                    x2={100 + 93 * Math.cos(a)}
+                    y2={100 + 93 * Math.sin(a)}
+                    stroke={long ? "rgba(198,241,53,0.75)" : "rgba(220,222,228,0.28)"}
+                    strokeWidth={long ? 1.6 : 1}
+                  />
+                );
+              })}
+            </g>
+            <circle cx="100" cy="100" r="56" fill="none" stroke="rgba(220,222,228,0.12)" strokeWidth="1" strokeDasharray="1 5" />
             <circle
-              cx="80"
-              cy="80"
-              r="72"
+              cx="100"
+              cy="100"
+              r="80"
               fill="none"
               stroke="url(#intro-chrome)"
-              strokeWidth="2"
+              strokeWidth="2.5"
               strokeLinecap="round"
-              transform="rotate(-90 80 80)"
+              transform="rotate(-90 100 100)"
               className="intro-chrome-ring"
             />
+            <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(220,222,228,0.14)" strokeWidth="5" />
             <circle
-              cx="80"
-              cy="80"
-              r="62"
+              cx="100"
+              cy="100"
+              r="68"
               fill="none"
-              stroke="rgba(220,222,228,0.14)"
-              strokeWidth="3.5"
-            />
-            <circle
-              cx="80"
-              cy="80"
-              r="62"
-              fill="none"
-              stroke="#c6f135"
-              strokeWidth="3.5"
+              stroke="#C6F135"
+              strokeWidth="5"
               strokeLinecap="round"
-              transform="rotate(-90 80 80)"
+              transform="rotate(-90 100 100)"
               strokeDasharray={LIME_C}
               strokeDashoffset={LIME_C * (1 - progress)}
               style={{
-                /* No round-cap dot at zero: arc appears only on real progress. */
                 opacity: progress > 0 ? 1 : 0,
                 transition:
                   "stroke-dashoffset 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
-                filter: "drop-shadow(0 0 6px rgba(198,241,53,0.55))",
+                filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))",
               }}
             />
+            {progress > 0 && (
+              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 350ms cubic-bezier(0.22,1,0.36,1), cy 350ms cubic-bezier(0.22,1,0.36,1)" }} />
+            )}
             <g className="intro-orbit">
-              <ellipse cx="80" cy="80" rx="76" ry="30" fill="none" stroke="rgba(198,241,53,0.35)" strokeWidth="1" transform="rotate(-24 80 80)" />
-              <circle cx="152" cy="58" r="3" fill="#c6f135" />
+              <ellipse cx="100" cy="100" rx="94" ry="37" fill="none" stroke="rgba(198,241,53,0.38)" strokeWidth="1" transform="rotate(-24 100 100)" />
+              <circle cx="186" cy="62" r="3.6" fill="#C6F135" />
             </g>
             <g className="intro-orbit-rev">
-              <ellipse cx="80" cy="80" rx="76" ry="34" fill="none" stroke="rgba(220,222,228,0.22)" strokeWidth="1" transform="rotate(28 80 80)" />
-              <circle cx="10" cy="96" r="2.2" fill="#e9ebef" />
+              <ellipse cx="100" cy="100" rx="94" ry="42" fill="none" stroke="rgba(220,222,228,0.24)" strokeWidth="1" transform="rotate(28 100 100)" />
+              <circle cx="183" cy="144" r="2.6" fill="#e9ebef" />
             </g>
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="display flex items-baseline text-4xl font-semibold tracking-tight sm:text-5xl">
+            <span className="display flex items-baseline text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
               <span className="intro-chrome-text">ST</span>
-              <span className="text-[#c6f135]">.</span>
+              <span className="text-[#C6F135]">.</span>
             </span>
-            <span className="mt-1 text-[9px] font-semibold tracking-[0.34em] text-[#a9acb3]">
+            <span className="mt-1.5 text-[9px] font-semibold tracking-[0.38em] text-[#a9acb3] sm:text-[10px]">
               PUNE · INDIA
             </span>
           </div>
         </div>
 
         {/* Name assembles; final text is in the DOM from the first frame. */}
-        <p className="display relative mt-8 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.9] tracking-tight">
-          <span className="block text-[15vw] sm:inline sm:text-6xl lg:text-7xl">
-            <Letters text="SWAPNIL" className="intro-chrome-text" delay={250} />
+        <p className="display relative mt-6 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.88] tracking-tight sm:mt-7">
+          <span className="block text-[min(16.5vw,12vh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
+            <Letters text="SWAPNIL" className="intro-chrome-text" delay={200} />
           </span>{" "}
-          <span className="block text-[15vw] sm:inline sm:text-6xl lg:text-7xl">
-            <Letters text="THITE" className="intro-outline-text" delay={800} />
+          <span className="block text-[min(16.5vw,12vh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
+            <Letters text="THITE" className="intro-outline-text" delay={720} />
           </span>
           <span aria-hidden="true" className="intro-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.16)] to-transparent" />
         </p>
 
         {/* Correct audience from the first frame (synchronous mode read). */}
-        <p
-          className="intro-rise mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#c6f135] sm:text-xs"
-          style={{ animationDelay: "1450ms" }}
-        >
-          {ROLE_LINE[mode]}
-        </p>
+        <div className="intro-rise mt-5 flex items-center gap-4" style={{ animationDelay: "1300ms" }}>
+          <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#C6F135] sm:text-[13px]">
+            {ROLE_LINE[mode]}
+          </p>
+          <span aria-hidden="true" className="h-px w-10 bg-gradient-to-l from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
+        </div>
 
         {/* Proof chips land staggered on final values only — no count-up. */}
-        <div className="mt-6 flex max-w-xl flex-wrap items-center justify-center gap-2">
+        <div className="mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
           {PROOF_CHIPS[mode].map(([value, label], i) => (
             <span
               key={label}
-              className="intro-rise inline-flex items-baseline gap-2 rounded-full border border-[rgba(220,222,228,0.16)] bg-[#141613]/85 px-4 py-2.5 text-[11px] font-semibold tracking-[0.16em]"
-              style={{ animationDelay: `${1650 + i * 160}ms` }}
+              className="intro-rise inline-flex items-center gap-2.5 rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-5 py-3 text-[11px] font-semibold tracking-[0.18em] shadow-[0_10px_36px_rgba(0,0,0,0.45)]"
+              style={{ animationDelay: `${1480 + i * 150}ms` }}
             >
-              <span className="display text-sm text-[#c6f135]">{value}</span>
+              <span aria-hidden="true" className="intro-pulse-dot h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+              <span className="display text-base text-[#C6F135]">{value}</span>
               <span className="text-[#d6d8dd]">{label}</span>
             </span>
           ))}
         </div>
         <div className="mt-7 flex items-end gap-1.5" aria-hidden="true">
-          {Array.from({ length: 24 }).map((_, i) => (
-            <span key={i} className="intro-tick block w-[2px] rounded bg-[rgba(198,241,53,0.55)]" style={{ height: `${6 + (i % 4) * 4}px`, animationDelay: `${1900 + i * 35}ms` }} />
-          ))}
+          {Array.from({ length: 36 }).map((_, i) => {
+            const centre = 1 - Math.abs(i - 17.5) / 18;
+            return (
+              <span key={i} className="intro-tick block w-[2px] rounded" style={{ height: `${5 + Math.round(centre * 15)}px`, backgroundColor: i % 9 === 4 ? "#C6F135" : "rgba(198,241,53,0.45)", animationDelay: `${1780 + i * 26}ms` }} />
+            );
+          })}
         </div>
       </div>
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
-        className="intro-rise absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] inset-x-0 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.3em] text-[#a9acb3] transition-opacity duration-[450ms]"
-        style={{ animationDelay: "2150ms", opacity: exiting ? 0 : undefined }}
+        className="intro-rise absolute bottom-[max(2rem,env(safe-area-inset-bottom))] inset-x-0 z-10 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] transition-opacity duration-[450ms]"
+        style={{ animationDelay: "2050ms", opacity: exiting ? 0 : undefined }}
       >
         TAP · SCROLL · ANY KEY TO ENTER
       </p>
@@ -487,11 +558,12 @@ export default function Intro() {
         type="button"
         tabIndex={-1}
         onClick={() => setPhase("done")}
-        className="pointer-events-auto absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] inline-flex min-h-11 items-center rounded-full border border-[rgba(220,222,228,0.28)] bg-[#0b0c0a]/70 px-5 text-[11px] font-semibold tracking-[0.28em] text-[#f4f4f5] transition-opacity duration-[450ms] hover:border-[#c6f135] hover:text-[#c6f135]"
+        className="pointer-events-auto absolute right-7 top-[max(1.75rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[rgba(220,222,228,0.32)] bg-[#141613] px-6 text-[11px] font-semibold tracking-[0.3em] text-[#f4f4f5] shadow-[0_10px_36px_rgba(0,0,0,0.5)] transition-opacity duration-[450ms] hover:border-[#C6F135] hover:text-[#C6F135] sm:right-9"
         style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : "auto" }}
       >
-        SKIP
+        SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }
