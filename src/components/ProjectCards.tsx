@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /** FLIP/modal geometry must settle before paint on the client only. */
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -78,6 +78,7 @@ function Card({
   return (
     <article
       data-project-card={p.id}
+      data-cursor="view"
       data-card-number={number}
       data-tilt3d
       onClick={(e) => open(e.currentTarget)}
@@ -175,8 +176,8 @@ function Card({
           ))}
         </ul>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 [transform:translateZ(48px)]">
-          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition group-hover:bg-[#D8FF5C]">
-            <MousePointerClick className="h-3.5 w-3.5" aria-hidden /> VIEW DETAILS
+          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 group-hover:bg-[#D8FF5C] group-active:scale-[.97] motion-reduce:transition-none motion-reduce:group-active:scale-100">
+            <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /> VIEW DETAILS
           </span>
           {p.liveUrl && (
             <a
@@ -184,9 +185,9 @@ function Card({
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+              className="group/cta inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
             >
-              {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "LIVE DEMO"} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "LIVE DEMO"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           )}
           {p.githubUrl && (
@@ -195,7 +196,7 @@ function Card({
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+              className="group/cta inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
             >
               <Github className="h-3.5 w-3.5" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
             </a>
@@ -432,6 +433,7 @@ function DetailSheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const [isClosing, setIsClosing] = useState(false);
   const isDemo = Boolean(p.badge && p.badge !== "LIVE");
   const liveLabel = isDemo ? "OPEN DEMO" : "OPEN LIVE SITE";
   const liveDisplay = p.liveUrl ? p.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
@@ -443,15 +445,22 @@ function DetailSheet({
   // between the finger/wheel and the inner scroll region.
   useIsoLayoutEffect(() => {
     const panel = panelRef.current;
-    if (!panel || !from || prefersReducedMotion()) return;
-    const to = panel.getBoundingClientRect();
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-    const sx = Math.max(from.width / to.width, 0.2);
-    const sy = Math.max(from.height / to.height, 0.2);
+    if (!panel || prefersReducedMotion()) return;
     panel.style.transformOrigin = "center";
-    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    panel.style.opacity = "0.4";
+    if (from) {
+      const to = panel.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      const sx = Math.max(from.width / to.width, 0.2);
+      const sy = Math.max(from.height / to.height, 0.2);
+      panel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+      panel.style.opacity = "0.4";
+    } else {
+      // No card rect (e.g. keyboard/programmatic open): gentle rise-in,
+      // mirrored by the exit below so enter/exit feel like one motion.
+      panel.style.transform = "translateY(16px) scale(0.97)";
+      panel.style.opacity = "0";
+    }
     if (backdropRef.current) backdropRef.current.style.opacity = "0";
     let clearTimer = 0;
     const raf = requestAnimationFrame(() => {
@@ -479,20 +488,32 @@ function DetailSheet({
   const requestClose = () => {
     if (closing.current) return;
     const panel = panelRef.current;
-    if (!panel || !from || prefersReducedMotion()) {
+    if (!panel || prefersReducedMotion()) {
       onClose();
       return;
     }
     closing.current = true;
-    const to = panel.getBoundingClientRect();
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    // Lock interaction for the exit so a second tap/Escape/backdrop click
+    // can't re-trigger or fight the animation; unmount follows the motion.
+    setIsClosing(true);
+    panel.style.transformOrigin = "center";
     panel.style.transition =
-      "transform 0.28s cubic-bezier(0.55, 0, 0.55, 0.2), opacity 0.24s ease";
-    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(from.width / to.width, 0.2)}, ${Math.max(from.height / to.height, 0.2)})`;
-    panel.style.opacity = "0.3";
-    if (backdropRef.current) backdropRef.current.style.opacity = "0";
-    window.setTimeout(onClose, 280);
+      "transform 0.32s cubic-bezier(0.55, 0, 0.2, 1), opacity 0.26s ease";
+    if (from) {
+      // Reverse of the expand: shrink back into the tapped card.
+      const to = panel.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      panel.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(from.width / to.width, 0.2)}, ${Math.max(from.height / to.height, 0.2)})`;
+    } else {
+      panel.style.transform = "translateY(14px) scale(0.96)";
+    }
+    panel.style.opacity = "0";
+    if (backdropRef.current) {
+      backdropRef.current.style.transition = "opacity 0.3s ease";
+      backdropRef.current.style.opacity = "0";
+    }
+    window.setTimeout(onClose, 330);
   };
 
   useEffect(() => {
@@ -542,8 +563,9 @@ function DetailSheet({
     <div
       ref={backdropRef}
       data-project-detail={p.id}
+      data-closing={isClosing || undefined}
       data-lenis-prevent
-      className="fixed inset-0 z-[80] flex items-end justify-center overscroll-contain bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
+      className={`fixed inset-0 z-[80] flex items-end justify-center overscroll-contain bg-black/75 backdrop-blur-sm sm:items-center sm:p-6 ${isClosing ? "pointer-events-none" : ""}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -574,16 +596,16 @@ function DetailSheet({
               href={p.liveUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] sm:px-5"
+              className="group/cta inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 hover:bg-[#D8FF5C] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none sm:px-5"
             >
-              {isDemo ? "DEMO" : "LIVE SITE"} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              {isDemo ? "DEMO" : "LIVE SITE"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           )}
           <button
             ref={closeRef}
             onClick={requestClose}
             aria-label="Close details"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border hairline bg-[#0B0C0A]/85 text-silver-100 transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border hairline bg-[#0B0C0A]/85 text-silver-100 transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -634,9 +656,9 @@ function DetailSheet({
                   href={p.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_14px_36px_rgba(198,241,53,0.25)] transition hover:bg-[#D8FF5C]"
+                  className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_14px_36px_rgba(198,241,53,0.25)] transition-[background-color,transform] duration-300 hover:bg-[#D8FF5C] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
                 >
-                  {liveLabel} <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  {liveLabel} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
                 </a>
               )}
               {p.githubUrl && (
@@ -644,7 +666,7 @@ function DetailSheet({
                   href={p.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                  className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
                 >
                   <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
                 </a>
@@ -738,9 +760,9 @@ function DetailSheet({
                   href={p.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+                  className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 hover:bg-[#D8FF5C] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
                 >
-                  {liveLabel} <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  {liveLabel} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
                 </a>
               )}
               {p.githubUrl && (
@@ -748,14 +770,14 @@ function DetailSheet({
                   href={p.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                  className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
                 >
                   <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
                 </a>
               )}
               <button
                 onClick={requestClose}
-                className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+                className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition-[border-color,background-color,color,transform] duration-300 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
               >
                 CLOSE
               </button>
@@ -787,6 +809,28 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       ]),
     );
   };
+  // Sliding lime pill behind the active filter chip: measured from the
+  // active button's offset box (transform-proof, so the press scale and
+  // chip wrap on mobile don't throw it off) and glided via transform.
+  const chipRefs = useRef(new Map<Filter, HTMLButtonElement>());
+  const [pill, setPill] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const measurePill = useCallback(() => {
+    const el = chipRefs.current.get(filter);
+    if (!el) return;
+    setPill((prev) => {
+      const next = { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
+      return prev && prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height
+        ? prev
+        : next;
+    });
+  }, [filter]);
+  useIsoLayoutEffect(measurePill, [measurePill]);
+  useEffect(() => {
+    window.addEventListener("resize", measurePill);
+    // Chip widths can shift once webfonts land; re-measure then too.
+    document.fonts?.ready.then(measurePill).catch(() => {});
+    return () => window.removeEventListener("resize", measurePill);
+  }, [measurePill]);
 
   // Client set: Doctor Portfolio removed; featured 4 first (Mauli biggest),
   // remaining builds keep client-rank order under "More builds".
@@ -899,7 +943,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           aria-expanded={moreOpen}
           aria-controls="client-more-builds"
           onClick={() => setMoreOpen((open) => !open)}
-          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135]"
+          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
         >
           {moreOpen ? "HIDE MORE BUILDS" : `MORE BUILDS (${clientMore.length})`}
           <ChevronDown
@@ -939,15 +983,32 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     // No scroll-reveal wrapper here on purpose: the cards must never sit
     // behind a GSAP opacity gate. They render visible, full stop.
     <div data-project-cards>
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
+      <div className="relative isolate flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
+        {/* Lime pill slides to the active chip (x + y, so wrapped rows work);
+            hidden until first measured so it never flashes at the origin. */}
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 z-0 rounded-full bg-[#C6F135] shadow-[0_10px_28px_rgba(198,241,53,0.28)] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={
+            pill
+              ? { width: pill.width, height: pill.height, transform: `translate(${pill.left}px, ${pill.top}px)`, opacity: 1 }
+              : { width: 0, height: 0, opacity: 0 }
+          }
+        />
         {FILTERS.map((f) => (
           <button
             key={f.id}
+            ref={(el) => {
+              if (el) chipRefs.current.set(f.id, el);
+              else chipRefs.current.delete(f.id);
+            }}
             role="tab"
             aria-selected={filter === f.id}
             onClick={() => { captureRects(); setFilter(f.id); }}
-            className={`min-h-11 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
-              filter === f.id ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+            className={`relative z-10 min-h-11 rounded-full border px-5 text-[11px] font-semibold tracking-wider transition-[color,border-color,transform] duration-300 active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+              filter === f.id
+                ? "border-transparent text-[#0B0C0A]"
+                : "hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
             }`}
           >
             {f.label}
@@ -963,6 +1024,28 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         data-cards-count={rows.length}
         className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
       >
+        {rows.length === 0 && (
+          <div
+            data-empty-filter
+            role="status"
+            className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-[#C6F135]/40 bg-[#141613] px-6 py-14 text-center sm:col-span-2 xl:col-span-3"
+          >
+            <p className="text-sm leading-relaxed text-silver-300">
+              Nothing in this category — view all projects instead.
+            </p>
+            <button
+              type="button"
+              onClick={() => { captureRects(); setFilter("all"); }}
+              className="group/cta inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-6 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 hover:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            >
+              VIEW ALL
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none"
+                aria-hidden
+              />
+            </button>
+          </div>
+        )}
         {rows.map((p, i) => (
           <div key={p.id} data-flip-id={p.id} className="h-full will-change-transform">
             <Card
