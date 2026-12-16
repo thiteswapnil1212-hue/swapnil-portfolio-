@@ -1,7 +1,7 @@
 "use client";
 
 import ProjectRing from "@/components/ProjectRing";
-import { BackendEvidence, Contact, Credentials, Direction, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
+import { BackendEvidence, Contact, Credentials, Direction, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
   ClientFaq,
   ClientHero,
@@ -78,7 +78,8 @@ export default function Home() {
           <ClientPlan />
           {/* 7 */} <ClientTrust />
           {/* 8 */} <ClientFaq />
-          {/* 9 */} <Contact />
+          {/* 9 — platform profiles, client only */} <HireMeOn />
+          {/* 10 */} <Contact />
         </>
       )}
     </div>
