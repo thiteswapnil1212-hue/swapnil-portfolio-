@@ -17,27 +17,27 @@ const DASH_FLOW = "motion-safe:animate-[beam-flow_0.9s_linear_infinite]";
 
 function ConceptChip() {
   return (
-    <span className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#C6F135]/70 bg-[#0B0C0A]/85 px-2.5 py-1 font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [font-size:max(8px,2.3cqw)]">
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135] motion-safe:animate-pulse" />
-      CONCEPT PREVIEW
+    <span className="absolute bottom-3 right-3 z-30 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 truncate whitespace-nowrap rounded-full border border-dashed border-[#C6F135]/70 bg-[#0B0C0A]/85 px-2.5 py-1 font-semibold tracking-[0.14em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [font-size:max(7px,2.1cqw)]">
+      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135] motion-safe:animate-pulse" />
+      <span className="min-w-0 truncate">CONCEPT PREVIEW</span>
     </span>
   );
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-semibold tracking-[0.3em] text-silver-500 [font-size:max(7px,2.1cqw)]">{children}</p>
+    <p className="truncate whitespace-nowrap font-semibold tracking-[0.22em] text-silver-500 [font-size:max(6px,1.9cqw)]">{children}</p>
   );
 }
 
 function StatusChip({ label, filled = false }: { label: string; filled?: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-[1.8cqw] py-[0.7cqw] font-semibold tracking-[0.14em] [font-size:max(7px,2cqw)] ${
+      className={`inline-flex min-w-0 max-w-full items-center gap-1 truncate whitespace-nowrap rounded-full px-[1.8cqw] py-[0.7cqw] font-semibold tracking-[0.1em] [font-size:max(6px,1.85cqw)] ${
         filled ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline text-silver-300"
       }`}
     >
-      {label}
+      <span className="min-w-0 truncate">{label}</span>
     </span>
   );
 }
@@ -64,7 +64,7 @@ function NirmanPreview() {
           <span className="grid aspect-square w-[max(20px,6cqw)] place-items-center rounded-lg bg-[#C6F135] font-bold tracking-tight text-[#0B0C0A] [font-size:max(8px,2.7cqw)]">
             ND
           </span>
-          <p className="mt-[1.6cqw] font-semibold leading-tight tracking-[0.14em] [font-size:max(7px,2.3cqw)]">
+          <p className="mt-[1.6cqw] truncate font-semibold leading-tight tracking-[0.1em] [font-size:max(6px,2.1cqw)]">
             NIRMAN
             <span className="block font-medium text-silver-500">DRUSHTI</span>
           </p>
@@ -73,19 +73,19 @@ function NirmanPreview() {
           {nav.map((item, i) => (
             <span
               key={item}
-              className={`flex items-center gap-[1.4cqw] rounded-md px-[1.8cqw] py-[1.3cqw] tracking-[0.08em] [font-size:max(7px,2.2cqw)] ${
+              className={`flex min-w-0 items-center gap-[1.4cqw] truncate whitespace-nowrap rounded-md px-[1.8cqw] py-[1.3cqw] tracking-[0.04em] [font-size:max(6px,2cqw)] ${
                 i === 0 ? "bg-[#C6F135] font-semibold text-[#0B0C0A]" : "text-silver-500"
               }`}
             >
               <span aria-hidden className={`h-1 w-1 shrink-0 rounded-full ${i === 0 ? "bg-[#0B0C0A]" : "bg-silver-500"}`} />
-              {item}
+              <span className="min-w-0 truncate">{item}</span>
             </span>
           ))}
         </nav>
         <div className="mt-auto">
-          <p className="flex items-center gap-1.5 font-semibold tracking-[0.18em] text-silver-300 [font-size:max(6px,1.9cqw)]">
+          <p className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-semibold tracking-[0.12em] text-silver-300 [font-size:max(6px,1.8cqw)]">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135] motion-safe:animate-pulse" />
-            MONITORING
+            <span className="min-w-0 truncate">MONITORING</span>
           </p>
           <span aria-hidden className="mt-[1.4cqw] block h-[0.9cqw] min-h-[3px] overflow-hidden rounded-full bg-white/10">
             <span className="block h-full w-2/3 rounded-full bg-[#C6F135]" />
@@ -96,22 +96,22 @@ function NirmanPreview() {
       {/* Main dashboard */}
       <div className="flex min-w-0 flex-1 flex-col gap-[2.6cqw] p-[3.5cqw]">
         <div className="flex items-start justify-between gap-[2cqw]">
-          <div>
+          <div className="min-w-0">
             <Eyebrow>PROJECT HEALTH</Eyebrow>
-            <p className="mt-[0.8cqw] font-semibold leading-none [font-size:max(11px,3.7cqw)]">
+            <p className="mt-[0.8cqw] truncate font-semibold leading-none [font-size:max(10px,3.4cqw)]">
               Infrastructure overview
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border hairline px-[2cqw] py-[0.9cqw] font-semibold tracking-[0.16em] text-silver-300 [font-size:max(7px,2cqw)]">
-            <Activity aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> LIVE SYNC
+          <span className="inline-flex min-w-0 shrink items-center gap-1.5 truncate whitespace-nowrap rounded-full border hairline px-[2cqw] py-[0.9cqw] font-semibold tracking-[0.1em] text-silver-300 [font-size:max(6px,1.85cqw)]">
+            <Activity aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">LIVE SYNC</span>
           </span>
         </div>
 
         <div className="grid grid-cols-3 gap-[2cqw]">
           {kpis.map((k) => (
-            <div key={k.label} className="rounded-lg border hairline bg-white/[0.03] p-[2cqw]">
-              <p className="tracking-[0.2em] text-silver-500 [font-size:max(6px,1.9cqw)]">{k.label}</p>
-              <p className="mt-[0.7cqw] font-semibold leading-none [font-size:max(8px,2.9cqw)]">{k.value}</p>
+            <div key={k.label} className="min-w-0 rounded-lg border hairline bg-white/[0.03] p-[2cqw]">
+              <p className="truncate whitespace-nowrap tracking-[0.12em] text-silver-500 [font-size:max(6px,1.75cqw)]">{k.label}</p>
+              <p className="mt-[0.7cqw] truncate whitespace-nowrap font-semibold leading-none [font-size:max(7px,2.6cqw)]">{k.value}</p>
               <span aria-hidden className="mt-[1.4cqw] block h-[0.8cqw] min-h-[3px] overflow-hidden rounded-full bg-white/10">
                 <span className="block h-full rounded-full bg-[#C6F135]" style={{ width: k.w }} />
               </span>
@@ -122,8 +122,8 @@ function NirmanPreview() {
         {/* Progress chart */}
         <div className="relative min-h-0 flex-1 rounded-lg border hairline bg-black/25 px-[2.6cqw] py-[2cqw]">
           <div className="flex items-center justify-between">
-            <p className="font-semibold tracking-[0.22em] text-silver-500 [font-size:max(6px,1.9cqw)]">PROGRESS TREND</p>
-            <p className="tracking-[0.18em] text-silver-500 [font-size:max(6px,1.8cqw)]">- - RISK THRESHOLD</p>
+            <p className="min-w-0 truncate whitespace-nowrap font-semibold tracking-[0.14em] text-silver-500 [font-size:max(6px,1.8cqw)]">PROGRESS TREND</p>
+            <p className="min-w-0 truncate whitespace-nowrap tracking-[0.1em] text-silver-500 [font-size:max(6px,1.7cqw)]">- - RISK THRESHOLD</p>
           </div>
           <svg viewBox="0 0 300 104" preserveAspectRatio="none" className="mt-[1cqw] h-[calc(100%-max(14px,4.5cqw))] w-full" aria-hidden>
             {[26, 52, 78].map((y) => (
@@ -160,7 +160,7 @@ function NirmanPreview() {
               <line x1="50" y1="52" x2="66" y2="28" stroke="#c9cbd1" strokeWidth="2.4" strokeLinecap="round" />
               <circle cx="50" cy="52" r="4" fill="#f4f4f5" />
             </svg>
-            <p className="mt-[0.6cqw] text-center font-semibold tracking-[0.18em] text-silver-500 [font-size:max(6px,1.8cqw)]">
+            <p className="mt-[0.6cqw] max-w-full truncate whitespace-nowrap text-center font-semibold tracking-[0.1em] text-silver-500 [font-size:max(6px,1.7cqw)]">
               RISK · <span className="text-[#C6F135]">MODERATE</span>
             </p>
           </div>
@@ -203,19 +203,19 @@ function VisionSwipePreview() {
       <span aria-hidden className="absolute bottom-[2cqw] right-[3cqw] h-[7cqw] w-[7cqw] border-b-2 border-r-2 border-[#C6F135]/70" />
 
       <div className="relative z-10 flex items-center justify-between px-[4cqw]">
-        <p className="flex items-center gap-1.5 font-semibold tracking-[0.24em] text-silver-300 [font-size:max(7px,2.2cqw)]">
+        <p className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-semibold tracking-[0.16em] text-silver-300 [font-size:max(6px,2cqw)]">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135] motion-safe:animate-pulse" />
-          CAMERA FEED
+          <span className="min-w-0 truncate">CAMERA FEED</span>
         </p>
         <StatusChip label="MEDIAPIPE · 21 LANDMARKS" />
       </div>
 
       {/* Tracking readout */}
       <div className="absolute left-[6cqw] top-[32%] z-10 rounded-lg border hairline bg-black/40 p-[2.2cqw]">
-        <p className="flex items-center gap-1.5 font-semibold tracking-[0.18em] text-silver-300 [font-size:max(6px,1.9cqw)]">
-          <ScanLine aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> HAND 01
+        <p className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-semibold tracking-[0.12em] text-silver-300 [font-size:max(6px,1.8cqw)]">
+          <ScanLine aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">HAND 01</span>
         </p>
-        <p className="mt-[0.8cqw] tracking-[0.18em] text-silver-500 [font-size:max(6px,1.8cqw)]">TRACKING</p>
+        <p className="mt-[0.8cqw] truncate whitespace-nowrap tracking-[0.12em] text-silver-500 [font-size:max(6px,1.7cqw)]">TRACKING</p>
         <span aria-hidden className="mt-[1.2cqw] block h-[0.8cqw] min-h-[3px] w-[max(36px,10cqw)] overflow-hidden rounded-full bg-white/10">
           <span className="block h-full w-[86%] rounded-full bg-[#C6F135]" />
         </span>
@@ -284,9 +284,9 @@ function DoctorPreview() {
               <span key={i} className="h-[max(6px,1.9cqw)] w-[max(6px,1.9cqw)] rounded-full bg-white/25" />
             ))}
           </span>
-          <span className="mx-auto flex w-[56%] items-center justify-center gap-1.5 rounded-full bg-black/55 px-[2.5cqw] py-[0.9cqw] tracking-[0.08em] text-silver-500 [font-size:max(7px,2.1cqw)]">
+          <span className="mx-auto flex w-[56%] min-w-0 items-center justify-center gap-1.5 truncate whitespace-nowrap rounded-full bg-black/55 px-[2.5cqw] py-[0.9cqw] tracking-[0.04em] text-silver-500 [font-size:max(6px,1.9cqw)]">
             <Lock aria-hidden className="h-[max(8px,2.4cqw)] w-[max(8px,2.4cqw)] shrink-0" />
-            doctor-portfolio website
+            <span className="min-w-0 truncate">doctor-portfolio website</span>
           </span>
           <span aria-hidden className="w-[max(18px,6cqw)]" />
         </div>
@@ -297,18 +297,18 @@ function DoctorPreview() {
             <span className="grid aspect-square w-[max(20px,6cqw)] place-items-center rounded-full border border-[#C6F135]/70 font-bold text-[#C6F135] [font-size:max(8px,2.6cqw)]">
               DR
             </span>
-            <span className="leading-tight">
-              <span className="block font-semibold tracking-[0.14em] [font-size:max(7px,2.4cqw)]">DOCTOR PORTFOLIO</span>
-              <span className="block tracking-[0.14em] text-silver-500 [font-size:max(6px,1.9cqw)]">CLINIC WEBSITE</span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate whitespace-nowrap font-semibold tracking-[0.08em] [font-size:max(6px,2.1cqw)]">DOCTOR PORTFOLIO</span>
+              <span className="block truncate whitespace-nowrap tracking-[0.08em] text-silver-500 [font-size:max(6px,1.75cqw)]">CLINIC WEBSITE</span>
             </span>
           </div>
           <div className="flex items-center gap-[2.6cqw]">
             {["ABOUT", "SERVICES", "CONTACT"].map((l) => (
-              <span key={l} className="hidden font-medium tracking-[0.16em] text-silver-500 @min-[480px]:block [font-size:max(7px,2.1cqw)]">
+              <span key={l} className="hidden truncate whitespace-nowrap font-medium tracking-[0.1em] text-silver-500 @min-[480px]:block [font-size:max(6px,1.9cqw)]">
                 {l}
               </span>
             ))}
-            <span className="rounded-full bg-[#C6F135] px-[2.6cqw] py-[1.1cqw] font-semibold tracking-[0.12em] text-[#0B0C0A] [font-size:max(7px,2.1cqw)]">
+            <span className="min-w-0 truncate whitespace-nowrap rounded-full bg-[#C6F135] px-[2.6cqw] py-[1.1cqw] font-semibold tracking-[0.08em] text-[#0B0C0A] [font-size:max(6px,1.9cqw)]">
               BOOK VISIT
             </span>
           </div>
@@ -317,8 +317,8 @@ function DoctorPreview() {
         {/* Hero */}
         <div className="grid min-h-0 flex-1 grid-cols-[1.12fr_0.88fr] items-center gap-[3.5cqw] px-[4cqw] pb-[3.5cqw]">
           <div>
-            <p className="flex items-center gap-2 font-semibold tracking-[0.3em] text-silver-500 [font-size:max(7px,2.1cqw)]">
-              <span aria-hidden className="h-px w-[max(14px,4cqw)] bg-[#C6F135]" /> TRUSTED CARE
+            <p className="flex min-w-0 items-center gap-2 truncate whitespace-nowrap font-semibold tracking-[0.2em] text-silver-500 [font-size:max(6px,1.9cqw)]">
+              <span aria-hidden className="h-px w-[max(14px,4cqw)] bg-[#C6F135]" /> <span className="min-w-0 truncate">TRUSTED CARE</span>
             </p>
             <p className="mt-[1.6cqw] font-semibold leading-[1.04] tracking-tight [font-size:max(15px,6cqw)]">
               Your health,
@@ -328,10 +328,10 @@ function DoctorPreview() {
               A calm, premium website that turns visitors into booked appointments.
             </p>
             <div className="mt-[2.8cqw] flex flex-wrap gap-[1.8cqw]">
-              <span className="rounded-full bg-[#C6F135] px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.1em] text-[#0B0C0A] [font-size:max(7px,2.2cqw)]">
+              <span className="max-w-full truncate whitespace-nowrap rounded-full bg-[#C6F135] px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.06em] text-[#0B0C0A] [font-size:max(6px,2cqw)]">
                 BOOK APPOINTMENT
               </span>
-              <span className="rounded-full border hairline px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.1em] text-silver-300 [font-size:max(7px,2.2cqw)]">
+              <span className="max-w-full truncate whitespace-nowrap rounded-full border hairline px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.06em] text-silver-300 [font-size:max(6px,2cqw)]">
                 VIEW SERVICES
               </span>
             </div>
@@ -347,8 +347,8 @@ function DoctorPreview() {
               </svg>
             </div>
             <div className="absolute bottom-[2.5cqw] left-[-7cqw] w-[86%] rounded-lg border hairline bg-[#151619] p-[2.4cqw] shadow-[0_18px_36px_rgba(0,0,0,0.6)]">
-              <p className="flex items-center gap-1.5 font-semibold tracking-[0.16em] [font-size:max(7px,2.2cqw)]">
-                <CalendarCheck aria-hidden className="h-[max(10px,3.2cqw)] w-[max(10px,3.2cqw)] text-[#C6F135]" /> BOOK A VISIT
+              <p className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-semibold tracking-[0.1em] [font-size:max(6px,2cqw)]">
+                <CalendarCheck aria-hidden className="h-[max(10px,3.2cqw)] w-[max(10px,3.2cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">BOOK A VISIT</span>
               </p>
               <div className="mt-[1.8cqw] flex gap-[1.4cqw]">
                 {["10:30", "12:00", "4:30"].map((t, i) => (
@@ -380,9 +380,9 @@ function SmartCinemaPreview() {
   return (
     <div className="flex h-full flex-col px-[5cqw] pt-[3.5cqw]">
       <div className="flex items-start justify-between gap-[2cqw]">
-        <div>
+        <div className="min-w-0">
           <Eyebrow>SMART CINEMA</Eyebrow>
-          <p className="mt-[0.8cqw] font-semibold leading-none [font-size:max(11px,3.8cqw)]">Pick your seats</p>
+          <p className="mt-[0.8cqw] truncate font-semibold leading-none [font-size:max(10px,3.5cqw)]">Pick your seats</p>
         </div>
         <StatusChip label="HALL VIEW" />
       </div>
@@ -392,7 +392,7 @@ function SmartCinemaPreview() {
         <path d="M16,32 Q200,-16 384,32" fill="none" stroke="rgba(198,241,53,0.18)" strokeWidth="10" strokeLinecap="round" />
         <path d="M16,32 Q200,-16 384,32" fill="none" stroke="#C6F135" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <p className="text-center font-semibold tracking-[0.55em] text-silver-500 [font-size:max(7px,2.1cqw)]">SCREEN</p>
+      <p className="truncate whitespace-nowrap text-center font-semibold tracking-[0.4em] text-silver-500 [font-size:max(6px,1.9cqw)]">SCREEN</p>
 
       {/* Seat map */}
       <div className="mt-[2.4cqw] flex flex-col items-center gap-[1.5cqw]" aria-hidden>
@@ -424,7 +424,7 @@ function SmartCinemaPreview() {
 
       {/* Legend + showtimes */}
       <div className="mt-auto flex flex-wrap items-center gap-x-[3cqw] gap-y-[1.6cqw] pb-[2.5cqw]">
-        <div className="flex items-center gap-[2.4cqw] tracking-[0.14em] text-silver-500 [font-size:max(6px,1.9cqw)]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-[2.4cqw] gap-y-1 tracking-[0.08em] text-silver-500 [font-size:max(6px,1.75cqw)]">
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="h-2 w-2.5 rounded-t bg-white/10 ring-1 ring-white/35" /> AVAILABLE
           </span>
