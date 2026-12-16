@@ -89,10 +89,15 @@ export default function Hero() {
 
       {/* Portrait: large, anchored to the bottom edge, overlapping the name.
           Layered ring arcs cross the lower body (PortraitSlot). */}
+      {/* Bottom fade mask: on mobile the slot floats above the pitch
+          band, so the cut-out's torso edge dissolves into the stage
+          instead of ending in an accidental hard crop at the shoulders/
+          waist. Desktop anchors to the section edge (full slot), where
+          the mask only softens the last few percent into the band. */}
       <PortraitSlot
         label={"SWAPNIL\nTHITE"}
         sub="Pune, India"
-        className="absolute bottom-[168px] left-1/2 z-10 aspect-[900/1224] h-[46svh] -translate-x-1/2 sm:bottom-[150px] md:bottom-0 md:h-[68svh]"
+        className="absolute bottom-[168px] left-1/2 z-10 aspect-[900/1224] h-[46svh] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_82%,transparent_99%)] [-webkit-mask-image:linear-gradient(to_bottom,black_82%,transparent_99%)] sm:bottom-[150px] md:bottom-0 md:h-[68svh] md:[mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)]"
       />
 
       {/* Bottom editorial band: pitch left, proof + scroll cue right */}
