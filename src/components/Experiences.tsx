@@ -490,42 +490,87 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // and footer copy. Fades/slides out (and stops taking taps) rather
   // than popping; reappears when contact scrolls away.
   const [contactInView, setContactInView] = useState(false);
+  // Mobile only: stay hidden through the hero, where the pill sat over
+  // the portrait and its caption/chips (the hero already carries its own
+  // WhatsApp/resume CTA, so nothing is lost). It slides in once the hero
+  // has scrolled almost fully past, and hides again if the visitor
+  // scrolls back up into it. Desktop shows the pill from the start, as
+  // before. isMobile mirrors Tailwind's md breakpoint (768px).
+  const [isMobile, setIsMobile] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setIsMobile(mq.matches);
+      const hero = document.getElementById("hero");
+      // Fail open: no hero on the page means nothing to cover.
+      setPastHero(!hero || hero.getBoundingClientRect().bottom <= window.innerHeight * 0.18);
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    // Measure before mounting so a mobile first paint (or a refresh
+    // restored mid-page) never flashes the pill over the hero.
+    update();
     setMounted(true);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue, { passive: true });
+
     const contact = document.getElementById("contact");
-    if (!contact || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setContactInView(entry.isIntersecting),
-      // Fire as soon as any meaningful slice of contact enters, and only
-      // bring the pill back once contact has fully left.
-      { rootMargin: "-12% 0px -18% 0px", threshold: 0 },
-    );
-    io.observe(contact);
-    return () => io.disconnect();
+    let io: IntersectionObserver | undefined;
+    if (contact && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        ([entry]) => setContactInView(entry.isIntersecting),
+        // Fire as soon as any meaningful slice of contact enters, and only
+        // bring the pill back once contact has fully left.
+        { rootMargin: "-12% 0px -18% 0px", threshold: 0 },
+      );
+      io.observe(contact);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      io?.disconnect();
+    };
   }, [variant]);
   if (!mounted) return null;
+
+  const hidden = contactInView || (isMobile && !pastHero);
+  // Smaller on mobile (40px tall, tighter padding, 11px label, softer
+  // shadow) so it covers less text/photo while scrolling; md: restores
+  // the exact previous desktop size. The charcoal ring keeps the lime
+  // edge readable over light sections and photos.
+  const pillClass =
+    "flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] shadow-[0_10px_30px_rgba(0,0,0,0.55)] ring-1 ring-[#0B0C0A]/35 transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] md:min-h-11 md:gap-2 md:px-5 md:text-xs md:shadow-[0_18px_50px_rgba(0,0,0,0.65)]";
 
   // Portal to <body> so no ancestor can hijack `position: fixed`: the
   // .mode-fade wrapper's retained transform animation (fill `both`)
   // creates a containing block for fixed descendants, which anchored
   // this pill to the bottom of the whole page instead of the viewport.
   // z-40 keeps it above page content (main is z-10) and below the
-  // project sheet (z-80) and resume modal (z-90). Bottom offset adds
-  // the mobile safe-area inset so the pill clears the home indicator.
+  // project sheet (z-80) and resume modal (z-90). Mobile offsets hug
+  // the bottom-right corner (12px) and add the safe-area insets, so the
+  // pill clears the home indicator and a landscape notch; desktop keeps
+  // its previous 32px right / 16px bottom placement.
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className={`fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 w-auto transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 ${
-        contactInView
+      className={`fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
+        hidden
           ? "invisible pointer-events-none translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100"
       }`}
     >
       {variant === "recruiter" ? (
-        <ResumeButton label="VIEW RESUME" className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-5 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
+        <ResumeButton label="VIEW RESUME" className={pillClass} />
       ) : (
-        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="btn-shine group flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-5 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
-          <RollLabel text="WHATSAPP QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
+        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" aria-label="WhatsApp — get a quote" className={`btn-shine group ${pillClass}`}>
+          {/* Short label on phones: "WHATSAPP QUOTE" made the pill wide
+              enough to cover a third of the screen width. */}
+          <span className="sm:hidden"><RollLabel text="WHATSAPP" /></span>
+          <span className="hidden sm:inline"><RollLabel text="WHATSAPP QUOTE" /></span>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" aria-hidden />
         </a>
       )}
     </div>,
