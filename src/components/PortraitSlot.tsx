@@ -71,6 +71,14 @@ export default function PortraitSlot({
   // Hero instance is the absolutely-positioned one; the reused portrait in
   // later sections keeps the plain ring (no duplicated proof chips).
   const isHero = className.includes("absolute");
+  // Client-hero instance (Experiences ClientHero, the only "Your builder"
+  // slot): its caller stacks headline -> pitch -> CTAs -> portrait in one
+  // centred column, so at 340px wide the slot top lands ~720-760px down
+  // and the fold sliced it at the head/neck (desktop 900px tall) or the
+  // eyes (mobile 844px) — an accidental crop, "sirf sar". This slot owns
+  // the portrait geometry, so the fix lives here, scoped to this instance
+  // only; recruiter/contact portraits keep their exact geometry.
+  const isClientHero = sub === "Your builder" || className.includes("aspect-[900/1050]");
   const [proof, setProof] = useState(0);
   const proofRef = useRef(0);
 
@@ -165,8 +173,37 @@ export default function PortraitSlot({
     <div
       // select-none + touch-pan-y: horizontal drag turns the ring without
       // selecting page text or trapping vertical scroll on touch.
-      className={`${isHero ? "" : "relative"} ${className} cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] active:cursor-grabbing`}
-      style={{ touchAction: "pan-y" }}
+      className={`${isHero ? "" : "relative"} ${className} ${
+        isClientHero
+          ? // Bust, not a peek: pull up into the caller's mt-14 gap so
+            // head + shoulders + chest clear the fold on desktop/mobile.
+            // On short viewports (<=820px tall: laptop, small phones) no
+            // bust fits under the CTAs, so push the whole portrait below
+            // the fold instead of leaving hair/forehead sliced at it —
+            // headline + CTA own that first screen, portrait is the
+            // next beat on scroll.
+            "-mt-11 [@media(max-height:820px)]:mt-28"
+          : ""
+      } cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] active:cursor-grabbing`}
+      style={{
+        touchAction: "pan-y",
+        ...(isClientHero
+          ? {
+              // Smaller than the caller's 340px column (inline style wins
+              // over its w-full): 264px desktop / 62vw mobile keeps the
+              // whole bust compact enough to read above the fold, centred
+              // in the column. Stronger bottom fade than the caller's
+              // 95% mask: the waist/arms dissolve into the charcoal
+              // stage over the last quarter instead of ending in a hard
+              // crop, so wherever the fold lands the figure reads as an
+              // intentional editorial bust.
+              width: "min(264px, 62vw)",
+              marginInline: "auto",
+              maskImage: "linear-gradient(to bottom, black 76%, transparent 98%)",
+              WebkitMaskImage: "linear-gradient(to bottom, black 76%, transparent 98%)",
+            }
+          : null),
+      }}
       role="group"
       tabIndex={isHero ? 0 : undefined}
       aria-label={
@@ -212,6 +249,16 @@ export default function PortraitSlot({
       >
         <ChromeArc />
       </div>
+      {isClientHero && (
+        /* Stage glow behind the bust's dissolve zone: silver backlight
+           pooling at the waist fade, with a lime hairline horizon, so
+           the faded crop sits on a lit stage edge instead of floating
+           over flat charcoal. Charcoal/chrome/lime only. */
+        <div aria-hidden className="pointer-events-none absolute inset-x-[-18%] bottom-[2%] z-0 h-[46%]">
+          <div className="absolute inset-0 rounded-[50%] bg-[radial-gradient(ellipse_62%_58%_at_50%_72%,rgba(214,218,226,0.20)_0%,rgba(160,166,176,0.07)_46%,transparent_72%)] blur-xl" />
+          <div className="absolute inset-x-[16%] bottom-[24%] h-px bg-[linear-gradient(to_right,transparent,rgba(198,241,53,0.55)_32%,rgba(214,218,226,0.65)_50%,rgba(198,241,53,0.55)_68%,transparent)]" />
+        </div>
+      )}
       {/* Portrait layer — exact final geometry */}
       <div ref={photoRef} className="relative z-10 h-full w-full will-change-transform">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -223,8 +270,10 @@ export default function PortraitSlot({
           onLoad={() => setHasPhoto(true)}
           onError={() => setHasPhoto(false)}
           className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
-            hasPhoto ? "opacity-100" : "opacity-0"
-          }`}
+            // Client bust: a breath of headroom so the hair never kisses
+            // the slot top / CTA pills above it.
+            isClientHero ? "origin-bottom scale-[0.97]" : ""
+          } ${hasPhoto ? "opacity-100" : "opacity-0"}`}
         />
         {!hasPhoto && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-[#141613] text-center transition hover:border-[#C6F135]">
