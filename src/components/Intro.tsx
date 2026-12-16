@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Useful loading intro — max ~1.4s, never blocking.
+ * Useful loading intro — ~3.1s premium, never blocking.
  *
  * Contract (locked with Swapnil, 2026-12-15):
  * - Chrome ring draws while SWAPNIL THITE assembles letter by letter.
@@ -51,10 +51,11 @@ const PORTRAIT_SRC = "/swapnil-cutout.png";
 /* Timeline: assets may settle sooner, but the name/chips need their moment;
    assets may settle later, but the veil never overstays. Exit starts at
    max(asset-settled, FLOOR) capped at EXIT_START_CAP, then EXIT_MS of fade:
-   fully gone by 1120 + 280 = 1400ms from mount, worst case. */
-const FLOOR_MS = 1000;
-const EXIT_START_CAP_MS = 1120;
-const EXIT_MS = 280;
+   fully gone by 3000 + 450 = 3450ms from mount, worst case. User asked
+   2026-12-16 for a longer, richer opening; skip/interaction still instant. */
+const FLOOR_MS = 2600;
+const EXIT_START_CAP_MS = 3000;
+const EXIT_MS = 450;
 
 /* Real-progress weights. Each segment settles only on its load event. */
 const WEIGHT_PORTRAIT = 0.55;
@@ -147,7 +148,7 @@ function Letters({
         <span
           key={i}
           className={`intro-letter ${className}`}
-          style={{ animationDelay: `${delay + i * 38}ms` }}
+          style={{ animationDelay: `${delay + i * 65}ms` }}
         >
           {ch}
         </span>
@@ -196,7 +197,7 @@ export default function Intro() {
       }, EXIT_MS);
     };
 
-    /* Hard cap: gone by ~1.4s even if an asset never settles. The arc is
+    /* Hard cap: gone by ~3.45s even if an asset never settles. The arc is
        left wherever real progress put it — no fake completion. */
     later(beginExit, EXIT_START_CAP_MS);
 
@@ -307,11 +308,11 @@ export default function Intro() {
         }
         .intro-chrome-ring {
           stroke-dasharray: ${CHROME_C.toFixed(1)};
-          animation: intro-ring-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: intro-ring-draw 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .intro-letter {
           display: inline-block;
-          animation: intro-letter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+          animation: intro-letter 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
           will-change: transform, opacity;
         }
         .intro-chrome-text {
@@ -325,14 +326,24 @@ export default function Intro() {
           color: transparent;
           -webkit-text-stroke: 1px rgba(232, 234, 238, 0.55);
         }
-        .intro-rise { animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .intro-rise { animation: intro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        @keyframes intro-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes intro-orbit-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        @keyframes intro-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+        @keyframes intro-shine { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+        @keyframes intro-tick { from { opacity: 0; transform: scaleY(0.3); } to { opacity: 1; transform: scaleY(1); } }
+        .intro-orbit { animation: intro-orbit 7s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+        .intro-orbit-rev { animation: intro-orbit-rev 11s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+        .intro-breathe { animation: intro-breathe 3.2s ease-in-out infinite; }
+        .intro-shine { animation: intro-shine 1.6s cubic-bezier(0.22,1,0.36,1) 1.15s both; }
+        .intro-tick { animation: intro-tick 0.5s cubic-bezier(0.22,1,0.36,1) backwards; transform-origin: center; }
       `}</style>
 
       {/* Charcoal veil: near-opaque so the assembly reads as the moment,
           fading in fast (140ms) so a post-hydration mount never pops, and
           fading out on exit to hand over to the already-painted hero. */}
       <div
-        className="absolute inset-0 transition-opacity duration-[280ms] ease-out"
+        className="absolute inset-0 transition-opacity duration-[450ms] ease-out"
         style={{
           opacity: exiting ? 0 : 1,
           animation: exiting ? undefined : "intro-veil-in 140ms ease-out both",
@@ -342,7 +353,7 @@ export default function Intro() {
       />
       {/* Faint blueprint grid, same whisper as the hero stage. */}
       <div
-        className="absolute inset-0 transition-opacity duration-[280ms] ease-out"
+        className="absolute inset-0 transition-opacity duration-[450ms] ease-out"
         style={{
           opacity: exiting ? 0 : 1,
           backgroundImage:
@@ -356,14 +367,14 @@ export default function Intro() {
       />
 
       <div
-        className="relative flex flex-col items-center px-5 text-center transition-all duration-[280ms] ease-out"
+        className="relative flex flex-col items-center px-5 text-center transition-all duration-[450ms] ease-out"
         style={{
           opacity: exiting ? 0 : 1,
           transform: exiting ? "translateY(-10px) scale(0.99)" : "none",
         }}
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
-        <div className="relative h-32 w-32 sm:h-40 sm:w-40">
+        <div className="intro-breathe relative h-36 w-36 sm:h-44 sm:w-44">
           <svg viewBox="0 0 160 160" className="h-full w-full" role="presentation">
             <defs>
               <linearGradient id="intro-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -412,6 +423,14 @@ export default function Intro() {
                 filter: "drop-shadow(0 0 6px rgba(198,241,53,0.55))",
               }}
             />
+            <g className="intro-orbit">
+              <ellipse cx="80" cy="80" rx="76" ry="30" fill="none" stroke="rgba(198,241,53,0.35)" strokeWidth="1" transform="rotate(-24 80 80)" />
+              <circle cx="152" cy="58" r="3" fill="#c6f135" />
+            </g>
+            <g className="intro-orbit-rev">
+              <ellipse cx="80" cy="80" rx="76" ry="34" fill="none" stroke="rgba(220,222,228,0.22)" strokeWidth="1" transform="rotate(28 80 80)" />
+              <circle cx="10" cy="96" r="2.2" fill="#e9ebef" />
+            </g>
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="display flex items-baseline text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -425,19 +444,20 @@ export default function Intro() {
         </div>
 
         {/* Name assembles; final text is in the DOM from the first frame. */}
-        <p className="display mt-7 font-semibold uppercase leading-[0.9] tracking-tight">
+        <p className="display relative mt-8 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.9] tracking-tight">
           <span className="block text-[15vw] sm:inline sm:text-6xl lg:text-7xl">
-            <Letters text="SWAPNIL" className="intro-chrome-text" delay={120} />
+            <Letters text="SWAPNIL" className="intro-chrome-text" delay={250} />
           </span>{" "}
           <span className="block text-[15vw] sm:inline sm:text-6xl lg:text-7xl">
-            <Letters text="THITE" className="intro-outline-text" delay={360} />
+            <Letters text="THITE" className="intro-outline-text" delay={800} />
           </span>
+          <span aria-hidden="true" className="intro-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.16)] to-transparent" />
         </p>
 
         {/* Correct audience from the first frame (synchronous mode read). */}
         <p
           className="intro-rise mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#c6f135] sm:text-xs"
-          style={{ animationDelay: "520ms" }}
+          style={{ animationDelay: "1450ms" }}
         >
           {ROLE_LINE[mode]}
         </p>
@@ -448,19 +468,24 @@ export default function Intro() {
             <span
               key={label}
               className="intro-rise inline-flex items-baseline gap-2 rounded-full border border-[rgba(220,222,228,0.16)] bg-[#141613]/85 px-4 py-2.5 text-[11px] font-semibold tracking-[0.16em]"
-              style={{ animationDelay: `${600 + i * 80}ms` }}
+              style={{ animationDelay: `${1650 + i * 160}ms` }}
             >
               <span className="display text-sm text-[#c6f135]">{value}</span>
               <span className="text-[#d6d8dd]">{label}</span>
             </span>
           ))}
         </div>
+        <div className="mt-7 flex items-end gap-1.5" aria-hidden="true">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <span key={i} className="intro-tick block w-[2px] rounded bg-[rgba(198,241,53,0.55)]" style={{ height: `${6 + (i % 4) * 4}px`, animationDelay: `${1900 + i * 35}ms` }} />
+          ))}
+        </div>
       </div>
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
-        className="intro-rise absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] inset-x-0 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.3em] text-[#a9acb3] transition-opacity duration-[280ms]"
-        style={{ animationDelay: "760ms", opacity: exiting ? 0 : undefined }}
+        className="intro-rise absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] inset-x-0 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.3em] text-[#a9acb3] transition-opacity duration-[450ms]"
+        style={{ animationDelay: "2150ms", opacity: exiting ? 0 : undefined }}
       >
         TAP · SCROLL · ANY KEY TO ENTER
       </p>
@@ -473,7 +498,7 @@ export default function Intro() {
         type="button"
         tabIndex={-1}
         onClick={() => setPhase("done")}
-        className="pointer-events-auto absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] inline-flex min-h-11 items-center rounded-full border border-[rgba(220,222,228,0.28)] bg-[#0b0c0a]/70 px-5 text-[11px] font-semibold tracking-[0.28em] text-[#f4f4f5] transition-opacity duration-[280ms] hover:border-[#c6f135] hover:text-[#c6f135]"
+        className="pointer-events-auto absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] inline-flex min-h-11 items-center rounded-full border border-[rgba(220,222,228,0.28)] bg-[#0b0c0a]/70 px-5 text-[11px] font-semibold tracking-[0.28em] text-[#f4f4f5] transition-opacity duration-[450ms] hover:border-[#c6f135] hover:text-[#c6f135]"
         style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : "auto" }}
       >
         SKIP
