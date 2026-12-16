@@ -175,14 +175,20 @@ export default function PortraitSlot({
       // selecting page text or trapping vertical scroll on touch.
       className={`${isHero ? "" : "relative"} ${className} ${
         isClientHero
-          ? // Bust, not a peek: pull up into the caller's mt-14 gap so
-            // head + shoulders + chest clear the fold on desktop/mobile.
+          ? // Bust, not a peek — but the hair must clear the CTA row.
+            // The old -mt-11 pull-up overshot the caller's mt-10 gap
+            // (net -4px), and the wrapper's data-parallax lift moves
+            // the slot a further ~20-29px up at load, so the hair sat
+            // on the buttons. -mt-1 leaves a 36px static gap (~45px
+            // to the hair itself, after the img's scale headroom),
+            // which the parallax lift spends down to a clear
+            // ~16-23px of air under the button row.
             // On short viewports (<=820px tall: laptop, small phones) no
             // bust fits under the CTAs, so push the whole portrait below
             // the fold instead of leaving hair/forehead sliced at it —
             // headline + CTA own that first screen, portrait is the
             // next beat on scroll.
-            "-mt-11 [@media(max-height:820px)]:mt-28"
+            "-mt-1 [@media(max-height:820px)]:mt-28"
           : ""
       } cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] active:cursor-grabbing`}
       style={{
