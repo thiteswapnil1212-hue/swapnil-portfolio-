@@ -52,7 +52,7 @@ function PosterFallback() {
   // Static poster (reduced-motion / save-data / no WebGL): the guide motif
   // frozen — chrome rings parked in opposite corners, one lime arc.
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
+    <div aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
       <div className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
       <div
         className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
@@ -252,23 +252,30 @@ function ChromeRing({ lite }: { lite: boolean }) {
        can peek in), it corners harder, shrinks, sinks and dims — the
        scroll-guide presence stays, the text is never crossed. */
     const cred = guide.guideId === "credentials";
+    /* Group A: dense desktop parks pushed further out (right 0.97 ->
+       1.14, left 1.16 -> 1.28 of half-width). At 0.97 the torus centre
+       sat at the screen edge but its ~2.15-radius ring still reached
+       ~75% of the width — across the right card column and its badges
+       (visible through card gaps / translucent panels even though the
+       canvas is z-0 behind main). Now only a dim rim peeks past the
+       edge on card sections; sparse sections keep the closer park. */
     const xFrac = cred
-      ? isMobile ? 1.28 : 1.3
+      ? isMobile ? 1.28 : 1.34
       : isMobile
-        ? dense ? 1.14 : 1.05
+        ? dense ? 1.18 : 1.08
         : pose.side > 0
-          ? dense ? 0.97 : 0.9
-          : dense ? 1.16 : 1.05;
+          ? dense ? 1.14 : 0.96
+          : dense ? 1.28 : 1.1;
     const guideX = pose.side * halfW * xFrac;
     const yFrac = isMobile
       ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), cred ? 0.94 : dense ? 0.88 : 0.8)
       : pose.y;
     const guideY = yFrac * halfH * (isMobile ? 0.94 : 1);
     const guideScale =
-      pose.scale * (isMobile ? (dense ? 0.48 : 0.56) : dense ? 0.84 : 0.94) * (cred ? 0.8 : 1);
-    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.55 : 0) - (cred ? 0.7 : 0);
+      pose.scale * (isMobile ? (dense ? 0.46 : 0.54) : dense ? 0.78 : 0.92) * (cred ? 0.8 : 1);
+    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.75 : 0) - (cred ? 0.7 : 0);
     const guideDim =
-      pose.dim * (isMobile ? (dense ? 0.4 : 0.52) : dense ? 0.7 : 0.84) * (cred ? 0.65 : 1);
+      pose.dim * (isMobile ? (dense ? 0.38 : 0.5) : dense ? 0.55 : 0.8) * (cred ? 0.65 : 1);
     // Hero on mobile: smaller, pushed off the centred name, and dimmed —
     // the portrait is the subject there, not the sculpture.
     const heroDim = isMobile ? 0.52 : 1;
@@ -618,7 +625,7 @@ export default function Stage() {
 
   return (
     <StageErrorBoundary>
-      <div ref={wrapRef} aria-hidden className="pointer-events-none fixed inset-0 z-0">
+      <div ref={wrapRef} aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-0">
         <Canvas
           dpr={dpr}
           frameloop={active ? "always" : "never"}
