@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useAnimationControls } from "motion/react";
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
@@ -42,6 +42,65 @@ const chaptersByMode = {
     { id: "contact", label: "Contact" },
   ],
 };
+
+/* Tab title per mode. The client string is also the static metadata
+   title in layout.tsx (fresh-visitor default = client), and the
+   recruiter string is duplicated in layout's pre-paint inline script —
+   keep all three in sync. */
+const TITLES: Record<AudienceMode, string> = {
+  recruiter: "Swapnil Thite — Software Engineering / AI Product Intern",
+  client: "Swapnil Thite — Premium Websites & AI Products",
+};
+
+/* useLayoutEffect on the client (title corrected before paint after
+   hydration), useEffect on the server (no SSR warning). */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/* Scroll preservation across the mode toggle: each chapter's equivalent
+   section in the OTHER mode. Shared ids (hero/cards/contact) map to
+   themselves; the rest map to the nearest semantic counterpart so the
+   reader stays at the same point of the story instead of being thrown
+   back to the hero. Keyed by the mode being LEFT. */
+const equivalentSection: Record<AudienceMode, Record<string, string>> = {
+  recruiter: {
+    hero: "hero",
+    cards: "cards",
+    work: "cards",
+    identity: "why",
+    toolbox: "services",
+    timeline: "case-study",
+    credentials: "why",
+    direction: "plan",
+    contact: "contact",
+  },
+  client: {
+    hero: "hero",
+    services: "toolbox",
+    cards: "cards",
+    map: "toolbox",
+    "case-study": "timeline",
+    plan: "direction",
+    why: "identity",
+    faq: "direction",
+    contact: "contact",
+  },
+};
+
+/* Document-space top of an element. offsetTop chain, NOT
+   getBoundingClientRect: the .mode-fade wrapper's translateY entrance
+   (and GSAP reveal transforms) would skew rect-based maths mid-morph,
+   while offsetTop is transform-immune. */
+function docTop(el: HTMLElement): number {
+  let top = 0;
+  let node: HTMLElement | null = el;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /* Header profile links, visible in both modes (40px tap targets).
    Lucide icons throughout: public/logos has github.svg/gmail.svg but no
@@ -96,6 +155,10 @@ export default function Nav() {
   /* In-flight hero crossfade-rise animations (WAAPI), so a rapid
      re-click cancels and restarts them instead of stacking. */
   const heroAnims = useRef<Animation[]>([]);
+  /* Cancels the pending scroll-restore re-asserts of the last toggle
+     (timers + user-input listeners). A rapid re-toggle or any manual
+     scroll input runs it, so restore never fights the reader. */
+  const restoreCancel = useRef<(() => void) | null>(null);
   /* Dial rest angle points at the selected side of the toggle:
      recruiter (left tab) = -90deg, client (right tab) = +90deg. The ref
      holds the accumulated target so an interrupted spin re-targets from
@@ -107,6 +170,7 @@ export default function Nav() {
     () => () => {
       if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
       heroAnims.current.forEach((a) => a.cancel());
+      restoreCancel.current?.();
       dialControls.stop();
     },
     [dialControls],
@@ -119,6 +183,41 @@ export default function Nav() {
     if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
     heroAnims.current.forEach((a) => a.cancel());
     heroAnims.current = [];
+    restoreCancel.current?.();
+    restoreCancel.current = null;
+
+    /* Capture the reading position BEFORE the swap: which chapter owns
+       the 45%-of-viewport line (same line the scrollspy/stage guide
+       use), how far through that section the line sits, and the overall
+       document scroll ratio as a fallback. After the swap we land on
+       the equivalent section at the same intra-section ratio — the
+       toggle must never throw the reader back to the top. */
+    const vh = Math.max(window.innerHeight, 1);
+    const scrollY = window.scrollY;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - vh, 0);
+    const anchorLine = scrollY + vh * 0.45;
+    let anchorId = chaptersByMode[mode][0].id;
+    let anchorRatio = 0;
+    let bestDist = Infinity;
+    for (const c of chaptersByMode[mode]) {
+      const el = document.getElementById(c.id);
+      if (!el) continue;
+      const top = docTop(el);
+      const height = Math.max(el.offsetHeight, 1);
+      const dist =
+        anchorLine < top ? top - anchorLine : anchorLine > top + height ? anchorLine - (top + height) : 0;
+      if (dist < bestDist) {
+        bestDist = dist;
+        anchorId = c.id;
+        anchorRatio = clamp01((anchorLine - top) / height);
+        if (dist === 0) break;
+      }
+    }
+    const targetId = equivalentSection[mode][anchorId] ?? anchorId;
+    const atTop = scrollY <= 2;
+    const atBottom = maxScroll > 0 && scrollY >= maxScroll - 2;
+    const docRatio = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
+
     setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1 });
     morphTimer.current = window.setTimeout(() => {
       if (morphSeq.current === seq)
@@ -145,27 +244,71 @@ export default function Nav() {
       });
     }
 
+    /* Title flips synchronously with the toggle, not in a later effect. */
+    document.title = TITLES[next];
     setMode(next);
 
     /* Shareable URL without a history entry or reload; other params are
-       preserved and the stale section hash is dropped (we land on hero). */
+       preserved. An existing section hash is remapped to the equivalent
+       section (we stay in place now, so it must not point at a section
+       the new mode doesn't have); no hash is invented when there was
+       none. */
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("mode", next);
-      url.hash = "";
+      if (url.hash) url.hash = targetId;
       window.history.replaceState(window.history.state, "", url);
     } catch {
       /* Sandboxed frames can reject replaceState; the swap still stands. */
     }
 
-    /* Land on the new mode's hero immediately. Instant (not smooth) on
-       purpose: Lenis (ScrollRig) owns animated scrolling and would fight
-       a native smooth scrollTo, and the morph plays in the fixed header
-       either way. */
-    setActive("hero");
+    /* Restore the reading position in the new mode: equivalent section,
+       same intra-section ratio at the 45% line (top stays top, bottom
+       stays bottom, document ratio is the fallback if the target is
+       missing). Instant (not smooth) on purpose: Lenis (ScrollRig) owns
+       animated scrolling and would fight a native smooth scrollTo.
+       Re-asserted twice more over the next ~600ms because the swapped
+       content can still shift height as it mounts (ring/cards/fonts)
+       and Lenis can drift toward its pre-swap target — but any manual
+       scroll input, or a rapid re-toggle, cancels the re-asserts
+       instantly so restore never fights the reader. */
+    setActive(targetId);
+    const applyRestore = () => {
+      if (morphSeq.current !== seq) return;
+      const max = Math.max(document.documentElement.scrollHeight - vh, 0);
+      const el = document.getElementById(targetId);
+      const top = atTop
+        ? 0
+        : atBottom
+          ? max
+          : el
+            ? docTop(el) + anchorRatio * Math.max(el.offsetHeight, 1) - vh * 0.45
+            : docRatio * max;
+      window.scrollTo({ top: Math.min(Math.max(top, 0), max), left: 0, behavior: "auto" });
+    };
+    const restoreTimers: number[] = [];
+    const cancelRestore = () => {
+      restoreTimers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener("wheel", cancelRestore);
+      window.removeEventListener("touchstart", cancelRestore);
+      window.removeEventListener("pointerdown", cancelRestore);
+      window.removeEventListener("keydown", cancelRestore);
+      if (restoreCancel.current === cancelRestore) restoreCancel.current = null;
+    };
+    restoreCancel.current = cancelRestore;
+    window.addEventListener("wheel", cancelRestore, { passive: true });
+    window.addEventListener("touchstart", cancelRestore, { passive: true });
+    window.addEventListener("pointerdown", cancelRestore, { passive: true });
+    window.addEventListener("keydown", cancelRestore);
+    restoreTimers.push(window.setTimeout(cancelRestore, 900));
+    [180, 600].forEach((ms) => restoreTimers.push(window.setTimeout(applyRestore, ms)));
+
     requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-      if (reduced || morphSeq.current !== seq) return;
+      applyRestore();
+      /* Hero crossfade-rise only when the reader actually lands on the
+         hero; mid-page toggles keep the header dial/sweep/label morph
+         and leave the (off-screen) hero alone. */
+      if (reduced || morphSeq.current !== seq || targetId !== "hero") return;
       /* Hero content morph: the swapped pitch block and the
          stats/pricing block crossfade + rise with a stagger, timed to
          settle as the sculpture finishes crossing (~2.8s). WAAPI only —
@@ -215,13 +358,14 @@ export default function Nav() {
   });
 
   // Document title follows the audience mode, so a recruiter tab/bookmark
-  // never carries the freelance positioning (and vice versa). The static
-  // metadata title in layout.tsx matches the client default for SSR.
-  useEffect(() => {
-    document.title =
-      mode === "recruiter"
-        ? "Swapnil Thite — Software Engineering / AI Product Intern"
-        : "Swapnil Thite — Premium Websites & AI Products";
+  // never carries the freelance positioning (and vice versa). First paint
+  // is already correct: layout.tsx's static metadata title is the client
+  // title (the fresh-visitor default) and its pre-paint inline script
+  // flips it for ?mode=recruiter / persisted recruiter before paint.
+  // This layout effect is the pre-paint-after-hydration backstop, and
+  // switchMode sets the title synchronously on toggle.
+  useIsoLayoutEffect(() => {
+    document.title = TITLES[mode];
   }, [mode]);
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
