@@ -16,7 +16,9 @@ import { useEffect, useRef, useState } from "react";
  *   so the first frame the intro ever paints is already the right audience.
  *   No wrong-audience flash, no scramble, no count-up: chips land on their
  *   final values only (transform/opacity animation, text never changes).
- * - Once per session (sessionStorage), prefers-reduced-motion = no intro.
+ * - Plays on EVERY page load/refresh (Swapnil, 2026-12-16: "refresh krne
+ *   ke baad bhi intro aye") — no once-per-session gate. Only
+ *   prefers-reduced-motion = no intro.
  * - Content/SEO is never gated: this is an aria-hidden overlay only, the
  *   page underneath is fully rendered and reachable. The overlay itself is
  *   pointer-events-none (only SKIP takes clicks), so clicks/scroll/keys
@@ -32,7 +34,7 @@ import { useEffect, useRef, useState } from "react";
  *     // …first child of the returned fragment:
  *     <Intro />
  *
- *   ssr:false keeps the synchronous session/reduced-motion/mode decision on
+ *   ssr:false keeps the synchronous reduced-motion/mode decision on
  *   the first client frame with no hydration mismatch, and keeps the SSR
  *   HTML purely the real content. A plain import also works (server renders
  *   null) but React will warn about the client-only overlay on hydration.
@@ -41,8 +43,6 @@ import { useEffect, useRef, useState } from "react";
 type Mode = "recruiter" | "client";
 type Phase = "hidden" | "showing" | "exiting" | "done";
 
-/** Once-per-session flag. Versioned so a future redesign can replay once. */
-const SESSION_KEY = "swapnil-intro-seen-v1";
 /** Must match the zustand persist key in lib/store.ts. */
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 /** Hero portrait both modes paint first (PortraitSlot). */
@@ -111,7 +111,7 @@ function readModeSync(): Mode {
 /**
  * The whole show/hide + audience decision, made once in the state
  * initializer so the first client render is already correct: no effect
- * swaps the role line in, no repeat-session or reduced-motion flash.
+ * swaps the role line in, no reduced-motion flash. Every load shows it.
  * Server render is always hidden (content paints ungated); integrate with
  * dynamic ssr:false so the client decision is the first frame.
  */
@@ -125,11 +125,7 @@ function decideInitial(): { show: boolean; mode: Mode } {
   } catch {
     /* matchMedia unavailable — treat as no preference */
   }
-  try {
-    if (window.sessionStorage.getItem(SESSION_KEY)) return { show: false, mode };
-  } catch {
-    /* storage blocked: cannot remember, so show (marking will fail silently) */
-  }
+  /* No session gate: intro plays on every load/refresh. */
   return { show: true, mode };
 }
 
@@ -174,13 +170,6 @@ export default function Intro() {
 
   useEffect(() => {
     if (!initial.show) return;
-
-    /* Mark seen the moment it shows: a mid-intro reload must not replay it. */
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      /* storage blocked — intro may repeat next load, nothing else breaks */
-    }
 
     let cancelled = false;
     const timers: number[] = [];
