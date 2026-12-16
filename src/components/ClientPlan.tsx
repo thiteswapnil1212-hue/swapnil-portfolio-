@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Camera,
@@ -238,11 +241,163 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 export function ClientPlan() {
+  /* Active spine: the lime fill, glowing tip and current/completed stage
+     states follow a reading line at 55% of the viewport height as the
+     reader scrolls through the 6 stages. The fill is written straight to
+     the DOM (no re-render per scroll frame); React state changes only
+     when the current stage changes. Scrolling back up reverses it. */
+  const [activeStage, setActiveStage] = useState(-1);
+  const activeStageRef = useRef(-1);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const trackRef = useRef<HTMLSpanElement | null>(null);
+  const fillRef = useRef<HTMLSpanElement | null>(null);
+  const tipRef = useRef<HTMLSpanElement | null>(null);
+  const stageRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let raf = 0;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const line = window.innerHeight * 0.55;
+      const track = trackRef.current;
+      if (track) {
+        const rect = track.getBoundingClientRect();
+        const progress =
+          rect.height > 0
+            ? Math.min(1, Math.max(0, (line - rect.top) / rect.height))
+            : 0;
+        if (fillRef.current) {
+          fillRef.current.style.transform = `scaleY(${progress})`;
+        }
+        if (tipRef.current) {
+          tipRef.current.style.top = `${progress * 100}%`;
+          tipRef.current.style.opacity =
+            progress > 0.005 && progress < 0.995 ? "1" : "0";
+        }
+      }
+      /* Current = last stage whose top has crossed the reading line.
+         Once the line passes the final stage, every stage is completed
+         (activeStage === stages.length, so none is "current"). */
+      let next = -1;
+      stageRefs.current.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= line) next = i;
+      });
+      const last = stageRefs.current[stages.length - 1];
+      if (last && last.getBoundingClientRect().bottom <= line) {
+        next = stages.length;
+      }
+      if (next !== activeStageRef.current) {
+        activeStageRef.current = next;
+        setActiveStage(next);
+      }
+    };
+
+    const request = () => {
+      if (ticking) return;
+      ticking = true;
+      raf = window.requestAnimationFrame(update);
+    };
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) request();
+            },
+            { rootMargin: "25% 0px 25% 0px" },
+          )
+        : null;
+    observer?.observe(list);
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    request();
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <section
       id="plan"
       className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24"
     >
+      {/* Active-spine states. Literal CSS only — never interpolate inside
+          styled-jsx (build hang). Reduced motion: no lift, no pop, no
+          transitions; the fill still tracks scroll position directly. */}
+      <style jsx>{`
+        .plan-spine-fill {
+          transform: scaleY(0);
+          transform-origin: top;
+          will-change: transform;
+        }
+        .plan-spine-tip {
+          transform: translate(-50%, -50%);
+          opacity: 0;
+          transition: opacity 0.25s ease;
+        }
+        .plan-stage-node {
+          transition:
+            background-color 0.3s ease,
+            border-color 0.3s ease,
+            color 0.3s ease,
+            box-shadow 0.35s ease,
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .plan-stage-node--active {
+          transform: scale(1.06);
+          box-shadow:
+            0 0 0 5px rgba(198, 241, 53, 0.14),
+            0 18px 40px rgba(0, 0, 0, 0.55);
+        }
+        .plan-stage-card {
+          transition:
+            transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease,
+            box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .plan-stage-card--active {
+          transform: translateY(-4px);
+          box-shadow:
+            inset 3px 0 0 #c6f135,
+            0 0 0 1px rgba(198, 241, 53, 0.35),
+            0 24px 50px rgba(0, 0, 0, 0.5);
+        }
+        .plan-stage-check {
+          animation: plan-check-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes plan-check-pop {
+          from {
+            opacity: 0;
+            transform: scale(0.5);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .plan-spine-tip,
+          .plan-stage-node,
+          .plan-stage-card {
+            transition: none;
+          }
+          .plan-stage-node--active,
+          .plan-stage-card--active {
+            transform: none;
+          }
+          .plan-stage-check {
+            animation: none;
+          }
+        }
+      `}</style>
       <div data-reveal>
         <SectionLabel>THE DETAILED PLAN / CLIENT</SectionLabel>
         <h2
@@ -292,23 +447,64 @@ export function ClientPlan() {
       </div>
 
       {/* ------------------------- 6-stage timeline ------------------------- */}
-      <ol className="relative mt-12">
+      <ol ref={listRef} className="relative mt-12">
+        {/* Spine: faint track, lime fill scaled by scroll progress, and a
+            glowing tip riding the fill edge. Centred under the stage
+            nodes (56px mobile / 72px desktop) at every width. */}
         <span
+          ref={trackRef}
           aria-hidden
-          className="absolute bottom-6 left-[27px] top-6 w-px bg-gradient-to-b from-[#C6F135] via-[#C6F135]/35 to-[#C6F135]/5 md:left-[35px]"
-        />
-        {stages.map((stage, i) => (
+          className="absolute bottom-6 left-[27px] top-7 w-[2px] rounded-full bg-[#C6F135]/15 md:left-[35px] md:top-9"
+        >
+          <span
+            ref={fillRef}
+            className="plan-spine-fill absolute inset-0 rounded-full bg-gradient-to-b from-[#C6F135]/70 via-[#C6F135] to-[#D8FF5C] shadow-[0_0_12px_rgba(198,241,53,0.55)]"
+          />
+          <span
+            ref={tipRef}
+            className="plan-spine-tip absolute left-1/2 top-0 h-2.5 w-2.5 rounded-full bg-[#D8FF5C] shadow-[0_0_14px_4px_rgba(198,241,53,0.65)]"
+          />
+        </span>
+        {stages.map((stage, i) => {
+          const isActive = i === activeStage;
+          const isDone = i < activeStage;
+          return (
           <li
             key={stage.title}
+            ref={(el) => {
+              stageRefs.current[i] = el;
+            }}
             data-reveal
+            aria-current={isActive ? "step" : undefined}
             className="relative min-w-0 pb-6 pl-[72px] last:pb-0 md:pl-28"
           >
-            <span className="absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C6F135] bg-[#141613] shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:h-[72px] md:w-[72px]">
-              <span className="display text-xl font-semibold text-[#C6F135] md:text-2xl">
-                0{i + 1}
-              </span>
+            <span
+              aria-hidden
+              className={`plan-stage-node absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:h-[72px] md:w-[72px] ${
+                isDone
+                  ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]"
+                  : isActive
+                    ? "plan-stage-node--active border-[#C6F135] bg-[#141613] text-[#C6F135]"
+                    : "border-white/25 bg-[#141613] text-silver-500"
+              }`}
+            >
+              {isDone ? (
+                <Check className="plan-stage-check h-6 w-6 md:h-7 md:w-7" strokeWidth={3} />
+              ) : (
+                <span className="display text-xl font-semibold md:text-2xl">
+                  0{i + 1}
+                </span>
+              )}
             </span>
-            <article className="min-w-0 rounded-2xl border hairline bg-[#141613] p-6 transition hover:border-[#C6F135]/50 md:p-8">
+            <article
+              className={`plan-stage-card min-w-0 rounded-2xl border bg-[#141613] p-6 md:p-8 ${
+                isActive
+                  ? "plan-stage-card--active border-[#C6F135]"
+                  : isDone
+                    ? "border-[#C6F135]/35 hover:border-[#C6F135]/50"
+                    : "hairline hover:border-[#C6F135]/50"
+              }`}
+            >
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]">
                   <stage.icon className="h-5 w-5" aria-hidden />
@@ -360,7 +556,8 @@ export function ClientPlan() {
               </div>
             </article>
           </li>
-        ))}
+          );
+        })}
       </ol>
 
       {/* ----------------------- Package timeline cards ---------------------- */}
