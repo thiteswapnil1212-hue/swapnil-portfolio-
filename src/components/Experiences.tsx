@@ -278,7 +278,9 @@ export function ClientHero() {
           </a>
         </div>
         <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
-          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full" />
+          {/* Fade mask: the cut-out's torso edge dissolves into the
+              stage instead of ending in a hard accidental crop. */}
+          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_99%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_99%)]" />
         </div>
         <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
           SWAPNIL THITE · DESIGN FIRST · 50% ADVANCE · LIVE PREVIEW
@@ -483,9 +485,24 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // the first client render identical to the server HTML (no hydration
   // mismatch); the pill appears immediately after mount.
   const [mounted, setMounted] = useState(false);
+  // Hide while #contact is on screen: the contact section already carries
+  // the same WhatsApp/resume actions, and the pill would cover its form
+  // and footer copy. Fades/slides out (and stops taking taps) rather
+  // than popping; reappears when contact scrolls away.
+  const [contactInView, setContactInView] = useState(false);
   useEffect(() => {
     setMounted(true);
-  }, []);
+    const contact = document.getElementById("contact");
+    if (!contact || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setContactInView(entry.isIntersecting),
+      // Fire as soon as any meaningful slice of contact enters, and only
+      // bring the pill back once contact has fully left.
+      { rootMargin: "-12% 0px -18% 0px", threshold: 0 },
+    );
+    io.observe(contact);
+    return () => io.disconnect();
+  }, [variant]);
   if (!mounted) return null;
 
   // Portal to <body> so no ancestor can hijack `position: fixed`: the
@@ -498,7 +515,11 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 md:left-auto md:right-8 md:w-auto"
+      className={`fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:left-auto md:right-8 md:w-auto ${
+        contactInView
+          ? "invisible pointer-events-none translate-y-4 opacity-0"
+          : "visible translate-y-0 opacity-100"
+      }`}
     >
       {variant === "recruiter" ? (
         <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
