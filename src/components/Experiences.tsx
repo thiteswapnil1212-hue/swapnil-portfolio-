@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowDown,
@@ -78,12 +78,83 @@ function RollLabel({ text }: { text: string }) {
    Editorial split hero, credentials rail, evidence first. No pricing.
    ===================================================================== */
 
+/* Tap-to-proof: every hero stat is a real anchor to the section that
+   proves it — CGPA + graduating year land on Credentials (its closing
+   line states "CLASS OF 2029 · CGPA 8.93"), live products on the
+   flagship ring (#work), total builds on the all-10 cards (#cards).
+   No count-up: the numbers are static text, exactly as before. */
 const dossierStats = [
-  ["CGPA", "8.93"],
-  ["GRADUATING", "2029"],
-  ["LIVE PRODUCTS", "3+"],
-  ["TOTAL BUILDS", "10"],
+  { label: "CGPA", value: "8.93", href: "#credentials", aria: "CGPA 8.93 — jump to credentials proof" },
+  { label: "GRADUATING", value: "2029", href: "#credentials", aria: "Graduating 2029 — jump to credentials proof" },
+  { label: "LIVE PRODUCTS", value: "3+", href: "#work", aria: "Live products 3+ — jump to flagship projects" },
+  { label: "TOTAL BUILDS", value: "10", href: "#cards", aria: "Total builds 10 — jump to all 10 projects" },
 ];
+
+/* After the jump, ring the target section's heading in lime briefly so
+   the eye lands on the proof. One flash at a time: a new tap cancels
+   and restores the previous one. Reduced motion gets a static ring
+   that simply appears and is removed — no fade, no pulse. */
+let cancelProofFlash: (() => void) | null = null;
+
+function flashProofHeading(heading: HTMLElement) {
+  const prevBoxShadow = heading.style.boxShadow;
+  const prevBorderRadius = heading.style.borderRadius;
+  const ring = "0 0 0 2px #C6F135, 0 0 28px rgba(198, 241, 53, 0.45)";
+  heading.style.borderRadius = "6px";
+  let timer = 0;
+  let animation: Animation | null = null;
+  const restore = () => {
+    window.clearTimeout(timer);
+    animation?.cancel();
+    heading.style.boxShadow = prevBoxShadow;
+    heading.style.borderRadius = prevBorderRadius;
+    if (cancelProofFlash === restore) cancelProofFlash = null;
+  };
+  cancelProofFlash = restore;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heading.style.boxShadow = ring;
+    timer = window.setTimeout(restore, 1600);
+    return;
+  }
+  animation = heading.animate(
+    [
+      { boxShadow: "0 0 0 2px rgba(198, 241, 53, 0), 0 0 0 rgba(198, 241, 53, 0)" },
+      { boxShadow: ring, offset: 0.18 },
+      { boxShadow: ring, offset: 0.7 },
+      { boxShadow: "0 0 0 2px rgba(198, 241, 53, 0), 0 0 0 rgba(198, 241, 53, 0)" },
+    ],
+    { duration: 1500, easing: "ease-out" },
+  );
+  animation.onfinish = restore;
+  // Safety net if onfinish never fires (tab hidden mid-flash).
+  timer = window.setTimeout(restore, 2000);
+}
+
+function handleProofClick(e: ReactMouseEvent<HTMLAnchorElement>, href: string) {
+  // Modified clicks (new tab/window) keep their native meaning.
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const section = document.querySelector<HTMLElement>(href);
+  if (!section) return;
+  cancelProofFlash?.();
+  const anchor = e.currentTarget;
+  /* Deliberately no preventDefault and no native smooth scroll: the
+     plain anchor jump is the site convention (nav, hero CTA) because
+     Lenis owns animated scrolling and a native smooth scroll fights
+     it; scroll-padding-top in globals lands the heading below the
+     fixed header. The jump is instant, so after a short settle the
+     heading takes focus (keyboard/SR continue from the proof, not
+     back in the hero) and flashes its lime ring. Focus is only moved
+     if it is still on the tapped stat — never stolen. */
+  const timer = window.setTimeout(() => {
+    const heading = section.querySelector<HTMLElement>("h2") ?? section;
+    if (document.activeElement === anchor || document.activeElement === document.body) {
+      if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    flashProofHeading(heading);
+  }, 90);
+  cancelProofFlash = () => window.clearTimeout(timer);
+}
 
 export function RecruiterHero() {
   return (
@@ -114,14 +185,24 @@ export function RecruiterHero() {
             Second-year B.E. (AI &amp; DS) at DY Patil, Pune — I ship live products, not tutorial
             projects. ANVIX, SkillGrid and eight more builds below, every claim linked to proof.
           </p>
-          <dl className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
-            {dossierStats.map(([k, v]) => (
-              <div key={k} className="bg-[#141613] px-4 py-4">
-                <dt className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">{k}</dt>
-                <dd className="display mt-1 text-3xl font-semibold text-[#C6F135]">{v}</dd>
-              </div>
+          <ul aria-label="Key stats — tap a stat to jump to its proof" className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
+            {dossierStats.map((s) => (
+              <li key={s.label} className="bg-[#141613]">
+                <a
+                  href={s.href}
+                  onClick={(e) => handleProofClick(e, s.href)}
+                  aria-label={s.aria}
+                  className="group block h-full px-4 py-4 transition-colors hover:bg-[#1B1E19] focus-visible:bg-[#1B1E19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135] motion-reduce:transition-none"
+                >
+                  <span className="block text-[10px] font-semibold tracking-[0.22em] text-silver-300">{s.label}</span>
+                  <span className="mt-1 flex items-center justify-between gap-2">
+                    <span className="display text-3xl font-semibold text-[#C6F135] transition-colors group-hover:text-[#D8FF5C] group-focus-visible:text-[#D8FF5C] motion-reduce:transition-none">{s.value}</span>
+                    <ArrowDown className="h-4 w-4 shrink-0 text-[#C6F135]/50 transition duration-300 group-hover:translate-y-0.5 group-hover:text-[#C6F135] group-focus-visible:text-[#C6F135] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" aria-hidden />
+                  </span>
+                </a>
+              </li>
             ))}
-          </dl>
+          </ul>
           <div className="mt-9 flex flex-wrap gap-3">
             <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
               <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
