@@ -53,9 +53,9 @@ function PosterFallback() {
   // frozen — chrome rings parked in opposite corners, one lime arc.
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
-      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-60" />
+      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-35 md:opacity-60" />
       <div
-        className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full opacity-70"
+        className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full opacity-40 md:opacity-70"
         style={{
           background:
             "conic-gradient(from -90deg, rgba(198,241,53,0.75) 0deg 70deg, transparent 70deg 360deg)",
@@ -63,7 +63,7 @@ function PosterFallback() {
           mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
         }}
       />
-      <div className="absolute -bottom-[18vmin] -left-[18vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-50" />
+      <div className="absolute -bottom-[18vmin] -left-[18vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-30 md:opacity-50" />
     </div>
   );
 }
@@ -107,6 +107,16 @@ const POSES: Record<string, Pose> = {
 };
 
 const DEFAULT_POSE: Pose = { side: 1, y: 0.52, scale: 0.5, z: -2.5, dim: 0.65, ringOpen: 0.3, nodes: 0, arcTrack: 0.3, close: 0 };
+
+/* Text-dense sections (card grids, plan, pricing, evidence): the guide
+   parks hardest here — centre pushed past the edge, cornered vertically,
+   shrunk, sunk in fog and dimmed well under the sparse-section level, so
+   it can never cross a heading or body copy at full brightness. Mobile
+   text is full-width, so every section gets the hard park there. */
+const DENSE_SECTIONS = new Set([
+  "cards", "work", "toolbox", "backend-evidence", "credentials",
+  "services", "map", "plan", "pricing", "case-study",
+]);
 
 /** Deterministic node-network shell (seeded, no per-render randomness). */
 function useNodeNetwork(lite: boolean) {
@@ -164,6 +174,15 @@ function ChromeRing({ lite }: { lite: boolean }) {
   const prevSp = useRef(0);
   // Damped form weights so hints morph, never pop.
   const form = useRef({ ringOpen: 0, nodes: 0, arcTrack: 0, close: 0, dim: 1 });
+  /* Audience-mode crossing spring: p = -1 parks the hero sculpture on
+     the recruiter (left) side, +1 on the client (right) side. A
+     critically-damped spring (omega ~1.75) settles in ~2.8s, matching
+     Nav's MORPH_MS; position + velocity are continuous, so clicking
+     the toggle again mid-crossing reverses smoothly from wherever the
+     sculpture is — never a snap. Read via getState() per frame: no
+     React re-render. Reduced-motion never mounts the canvas (poster). */
+  const modeP = useRef(0);
+  const modeV = useRef(0);
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
   const network = useNodeNetwork(lite);
@@ -201,22 +220,60 @@ function ChromeRing({ lite }: { lite: boolean }) {
     const halfW = state.viewport.width / 2;
     const halfH = state.viewport.height / 2;
 
+    // --- Audience-mode crossing spring (see modeP ref) --------------------
+    const modeTarget = usePortfolioStore.getState().mode === "client" ? 1 : -1;
+    if (!placed.current) {
+      modeP.current = modeTarget; // load: already parked, no crossing
+      modeV.current = 0;
+    } else {
+      const OMEGA = 1.75; // critically damped, ~2.8s settle = Nav morph
+      const accel = OMEGA * OMEGA * (modeTarget - modeP.current) - 2 * OMEGA * modeV.current;
+      modeV.current += accel * dt;
+      modeP.current += modeV.current * dt;
+    }
+    /* Crossing envelope: 0 parked either side, 1 mid-crossing. Drives
+       the arc lift, sink-behind, shrink, dim and lime-arc flare so the
+       sculpture passes BEHIND the portrait, never over the pitch. */
+    const crossE = THREE.MathUtils.clamp(1 - modeP.current * modeP.current, 0, 1);
+
     // --- Safe-zone target -------------------------------------------------
-    // Right parks: centre at 88% half-width, inner rim ~84% of screen
-    // width — clear of left headings, peeking behind card edges.
-    // Left parks: further out (97%), smaller, bottom corner only.
-    // Mobile: text is full-width, so park harder into the corner, smaller.
-    const xFrac = isMobile ? 0.98 : pose.side > 0 ? 0.88 : 0.97;
+    // Right parks clear the left-aligned headings; left parks sit further
+    // out in the bottom corner. Dense sections and ALL mobile sections
+    // (full-width text, no safe column) park with the centre at/past the
+    // screen edge and pushed into the top/bottom corner, so only a dim
+    // rim peeks in — never a bright body across headings or copy.
+    const dense = DENSE_SECTIONS.has(guide.guideId ?? "");
+    const xFrac = isMobile
+      ? dense ? 1.14 : 1.05
+      : pose.side > 0
+        ? dense ? 0.97 : 0.9
+        : 1.05;
     const guideX = pose.side * halfW * xFrac;
-    const guideY = pose.y * halfH * (isMobile ? 0.78 : 1);
-    const guideScale = pose.scale * (isMobile ? 0.72 : 1);
-    const heroX = stageState.pointerX * 0.35;
-    const heroY = -0.32 + stageState.pointerY * 0.25;
+    const yFrac = isMobile
+      ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), dense ? 0.88 : 0.8)
+      : pose.y;
+    const guideY = yFrac * halfH * (isMobile ? 0.94 : 1);
+    const guideScale =
+      pose.scale * (isMobile ? (dense ? 0.48 : 0.56) : dense ? 0.84 : 0.94);
+    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.55 : 0);
+    const guideDim =
+      pose.dim * (isMobile ? (dense ? 0.4 : 0.52) : dense ? 0.7 : 0.84);
+    // Hero on mobile: smaller, pushed off the centred name, and dimmed —
+    // the portrait is the subject there, not the sculpture.
+    const heroDim = isMobile ? 0.52 : 1;
+    const dimTarget = THREE.MathUtils.lerp(guideDim, heroDim, presence);
+    /* Hero park is mode-sided: recruiter left, client right — toggling
+       sends the sculpture across the portrait with rotation (below),
+       arcing up and sinking back mid-crossing, settling ~2.8s later. */
+    const heroX = stageState.pointerX * 0.35 + modeP.current * halfW * (isMobile ? 0.38 : 0.3);
+    const heroY = -0.32 + stageState.pointerY * 0.25 + crossE * 0.38;
 
     const targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
     const targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
-    let targetZ = THREE.MathUtils.lerp(pose.z, 0, presence);
-    let targetScale = THREE.MathUtils.lerp(guideScale, 0.92 * (isMobile ? 0.62 : 1), presence);
+    let targetZ = THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence;
+    let targetScale =
+      THREE.MathUtils.lerp(guideScale, 0.92 * (isMobile ? 0.48 : 1), presence) *
+      (1 - 0.16 * crossE * presence);
 
     if (!placed.current) {
       // First frame: snap — a mid-scroll load / anchor jump must not
@@ -226,28 +283,33 @@ function ChromeRing({ lite }: { lite: boolean }) {
       g.scale.setScalar(targetScale);
       rotY.current = sp * Math.PI * 6;
       prevSp.current = sp;
-      form.current.dim = THREE.MathUtils.lerp(pose.dim, 1, presence);
+      form.current.dim = dimTarget;
     } else {
       // Transit guard: while crossing the centre column (side flip or
       // hero exit), shrink + sink + dim so travel happens deep behind
       // content, never on top of a heading.
       const crossing =
         presence < 0.5 ? THREE.MathUtils.clamp(1 - Math.abs(g.position.x) / (halfW * 0.6), 0, 1) : 0;
-      targetScale *= 1 - 0.42 * crossing;
-      targetZ -= 1.5 * crossing;
-      const damp = 1 - Math.exp(-2.7 * dt); // ~1s visible travel
+      targetScale *= 1 - 0.55 * crossing;
+      targetZ -= 2.1 * crossing;
+      /* Guide travel ~1.3s; in the hero, track tighter so the mode
+         spring itself (not this damp) sets the 2.8s crossing pace. */
+      const damp = 1 - Math.exp(-(2.35 + presence * 2.2) * dt);
       g.position.x += (targetX - g.position.x) * damp;
       g.position.y += (targetY - g.position.y) * damp;
       g.position.z += (targetZ - g.position.z) * damp;
       g.scale.setScalar(g.scale.x + (targetScale - g.scale.x) * damp);
       form.current.dim +=
-        ((THREE.MathUtils.lerp(pose.dim, 1, presence) * (1 - 0.45 * crossing)) - form.current.dim) *
+        (dimTarget *
+          (1 - 0.62 * crossing) *
+          (1 - 0.25 * crossE * presence) -
+          form.current.dim) *
         (1 - Math.exp(-3.2 * dt));
     }
 
     // --- Form hints (damped weights) --------------------------------------
     const f = form.current;
-    const fd = 1 - Math.exp(-2.4 * dt);
+    const fd = 1 - Math.exp(-2.0 * dt);
     f.ringOpen += (pose.ringOpen * (1 - presence) - f.ringOpen) * fd;
     f.nodes += (pose.nodes * (1 - presence) - f.nodes) * fd;
     f.arcTrack += (pose.arcTrack * (1 - presence) - f.arcTrack) * fd;
@@ -259,9 +321,16 @@ function ChromeRing({ lite }: { lite: boolean }) {
     const dSp = sp - prevSp.current;
     prevSp.current = sp;
     rotY.current += dSp * Math.PI * 6 * (1 - 0.72 * facing) + dt * (0.1 + presence * 0.2) * (1 - 0.6 * facing);
+    /* Mode crossing spin: integral of spring velocity is the side
+       change itself, so a full toggle adds ~3.8rad in the crossing
+       direction and an interrupted reversal unwinds it naturally. */
+    rotY.current += modeV.current * dt * 1.9;
     g.rotation.y = rotY.current;
     g.rotation.x =
-      Math.sin(sp * Math.PI * 7) * 0.22 * (1 - facing) + Math.sin(t * 0.3) * 0.05 - f.arcTrack * 0.12;
+      Math.sin(sp * Math.PI * 7) * 0.22 * (1 - facing) +
+      Math.sin(t * 0.3) * 0.05 -
+      f.arcTrack * 0.12 +
+      crossE * 0.3 * presence;
 
     if (ring.current) {
       // Open: ring grows + turns face-on. Close: contracts face-on.
@@ -270,7 +339,8 @@ function ChromeRing({ lite }: { lite: boolean }) {
         THREE.MathUtils.lerp(Math.PI / 2.6, 0.32, Math.max(f.ringOpen, f.close)) -
         f.arcTrack * 0.55;
       ring.current.rotation.x = tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing);
-      ringZ.current += dt * 0.05 * (1 - facing) + dSp * Math.PI * 4 * (1 - 0.8 * facing);
+      ringZ.current +=
+        dt * 0.05 * (1 - facing) + dSp * Math.PI * 4 * (1 - 0.8 * facing) + modeV.current * dt * 1.1;
       ring.current.rotation.z = ringZ.current;
       const rs = 1 + f.ringOpen * 0.2 - f.close * 0.24 + f.arcTrack * 0.08;
       ring.current.scale.setScalar(rs);
@@ -279,7 +349,7 @@ function ChromeRing({ lite }: { lite: boolean }) {
       // Faint full track the lime progress arc runs against; brightens
       // when the section asks for the dial (timeline / plan / credentials).
       const m = track.current.material as THREE.MeshBasicMaterial;
-      m.opacity = 0.1 + f.arcTrack * 0.3;
+      m.opacity = (0.1 + f.arcTrack * 0.3) * (0.3 + 0.7 * f.dim);
       track.current.scale.setScalar(1 + f.arcTrack * 0.14);
     }
     if (arcMesh.current) {
@@ -291,7 +361,9 @@ function ChromeRing({ lite }: { lite: boolean }) {
       const frac = Math.max(sp, 0.02);
       arcMesh.current.geometry.setDrawRange(0, Math.floor(frac * TUBULAR) * RADIAL * 6);
       const m = arcMesh.current.material as THREE.MeshPhysicalMaterial;
-      m.emissiveIntensity = (0.55 + f.arcTrack * 0.7 + f.close * 0.5) * Math.max(f.dim, 0.35);
+      m.emissiveIntensity =
+        (0.55 + f.arcTrack * 0.7 + f.close * 0.5 + crossE * 0.8 * presence) *
+        Math.max(f.dim, 0.16);
     }
     if (blob.current) {
       const morph = 1 + Math.sin(t * 0.9) * 0.06;
@@ -323,9 +395,9 @@ function ChromeRing({ lite }: { lite: boolean }) {
 
     // --- Dimming ------------------------------------------------------------
     for (const { mat, env, emissive } of mats.current) {
-      mat.envMapIntensity = env * (0.35 + 0.65 * f.dim);
+      mat.envMapIntensity = env * (0.16 + 0.84 * f.dim);
       if (emissive > 0 && mat !== (arcMesh.current?.material as THREE.Material)) {
-        mat.emissiveIntensity = emissive * (0.4 + 0.6 * f.dim);
+        mat.emissiveIntensity = emissive * (0.22 + 0.78 * f.dim);
       }
     }
   });
@@ -408,10 +480,15 @@ function CameraRig() {
     const sp = stageState.scrollProgress;
     const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
     const side = (POSES[guide.guideId ?? ""] ?? DEFAULT_POSE).side;
-    const tx = -side * 0.38 * (1 - presence) + stageState.pointerX * 0.18;
+    /* Hero: camera leans away from the mode park side, so a toggle
+       reads as sculpture + camera counter-moving (parallax crossing);
+       the damp makes it interruptible like everything else. */
+    const modeSide = usePortfolioStore.getState().mode === "client" ? 1 : -1;
+    const tx =
+      -side * 0.38 * (1 - presence) - modeSide * 0.22 * presence + stageState.pointerX * 0.18;
     const ty = Math.cos(sp * Math.PI * 5) * 0.16 * (1 - presence) + stageState.pointerY * 0.12;
     const tz = 6.4 - Math.sin(sp * Math.PI) * 0.45;
-    const d = 1 - Math.exp(-3.2 * Math.min(delta, 0.05));
+    const d = 1 - Math.exp(-2.8 * Math.min(delta, 0.05));
     state.camera.position.x += (tx - state.camera.position.x) * d;
     state.camera.position.y += (ty - state.camera.position.y) * d;
     state.camera.position.z += (tz - state.camera.position.z) * d;
