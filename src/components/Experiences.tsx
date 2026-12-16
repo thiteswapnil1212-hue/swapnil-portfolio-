@@ -9,6 +9,7 @@ import {
   BadgeCheck,
   ChevronDown,
   GraduationCap,
+  ReceiptText,
   ShieldCheck,
   Trophy,
   Rocket,
@@ -182,7 +183,7 @@ export function RecruiterHero() {
             Next.js · TypeScript · Python · Supabase/PostgreSQL
           </p>
           <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
-            Second-year B.E. (AI &amp; DS), DY Patil Pune. ANVIX, SkillGrid and eight more live builds below.
+            Second-year B.E. (AI &amp; DS), DY Patil Pune. ANVIX, SkillGrid and eight more builds below — live, demo and concept, labelled honestly.
           </p>
           <ul aria-label="Key stats — tap a stat to jump to its proof" className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map((s) => (
@@ -370,8 +371,8 @@ export function ClientHero() {
           </span>
         </h1>
         <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
-          I build websites and AI tools for businesses — design first, live preview while
-          building, launch link at the end. Starting at ₹9,999, 50% advance.
+          I build websites and AI tools for businesses — design first, enquiry-ready,
+          launched on your own domain.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
@@ -381,15 +382,22 @@ export function ClientHero() {
             SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
         </div>
-        {/* Honest trust strip — stated in the hero, not buried in the
-            plan below: who builds it, how payment splits, and that the
-            client sees a live preview before the final payment. */}
+        {/* Trust strip leads with proof and price. Student/exam honesty
+            stays explicit where it affects planning — the Plan banner
+            and the FAQ — instead of leading the hero. */}
         <ul aria-label="How working with me works" className="mx-auto mt-9 grid max-w-3xl gap-px overflow-hidden rounded-2xl border hairline bg-white/10 text-left sm:grid-cols-3">
           <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
-            <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
+            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
             <span className="text-sm leading-snug text-silver-300">
-              <strong className="block font-semibold text-silver-100">Student builder</strong>
-              Second-year B.E. (AI &amp; DS), Pune. No agency.
+              <strong className="block font-semibold text-silver-100">Live preview first</strong>
+              See the real build before final payment.
+            </span>
+          </li>
+          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
+            <ReceiptText className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
+            <span className="text-sm leading-snug text-silver-300">
+              <strong className="block font-semibold text-silver-100">Fixed quote from ₹9,999</strong>
+              Scope and price in writing before work starts.
             </span>
           </li>
           <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
@@ -397,13 +405,6 @@ export function ClientHero() {
             <span className="text-sm leading-snug text-silver-300">
               <strong className="block font-semibold text-silver-100">50% advance</strong>
               Balance only on launch. Invoiced.
-            </span>
-          </li>
-          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
-            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
-            <span className="text-sm leading-snug text-silver-300">
-              <strong className="block font-semibold text-silver-100">Live preview first</strong>
-              Review it before final payment.
             </span>
           </li>
         </ul>
@@ -467,7 +468,7 @@ export function ClientServices() {
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Starting prices. Final quote fixed after a scope discussion — 50% advance, balance on launch.
+        Starting prices. Your exact quote is fixed after the scope discussion.
       </p>
       <div data-reveal onMouseLeave={() => setHoveredService(null)} className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => {
@@ -543,33 +544,13 @@ export function ClientServices() {
           );
         })}
       </div>
-      <div data-reveal className="mt-8 grid gap-5 rounded-2xl border hairline bg-[#141613] p-7 md:grid-cols-3 md:p-9">
-        <div>
-          <h3 className="display text-xl font-semibold uppercase">Not included</h3>
-          <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            Domain/hosting (paid by you, usually ₹500–₹2,000/year), logo design, photography, paid ads. Exact cost confirmed before you pay.
-          </p>
-        </div>
-        <div>
-          <h3 className="display text-xl font-semibold uppercase">Payment terms</h3>
-          <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            50% advance; balance when live. UPI/bank transfer, invoiced.
-          </p>
-        </div>
-        <div>
-          <h3 className="display text-xl font-semibold uppercase">After launch</h3>
-          <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            7–30 days by plan: fixes and small text/photo changes. Larger work quoted first.
-          </p>
-        </div>
-      </div>
     </section>
   );
 }
 
 const trust = [
-  ["You deal with me directly", "No agency, no handoffs. I quote it, build it, answer on WhatsApp."],
-  ["Honest scope, fixed quote", "Included, excluded, exact price — in writing before work starts."],
+  ["One person, start to launch", "Whoever quotes it designs, builds and supports it — no handoff where details get lost."],
+  ["Scope locked before build", "Design approved first; anything extra is priced and approved before it is built."],
   ["Built for enquiries", "WhatsApp, click-to-call and forms where visitors decide."],
   ["Real business proof", "Mauli Interior runs on the same systems."],
 ];
@@ -596,9 +577,7 @@ const faqs = [
   ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
   ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
   ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
-  ["How does payment work?", "50% advance; balance when live. UPI/bank transfer, invoiced."],
   ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
-  ["What is not included in the price?", "Domain/hosting (paid by you, usually ₹500–₹2,000/year), logo design, photography, paid ads. Amounts confirmed first."],
   ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
 ];
 
