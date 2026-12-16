@@ -182,8 +182,7 @@ export function RecruiterHero() {
             Next.js · TypeScript · Python · Supabase/PostgreSQL
           </p>
           <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
-            Second-year B.E. (AI &amp; DS) at DY Patil, Pune — I ship live products, not tutorial
-            projects. ANVIX, SkillGrid and eight more builds below, every claim linked to proof.
+            Second-year B.E. (AI &amp; DS), DY Patil Pune. ANVIX, SkillGrid and eight more live builds below.
           </p>
           <ul aria-label="Key stats — tap a stat to jump to its proof" className="mt-9 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map((s) => (
@@ -229,11 +228,11 @@ export function RecruiterHero() {
 }
 
 const timeline = [
-  { when: "2025 — NOW", title: "ANVIX + SkillGrid, live", body: "Two products with real users, iterated in public commits. Reliability first: error-less before feature-rich." },
-  { when: "HACKATHONS", title: "SIH · CodeQuest · SkillPath", body: "Smart India Hackathon internal round (Nirman Drushti), gamified DSA missions, adaptive learning portal with code arena." },
-  { when: "COLLEGE", title: "Smart Cinema — patent application in process", body: "CEPL team project taken from build to patent documentation at DY Patil. The application was returned for corrections and is awaiting guide review — not yet granted or formally filed." },
-  { when: "BUSINESS", title: "Mauli Interior operations", body: "Runs the family furnishing business online — website, Google presence, outreach systems with human approval." },
-  { when: "CERTIFIED", title: "Virtual programs · certifications", body: "JPMorgan Chase Quantitative Research Job Simulation; Goldman Sachs Credit Risk Virtual Experience Program; Deloitte Technology Virtual Experience Program; Anthropic AI Fluency: Framework & Foundations + Claude 101; HP LIFE Data Science & Analytics + AI for Beginners. These are Virtual Experience Program / Job Simulation credentials completed alongside the degree — not employment internships. CGPA 8.93." },
+  { when: "2025 — NOW", title: "ANVIX + SkillGrid, live", body: "Two live products with real users. Reliability before new features." },
+  { when: "HACKATHONS", title: "SIH · CodeQuest · SkillPath", body: "SIH internal round (Nirman Drushti), gamified DSA missions, adaptive learning portal." },
+  { when: "COLLEGE", title: "Smart Cinema — patent application in process", body: "CEPL team project; patent application in process — returned for corrections, awaiting guide review. Not yet granted or formally filed." },
+  { when: "BUSINESS", title: "Mauli Interior operations", body: "Family furnishing business, online: website, Google presence, human-approved outreach." },
+  { when: "CERTIFIED", title: "Virtual programs · certifications", body: "JPMorgan Chase, Goldman Sachs, Deloitte, Anthropic and HP LIFE virtual programs — full titles and IDs under Credentials. Virtual programs, not employment." },
 ];
 
 export function RecruiterTimeline() {
@@ -280,7 +279,7 @@ export function RecruiterTimeline() {
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">TRACK RECORD / RECRUITER</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">The dossier.</h2>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Track record.</h2>
       <ol ref={listRef} data-reveal className="relative mt-10 pl-8 md:ml-40 md:pl-14">
         {/* Track + scroll-drawn progress line */}
         <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-silver-100/25" />
@@ -313,7 +312,6 @@ export function RecruiterTimeline() {
       </ol>
       <div data-reveal className="mt-10 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
-        <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Trophy className="h-4 w-4" aria-hidden /> HACKATHON BUILDER</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Award className="h-4 w-4" aria-hidden /> PATENT APPLICATION — IN PROCESS</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><BadgeCheck className="h-4 w-4" aria-hidden /> CGPA 8.93</span>
       </div>
@@ -349,7 +347,7 @@ export function ClientHero() {
           </span>
         </h1>
         <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
-          I build premium websites and AI tools for businesses — design first, live preview while
+          I build websites and AI tools for businesses — design first, live preview while
           building, launch link at the end. Starting at ₹9,999, 50% advance.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
@@ -368,21 +366,21 @@ export function ClientHero() {
             <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
             <span className="text-sm leading-snug text-silver-300">
               <strong className="block font-semibold text-silver-100">Student builder</strong>
-              Second-year B.E. (AI &amp; DS), Pune — you deal with me directly, no agency.
+              Second-year B.E. (AI &amp; DS), Pune. No agency.
             </span>
           </li>
           <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
             <span className="text-sm leading-snug text-silver-300">
               <strong className="block font-semibold text-silver-100">50% advance</strong>
-              Half to start the build, balance only on launch. Invoice for every payment.
+              Balance only on launch. Invoiced.
             </span>
           </li>
           <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
             <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
             <span className="text-sm leading-snug text-silver-300">
               <strong className="block font-semibold text-silver-100">Live preview first</strong>
-              You review the live preview before the final payment is due.
+              Review it before final payment.
             </span>
           </li>
         </ul>
@@ -399,22 +397,22 @@ export function ClientHero() {
 const services = [
   {
     name: "Landing Page", icon: Rocket, price: "₹9,999", delivery: "5–7 days",
-    note: "One premium page that presents the offer clearly — hero, proof, WhatsApp call to action.",
+    note: "One page: hero, proof, WhatsApp call to action.",
     points: ["1 page, custom design (no template look)", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
   },
   {
     name: "Business Website", icon: Building2, price: "₹19,999", delivery: "2–3 weeks",
-    note: "Multi-page site for a real business — services, gallery, contact, Google-ready.",
-    points: ["Up to 6 pages (Home, About, Services, Gallery, Contact + 1)", "Custom premium design, mobile responsive", "WhatsApp enquiry flow + contact form", "Google Maps + Google Business profile guidance", "Basic SEO setup for every page", "Deployment on your domain + handover", "3 design revision rounds", "14 days of post-launch support"],
+    note: "Multi-page site: services, gallery, contact, Google-ready.",
+    points: ["Up to 6 pages (Home, About, Services, Gallery, Contact + 1)", "Custom design, mobile responsive", "WhatsApp enquiry flow + contact form", "Google Maps + Google Business profile guidance", "Basic SEO setup for every page", "Deployment on your domain + handover", "3 design revision rounds", "14 days of post-launch support"],
   },
   {
     name: "AI Chatbot & Automation", icon: Bot, price: "₹14,999", delivery: "1–2 weeks",
-    note: "WhatsApp / website assistant and follow-up flows that answer while you sleep.",
+    note: "WhatsApp/website assistant + follow-up flows.",
     points: ["Chatbot trained on your business information", "WhatsApp or website chat integration", "Lead capture to Google Sheet / CRM", "Follow-up message flows", "Human approval before any message sends", "Setup + testing with your real questions", "2 revision rounds on answers and flow", "14 days of post-launch support"],
   },
   {
     name: "Web App / MVP", icon: LayoutDashboard, price: "₹49,999", delivery: "4–8 weeks, by scope",
-    note: "Auth, database, dashboard — a working product, not a brochure.",
+    note: "Auth, database, dashboard — a working product.",
     points: ["User login / signup (auth)", "Database + admin dashboard", "Core product features as scoped", "Mobile responsive interface", "Deployment + environment setup", "Handover with usage walkthrough", "2 revision rounds within agreed scope", "30 days of post-launch support"],
   },
 ];
@@ -425,9 +423,7 @@ export function ClientServices() {
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Market-rate starting prices. Every card lists exactly what is included, the delivery time
-        and the support period. Final quote is fixed after a short scope discussion — 50% advance
-        to start, balance only on launch. No surprise charges in between.
+        Starting prices. Final quote fixed after a scope discussion — 50% advance, balance on launch.
       </p>
       <div data-reveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
@@ -475,22 +471,19 @@ export function ClientServices() {
         <div>
           <h3 className="display text-xl font-semibold uppercase">Not included</h3>
           <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            Domain and hosting charges (paid directly by you, usually ₹500–₹2,000/year), logo design,
-            professional photography, and paid advertising. I will tell you the exact cost before you pay anything.
+            Domain/hosting (paid by you, usually ₹500–₹2,000/year), logo design, photography, paid ads. Exact cost confirmed before you pay.
           </p>
         </div>
         <div>
           <h3 className="display text-xl font-semibold uppercase">Payment terms</h3>
           <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            50% advance to start, balance only when your site or tool is live. UPI or bank transfer,
-            with an invoice for every payment.
+            50% advance; balance when live. UPI/bank transfer, invoiced.
           </p>
         </div>
         <div>
           <h3 className="display text-xl font-semibold uppercase">After launch</h3>
           <p className="mt-2 text-sm leading-relaxed text-silver-300">
-            Free support for the period on your card (7–30 days by plan) for fixes and small text or
-            photo changes. Bigger changes are quoted first, then built — never billed by surprise.
+            7–30 days by plan: fixes and small text/photo changes. Larger work quoted first.
           </p>
         </div>
       </div>
@@ -499,17 +492,17 @@ export function ClientServices() {
 }
 
 const trust = [
-  ["You deal with me directly", "No agency layers, no handoffs. The person who quotes your project is the person who builds it and answers on WhatsApp."],
-  ["Honest scope, fixed quote", "What is included, what is not, and the exact price — written before work starts. No surprise charges later."],
-  ["Built for enquiries", "WhatsApp, click-to-call and forms placed where visitors actually decide — trust first, easy contact second."],
-  ["Real business proof", "Mauli Interior runs on the same systems — a real Pune business, not a demo."],
+  ["You deal with me directly", "No agency, no handoffs. I quote it, build it, answer on WhatsApp."],
+  ["Honest scope, fixed quote", "Included, excluded, exact price — in writing before work starts."],
+  ["Built for enquiries", "WhatsApp, click-to-call and forms where visitors decide."],
+  ["Real business proof", "Mauli Interior runs on the same systems."],
 ];
 
 export function ClientTrust() {
   return (
     <section id="why" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">WHY WORK WITH ME</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">No risk. Only proof.</h2>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why me.</h2>
       <div data-reveal className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b]) => (
           <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19]">
@@ -524,13 +517,13 @@ export function ClientTrust() {
 }
 
 const faqs = [
-  ["How long will it take?", "A landing page typically takes 5–7 days, a business website 2–3 weeks, and a web app depends on scope. The exact delivery date is fixed when you approve the design — and if anything risks that date, you will hear it from me first, never at the last minute."],
-  ["Is the price final, or will it grow?", "The starting prices are listed above. Your final quote is fixed once, after we discuss the scope — there are no surprise charges in between. If you add a new feature later, you get its price first and decide before any work starts."],
-  ["Are revisions included?", "Yes. Every plan includes design revision rounds (2–3 by plan) — that is the stage to change anything. After launch, small text and photo changes are covered during your support period. A full redesign is quoted separately, with the price shared upfront."],
-  ["How does payment work?", "50% advance to start the work, and the balance only when your website or tool is live. Payment is by UPI or bank transfer, with an invoice for every payment."],
-  ["Are you a student? What about exams?", "Yes — I am a second-year B.E. (AI & DS) student at DY Patil, Pune, not an agency with a team behind me; you always deal with me directly. Exams are part of my calendar, so I plan around them openly: if an exam period falls near your project, you will know the dates before we start and the timeline is set around them — never discovered mid-build."],
-  ["What is not included in the price?", "Domain and hosting charges (paid directly by you, usually ₹500–₹2,000 per year), logo design, professional photography and paid advertising. I will tell you the exact amounts before you spend anything."],
-  ["I do not have photos or content. Is that a problem?", "Not at all. I will plan the structure, guide the copy, and give you a simple photo list. Real photos from your own phone build more trust than stock images — I will show you exactly what to shoot."],
+  ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
+  ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
+  ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
+  ["How does payment work?", "50% advance; balance when live. UPI/bank transfer, invoiced."],
+  ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
+  ["What is not included in the price?", "Domain/hosting (paid by you, usually ₹500–₹2,000/year), logo design, photography, paid ads. Amounts confirmed first."],
+  ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
 ];
 
 export function ClientFaq() {
@@ -578,8 +571,8 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "All 10 projects are shown below — nothing is hidden. Tap any card to open its full details: problem, build, contribution, features and links."
-          : "Four featured builds first — Mauli Interior, ANVIX, SkillGrid and CodeQuest AI. Tap any card to open its full details or the live demo, and expand More builds for the rest."}
+          ? "All 10 projects. Tap a card for problem, build, contribution and links."
+          : "Four featured builds first. Tap a card for details or the live demo; expand More builds for the rest."}
       </p>
       <div className="mt-8">
         <ProjectCards variant={variant} />
