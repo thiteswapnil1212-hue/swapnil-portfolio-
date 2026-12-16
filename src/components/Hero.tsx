@@ -150,7 +150,7 @@ export default function Hero() {
           <div className="hidden items-center gap-10 text-[11px] font-medium tracking-[0.22em] text-silver-500 md:flex">
             <span>
               {recruiter ? (
-                <><span className="font-semibold text-[#C6F135]">11</span> BUILDS · <span className="font-semibold text-[#C6F135]">3</span> LIVE PRODUCTS · PATENT FILED</>
+                <><span className="font-semibold text-[#C6F135]">10</span> BUILDS · <span className="font-semibold text-[#C6F135]">3</span> LIVE PRODUCTS · PATENT FILED</>
               ) : (
                 <>FROM <span className="font-semibold text-[#C6F135]">₹9,999</span> · 50% ADVANCE · DESIGN FIRST</>
               )}
