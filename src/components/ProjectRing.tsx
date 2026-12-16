@@ -1,27 +1,52 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, Github, MousePointerClick } from "lucide-react";
 import { allProjects, type CardProject } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
+/* The exact same detail sheet the project grid opens — one modal, two
+   entry points, so ring and grid can never drift apart. */
+import { DetailSheet } from "@/components/ProjectCards";
 
 /**
  * Project ring — ALL 10 projects on one elliptical 3D ring.
  * No arrow buttons: drag / swipe rotates the ring continuously and it
  * snaps to the nearest project on release; the 01–10 chips below (or a
  * tap on a side card, or ←/→ keys when the ring is focused) jump
- * straight to a project by the shortest way round.
+ * straight to a project by the shortest way round. A tap on the FRONT
+ * card opens the same project detail sheet as the grid below.
  *
  * `pos` is the ring rotation in project-steps and is deliberately
  * unbounded (…-1, 0, 1, 2…): the active project is pos wrapped into
  * 0–9, so the ring can spin either way forever without a seam.
  */
 
-/** Horizontal drag distance that rotates the ring by one project. */
-const STEP_PX = 170;
+/**
+ * Horizontal drag distance that rotates the ring by one project.
+ * ~320px is the visual front→side card spacing (sin(36°) × 165% of the
+ * 330px card), so the ring tracks the finger 1:1: one normal swipe =
+ * one project. The old 170px made the ring move ~2× faster than the
+ * finger, and with the velocity projection a single swipe skipped 3.
+ */
+const STEP_PX = 320;
+/** Movement (px) under which a pointer gesture is a tap, not a drag. */
+const TAP_PX = 10;
+
+/**
+ * Soft-clamp drag travel in project-steps: the first step tracks the
+ * finger 1:1, travel beyond it is damped to 30% — a long deliberate
+ * drag can still reach a second project, but one gesture can no longer
+ * fling the ring three cards round.
+ */
+function dampSteps(raw: number): number {
+  const abs = Math.abs(raw);
+  if (abs <= 1) return raw;
+  return Math.sign(raw) * (1 + (abs - 1) * 0.3);
+}
 
 function statusLabel(p: CardProject): string {
   // Honest status only: StockSense carries its own "in build" badge and
@@ -81,7 +106,7 @@ function RingCard({
       }}
       aria-hidden={Math.abs(offset) > 2}
     >
-      <div className="relative aspect-[16/10] shrink-0 overflow-hidden rounded-lg border hairline">
+      <div className={`relative aspect-[16/10] shrink-0 overflow-hidden rounded-lg border hairline bg-[#0B0C0A] ${project.image ? "pb-[34px] pt-[38px]" : ""}`}>
         {project.image ? (
           /* Real live-site screenshot: desaturated around the ring,
              full colour at the front. */
@@ -114,6 +139,16 @@ function RingCard({
         >
           {String(number).padStart(2, "0")} / {allProjects.length}
         </span>
+        {active && (
+          /* Front card is the tap target for the detail sheet — say so,
+             same affordance language as the grid's VIEW DETAILS pill. */
+          <span
+            aria-hidden
+            className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#C6F135] px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#0B0C0A]"
+          >
+            <MousePointerClick className="h-3 w-3" aria-hidden /> TAP FOR DETAILS
+          </span>
+        )}
       </div>
       <h3
         className={`card-title display mt-4 text-[28px] font-semibold uppercase leading-[1.02] transition-colors duration-500 motion-reduce:transition-none ${
@@ -156,11 +191,17 @@ export default function ProjectRing() {
   const count = ordered.length;
   const [pos, setPos] = useState(0);
   const [dragging, setDragging] = useState(false);
+  /* Detail sheet opened from the front card — same {project, from-rect}
+     shape the grid passes, so the sheet expands out of the ring card. */
+  const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect } | null>(null);
   const dragStart = useRef<{ x: number; pos: number } | null>(null);
-  const velocity = useRef(0); // px per ms, timed — flicks register at any refresh rate
+  const velocity = useRef(0); // px per ms, smoothed — flicks register at any refresh rate
   const lastX = useRef(0);
   const lastT = useRef(0);
   const draggedAt = useRef(0);
+  /** When a tap was already resolved in onPointerUp, so the synthetic
+   *  click that may still land on the card can't act a second time. */
+  const tapHandledAt = useRef(0);
   const ringRef = useRef<HTMLDivElement>(null);
 
   const index = ((Math.round(pos) % count) + count) % count;
@@ -175,6 +216,14 @@ export default function ProjectRing() {
       return Math.round(p) + delta;
     });
   const move = (dir: number) => setPos((p) => Math.round(p) + dir);
+
+  /** Open the detail sheet for project i, expanding from its ring card. */
+  const openDetail = (i: number, cardEl?: HTMLElement | null) => {
+    const el =
+      cardEl ??
+      ringRef.current?.querySelector<HTMLElement>(`[data-ring-index="${i}"]`);
+    if (el) setSelected({ p: ordered[i], from: el.getBoundingClientRect() });
+  };
 
   /** Chip tap: rotate AND bring the ring into view — the chips sit below
    *  the cards, so without this the selected card comes to the front
@@ -205,7 +254,7 @@ export default function ProjectRing() {
           ACTIVE{" "}
           <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>/
           {String(count).padStart(2, "0")} — {active.name.toUpperCase()} · DRAG / SWIPE / TAP A
-          NUMBER
+          NUMBER · TAP FRONT CARD FOR DETAILS
         </p>
       </div>
 
@@ -217,13 +266,17 @@ export default function ProjectRing() {
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
         role="group"
-        aria-label={`Project ring with all ${count} projects, showing ${active.name}. Drag or swipe to rotate, or use the numbered buttons below.`}
+        aria-label={`Project ring with all ${count} projects, showing ${active.name}. Drag or swipe to rotate, tap the front card or press Enter for details, or use the numbered buttons below.`}
         onDragStart={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") move(1);
           if (e.key === "ArrowLeft") move(-1);
           if (e.key === "Home") goTo(0);
           if (e.key === "End") goTo(count - 1);
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDetail(index);
+          }
         }}
         onPointerDown={(e) => {
           dragStart.current = { x: e.clientX, pos };
@@ -237,33 +290,58 @@ export default function ProjectRing() {
           if (!dragStart.current) return;
           const now = performance.now();
           const dt = Math.max(now - lastT.current, 1);
-          velocity.current = (e.clientX - lastX.current) / dt;
+          // Smoothed velocity: the raw last-segment value spikes when a
+          // move event lands 1ms after the previous one, and that spike
+          // used to fling the ring extra cards on release.
+          velocity.current =
+            velocity.current * 0.7 + ((e.clientX - lastX.current) / dt) * 0.3;
           lastX.current = e.clientX;
           lastT.current = now;
-          // The ring follows the finger live — drag IS the rotation.
-          setPos(dragStart.current.pos - (e.clientX - dragStart.current.x) / STEP_PX);
+          // The ring follows the finger live — drag IS the rotation,
+          // damped past the first project so one gesture ≈ one card.
+          setPos(
+            dragStart.current.pos -
+              dampSteps((e.clientX - dragStart.current.x) / STEP_PX),
+          );
         }}
         onPointerUp={(e) => {
           if (!dragStart.current) return;
           const dx = e.clientX - dragStart.current.x;
+          const startPos = dragStart.current.pos;
           dragStart.current = null;
           setDragging(false);
-          if (Math.abs(dx) <= 8) {
+          if (Math.abs(dx) <= TAP_PX) {
             // A tap, not a drag. Pointer capture retargets the click to
             // this container, so the card's own onClick never fires —
-            // resolve the tapped card here and bring it to the front.
+            // resolve the tapped card here: FRONT card opens the detail
+            // sheet, a side card rotates to the front. "Front" is judged
+            // against the position when the finger went down, so a tap
+            // mid-settle still targets the card the user saw in front.
+            tapHandledAt.current = Date.now();
+            setPos(Math.round(startPos));
             const card = document
               .elementFromPoint(e.clientX, e.clientY)
               ?.closest<HTMLElement>("[data-ring-index]");
             const i = card ? Number(card.dataset.ringIndex) : NaN;
-            if (Number.isInteger(i)) goTo(i);
+            if (!Number.isInteger(i)) return;
+            const front = ((Math.round(startPos) % count) + count) % count;
+            if (i === front) openDetail(i, card);
+            else goTo(i);
             return;
           }
           draggedAt.current = Date.now();
-          // Snap to the nearest project, projecting a fast flick forward
-          // so a short swipe still carries the ring round.
-          const projected = pos - (velocity.current * 150) / STEP_PX;
-          setPos(Math.round(projected));
+          // Snap to the nearest project. A flick still helps a short
+          // swipe reach the next card, but the projection is capped at
+          // ±0.45 of a step (and a finger that paused before lifting
+          // carries no momentum) — it can tip the snap, never skip cards.
+          const stale = performance.now() - lastT.current > 80;
+          const flick = stale
+            ? 0
+            : Math.max(
+                -0.45,
+                Math.min(0.45, (velocity.current * 90) / STEP_PX),
+              );
+          setPos(Math.round(pos - flick));
         }}
         onPointerCancel={() => {
           dragStart.current = null;
@@ -279,7 +357,14 @@ export default function ProjectRing() {
             offset={offsetOf(i)}
             dragging={dragging}
             onSelect={() => {
-              if (Date.now() - draggedAt.current > 250) goTo(i);
+              // Fallback for clicks that reach the card directly (the
+              // pointer path above normally resolves taps first, since
+              // pointer capture retargets the click to the container).
+              // Never after a drag, never twice for one tap.
+              if (Date.now() - draggedAt.current <= 250) return;
+              if (Date.now() - tapHandledAt.current <= 400) return;
+              if (i === index) openDetail(i);
+              else goTo(i);
             }}
           />
         ))}
@@ -357,6 +442,16 @@ export default function ProjectRing() {
           </button>
         ))}
       </div>
+
+      {selected &&
+        createPortal(
+          <DetailSheet
+            p={selected.p}
+            from={selected.from}
+            onClose={() => setSelected(null)}
+          />,
+          document.body,
+        )}
     </section>
   );
 }
