@@ -393,7 +393,7 @@ export default function ProjectRing() {
               aria-hidden
               className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
             />
-            <span className="relative">LIVE DEMO</span>{" "}
+            <span className="relative">{active.badge === "Live" ? "LIVE SITE" : "OPEN DEMO"}</span>{" "}
             <ArrowUpRight
               className="relative h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
               aria-hidden
