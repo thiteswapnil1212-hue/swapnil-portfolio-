@@ -6,7 +6,13 @@ import TechLogo from "@/components/TechLogo";
  *  Removed on touch: never rendered visible until a real mouse move,
  *  hidden/disabled the moment a touch/pen pointer appears, and the
  *  media query is re-checked live (tablet/keyboard hybrids). Job:
- *  shows interactivity; expands over links/buttons. */
+ *  shows interactivity; expands over links/buttons.
+ *  QA fix (2026-12-16): the old 32px ring + centre dot + glow + lime
+ *  fill, lagging at 0.16 lerp, sat ON TOP of eyebrow/heading text and
+ *  visually cut lime labels ("ALL PROJECTS / 10 PROJECTS"). Now a thin
+ *  22px outline only — no dot, no fill, no glow — tracking tightly
+ *  (0.38 lerp) so it never trails behind over text already passed.
+ *  The native cursor stays visible; the ring is a quiet accent. */
 export function CursorRing() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -20,11 +26,8 @@ export function CursorRing() {
       if (!enabled || e.pointerType !== "mouse" || !mq.matches) { hide(); return; }
       x = e.clientX; y = e.clientY;
       const t = e.target as HTMLElement;
-      ts = t.closest("a,button,[role=tab]") ? 2.1 : 1;
-      if (ref.current) {
-        ref.current.style.opacity = "1";
-        ref.current.style.background = ts > 1 ? "rgba(198,241,53,0.10)" : "transparent";
-      }
+      ts = t.closest("a,button,[role=tab]") ? 1.7 : 1;
+      if (ref.current) ref.current.style.opacity = "0.85";
     };
     const onTouch = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return;
@@ -32,27 +35,27 @@ export function CursorRing() {
     };
     const onMq = () => { enabled = mq.matches; if (!enabled) hide(); };
     const tick = () => {
-      cx += (x - cx) * 0.16; cy += (y - cy) * 0.16; scale += (ts - scale) * 0.18;
+      cx += (x - cx) * 0.38; cy += (y - cy) * 0.38; scale += (ts - scale) * 0.22;
       if (ref.current) ref.current.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${scale})`;
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", onTouch, { passive: true });
     window.addEventListener("touchstart", hide, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hide);
     mq.addEventListener?.("change", onMq);
     raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", onTouch);
       window.removeEventListener("touchstart", hide);
+      document.documentElement.removeEventListener("pointerleave", hide);
       mq.removeEventListener?.("change", onMq);
       cancelAnimationFrame(raf);
     };
   }, []);
   return (
-    <div ref={ref} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-8 w-8 rounded-full border-2 border-[#C6F135]/85 shadow-[0_0_10px_rgba(198,241,53,0.35)] transition-opacity duration-200 [@media(pointer:fine)_and_(hover:hover)]:block">
-      <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D8FF5C]" />
-    </div>
+    <div ref={ref} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-[22px] w-[22px] rounded-full border border-[#C6F135]/55 transition-opacity duration-200 [@media(pointer:fine)_and_(hover:hover)]:block" />
   );
 }
 
