@@ -280,7 +280,7 @@ export function ClientHero() {
         <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
           {/* Fade mask: the cut-out's torso edge dissolves into the
               stage instead of ending in a hard accidental crop. */}
-          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_84%,transparent_99%)] [-webkit-mask-image:linear-gradient(to_bottom,black_84%,transparent_99%)]" />
+          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)]" />
         </div>
         <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
           SWAPNIL THITE · DESIGN FIRST · 50% ADVANCE · LIVE PREVIEW
@@ -413,17 +413,17 @@ export function ClientTrust() {
 }
 
 const faqs = [
-  ["Are you a student? What about exams?", "Yes — I am a second-year B.E. (AI & DS) student at DY Patil, Pune, not an agency with a team behind me; you always deal with me directly. Exams are part of my calendar, so I plan around them openly: if an exam period falls near your project, you will know the dates before we start and the timeline is set around them — never discovered mid-build."],
   ["How long will it take?", "A landing page typically takes 5–7 days, a business website 2–3 weeks, and a web app depends on scope. The exact delivery date is fixed when you approve the design — and if anything risks that date, you will hear it from me first, never at the last minute."],
   ["Is the price final, or will it grow?", "The starting prices are listed above. Your final quote is fixed once, after we discuss the scope — there are no surprise charges in between. If you add a new feature later, you get its price first and decide before any work starts."],
   ["Are revisions included?", "Yes. Every plan includes design revision rounds (2–3 by plan) — that is the stage to change anything. After launch, small text and photo changes are covered during your support period. A full redesign is quoted separately, with the price shared upfront."],
   ["How does payment work?", "50% advance to start the work, and the balance only when your website or tool is live. Payment is by UPI or bank transfer, with an invoice for every payment."],
+  ["Are you a student? What about exams?", "Yes — I am a second-year B.E. (AI & DS) student at DY Patil, Pune, not an agency with a team behind me; you always deal with me directly. Exams are part of my calendar, so I plan around them openly: if an exam period falls near your project, you will know the dates before we start and the timeline is set around them — never discovered mid-build."],
   ["What is not included in the price?", "Domain and hosting charges (paid directly by you, usually ₹500–₹2,000 per year), logo design, professional photography and paid advertising. I will tell you the exact amounts before you spend anything."],
   ["I do not have photos or content. Is that a problem?", "Not at all. I will plan the structure, guide the copy, and give you a simple photo list. Real photos from your own phone build more trust than stock images — I will show you exactly what to shoot."],
 ];
 
 export function ClientFaq() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   return (
     <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-24 md:px-14 md:py-32">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
@@ -515,17 +515,17 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className={`fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:left-auto md:right-8 md:w-auto ${
+      className={`fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 w-auto transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 ${
         contactInView
           ? "invisible pointer-events-none translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100"
       }`}
     >
       {variant === "recruiter" ? (
-        <ResumeButton label="VIEW RESUME" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
+        <ResumeButton label="VIEW RESUME" className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-5 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]" />
       ) : (
-        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="btn-shine group flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
-          <RollLabel text="WHATSAPP — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
+        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" className="btn-shine group flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-5 text-xs font-semibold tracking-wider text-[#0B0C0A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
+          <RollLabel text="WHATSAPP QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
       )}
     </div>,
