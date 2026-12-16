@@ -14,14 +14,15 @@
   --font-body: var(--font-inter), system-ui, sans-serif;
 }
 
-html { scroll-behavior: auto; overflow-x: clip; }
-/* Anchor jumps must land clear of the fixed 64px header. Desktop section
-   top padding already absorbs it (measured eyebrow at y=96 > header 65),
-   but on phones the same padding left eyebrows hidden under the header
-   (measured y=66 under a then-149px header) — offset only there. */
-@media (max-width: 639px) {
-  html { scroll-padding-top: 76px; }
-}
+html { scroll-behavior: auto; overflow-x: clip; scroll-padding-top: 80px; }
+/* Heading safe-zone (group A): the header is fixed at 64px at every
+   width, so EVERY anchor jump (nav, chapter rail, marquee skill links,
+   scrollIntoView) lands the target 80px below the viewport top —
+   64px header + 16px breathing room — instead of relying on each
+   section's own top padding (56px on phones, which parked eyebrows
+   under the header). Deliberately scroll-padding ONLY: adding
+   scroll-margin on the targets too would stack the two offsets and
+   leave a 160px dead gap above every heading. */
 body {
   background: var(--color-ink);
   color: #f4f4f5;
@@ -172,8 +173,12 @@ body::after {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
+  /* Headroom on BOTH edges: tight display leading (0.86–0.95) clips
+     ascenders/diacritics at the top and descenders (g/y/p) at the
+     bottom, leaving lime fragments. Padding grows the mask, the
+     negative margins keep the layout box unchanged. */
+  padding: 0.14em 0.05em;
+  margin: -0.14em -0.05em;
 }
 .word-rise { display: inline-block; will-change: transform, opacity; }
 .words-pending .word-rise { opacity: 0; transform: translateY(115%); }
@@ -244,7 +249,17 @@ body::after {
    fill only, everything still under reduced motion. */
 
 /* Heading keyword: flat lime, for one word per heading. */
-.accent-word { color: var(--color-accent); }
+.accent-word {
+  color: var(--color-accent);
+  /* Same anti-clip headroom for tight-leading headings: the lime
+     glyph paint box is taller than the 0.95 line box, and a wrapped
+     accent word must clone its background per fragment instead of
+     slicing it at the line break. */
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 /* Accent keyword with a slow lime sheen sweep (gradient text).
    Falls back to flat lime where background-clip: text is missing. */
@@ -316,8 +331,10 @@ body::after {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  line-height: 1.2;
-  height: 1.2em;
+  /* 1.35 (was 1.2): the 1.2em window sliced descenders — the "p" in
+     the sticky pill's WhatsApp label read as a clipped fragment. */
+  line-height: 1.35;
+  height: 1.35em;
 }
 .btn-roll > span {
   display: block;
@@ -518,3 +535,41 @@ a:not([data-tilt3d]):active,
     scale: 0.96;
   }
 }
+
+/* ==== Group A fix: stage layering, clipped gradient text, sticky pill ====
+   Stage canvas is z-0 behind main (z-10) in markup; pin that contract
+   here too so no later utility can lift it over cards/badges, and keep
+   it pointer-transparent. Mobile dim is scoped to the stage wrapper
+   (was bare `canvas`, which would also dim any future in-card canvas). */
+.stage-canvas-wrap { z-index: 0 !important; pointer-events: none; isolation: isolate; }
+.stage-canvas-wrap canvas { pointer-events: none; }
+@media (max-width: 767px) {
+  .stage-canvas-wrap canvas { opacity: 0.45; }
+}
+/* Gradient-clipped display text (chrome name, lime sheen, card titles)
+   paints only inside its box; tight leading cropped glyph tops/bottoms
+   into fragments. Inline padding grows the paint area, negative margin
+   keeps layout identical. */
+.metallic-text, .chrome-text, .lime-sheen, .card-title {
+  padding-block: 0.09em;
+  margin-block: -0.09em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Sticky CTA pill ([data-sticky-cta], Experiences.tsx): it is fixed, so
+   mid-scroll it will always pass over SOMETHING — keep that footprint
+   minimal and in the extreme corner on phones (smaller offsets than the
+   utility classes, slightly translucent until hover/focus so card text
+   beneath stays legible), and reserve bottom clearance on the last
+   section so final card/contact text can scroll fully clear of it.
+   Unlayered on purpose: beats the utilities layer without editing the
+   component. Transform is untouched (hidden-state translate intact). */
+@media (max-width: 767px) {
+  [data-sticky-cta] {
+    right: max(0.5rem, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    opacity: 0.94;
+  }
+  [data-sticky-cta]:hover, [data-sticky-cta]:focus-within { opacity: 1; }
+}
+main > section:last-of-type { padding-bottom: max(6.5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px))); }
