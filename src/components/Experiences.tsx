@@ -238,30 +238,42 @@ const timeline = [
 export function RecruiterTimeline() {
   const listRef = useRef<HTMLOListElement>(null);
   const [progress, setProgress] = useState(0);
-  const [current, setCurrent] = useState(0);
+  // null = no focus (SSR / no JS / reduced motion): every entry full
+  // opacity, so the record reads complete without scroll tracking.
+  const [current, setCurrent] = useState<number | null>(null);
 
-  /* Line draws with scroll: lime progress line scaleY tracks how far
-     the viewport centre has travelled through the list; the entry at
-     that line is "current" and its dot pulses. Reduced motion: full
-     line drawn, first (2025 — NOW) entry marked, no pulse. */
+  /* Focus follows the reading position: the lime progress line draws
+     to the viewport centre, and the entry whose centre is nearest the
+     viewport centre is "current" — full opacity, scaled-up lime
+     marker with a pulse — while the others gently dim, so the eye
+     lands on one entry at a time. Opacity crossfades over 500ms as
+     focus hands over at the midpoint between entries. Reduced
+     motion: full line drawn, no dimming, no pulse — the whole record
+     stays at full strength instead of changing under the reader. */
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setProgress(1);
-      setCurrent(0);
+      setCurrent(null);
       return;
     }
     let raf = 0;
     const update = () => {
       raf = 0;
       const r = list.getBoundingClientRect();
-      const lineY = window.innerHeight * 0.55;
-      const p = r.height > 0 ? Math.min(1, Math.max(0, (lineY - r.top) / r.height)) : 0;
+      const centreY = window.innerHeight / 2;
+      const p = r.height > 0 ? Math.min(1, Math.max(0, (centreY - r.top) / r.height)) : 0;
       setProgress(p);
       let idx = 0;
+      let nearest = Infinity;
       list.querySelectorAll(":scope > li").forEach((li, i) => {
-        if (li.getBoundingClientRect().top <= lineY) idx = i;
+        const lr = li.getBoundingClientRect();
+        const dist = Math.abs(lr.top + lr.height / 2 - centreY);
+        if (dist < nearest) {
+          nearest = dist;
+          idx = i;
+        }
       });
       setCurrent(idx);
     };
@@ -289,21 +301,32 @@ export function RecruiterTimeline() {
           style={{ transform: `scaleY(${progress})` }}
         />
         {timeline.map((t, i) => {
-          const isCurrent = i === current;
-          const isDone = i < current;
+          const isCurrent = current !== null && i === current;
+          const isDone = current !== null && i < current;
+          const isDimmed = current !== null && !isCurrent;
           return (
-            <li key={t.title} aria-current={isCurrent ? "true" : undefined} className="relative pb-12 last:pb-0">
+            <li
+              key={t.title}
+              aria-current={isCurrent ? "true" : undefined}
+              className={`relative pb-12 transition-opacity duration-500 ease-out last:pb-0 motion-reduce:transition-none ${
+                isDimmed ? "opacity-55" : "opacity-100"
+              }`}
+            >
               <span aria-hidden className="absolute -left-[37px] top-1.5 flex h-3 w-3 items-center justify-center md:-left-[61px]">
                 {isCurrent && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C6F135] opacity-60 motion-reduce:hidden" />
                 )}
                 <span
-                  className={`relative inline-flex h-3 w-3 rounded-full border-2 border-[#C6F135] transition-colors duration-300 ${
-                    isCurrent || isDone ? "bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.8)]" : "bg-[#0B0C0A]"
+                  className={`relative inline-flex h-3 w-3 rounded-full border-2 border-[#C6F135] transition duration-500 ease-out motion-reduce:transition-none ${
+                    isCurrent
+                      ? "scale-125 bg-[#C6F135] shadow-[0_0_18px_rgba(198,241,53,0.9)] motion-reduce:scale-100"
+                      : isDone
+                        ? "bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.8)]"
+                        : "bg-[#0B0C0A]"
                   }`}
                 />
               </span>
-              <p className={`text-[10px] font-semibold tracking-[0.3em] transition-colors duration-300 ${isCurrent ? "text-[#D8FF5C]" : "text-[#C6F135]"}`}>{t.when}</p>
+              <p className={`text-[10px] font-semibold tracking-[0.3em] transition-colors duration-500 motion-reduce:transition-none ${isCurrent ? "text-[#D8FF5C]" : "text-[#C6F135]"}`}>{t.when}</p>
               <h3 className="display mt-2 text-3xl font-semibold uppercase md:text-4xl">{t.title}</h3>
               <p className="mt-2 max-w-2xl leading-relaxed text-silver-300">{t.body}</p>
             </li>
@@ -418,6 +441,27 @@ const services = [
 ];
 
 export function ClientServices() {
+  /* Decision focus: the service under consideration — hovered, tapped
+     or keyboard-focused via its CTA — lifts with a lime edge while
+     the others dim and recede a step, so comparing four prices feels
+     like holding one card up at a time. Priority: keyboard focus >
+     hover > tap-pinned, so focus is never masked by the pointer, and
+     a tapped choice stays selected after the pointer leaves (tap the
+     card again to release it). Price and CTA are never dimmed and
+     never hidden behind the interaction — they stay at full strength
+     on every card for side-by-side comparison.
+     Lift/recede use the native translate/scale properties (Tailwind
+     v4), which compose with the tilt system's inline transform
+     instead of being overridden by it; the lime edge is an outline
+     for the same reason (tilt owns inline box-shadow). The explicit
+     transition list excludes transform/box-shadow so the tilt spring
+     is never lagged by a CSS transition. Reduced motion: no lift,
+     no recede, no fades — the lime edge and dimming apply instantly
+     as a static state cue. */
+  const [hoveredService, setHoveredService] = useState<number | null>(null);
+  const [focusedService, setFocusedService] = useState<number | null>(null);
+  const [pinnedService, setPinnedService] = useState<number | null>(null);
+  const selectedService = focusedService ?? hoveredService ?? pinnedService;
   return (
     <section id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
@@ -425,17 +469,48 @@ export function ClientServices() {
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Starting prices. Final quote fixed after a scope discussion — 50% advance, balance on launch.
       </p>
-      <div data-reveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {services.map((s, i) => (
-          <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-2 border-[#D8FF5C] bg-[#C6F135] text-[#0B0C0A] shadow-[0_28px_70px_rgba(198,241,53,0.28)] ring-1 ring-[#C6F135]/60" : "hairline bg-[#141613] transition-colors hover:border-[#C6F135]/60"}`}>
+      <div data-reveal onMouseLeave={() => setHoveredService(null)} className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {services.map((s, i) => {
+          const isSelected = selectedService === i;
+          const isDimmed = selectedService !== null && !isSelected;
+          // Dimming is applied per content block, not on the article,
+          // so price + CTA below keep full opacity on dimmed cards.
+          const dimCls = `transition-opacity duration-500 ease-out motion-reduce:transition-none ${isDimmed ? "opacity-60" : "opacity-100"}`;
+          return (
+          <article
+            key={s.name}
+            data-tilt3d
+            data-selected={isSelected || undefined}
+            onMouseEnter={() => setHoveredService(i)}
+            onFocus={() => setFocusedService(i)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setFocusedService((f) => (f === i ? null : f));
+              }
+            }}
+            onClick={(e) => {
+              // Tapping the card pins the choice; tapping the CTA also
+              // pins (it opens WhatsApp) but never unpins, so returning
+              // from WhatsApp keeps the chosen card in focus.
+              const viaCta = (e.target as HTMLElement).closest("a") !== null;
+              setPinnedService((p) => (!viaCta && p === i ? null : i));
+            }}
+            className={`relative flex flex-col rounded-2xl border p-7 outline-2 outline-offset-2 transition-[translate,scale,border-color,outline-color] duration-500 ease-out [transform-style:preserve-3d] will-change-transform motion-reduce:transition-none ${
+              isSelected
+                ? "z-30 -translate-y-1 scale-[1.01] outline-[#C6F135] sm:-translate-y-2 motion-reduce:translate-y-0 motion-reduce:scale-100"
+                : isDimmed
+                  ? "translate-y-1 scale-[0.992] outline-transparent motion-reduce:translate-y-0 motion-reduce:scale-100"
+                  : "outline-transparent hover:z-30"
+            } ${i === 1 ? "border-2 border-[#D8FF5C] bg-[#C6F135] text-[#0B0C0A] shadow-[0_28px_70px_rgba(198,241,53,0.28)] ring-1 ring-[#C6F135]/60" : "hairline bg-[#141613] hover:border-[#C6F135]/60"}`}
+          >
             {i === 1 && (
-              <span className="absolute -top-4 left-6 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)] [transform:translateZ(90px)]">
+              <span className={`absolute -top-4 left-6 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)] [transform:translateZ(90px)] ${dimCls}`}>
                 <BadgeCheck className="h-4 w-4" aria-hidden /> RECOMMENDED
               </span>
             )}
-            <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)]`} />
+            <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)] ${dimCls}`} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
-            <div className="flex items-center justify-between [transform:translateZ(55px)]">
+            <div className={`flex items-center justify-between [transform:translateZ(55px)] ${dimCls}`}>
               <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
                 0{i + 1}{i === 1 ? " · MOST BUSINESSES START HERE" : ""}
               </p>
@@ -443,14 +518,14 @@ export function ClientServices() {
                 <s.icon className="h-5 w-5" aria-hidden />
               </span>
             </div>
-            <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)]">{s.name}</h3>
-            <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"}`}>{s.note}</p>
-            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"}`}>
+            <h3 className={`display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)] ${dimCls}`}>{s.name}</h3>
+            <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"} ${dimCls}`}>{s.note}</p>
+            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
               {s.points.map((pt) => (
                 <li key={pt} className="flex gap-2"><ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} aria-hidden />{pt}</li>
               ))}
             </ul>
-            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
+            <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"} ${dimCls}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
             <p className={`display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
@@ -460,12 +535,13 @@ export function ClientServices() {
             <a
               href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
-              className={`btn-shine group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
+              className={`btn-shine group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] motion-reduce:transition-none ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613] focus-visible:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
               <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </article>
-        ))}
+          );
+        })}
       </div>
       <div data-reveal className="mt-8 grid gap-5 rounded-2xl border hairline bg-[#141613] p-7 md:grid-cols-3 md:p-9">
         <div>
