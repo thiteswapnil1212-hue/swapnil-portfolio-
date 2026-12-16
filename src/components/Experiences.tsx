@@ -123,10 +123,12 @@ export function RecruiterHero() {
             ))}
           </dl>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
-              <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4" aria-hidden />
+            <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
+              <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink" />
+            <span data-magnetic className="inline-flex">
+              <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink active:scale-[.97]" />
+            </span>
           </div>
           <p className="mt-5 text-xs tracking-wide text-silver-300">
             Remote · part-time · can start immediately · Pune, India
@@ -270,11 +272,11 @@ export function ClientHero() {
           building, launch link at the end. Starting at ₹9,999, 50% advance.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
-            <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
+          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
+            <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
-          <a href="#services" className="btn-shine inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100">
-            SEE SERVICES + PRICES <ArrowDown className="h-4 w-4" aria-hidden />
+          <a data-magnetic href="#services" className="btn-shine group inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97]">
+            SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
         </div>
         <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
@@ -353,9 +355,9 @@ export function ClientServices() {
             <a
               href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
-              className={`group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
+              className={`btn-shine group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
-              <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </article>
         ))}
@@ -542,7 +544,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // the exact previous desktop size. The charcoal ring keeps the lime
   // edge readable over light sections and photos.
   const pillClass =
-    "flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] shadow-[0_10px_30px_rgba(0,0,0,0.55)] ring-1 ring-[#0B0C0A]/35 transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] md:min-h-11 md:gap-2 md:px-5 md:text-xs md:shadow-[0_18px_50px_rgba(0,0,0,0.65)]";
+    "flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] shadow-[0_10px_30px_rgba(0,0,0,0.55)] ring-1 ring-[#0B0C0A]/35 transition hover:bg-[#D8FF5C] active:scale-[.97] focus-visible:bg-[#D8FF5C] md:min-h-11 md:gap-2 md:px-5 md:text-xs md:shadow-[0_18px_50px_rgba(0,0,0,0.65)]";
 
   // Portal to <body> so no ancestor can hijack `position: fixed`: the
   // .mode-fade wrapper's retained transform animation (fill `both`)
@@ -570,7 +572,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
               enough to cover a third of the screen width. */}
           <span className="sm:hidden"><RollLabel text="WHATSAPP" /></span>
           <span className="hidden sm:inline"><RollLabel text="WHATSAPP QUOTE" /></span>
-          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" aria-hidden />
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none md:h-4 md:w-4" aria-hidden />
         </a>
       )}
     </div>,
