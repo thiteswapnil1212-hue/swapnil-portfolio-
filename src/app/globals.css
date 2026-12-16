@@ -366,3 +366,125 @@ details[open] > .faq-answer {
 @media (max-width: 767px) {
   canvas { opacity: 0.45; }
 }
+
+/* ==== Premium lane A: button/link motion system ====
+   One easing everywhere interactive: cubic-bezier(.22,1,.36,1) at
+   280ms. Layered (base/components) so Tailwind utilities on an
+   element always win over these defaults. Palette: charcoal /
+   chrome / lime #C6F135 only. */
+
+/* Mobile tap flash: faint lime instead of the default grey/blue box.
+   Press scale below is the real feedback; this just tints the flash. */
+html { -webkit-tap-highlight-color: rgba(198, 241, 53, 0.16); }
+
+@layer base {
+  :root {
+    --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-premium: 280ms;
+  }
+
+  /* Every button/link eases colour, border, shadow and press scale
+     on the shared curve. Deliberately NOT `transform`: JS-driven
+     transforms (magnetic pull, 3D tilt, ring cards) must never be
+     re-timed or fought by this rule. */
+  button,
+  a,
+  [role="button"],
+  .pressable {
+    transition:
+      color var(--dur-premium) var(--ease-premium),
+      background-color var(--dur-premium) var(--ease-premium),
+      border-color var(--dur-premium) var(--ease-premium),
+      box-shadow var(--dur-premium) var(--ease-premium),
+      opacity var(--dur-premium) var(--ease-premium),
+      scale var(--dur-premium) var(--ease-premium);
+    touch-action: manipulation; /* no double-tap zoom delay on taps */
+  }
+
+  /* Press feedback (= active:scale-[.97], shared). Scoped to real
+     <button> elements and opt-in .pressable only — plain links and
+     card-sized click targets never shrink. Uses the independent
+     `scale` property, which composes with any existing transform
+     instead of replacing it; tilt/magnetic hosts are excluded so
+     their JS transform stays sole owner of the element's motion. */
+  button:not(:disabled):not([data-tilt3d]):not([data-magnetic]):active,
+  .pressable:not([data-tilt3d]):not([data-magnetic]):active {
+    scale: 0.97;
+  }
+  .pressable { cursor: pointer; -webkit-user-select: none; user-select: none; }
+}
+
+@layer components {
+  /* CTA shine: chrome band with a lime edge sweeps across on
+     hover/focus. Host becomes positioned + overflow-hidden, so do
+     not use on hosts with protruding children (badges, dropdowns).
+     Uses ::before, so it can combine with .btn-shine's ::after if
+     ever needed. Band is pointer-safe and passes over the label. */
+  .cta-shine { position: relative; overflow: hidden; isolation: isolate; }
+  .cta-shine::before {
+    content: "";
+    position: absolute;
+    inset: -40% -20%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 36%,
+      rgba(198, 241, 53, 0.32) 46%,
+      rgba(255, 255, 255, 0.5) 52%,
+      transparent 64%
+    );
+    transform: translateX(-140%) skewX(-14deg);
+    transition: transform 650ms var(--ease-premium);
+  }
+  .cta-shine:focus-visible::before { transform: translateX(140%) skewX(-14deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-shine:hover::before { transform: translateX(140%) skewX(-14deg); }
+  }
+
+  /* CTA arrow: wrap the arrow glyph (→) in .cta-arrow; it slides
+     4px toward the action on host hover/focus. Add
+     .cta-arrow--diag for ↗ glyphs (slides up-right instead). */
+  .cta-arrow {
+    display: inline-block;
+    transition: transform var(--dur-premium) var(--ease-premium);
+    will-change: transform;
+  }
+  a:focus-visible .cta-arrow,
+  button:focus-visible .cta-arrow,
+  .group:focus-within .cta-arrow,
+  .cta-shine:focus-visible .cta-arrow { transform: translateX(4px); }
+  a:focus-visible .cta-arrow--diag,
+  button:focus-visible .cta-arrow--diag,
+  .group:focus-within .cta-arrow--diag,
+  .cta-shine:focus-visible .cta-arrow--diag { transform: translate(3px, -3px); }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .cta-arrow,
+    button:hover .cta-arrow,
+    .group:hover .cta-arrow,
+    .cta-shine:hover .cta-arrow { transform: translateX(4px); }
+    a:hover .cta-arrow--diag,
+    button:hover .cta-arrow--diag,
+    .group:hover .cta-arrow--diag,
+    .cta-shine:hover .cta-arrow--diag { transform: translate(3px, -3px); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, a, [role="button"], .pressable { transition: none; }
+  button:not(:disabled):active,
+  .pressable:active { scale: none; }
+  .cta-shine::before { transition: none; transform: translateX(-140%) skewX(-14deg); }
+  .cta-shine:hover::before,
+  .cta-shine:focus-visible::before { transform: translateX(-140%) skewX(-14deg); }
+  .cta-arrow { transition: none; will-change: auto; }
+  a:hover .cta-arrow, a:focus-visible .cta-arrow,
+  button:hover .cta-arrow, button:focus-visible .cta-arrow,
+  .group:hover .cta-arrow, .group:focus-within .cta-arrow,
+  .cta-shine:hover .cta-arrow, .cta-shine:focus-visible .cta-arrow,
+  a:hover .cta-arrow--diag, a:focus-visible .cta-arrow--diag,
+  button:hover .cta-arrow--diag, button:focus-visible .cta-arrow--diag,
+  .group:hover .cta-arrow--diag, .group:focus-within .cta-arrow--diag,
+  .cta-shine:hover .cta-arrow--diag,
+  .cta-shine:focus-visible .cta-arrow--diag { transform: none; }
+}
