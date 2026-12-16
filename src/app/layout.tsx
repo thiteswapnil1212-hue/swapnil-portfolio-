@@ -40,9 +40,24 @@ export const metadata: Metadata = {
   },
 };
 
+/* Pre-paint tab title: the static metadata title above is the CLIENT
+   title, matching the fresh-visitor default mode. But a ?mode=recruiter
+   deep link (or a persisted recruiter choice) renders recruiter content,
+   so without this the tab would first paint the client title and only
+   flip after Nav hydrates. This parser-blocking inline script runs in
+   <head> before first paint and mirrors the store's mode resolution
+   exactly (src/lib/store.ts): ?mode= wins, then the persisted
+   `swapnil-portfolio-mode-v2` choice, then the client default. Keep the
+   recruiter string in sync with TITLES in src/components/Nav.tsx, which
+   re-asserts the title on hydration and on every toggle. */
+const TITLE_SCRIPT = `(function(){try{var m=new URLSearchParams(location.search).get("mode");if(m!=="recruiter"&&m!=="client"){var s=JSON.parse(localStorage.getItem("swapnil-portfolio-mode-v2")||"null");m=s&&s.state&&s.state.mode;}if(m==="recruiter")document.title="Swapnil Thite — Software Engineering / AI Product Intern";}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
+      </head>
       <body>
         <Stage />
         <ScrollRig />
