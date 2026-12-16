@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { ArrowUpRight, Github } from "lucide-react";
 import { allProjects, type CardProject } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
@@ -211,6 +212,7 @@ export default function ProjectRing() {
       <div
         ref={ringRef}
         data-reveal
+        data-cursor="drag"
         className="relative mx-auto mt-6 h-[612px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:h-[632px]"
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
@@ -291,9 +293,17 @@ export default function ProjectRing() {
             href={active.liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+            className="group relative inline-flex min-h-12 items-center gap-2 overflow-hidden rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_12px_34px_rgba(198,241,53,0.35)] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
           >
-            LIVE DEMO <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
+            />
+            <span className="relative">LIVE DEMO</span>{" "}
+            <ArrowUpRight
+              className="relative h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+              aria-hidden
+            />
           </a>
         )}
         {active.githubUrl && (
@@ -301,7 +311,7 @@ export default function ProjectRing() {
             href={active.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
           >
             <Github className="h-4 w-4" aria-hidden />{" "}
             {(active.githubLabel ?? "GitHub").toUpperCase()}
@@ -327,13 +337,23 @@ export default function ProjectRing() {
             aria-selected={i === index}
             aria-label={`Show project ${i + 1} of ${count}: ${p.name}`}
             onClick={() => selectFromChip(i)}
-            className={`min-h-10 rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-wider transition motion-reduce:transition-none ${
+            className={`relative min-h-10 rounded-full border px-3.5 py-2 text-[10px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
               i === index
-                ? "bg-[#C6F135] text-[#0B0C0A]"
-                : "border hairline text-silver-500 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+                ? "border-[#C6F135] text-[#0B0C0A]"
+                : "hairline text-silver-500 hover:-translate-y-px hover:border-[#C6F135]/70 hover:text-[#C6F135] motion-reduce:hover:translate-y-0"
             }`}
           >
-            {String(i + 1).padStart(2, "0")} {p.name.toUpperCase()}
+            {i === index && (
+              <motion.span
+                layoutId="ring-chip-pill"
+                aria-hidden
+                className="absolute -inset-px rounded-full bg-[#C6F135] shadow-[0_8px_26px_rgba(198,241,53,0.32)]"
+                transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.9 }}
+              />
+            )}
+            <span className="relative">
+              {String(i + 1).padStart(2, "0")} {p.name.toUpperCase()}
+            </span>
           </button>
         ))}
       </div>
