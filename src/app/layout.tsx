@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./fonts.css";
 import "./globals.css";
 import Nav from "@/components/Nav";
+import PersonJsonLd from "@/components/PersonJsonLd";
 import ScrollRig from "@/components/ScrollRig";
 import Stage from "@/three/StageMount";
 
@@ -23,20 +24,62 @@ export const metadata: Metadata = {
   title: "Swapnil Thite — Premium Websites & AI Products",
   description:
     "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
+  keywords: [
+    "Swapnil Thite",
+    "Swapnil Thite portfolio",
+    "Swapnil Thite developer",
+    "Software Engineering Intern",
+    "AI Product Intern",
+    "Freelance Web Developer Pune",
+    "Next.js developer",
+    "TypeScript",
+    "Python",
+    "AI products",
+    "DY Patil Institute of Technology",
+    "ANVIX",
+    "SkillGrid",
+    "Mauli Interior",
+  ],
+  authors: [{ name: "Swapnil Thite", url: "https://swapnil-portfolio-silk.vercel.app" }],
+  creator: "Swapnil Thite",
+  publisher: "Swapnil Thite",
+  applicationName: "Swapnil Thite Portfolio",
+  category: "technology",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     title: "Swapnil Thite — Premium Websites & AI Products",
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
     type: "website",
     url: "https://swapnil-portfolio-silk.vercel.app",
-    images: [{ url: "/swapnil-aws.jpg", alt: "Swapnil Thite at an AWS builder event" }],
+    siteName: "Swapnil Thite Portfolio",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/swapnil-aws.jpg",
+        width: 710,
+        height: 1050,
+        type: "image/jpeg",
+        alt: "Swapnil Thite at an AWS builder event",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Swapnil Thite — Premium Websites & AI Products",
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
-    images: ["/swapnil-aws.jpg"],
+    images: [{ url: "/swapnil-aws.jpg", alt: "Swapnil Thite at an AWS builder event" }],
   },
 };
 
@@ -57,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
+        <PersonJsonLd />
       </head>
       <body>
         <Stage />
