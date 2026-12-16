@@ -197,10 +197,10 @@ export function RecruiterTimeline() {
   }, []);
 
   return (
-    <section id="timeline" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
+    <section id="timeline" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">TRACK RECORD / RECRUITER</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">The dossier.</h2>
-      <ol ref={listRef} data-reveal className="relative mt-14 pl-8 md:ml-40 md:pl-14">
+      <ol ref={listRef} data-reveal className="relative mt-10 pl-8 md:ml-40 md:pl-14">
         {/* Track + scroll-drawn progress line */}
         <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-silver-100/25" />
         <span
@@ -230,7 +230,7 @@ export function RecruiterTimeline() {
           );
         })}
       </ol>
-      <div data-reveal className="mt-14 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
+      <div data-reveal className="mt-10 flex flex-wrap gap-3 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><GraduationCap className="h-4 w-4" aria-hidden /> B.E. AI &amp; DS · 2029</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Trophy className="h-4 w-4" aria-hidden /> HACKATHON BUILDER</span>
         <span className="inline-flex items-center gap-2 rounded-full border hairline px-4 py-2.5 transition hover:border-[#C6F135]"><Award className="h-4 w-4" aria-hidden /> PATENT APPLICATION — IN PROCESS</span>
@@ -250,7 +250,7 @@ export function ClientHero() {
     <section id="hero" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_30%,#20231C_0%,#141613_50%,#0B0C0A_82%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-32 text-center md:px-14 md:pt-40">
+      <div className="relative mx-auto max-w-[1440px] px-5 pb-14 pt-32 text-center md:px-14 md:pt-40">
         <p className="text-[11px] font-semibold tracking-[0.34em] text-[#C6F135]">
           <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
         </p>
@@ -279,7 +279,7 @@ export function ClientHero() {
             SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
         </div>
-        <div data-parallax="0.05" className="relative mx-auto mt-14 w-full max-w-[340px]">
+        <div data-parallax="0.05" className="relative mx-auto mt-10 w-full max-w-[340px]">
           {/* Fade mask: the cut-out's torso edge dissolves into the
               stage instead of ending in a hard accidental crop. */}
           <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)]" />
@@ -317,7 +317,7 @@ const services = [
 
 export function ClientServices() {
   return (
-    <section id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-28 md:px-14 md:py-32">
+    <section id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
@@ -325,7 +325,7 @@ export function ClientServices() {
         and the support period. Final quote is fixed after a short scope discussion — 50% advance
         to start, balance only on launch. No surprise charges in between.
       </p>
-      <div data-reveal className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-reveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => (
           <article key={s.name} data-tilt3d className={`relative flex flex-col rounded-2xl border p-7 [transform-style:preserve-3d] will-change-transform hover:z-30 ${i === 1 ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]" : "hairline bg-[#141613] transition-colors hover:border-[#C6F135]/60"}`}>
             <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)]`} />
@@ -398,10 +398,10 @@ const trust = [
 
 export function ClientTrust() {
   return (
-    <section id="why" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+    <section id="why" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">WHY WORK WITH ME</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">No risk. Only proof.</h2>
-      <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
+      <div data-reveal className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b]) => (
           <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19]">
             <ShieldCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
@@ -427,10 +427,10 @@ const faqs = [
 export function ClientFaq() {
   const [open, setOpen] = useState(-1);
   return (
-    <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-24 md:px-14 md:py-32">
+    <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
-      <div data-reveal className="mx-auto mt-12 max-w-3xl divide-y divide-white/10 border-y hairline">
+      <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => (
           <div key={q}>
             <button
@@ -453,7 +453,7 @@ export function ClientFaq() {
 
 export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
-    <section id="cards" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-32">
+    <section id="cards" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
       {/* Client mode has no flagship ring section; this alias keeps the
           existing client nav "work" anchor landing on the work cards. */}
       {variant === "client" && <span id="work" aria-hidden className="absolute -top-24" />}
@@ -472,7 +472,7 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
           ? "All 10 projects are shown below — nothing is hidden. Tap any card to open its full details: problem, build, contribution, features and links."
           : "Four featured builds first — Mauli Interior, ANVIX, SkillGrid and CodeQuest AI. Tap any card to open its full details or the live demo, and expand More builds for the rest."}
       </p>
-      <div className="mt-10">
+      <div className="mt-8">
         <ProjectCards variant={variant} />
       </div>
     </section>
