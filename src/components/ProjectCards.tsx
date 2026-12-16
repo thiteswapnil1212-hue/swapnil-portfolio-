@@ -8,24 +8,30 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronDown, Github, MousePointerClick, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Github, MessageCircle, MousePointerClick, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
+import { usePortfolioStore } from "@/lib/store";
 
 /**
  * Recruiter: every project as a proper card, all 10 visible by default.
  * Client: 4 featured builds (Mauli Interior first and biggest, then ANVIX,
- * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid;
- * the Doctor Portfolio card is not shown to clients at all.
+ * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid —
+ * all 10 shown, Doctor Portfolio included with a PRIVATE label.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
 
-/** Client featured order — Mauli Interior first. Doctor Portfolio excluded. */
+/** Client featured order — Mauli Interior first; all 10 shown in client mode. */
 const CLIENT_FEATURED_IDS = ["mauli", "anvix", "skillgrid", "codequest"];
-const CLIENT_HIDDEN_IDS = ["doctor"];
+/** Same WhatsApp number as Nav/Hero/ClientPlan — client modal CTA. */
+const WHATSAPP_URL =
+  "https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20saw%20your%20portfolio%20and%20want%20a%20website%20like%20this.";
+/** Client copy never shows test counts (recruiter detail, not a client result). */
+const clientResult = (result: string) =>
+  result.replace(/\s*·\s*[\d,]+ tests passing/i, "").replace(/,\s*[\d,]+ tests passing/i, "");
 
 type Filter = "all" | "flagship" | "hackathon" | "products" | "experiments";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -158,7 +164,7 @@ function Card({
             </p>
             <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-silver-100">
               <span className="font-semibold tracking-[0.18em] text-[#C6F135]">RESULT → </span>
-              {p.result}
+              {variant === "client" ? clientResult(p.result) : p.result}
             </p>
           </div>
         )}
@@ -181,9 +187,9 @@ function Card({
       <span className="absolute left-6 top-6 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
       </span>
-      {(p.badge ?? (p.liveUrl ? "LIVE" : null)) && (
+      {(p.badge ?? (p.liveUrl ? "LIVE" : p.id === "doctor" ? "PRIVATE" : null)) && (
         <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
-          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {(p.badge ?? "LIVE").toUpperCase()}
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {(p.badge ?? (p.liveUrl ? "LIVE" : "PRIVATE")).toUpperCase()}
         </span>
       )}
       <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
@@ -216,7 +222,7 @@ function Card({
               {p.badge && p.badge !== "LIVE" ? "OPEN DEMO" : "LIVE DEMO"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           )}
-          {p.githubUrl && (
+          {variant !== "client" && p.githubUrl && (
             <a
               href={p.githubUrl}
               target="_blank"
@@ -227,8 +233,8 @@ function Card({
               <Github className="h-3.5 w-3.5" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
             </a>
           )}
-          {!p.liveUrl && !p.githubUrl && (
-            <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{(p.note ?? "").toUpperCase()}</span>
+          {!p.liveUrl && (variant === "client" || !p.githubUrl) && p.note && (
+            <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{p.note.toUpperCase()}</span>
           )}
         </div>
       </div>
@@ -448,12 +454,18 @@ export function DetailSheet({
   p,
   from,
   onClose,
+  variant,
 }: {
   p: CardProject;
   /** Rect of the tapped card — the sheet expands out of it (FLIP). */
   from: DOMRect | null;
   onClose: () => void;
+  /** Client = simple sheet (result, live demo, WhatsApp); recruiter = full.
+      Omitted (project ring) falls back to the current audience mode. */
+  variant?: "recruiter" | "client";
 }) {
+  const mode = usePortfolioStore((s) => s.mode);
+  const isClient = (variant ?? mode) === "client";
   const detail = projectDetails[p.id];
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -463,6 +475,16 @@ export function DetailSheet({
   const isDemo = Boolean(p.badge && p.badge !== "LIVE");
   const liveLabel = isDemo ? "OPEN DEMO" : "OPEN LIVE SITE";
   const liveDisplay = p.liveUrl ? p.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
+  const whatsappCta = (
+    <a
+      href={WHATSAPP_URL}
+      target="_blank"
+      rel="noreferrer"
+      className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/70 px-7 text-xs font-semibold tracking-wider text-[#C6F135] transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
+    >
+      <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP — GET A QUOTE
+    </a>
+  );
 
   // Expand-from-card: start the panel exactly over the tapped card
   // (translated + scaled), then play to identity in ~0.45s. Closing
@@ -523,8 +545,9 @@ export function DetailSheet({
     // can't re-trigger or fight the animation; unmount follows the motion.
     setIsClosing(true);
     panel.style.transformOrigin = "center";
+    panel.style.willChange = "transform, opacity";
     panel.style.transition =
-      "transform 0.32s cubic-bezier(0.55, 0, 0.2, 1), opacity 0.26s ease";
+      "transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease";
     if (from) {
       // Reverse of the expand: shrink back into the tapped card.
       const to = panel.getBoundingClientRect();
@@ -536,10 +559,11 @@ export function DetailSheet({
     }
     panel.style.opacity = "0";
     if (backdropRef.current) {
-      backdropRef.current.style.transition = "opacity 0.3s ease";
+      backdropRef.current.style.transition = "opacity 0.36s ease";
       backdropRef.current.style.opacity = "0";
     }
-    window.setTimeout(onClose, 330);
+    // Unmount only after the exit finishes — never mid-motion.
+    window.setTimeout(onClose, 395);
   };
 
   useEffect(() => {
@@ -660,10 +684,10 @@ export function DetailSheet({
             ) : (
               <ProjectPreview id={p.id} name={p.name} />
             )}
-            {(p.badge ?? (p.liveUrl ? "LIVE" : null)) && (
+            {(p.badge ?? (p.liveUrl ? "LIVE" : p.id === "doctor" ? "PRIVATE" : null)) && (
               <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100">
                 <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" />
-                {(p.badge ?? "LIVE").toUpperCase()}
+                {(p.badge ?? (p.liveUrl ? "LIVE" : "PRIVATE")).toUpperCase()}
               </span>
             )}
           </div>
@@ -687,7 +711,7 @@ export function DetailSheet({
                   {liveLabel} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
                 </a>
               )}
-              {p.githubUrl && (
+              {!isClient && p.githubUrl && (
                 <a
                   href={p.githubUrl}
                   target="_blank"
@@ -697,17 +721,25 @@ export function DetailSheet({
                   <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
                 </a>
               )}
-              {!p.liveUrl && !p.githubUrl && (
+              {isClient && whatsappCta}
+              {!p.liveUrl && (isClient || !p.githubUrl) && p.note && (
                 <span className="text-[11px] font-semibold tracking-[0.2em] text-silver-300">
-                  {(p.note ?? "").toUpperCase()}
+                  {p.note.toUpperCase()}
                 </span>
               )}
             </div>
-            {liveDisplay && (
+            {!isClient && liveDisplay && (
               <p className="mt-3 break-all font-mono text-xs text-silver-300">
                 <span className="font-semibold tracking-[0.18em] text-[#C6F135]">{isDemo ? "DEMO URL " : "LIVE URL "}</span>
                 {liveDisplay}
               </p>
+            )}
+
+            {isClient && (
+              <div className="mt-8 rounded-2xl border border-[#C6F135]/40 bg-[#101110] p-5">
+                <SectionTitle>RESULT</SectionTitle>
+                <p className="mt-2 text-base leading-relaxed text-silver-100">{clientResult(p.result)}</p>
+              </div>
             )}
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -721,12 +753,14 @@ export function DetailSheet({
               </div>
             </div>
 
+            {!isClient && (
             <div className="mt-8">
               <SectionTitle>MY CONTRIBUTION</SectionTitle>
               <p className="mt-2 border-l-2 border-[#C6F135]/70 pl-3 text-sm leading-relaxed text-silver-300">
                 {p.contribution}
               </p>
             </div>
+            )}
 
             <div className="mt-8">
               <SectionTitle>KEY FEATURES</SectionTitle>
@@ -739,6 +773,8 @@ export function DetailSheet({
               </ul>
             </div>
 
+            {!isClient && (
+            <>
             <div className="mt-8">
               <SectionTitle>ARCHITECTURE</SectionTitle>
               <ArchitectureDiagram p={p} />
@@ -779,6 +815,8 @@ export function DetailSheet({
               <SectionTitle>HOW IT WAS BUILT</SectionTitle>
               <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
             </div>
+            </>
+            )}
 
             <div className="mt-8 flex flex-wrap items-center gap-3 border-t hairline pt-6">
               {p.liveUrl && (
@@ -791,7 +829,7 @@ export function DetailSheet({
                   {liveLabel} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
                 </a>
               )}
-              {p.githubUrl && (
+              {!isClient && p.githubUrl && (
                 <a
                   href={p.githubUrl}
                   target="_blank"
@@ -801,6 +839,7 @@ export function DetailSheet({
                   <Github className="h-4 w-4" aria-hidden /> {(p.githubLabel ?? "GitHub").toUpperCase()}
                 </a>
               )}
+              {isClient && whatsappCta}
               <button
                 onClick={requestClose}
                 className="ml-auto inline-flex min-h-12 items-center rounded-full border hairline px-6 text-xs font-semibold tracking-wider text-silver-300 transition-[border-color,background-color,color,transform] duration-300 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
@@ -858,8 +897,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     return () => window.removeEventListener("resize", measurePill);
   }, [measurePill]);
 
-  // Client set: Doctor Portfolio removed; featured 4 first (Mauli biggest),
-  // remaining builds keep client-rank order under "More builds".
+  // Client set: all 10 shown; featured 4 first (Mauli biggest), remaining
+  // 6 (Doctor Portfolio included, PRIVATE-labelled) under "More builds".
   const clientFeatured = useMemo(
     () =>
       CLIENT_FEATURED_IDS.map((id) => allProjects.find((p) => p.id === id)).filter(
@@ -870,7 +909,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   const clientMore = useMemo(
     () =>
       allProjects
-        .filter((p) => !CLIENT_FEATURED_IDS.includes(p.id) && !CLIENT_HIDDEN_IDS.includes(p.id))
+        .filter((p) => !CLIENT_FEATURED_IDS.includes(p.id))
         .sort((a, b) => a.clientRank - b.clientRank),
     [],
   );
@@ -900,7 +939,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     const grid = gridRef.current;
     if (!prev || !grid) return;
     prevRects.current = null;
-    grid.querySelectorAll<HTMLElement>("[data-flip-id]").forEach((el) => {
+    grid.querySelectorAll<HTMLElement>("[data-flip-id]").forEach((el, i) => {
       const before = prev.get(el.dataset.flipId as string);
       const after = el.getBoundingClientRect();
       el.style.transition = "none";
@@ -914,18 +953,26 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         if (!dx && !dy) return;
         el.style.transform = `translate(${dx}px, ${dy}px)`;
       }
+      // Stagger by position so a filter change cascades instead of
+      // every card jumping at once (capped so big grids stay snappy).
+      const delay = Math.min(i * 45, 360);
       requestAnimationFrame(() => {
         el.style.transition =
-          "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease";
+          "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease";
+        el.style.transitionDelay = `${delay}ms`;
         el.style.transform = "";
         el.style.opacity = "";
+        window.setTimeout(() => {
+          el.style.transition = "";
+          el.style.transitionDelay = "";
+        }, 500 + delay);
       });
     });
   }, [rows]);
 
   const detail = selected
     ? createPortal(
-        <DetailSheet p={selected.p} from={selected.from} onClose={() => setSelected(null)} />,
+        <DetailSheet p={selected.p} from={selected.from} variant={variant} onClose={() => setSelected(null)} />,
         document.body,
       )
     : null;
