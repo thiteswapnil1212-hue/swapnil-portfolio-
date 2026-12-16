@@ -95,14 +95,40 @@ export const metadata: Metadata = {
    re-asserts the title on hydration and on every toggle. */
 const TITLE_SCRIPT = `(function(){try{var m=new URLSearchParams(location.search).get("mode");if(m!=="recruiter"&&m!=="client"){var s=JSON.parse(localStorage.getItem("swapnil-portfolio-mode-v2")||"null");m=s&&s.state&&s.state.mode;}if(m==="recruiter")document.title="Swapnil Thite — Software Engineering / AI Product Intern";}catch(e){}})();`;
 
+/* Pre-intro cover (FOUC fix, 2026-12-16): the Intro is a dynamic
+   ssr:false chunk, so on cold load the SSR page painted for a moment
+   before the intro mounted — "opening entry ke pehle kuch second web
+   dikhta hai". This cover is plain SSR HTML + inline CSS in <head>, so
+   it is opaque from the very first paint and the intro (z-200) simply
+   takes over from it (cover is z-199, same charcoal). Intro removes it
+   on mount. Safety: prefers-reduced-motion hides it in CSS, <noscript>
+   hides it, and the failsafe script below removes it after 5s or on
+   first interaction even if the intro chunk never loads — content is
+   in the DOM underneath the whole time (SEO unaffected). */
+const INTRO_COVER_CSS = `#intro-cover{position:fixed;inset:0;z-index:199;display:flex;align-items:center;justify-content:center;background:#0B0C0A;background-image:radial-gradient(ellipse 85% 70% at 50% 42%,#23261e 0%,#141613 55%,#0B0C0A 88%);pointer-events:none}#intro-cover .ic-ring{width:min(30vh,13.5rem);height:min(30vh,13.5rem);border-radius:9999px;border:2px solid rgba(220,222,228,.55);border-top-color:#C6F135;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#intro-cover .ic-st{display:block;font-size:3rem;font-weight:600;letter-spacing:-.02em;color:#e9ebef;line-height:1}#intro-cover .ic-st b{color:#C6F135;font-weight:600}#intro-cover .ic-sub{display:block;margin-top:.45rem;font-size:9px;font-weight:600;letter-spacing:.38em;color:#a9acb3}@media (prefers-reduced-motion:reduce){#intro-cover{display:none}}`;
+const INTRO_COVER_FAILSAFE = `(function(){function rm(){var c=document.getElementById("intro-cover");if(c)c.remove();}setTimeout(rm,5000);["pointerdown","wheel","touchmove","keydown"].forEach(function(e){window.addEventListener(e,rm,{passive:true,once:true});});})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: INTRO_COVER_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
         <PersonJsonLd />
       </head>
       <body>
+        <div id="intro-cover" aria-hidden="true">
+          <div className="ic-ring">
+            <span className="ic-st">
+              ST<b>.</b>
+            </span>
+            <span className="ic-sub">PUNE · INDIA</span>
+          </div>
+        </div>
+        <noscript>
+          <style>{`#intro-cover{display:none}`}</style>
+        </noscript>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_COVER_FAILSAFE }} />
         <Stage />
         <ScrollRig />
         <Nav />
