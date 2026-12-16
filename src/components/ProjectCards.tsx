@@ -53,6 +53,32 @@ function ShowingEyebrow({ shown, total, noun }: { shown: number; total: number; 
   );
 }
 
+/**
+ * Last-row balance for the 2-up (sm) / 3-up (xl) card grids.
+ * The grid runs on double tracks (sm:4, xl:6) and every card spans 2,
+ * which is pixel-identical in width to the old sm:2 / xl:3 tracks
+ * (same gaps), so card size, tilt and the modal FLIP rect never change.
+ * The double track only buys placement: a lone last card (e.g. Smart
+ * Cinema, 10th of 10 at xl; any odd count at sm) sits centred in its
+ * row instead of stranded at the left edge, and a 2-card last row at
+ * xl (Experiments filter, client More builds) centres as a pair.
+ * Applies to the grid-item wrapper only — never the tilting card.
+ */
+function lastRowClass(index: number, count: number): string {
+  const classes = ["sm:col-span-2", "xl:col-span-2"];
+  const isLast = index === count - 1;
+  // sm (2-up): odd count leaves one card in the last row -> centre it.
+  if (isLast && count % 2 === 1) classes.push("sm:col-start-2");
+  // xl (3-up): remainder 1 -> centre the lone card; remainder 2 ->
+  // start the pair one track in so it centres as a pair. The explicit
+  // xl:col-start-auto cancels any sm col-start leaking into xl.
+  if (count % 3 === 1) classes.push(isLast ? "xl:col-start-3" : "xl:col-start-auto");
+  else if (count % 3 === 2)
+    classes.push(index === count - 2 ? "xl:col-start-2" : "xl:col-start-auto");
+  else classes.push("xl:col-start-auto");
+  return classes.join(" ");
+}
+
 function Card({
   p,
   variant,
@@ -105,7 +131,7 @@ function Card({
             "radial-gradient(480px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(198,241,53,0.20), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)",
         }}
       />
-      <div className="relative m-3 mb-0 aspect-[16/10] overflow-hidden rounded-xl border hairline shadow-[0_18px_40px_rgba(0,0,0,0.55)] [transform:translateZ(45px)]">
+      <div className={`relative m-3 mb-0 aspect-[16/10] overflow-hidden rounded-xl border hairline bg-[#0B0C0A] shadow-[0_18px_40px_rgba(0,0,0,0.55)] [transform:translateZ(45px)] ${p.image ? "px-0 pb-[34px] pt-[38px]" : ""}`}>
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -418,7 +444,7 @@ function SectionTitle({ children }: { children: string }) {
   );
 }
 
-function DetailSheet({
+export function DetailSheet({
   p,
   from,
   onClose,
@@ -922,7 +948,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         <div
           data-cards-grid
           data-cards-count={clientFeatured.length}
-          className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-6"
+          className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-6"
         >
           {clientFeatured.map((p, i) => (
             <Card
@@ -943,7 +969,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           aria-expanded={moreOpen}
           aria-controls="client-more-builds"
           onClick={() => setMoreOpen((open) => !open)}
-          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
+          className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
         >
           {moreOpen ? "HIDE MORE BUILDS" : `MORE BUILDS (${clientMore.length})`}
           <ChevronDown
@@ -956,11 +982,12 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             id="client-more-builds"
             data-cards-grid
             data-cards-count={clientMore.length}
-            className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+            className="mt-6 grid gap-6 sm:grid-cols-4 xl:grid-cols-6"
           >
             {clientMore.map((p, i) => (
               // Staggered rise on expand (.rise is reduced-motion safe).
-              <div key={p.id} className="rise h-full" style={{ animationDelay: `${i * 45}ms` }}>
+              // lastRowClass centres the final row (Smart Cinema ends it).
+              <div key={p.id} className={`rise h-full ${lastRowClass(i, clientMore.length)}`} style={{ animationDelay: `${i * 45}ms` }}>
                 <Card
                   p={p}
                   variant={variant}
@@ -1022,13 +1049,13 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         ref={gridRef}
         data-cards-grid
         data-cards-count={rows.length}
-        className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+        className="mt-6 grid gap-6 sm:grid-cols-4 xl:grid-cols-6"
       >
         {rows.length === 0 && (
           <div
             data-empty-filter
             role="status"
-            className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-[#C6F135]/40 bg-[#141613] px-6 py-14 text-center sm:col-span-2 xl:col-span-3"
+            className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-[#C6F135]/40 bg-[#141613] px-6 py-14 text-center sm:col-span-4 xl:col-span-6"
           >
             <p className="text-sm leading-relaxed text-silver-300">
               Nothing in this category — view all projects instead.
@@ -1047,7 +1074,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           </div>
         )}
         {rows.map((p, i) => (
-          <div key={p.id} data-flip-id={p.id} className="h-full will-change-transform">
+          <div key={p.id} data-flip-id={p.id} className={`h-full will-change-transform ${lastRowClass(i, rows.length)}`}>
             <Card
               p={p}
               variant={variant}
