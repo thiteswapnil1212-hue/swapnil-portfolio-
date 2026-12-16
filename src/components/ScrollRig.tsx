@@ -149,6 +149,9 @@ export default function ScrollRig() {
         perParent.set(parent, i + 1);
       });
       reveals.forEach((el) => {
+        // clearProps includes transform: a leftover inline transform on a
+        // heading wrapper can shear/clip glyph paint against the section's
+        // overflow-hidden once the reveal settles.
         gsap.fromTo(
           el,
           { opacity: 0, y: 64, scale: 0.985, filter: "blur(8px)" },
@@ -160,7 +163,7 @@ export default function ScrollRig() {
             duration: 1.15,
             delay: Math.min((siblingIndex.get(el) ?? 0) * 0.09, 0.36),
             ease: "power4.out",
-            clearProps: "filter,scale",
+            clearProps: "filter,scale,transform",
             scrollTrigger: { trigger: el, start: "top 88%", once: true },
           },
         );
