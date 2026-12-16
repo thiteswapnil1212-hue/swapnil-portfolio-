@@ -10,8 +10,8 @@ import { UserRound } from "lucide-react";
  * Parallax rates differ per layer (ring moves most, portrait less) so the
  * composition feels three-dimensional without WebGL cost.
  *
- * Drop the cut-out at /public/swapnil-cutout.png and it appears in the exact
- * same geometry. A labelled fallback holds
+ * Drop the cut-out at /public/swapnil-cutout.webp (PNG fallback alongside
+ * it) and it appears in the exact same geometry. A labelled fallback holds
  * the final size. The image is graded monochrome with a silver rim so any
  * photo matches the charcoal + chrome system; a lime arc segment
  * (#C6F135) rides each ring as the single accent.
@@ -267,20 +267,31 @@ export default function PortraitSlot({
       )}
       {/* Portrait layer — exact final geometry */}
       <div ref={photoRef} className="relative z-10 h-full w-full will-change-transform">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={imgRef}
-          src="/swapnil-cutout.png"
-          alt="Swapnil Thite"
-          draggable={false}
-          onLoad={() => setHasPhoto(true)}
-          onError={() => setHasPhoto(false)}
-          className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
-            // Client bust: a breath of headroom so the hair never kisses
-            // the slot top / CTA pills above it.
-            isClientHero ? "origin-bottom scale-[0.97]" : ""
-          } ${hasPhoto ? "opacity-100" : "opacity-0"}`}
-        />
+        {/* WebP first (102KB vs 822KB PNG, alpha preserved exactly);
+            PNG stays as the fallback for browsers without WebP.
+            picture is display:contents so the img keeps positioning
+            against this layer exactly as before — no geometry change. */}
+        <picture className="contents">
+          <source srcSet="/swapnil-cutout.webp" type="image/webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={imgRef}
+            src="/swapnil-cutout.png"
+            alt="Swapnil Thite"
+            width={900}
+            height={1224}
+            decoding="async"
+            fetchPriority={isHero || isClientHero ? "high" : undefined}
+            draggable={false}
+            onLoad={() => setHasPhoto(true)}
+            onError={() => setHasPhoto(false)}
+            className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
+              // Client bust: a breath of headroom so the hair never kisses
+              // the slot top / CTA pills above it.
+              isClientHero ? "origin-bottom scale-[0.97]" : ""
+            } ${hasPhoto ? "opacity-100" : "opacity-0"}`}
+          />
+        </picture>
         {!hasPhoto && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-[#141613] text-center transition hover:border-[#C6F135]">
             <UserRound className="h-10 w-10 text-[#C6F135]" aria-hidden />
