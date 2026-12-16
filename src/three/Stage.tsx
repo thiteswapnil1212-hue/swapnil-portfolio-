@@ -27,6 +27,11 @@ import { stageState, usePortfolioStore } from "@/lib/store";
  *    down at contact. The lime arc length IS scroll progress.
  * Hero keeps full centre-stage presence (the loved opening), blended out
  * by heroPresence as the hero leaves.
+ * guideT (0..1 through the current section) is the within-section guide:
+ * the node network lights node-by-node as you read down, the lime arc
+ * becomes a section dial that fills in arcTrack sections, the ring
+ * turns a little with your progress, and the park drifts gently down
+ * the edge — the sculpture leads the eye, never crosses the copy.
  */
 
 interface GuideState {
@@ -105,6 +110,11 @@ const POSES: Record<string, Pose> = {
   why:        { side: 1,  y: 0.52,  scale: 0.56, z: -2.0, dim: 0.84, ringOpen: 0.35, nodes: 0.1, arcTrack: 0.35, close: 0 },
   faq:        { side: -1, y: -0.5,  scale: 0.52, z: -2.2, dim: 0.76, ringOpen: 0.3, nodes: 0,    arcTrack: 0.5,  close: 0 },
   pricing:    { side: 1,  y: -0.58, scale: 0.46, z: -2.7, dim: 0.58, ringOpen: 0.2, nodes: 0,    arcTrack: 0.6,  close: 0 },
+  // Hire-me: dense platform/logo cards — hard safe-zone like pricing,
+  // parked past the left edge in the bottom corner, small/deep/dim.
+  // A faint node network (platforms lighting up with guideT) + muted
+  // dial give the guide presence without sitting on the cards.
+  "hire-me":  { side: -1, y: -0.62, scale: 0.44, z: -2.8, dim: 0.52, ringOpen: 0.15, nodes: 0.5, arcTrack: 0.45, close: 0 },
   // Finale: ring closes, arc completes, comes a little closer/brighter.
   contact:    { side: 1,  y: 0.46,  scale: 0.62, z: -1.5, dim: 0.95, ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1 },
 };
@@ -118,7 +128,7 @@ const DEFAULT_POSE: Pose = { side: 1, y: 0.52, scale: 0.5, z: -2.5, dim: 0.65, r
    text is full-width, so every section gets the hard park there. */
 const DENSE_SECTIONS = new Set([
   "cards", "work", "toolbox", "backend-evidence", "credentials",
-  "services", "map", "plan", "pricing", "case-study",
+  "services", "map", "plan", "pricing", "case-study", "hire-me",
 ]);
 
 /** Deterministic node-network shell (seeded, no per-render randomness). */
@@ -172,6 +182,11 @@ function ChromeRing({ lite }: { lite: boolean }) {
   const nodesGroup = useRef<THREE.Group>(null);
   const nodeLines = useRef<THREE.LineSegments>(null);
   const placed = useRef(false);
+  // Smoothed within-section progress + last section id (snap on change
+  // so sequential lighting restarts instead of sweeping backwards).
+  const guideTS = useRef(0.5);
+  const prevGuideId = useRef<string | null>(null);
+  const nodeMeshes = useRef<(THREE.Mesh | null)[]>([]);
   const rotY = useRef(0);
   const ringZ = useRef(0);
   const prevSp = useRef(0);
@@ -222,6 +237,24 @@ function ChromeRing({ lite }: { lite: boolean }) {
     const isMobile = state.size.width < 768;
     const halfW = state.viewport.width / 2;
     const halfH = state.viewport.height / 2;
+    /* Within-section progress. Missing guideT (older rig) stays neutral
+       at 0.5 and disables the dial blend, so nothing regresses. On a
+       section change (or anchor jump) snap: node lighting restarts at
+       the top of the new section and the ring gets no spin kick from
+       the 0.9 -> 0 reset. Scrolling back up reverses it naturally. */
+    const hasGuideT = typeof guide.guideT === "number";
+    const gtRaw = THREE.MathUtils.clamp(guide.guideT ?? 0.5, 0, 1);
+    const guideIdNow = guide.guideId ?? "";
+    const sectionChanged = prevGuideId.current !== guideIdNow;
+    let gtS = guideTS.current;
+    if (sectionChanged || !placed.current || Math.abs(gtRaw - gtS) > 0.4) {
+      gtS = gtRaw;
+    } else {
+      gtS += (gtRaw - gtS) * (1 - Math.exp(-8 * dt));
+    }
+    const dGt = sectionChanged || !placed.current ? 0 : gtS - guideTS.current;
+    guideTS.current = gtS;
+    prevGuideId.current = guideIdNow;
 
     // --- Audience-mode crossing spring (see modeP ref) --------------------
     const modeTarget = usePortfolioStore.getState().mode === "client" ? 1 : -1;
@@ -266,11 +299,19 @@ function ChromeRing({ lite }: { lite: boolean }) {
         : pose.side > 0
           ? dense ? 1.14 : 0.96
           : dense ? 1.28 : 1.1;
-    const guideX = pose.side * halfW * xFrac;
+    /* Eye guide: the park drifts down its edge as the section is read
+       (guideY offset below) and breathes a hair inward mid-section.
+       Dense/mobile parks sit past the edge, so the rim movement can
+       never reach a heading; amplitudes shrink there anyway. */
+    const guideX =
+      pose.side * halfW * xFrac -
+      pose.side * halfW * Math.sin(gtS * Math.PI) * (isMobile ? 0.008 : dense ? 0.012 : 0.035) * (1 - presence);
     const yFrac = isMobile
       ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), cred ? 0.94 : dense ? 0.88 : 0.8)
       : pose.y;
-    const guideY = yFrac * halfH * (isMobile ? 0.94 : 1);
+    const guideY =
+      yFrac * halfH * (isMobile ? 0.94 : 1) +
+      (0.5 - gtS) * halfH * (isMobile ? 0.05 : dense ? 0.1 : 0.18) * (1 - presence);
     const guideScale =
       pose.scale * (isMobile ? (dense ? 0.46 : 0.54) : dense ? 0.78 : 0.92) * (cred ? 0.8 : 1);
     const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.75 : 0) - (cred ? 0.7 : 0);
@@ -356,9 +397,14 @@ function ChromeRing({ lite }: { lite: boolean }) {
       const tilt =
         THREE.MathUtils.lerp(Math.PI / 2.6, 0.32, Math.max(f.ringOpen, f.close)) -
         f.arcTrack * 0.55;
-      ring.current.rotation.x = tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing);
+      ring.current.rotation.x =
+        tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing) - (gtS - 0.5) * 0.12 * facing * (1 - presence);
       ringZ.current +=
-        dt * 0.05 * (1 - facing) + dSp * Math.PI * 4 * (1 - 0.8 * facing) + modeV.current * dt * 1.1;
+        dt * 0.05 * (1 - facing) +
+        dSp * Math.PI * 4 * (1 - 0.8 * facing) +
+        modeV.current * dt * 1.1 +
+        // Section progress turns the ring/dial ~0.65pi across a section.
+        dGt * Math.PI * 0.65 * (0.35 + 0.65 * facing) * (1 - presence);
       ring.current.rotation.z = ringZ.current;
       const rs = 1 + f.ringOpen * 0.2 - f.close * 0.24 + f.arcTrack * 0.08;
       ring.current.scale.setScalar(rs);
@@ -367,7 +413,7 @@ function ChromeRing({ lite }: { lite: boolean }) {
       // Faint full track the lime progress arc runs against; brightens
       // when the section asks for the dial (timeline / plan / credentials).
       const m = track.current.material as THREE.MeshBasicMaterial;
-      m.opacity = (0.1 + f.arcTrack * 0.3) * (0.3 + 0.7 * f.dim);
+      m.opacity = (0.1 + f.arcTrack * (0.16 + 0.24 * gtS)) * (0.3 + 0.7 * f.dim);
       track.current.scale.setScalar(1 + f.arcTrack * 0.14);
     }
     if (arcMesh.current) {
@@ -376,11 +422,20 @@ function ChromeRing({ lite }: { lite: boolean }) {
       // grows clockwise (mirrored x + DoubleSide emissive).
       const TUBULAR = 128;
       const RADIAL = 16;
-      const frac = Math.max(sp, 0.02);
+      /* Dial sections (timeline / plan / hire-me): the arc fills with
+         guideT through the section instead of global progress, so it
+         reads as "how far through this part" — damped arcTrack +
+         smoothed guideT keep the hand-off jump-free, and close still
+         completes the ring at contact. */
+      const dialFrac = 0.06 + 0.88 * gtS;
+      const dialW = hasGuideT ? f.arcTrack * (1 - presence) * 0.9 : 0;
+      let frac = THREE.MathUtils.lerp(sp, dialFrac, dialW);
+      frac = THREE.MathUtils.lerp(frac, 1, f.close * 0.75);
+      frac = Math.max(frac, 0.02);
       arcMesh.current.geometry.setDrawRange(0, Math.floor(frac * TUBULAR) * RADIAL * 6);
       const m = arcMesh.current.material as THREE.MeshPhysicalMaterial;
       m.emissiveIntensity =
-        (0.55 + f.arcTrack * 0.7 + f.close * 0.5 + crossE * 0.8 * presence) *
+        (0.55 + f.arcTrack * (0.45 + 0.45 * gtS) + f.close * 0.5 + crossE * 0.8 * presence) *
         Math.max(f.dim, 0.16);
     }
     if (blob.current) {
@@ -400,13 +455,28 @@ function ChromeRing({ lite }: { lite: boolean }) {
         nodesGroup.current.scale.setScalar(0.55 + 0.45 * w);
         nodesGroup.current.rotation.y = t * 0.14;
         nodesGroup.current.rotation.x = Math.sin(t * 0.22) * 0.18;
-        nodesGroup.current.traverse((o) => {
-          const mesh = o as THREE.Mesh;
-          const mat = mesh.material as THREE.MeshPhysicalMaterial | undefined;
-          if (mat && mat.transparent) mat.opacity = w;
-        });
+        /* Sequential lighting: a wavefront sweeps the network with
+           guideT — nodes behind it are lit (lime emissive, full
+           opacity), ahead of it faint ghosts, the node at the front
+           pulses. Reading down a toolbox/map/backend/hire-me section
+           lights the network up; scrolling back un-lights it. */
+        const meshes = nodeMeshes.current;
+        const wave = gtS * Math.max(meshes.length - 1, 1);
+        for (let i = 0; i < meshes.length; i++) {
+          const mesh = meshes[i];
+          if (!mesh) continue;
+          const a0 = THREE.MathUtils.clamp((wave - i + 1) / 2, 0, 1);
+          const lit = a0 * a0 * (3 - 2 * a0);
+          const dist = wave - i;
+          const front = Math.exp(-dist * dist * 0.9);
+          mesh.scale.setScalar(1 + 0.6 * front * w * (isMobile ? 0.6 : 1));
+          const mat = mesh.material as THREE.MeshPhysicalMaterial;
+          mat.opacity = w * (0.22 + 0.78 * lit);
+          mat.emissiveIntensity =
+            lit * (i % 4 === 0 ? 1.5 : 0.4) * w * Math.max(f.dim, 0.16) * (isMobile ? 0.6 : 1);
+        }
         if (nodeLines.current) {
-          (nodeLines.current.material as THREE.LineBasicMaterial).opacity = w * 0.4;
+          (nodeLines.current.material as THREE.LineBasicMaterial).opacity = w * (0.16 + 0.34 * gtS);
         }
       }
     }
@@ -464,12 +534,18 @@ function ChromeRing({ lite }: { lite: boolean }) {
           <lineBasicMaterial color="#C6F135" transparent opacity={0} depthWrite={false} />
         </lineSegments>
         {network.pts.map((p, i) => (
-          <mesh key={i} position={p}>
+          <mesh
+            key={i}
+            position={p}
+            ref={(el) => {
+              nodeMeshes.current[i] = el;
+            }}
+          >
             <icosahedronGeometry args={[i % 4 === 0 ? 0.085 : 0.055, 1]} />
             <meshPhysicalMaterial
               color={i % 4 === 0 ? "#D8FF5C" : "#e8eaee"}
-              emissive={i % 4 === 0 ? "#C6F135" : "#000000"}
-              emissiveIntensity={i % 4 === 0 ? 0.5 : 0}
+              emissive="#C6F135"
+              emissiveIntensity={0}
               metalness={0.9}
               roughness={0.12}
               envMapIntensity={2.6}
@@ -538,7 +614,7 @@ function AmbientParticles({ lite }: { lite: boolean }) {
     // Credentials safe zone: particles fade right down so no lime dots
     // sit on the small credential text/IDs; full strength elsewhere.
     if (matRef.current) {
-      const target = guide.guideId === "credentials" ? 0.1 : 0.4;
+      const target = guide.guideId === "credentials" ? 0.1 : guide.guideId === "hire-me" ? 0.18 : 0.4;
       matRef.current.opacity += (target - matRef.current.opacity) * (1 - Math.exp(-2.5 * delta));
     }
   });
