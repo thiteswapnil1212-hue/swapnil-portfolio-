@@ -48,21 +48,41 @@ export function CursorRing() {
       if (ref.current) ref.current.style.opacity = "0";
       setLabel("");
     };
+    /* Group A: a word label is allowed ONLY on its real surface —
+       DRAG only inside the project ring (#work [data-cursor="drag"]),
+       VIEW only on a project card. Any other [data-cursor] (or a stale
+       label left over the skills list / marquee after the page scrolled
+       under a stationary cursor) gets no word. */
+    const evaluate = (t: HTMLElement | null) => {
+      const surface = t?.closest<HTMLElement>("[data-cursor]") ?? null;
+      const interactive = t?.closest<HTMLElement>("a,button,[role=tab]") ?? null;
+      const onRing = Boolean(surface?.dataset.cursor === "drag" && surface.closest("#work"));
+      const onCard = Boolean(surface?.dataset.cursor === "view" && surface.closest("[data-project-card], #cards, #work"));
+      const word = onRing ? "DRAG" : onCard ? "VIEW" : "";
+      // Nested link/button inside the surface wins its own affordance.
+      const nested = Boolean(surface && interactive && interactive !== surface && surface.contains(interactive));
+      setLabel(nested ? "" : word);
+      ts = label ? LABELLED : interactive ? GROW : REST;
+    };
     const move = (e: PointerEvent) => {
       if (!enabled || e.pointerType !== "mouse" || !mq.matches) { hide(); return; }
       x = e.clientX; y = e.clientY;
-      if (!(pressed && label)) {
-        const t = e.target instanceof HTMLElement ? e.target : null;
-        const surface = t?.closest<HTMLElement>("[data-cursor]") ?? null;
-        const interactive = t?.closest<HTMLElement>("a,button,[role=tab]") ?? null;
-        const word = surface?.dataset.cursor === "drag" ? "DRAG"
-          : surface?.dataset.cursor === "view" ? "VIEW" : "";
-        // Nested link/button inside the surface wins its own affordance.
-        const nested = Boolean(surface && interactive && interactive !== surface && surface.contains(interactive));
-        setLabel(nested ? "" : word);
-        ts = label ? LABELLED : interactive ? GROW : REST;
-      }
+      if (!(pressed && label)) evaluate(e.target instanceof HTMLElement ? e.target : null);
       if (ref.current) ref.current.style.opacity = "0.9";
+    };
+    /* Scrolling moves content under a stationary cursor with no
+       pointermove — that is how DRAG used to linger over the skills
+       list. Re-evaluate against whatever is under the cursor now
+       (unless mid-drag, where the label stays locked). */
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf || (pressed && label) || x < 0) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (pressed && label) return;
+        const el = document.elementFromPoint(x, y);
+        evaluate(el instanceof HTMLElement ? el : null);
+      });
     };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") { enabled = false; hide(); return; }
@@ -80,6 +100,7 @@ export function CursorRing() {
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
@@ -90,6 +111,8 @@ export function CursorRing() {
     raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(scrollRaf);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
