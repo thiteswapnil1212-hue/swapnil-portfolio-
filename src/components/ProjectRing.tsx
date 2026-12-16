@@ -80,10 +80,19 @@ function RingCard({
   const scale = 0.64 + depth * 0.4; // front ≈1.04, back ≈0.64
   const lift = ((1 - cos) / 2) * -142; // back of the ring rides higher
   // Side/back cards fade out with ring distance so the ones clipped by
-  // the section edge dissolve instead of ending in a hard cut: |offset|
-  // 1 stays readable, 2 is a ghost, 3+ is effectively gone.
-  const fade = Math.max(0, 1 - Math.max(0, Math.abs(offset) - 0.6) / 2.1);
-  const cardOpacity = (0.1 + depth * 0.9) * (0.25 + 0.75 * fade);
+  // the section edge dissolve instead of ending in a hard cut, and so
+  // back-card text never bleeds through as readable ghost copy behind
+  // the front card: |offset| 1 stays readable (it is a tap target),
+  // 2 drops to a faint blurred silhouette (~14% opacity, was ~35%),
+  // 3+ is effectively gone. All terms are continuous in offset, so
+  // dragging never pops.
+  const dist = Math.abs(offset);
+  const fade = Math.max(0, 1 - Math.max(0, dist - 0.6) / 1.55);
+  const cardOpacity = (0.04 + depth * 0.96) * (0.12 + 0.88 * fade);
+  // Blur only past the side cards: 0 at |offset| <= 1.25 (front/side
+  // stay crisp), ~1.8px at 2, capped 6px at the back — enough that
+  // ghost titles/body copy are illegible, not just dim.
+  const blur = Math.min(6, Math.max(0, dist - 1.25) * 2.4);
   return (
     <article
       onClick={onSelect}
@@ -102,7 +111,7 @@ function RingCard({
         transform: `translateX(calc(-50% + ${sin * 165}%)) translateY(${lift}px) rotateY(${sin * -34}deg) scale(${scale})`,
         zIndex: Math.round(depth * 20),
         opacity: cardOpacity,
-        filter: `brightness(${0.42 + depth * 0.58}) saturate(${0.45 + depth * 0.55})`,
+        filter: `brightness(${0.3 + depth * 0.7}) saturate(${0.35 + depth * 0.65}) blur(${blur}px)`,
       }}
       aria-hidden={Math.abs(offset) > 2}
     >
