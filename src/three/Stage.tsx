@@ -53,9 +53,9 @@ function PosterFallback() {
   // frozen — chrome rings parked in opposite corners, one lime arc.
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
-      <div className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-35 md:opacity-60" />
+      <div className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
       <div
-        className="absolute -right-[14vmin] -top-[14vmin] h-[40vmin] w-[40vmin] rounded-full opacity-40 md:opacity-70"
+        className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
         style={{
           background:
             "conic-gradient(from -90deg, rgba(198,241,53,0.75) 0deg 70deg, transparent 70deg 360deg)",
@@ -63,7 +63,7 @@ function PosterFallback() {
           mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
         }}
       />
-      <div className="absolute -bottom-[18vmin] -left-[18vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-30 md:opacity-50" />
+      <div className="absolute -bottom-[26vmin] -left-[26vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
     </div>
   );
 }
@@ -91,7 +91,10 @@ const POSES: Record<string, Pose> = {
   toolbox:    { side: 1,  y: 0.5,   scale: 0.52, z: -2.3, dim: 0.72, ringOpen: 0.1, nodes: 0.85, arcTrack: 0.15, close: 0 },
   "backend-evidence": { side: -1, y: -0.6, scale: 0.47, z: -2.6, dim: 0.6, ringOpen: 0, nodes: 1, arcTrack: 0.1, close: 0 },
   timeline:   { side: 1,  y: 0.48,  scale: 0.54, z: -2.1, dim: 0.8,  ringOpen: 0.3, nodes: 0,    arcTrack: 1,    close: 0 },
-  credentials:{ side: -1, y: -0.58, scale: 0.5,  z: -2.4, dim: 0.68, ringOpen: 0.2, nodes: 0.1,  arcTrack: 0.9,  close: 0 },
+  // Credentials is a full-width 3-col grid of small text + IDs: hard
+  // safe-zone (see cred override in ChromeRing) — parked past the left
+  // edge in the bottom corner, small, deep and dim, dial muted.
+  credentials:{ side: -1, y: -0.78, scale: 0.42, z: -3.1, dim: 0.42, ringOpen: 0.1, nodes: 0,    arcTrack: 0.55, close: 0 },
   // Light section: sculpture is behind an opaque panel — park tiny/deep.
   direction:  { side: 1,  y: -0.62, scale: 0.38, z: -3.4, dim: 0.35, ringOpen: 0,   nodes: 0,    arcTrack: 0.4,  close: 0 },
   // Client flow
@@ -243,21 +246,29 @@ function ChromeRing({ lite }: { lite: boolean }) {
     // screen edge and pushed into the top/bottom corner, so only a dim
     // rim peeks in — never a bright body across headings or copy.
     const dense = DENSE_SECTIONS.has(guide.guideId ?? "");
-    const xFrac = isMobile
-      ? dense ? 1.14 : 1.05
-      : pose.side > 0
-        ? dense ? 0.97 : 0.9
-        : 1.05;
+    /* Credentials hard safe-zone: the section is a full-width grid of
+       small credential text/IDs with no free column, so on top of the
+       dense park the centre goes well past the edge (only a faint rim
+       can peek in), it corners harder, shrinks, sinks and dims — the
+       scroll-guide presence stays, the text is never crossed. */
+    const cred = guide.guideId === "credentials";
+    const xFrac = cred
+      ? isMobile ? 1.28 : 1.3
+      : isMobile
+        ? dense ? 1.14 : 1.05
+        : pose.side > 0
+          ? dense ? 0.97 : 0.9
+          : dense ? 1.16 : 1.05;
     const guideX = pose.side * halfW * xFrac;
     const yFrac = isMobile
-      ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), dense ? 0.88 : 0.8)
+      ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), cred ? 0.94 : dense ? 0.88 : 0.8)
       : pose.y;
     const guideY = yFrac * halfH * (isMobile ? 0.94 : 1);
     const guideScale =
-      pose.scale * (isMobile ? (dense ? 0.48 : 0.56) : dense ? 0.84 : 0.94);
-    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.55 : 0);
+      pose.scale * (isMobile ? (dense ? 0.48 : 0.56) : dense ? 0.84 : 0.94) * (cred ? 0.8 : 1);
+    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.55 : 0) - (cred ? 0.7 : 0);
     const guideDim =
-      pose.dim * (isMobile ? (dense ? 0.4 : 0.52) : dense ? 0.7 : 0.84);
+      pose.dim * (isMobile ? (dense ? 0.4 : 0.52) : dense ? 0.7 : 0.84) * (cred ? 0.65 : 1);
     // Hero on mobile: smaller, pushed off the centred name, and dimmed —
     // the portrait is the subject there, not the sculpture.
     const heroDim = isMobile ? 0.52 : 1;
@@ -499,6 +510,7 @@ function CameraRig() {
 
 function AmbientParticles({ lite }: { lite: boolean }) {
   const ref = useRef<THREE.Points>(null);
+  const matRef = useRef<THREE.PointsMaterial>(null);
   const geo = useRef<THREE.BufferGeometry>(null);
   useEffect(() => {
     const N = lite ? 110 : 260;
@@ -516,11 +528,17 @@ function AmbientParticles({ lite }: { lite: boolean }) {
     ref.current.position.y =
       Math.sin(state.clock.elapsedTime * 0.12) * 0.18 + stageState.scrollProgress * 1.2;
     ref.current.position.x = stageState.pointerX * 0.22;
+    // Credentials safe zone: particles fade right down so no lime dots
+    // sit on the small credential text/IDs; full strength elsewhere.
+    if (matRef.current) {
+      const target = guide.guideId === "credentials" ? 0.1 : 0.4;
+      matRef.current.opacity += (target - matRef.current.opacity) * (1 - Math.exp(-2.5 * delta));
+    }
   });
   return (
     <points ref={ref}>
       <bufferGeometry ref={geo} />
-      <pointsMaterial color="#C6F135" size={0.035} transparent opacity={0.4} sizeAttenuation depthWrite={false} />
+      <pointsMaterial ref={matRef} color="#C6F135" size={0.035} transparent opacity={0.4} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
