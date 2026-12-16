@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PORTRAIT_WEBP } from "@/lib/portrait";
 
 /**
  * Useful loading intro — ~3.1s premium, never blocking.
@@ -50,7 +51,7 @@ type Phase = "hidden" | "showing" | "exiting" | "done";
 /** Must match the zustand persist key in lib/store.ts. */
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 /** Hero portrait both modes paint first (PortraitSlot). */
-const PORTRAIT_SRC = "/swapnil-cutout.webp";
+const PORTRAIT_SRC = PORTRAIT_WEBP;
 
 /* Timeline: assets may settle sooner, but the name/chips need their moment;
    assets may settle later, but the veil never overstays. Exit starts at
