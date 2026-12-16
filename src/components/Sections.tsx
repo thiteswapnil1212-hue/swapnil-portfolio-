@@ -141,7 +141,19 @@ export function Identity() {
             <img
               src="/swapnil-aws.jpg"
               alt="Swapnil Thite at an AWS builder event"
-              className="h-full w-full object-cover object-[50%_18%] grayscale contrast-[1.05] transition duration-700 group-hover:grayscale-0"
+              className="h-full w-full scale-[1.08] object-cover object-[50%_30%] grayscale contrast-[1.05] transition duration-700 group-hover:grayscale-0"
+            />
+            {/* Top scrim: the event backdrop's giant lettering is clipped
+                by the frame/subject in the source photo — fade it into
+                the charcoal so it reads as backdrop, not broken signage.
+                Stays on hover (colour returns, lettering stays muted). */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-[linear-gradient(to_bottom,rgba(11,12,10,0.88)_0%,rgba(11,12,10,0.55)_42%,transparent_100%)]"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_80%_at_50%_42%,transparent_55%,rgba(11,12,10,0.45)_100%)]"
             />
             <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-[#0B0C0A]/85 px-5 py-3 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
               <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
