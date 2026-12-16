@@ -1078,8 +1078,8 @@ const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: 
 
 export function HireMeOn() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
-      <Heading eyebrow="HIRE ME ON" title="Prefer a platform? Find me there." accent="platform" />
+    <section className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
+      <Heading eyebrow="HIRE ME ON" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
         Same work, same person — hire through the platform you trust, or message me directly on WhatsApp below.
       </p>
@@ -1091,7 +1091,7 @@ export function HireMeOn() {
             target="_blank"
             rel="noopener noreferrer"
             data-reveal
-            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#C6F135]/60 active:scale-[0.97] motion-reduce:transition-none"
+            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-[#111310]/90 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#C6F135]/60 active:scale-[0.97] motion-reduce:transition-none"
           >
             {p.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
