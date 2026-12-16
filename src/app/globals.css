@@ -397,19 +397,23 @@ html { -webkit-tap-highlight-color: rgba(198, 241, 53, 0.16); }
       border-color var(--dur-premium) var(--ease-premium),
       box-shadow var(--dur-premium) var(--ease-premium),
       opacity var(--dur-premium) var(--ease-premium),
+      filter var(--dur-premium) var(--ease-premium),
       scale var(--dur-premium) var(--ease-premium);
     touch-action: manipulation; /* no double-tap zoom delay on taps */
   }
 
-  /* Press feedback (= active:scale-[.97], shared). Scoped to real
-     <button> elements and opt-in .pressable only — plain links and
-     card-sized click targets never shrink. Uses the independent
-     `scale` property, which composes with any existing transform
-     instead of replacing it; tilt/magnetic hosts are excluded so
-     their JS transform stays sole owner of the element's motion. */
-  button:not(:disabled):not([data-tilt3d]):not([data-magnetic]):active,
-  .pressable:not([data-tilt3d]):not([data-magnetic]):active {
-    scale: 0.97;
+  /* Press feedback, shared: shrink to .96 AND drop brightness so the
+     press reads even on a quick tap / bright lime fill. Uses the
+     independent `scale` property, which composes with any existing
+     transform (magnetic pull included) instead of replacing it.
+     Tilt hosts stay excluded: a filter would flatten their
+     preserve-3d children, and a card-sized target must not shrink. */
+  button:not(:disabled):not([data-tilt3d]):active,
+  a:not([data-tilt3d]):active,
+  [role="button"]:not([data-tilt3d]):active,
+  .pressable:not([data-tilt3d]):active {
+    scale: 0.96;
+    filter: brightness(0.82);
   }
   .pressable { cursor: pointer; -webkit-user-select: none; user-select: none; }
 }
@@ -487,4 +491,30 @@ html { -webkit-tap-highlight-color: rgba(198, 241, 53, 0.16); }
   .group:hover .cta-arrow--diag, .group:focus-within .cta-arrow--diag,
   .cta-shine:hover .cta-arrow--diag,
   .cta-shine:focus-visible .cta-arrow--diag { transform: none; }
+}
+
+/* Stronger press, enforced globally. UNLAYERED on purpose: CTA markup
+   across components still carries Tailwind's active:scale-[.97]
+   utility, and utilities-layer rules beat the @layer base press rule
+   above regardless of specificity — only an unlayered rule wins over
+   them everywhere without editing every component. Same values as
+   base (.96 + brightness .82); tilt hosts excluded for the
+   preserve-3d reason above. Press lands fast (90ms) so a quick tap
+   still shows it; release eases back on the element's own duration.
+   Brightness also applies under reduced motion (it is not motion);
+   the shrink does not. */
+button:not(:disabled):not([data-tilt3d]):active,
+a:not([data-tilt3d]):active,
+[role="button"]:not([data-tilt3d]):active,
+.pressable:not([data-tilt3d]):active {
+  filter: brightness(0.82);
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not([data-tilt3d]):active,
+  a:not([data-tilt3d]):active,
+  [role="button"]:not([data-tilt3d]):active,
+  .pressable:not([data-tilt3d]):active {
+    scale: 0.96;
+  }
 }
