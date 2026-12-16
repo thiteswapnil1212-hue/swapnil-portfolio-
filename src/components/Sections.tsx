@@ -91,7 +91,7 @@ const roles = [
     tag: "02",
     detail:
       "ANVIX (adaptive AI assistant) and SkillGrid are live; SkillGrid has ~15 external users. I own idea, flow, design and testing, and build with AI coding agents.",
-    proof: "ANVIX · SkillGrid — live below · AI-assisted builds",
+    proof: "ANVIX · SkillGrid — live below",
   },
   {
     name: "Business Operator",
@@ -104,7 +104,7 @@ const roles = [
     name: "Freelance Developer",
     tag: "THE OFFER",
     detail:
-      "Premium websites and AI tools for businesses that want to look expensive online — the same standard applied to his own products, available for client work.",
+      "Websites and AI tools for businesses. Available for client work.",
     proof: "Open for projects — contact below",
   },
 ];
@@ -225,7 +225,7 @@ const skillTabs: Record<string, { name: string; note: string; logos: string[] }[
   "AI & Data": [
     { name: "Multi-model AI integration", logos: ["Anthropic"], note: "Per-user inference (ANVIX)" },
     { name: "Prompt systems", logos: [], note: "Generated assistants, structured output" },
-    { name: "Data Science fundamentals", logos: ["Python"], note: "Applied in live products" },
+    { name: "Data Science fundamentals", logos: ["Python"], note: "B.E. coursework" },
   ],
   Tools: [
     { name: "GitHub · Figma", logos: ["GitHub","Figma"], note: "Reviewed commits" },
@@ -426,7 +426,7 @@ export function Toolbox() {
       `}</style>
       <Heading eyebrow="TOOLBOX / 03" title="Skills." accent="vault" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
-        Click a logo to open a live project that uses it.
+        Click a logo to open a project that uses it.
       </p>
 
       <div className="mt-8 grid items-start gap-10 md:mt-10 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -575,11 +575,10 @@ export function Toolbox() {
                 {captionNode.proofId
                   ? captionNode.proofName.toUpperCase()
                   : "THIS PAGE'S SCROLL CHOREOGRAPHY"}
-              </span>{" "}
-              · CLICK LOGO TO OPEN
+              </span>
             </>
           ) : (
-            <>HOVER A LOGO — CLICK TO OPEN ITS PROOF PROJECT</>
+            <>HOVER A LOGO</>
           )}
         </p>
         </div>
@@ -630,10 +629,6 @@ export function Toolbox() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-silver-300">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-            
-          </p>
         </div>
       </div>
     </section>
@@ -646,7 +641,7 @@ const nodes = [
   {
     name: "AI Products",
     icon: Bot,
-    proof: "ANVIX — live adaptive AI assistant. Suggestions and assistants adapt to each user. 1,389 tests passing.",
+    proof: "ANVIX — live AI assistant. Suggestions and assistants adapt to each user.",
     href: "https://anvix-ai.vercel.app",
     cta: "OPEN ANVIX",
     service: "AI assistant / automation",
@@ -701,8 +696,8 @@ export function SystemMap() {
       <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} accent={client ? "guided." : "path."} />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         {client
-          ? "Four services, each backed by a live product. Tap a node to see it."
-          : "Four directions, one ring. Every node leads to a real, live proof — no dead ends, no mini-game."}
+          ? "Four services. Tap a node to see an example of each."
+          : "Tap a node to see an example."}
       </p>
 
       <div className="mt-8 grid items-center gap-10 md:mt-10 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2">
@@ -834,9 +829,6 @@ export function SystemMap() {
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-2.5 w-2.5 rounded-full border border-silver-100/60 bg-ink" /> TAP A NODE TO SWITCH
             </li>
-            <li className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-0 w-6 border-t-2 border-dashed border-[#C6F135]" /> BEAM = LIVE PROOF
-            </li>
           </ul>
         </div>
 
@@ -892,10 +884,10 @@ export function SystemMap() {
 export function Direction() {
   const mode = usePortfolioStore((s) => s.mode);
   const rows = [
-    ["Now Building", "ANVIX + SkillGrid. Both live — reliability before new features."],
+    ["Now Building", "ANVIX and SkillGrid, both live. Fixing before adding features."],
     ["Learning", "DSA and spoken English, daily. Fundamentals alongside AI-assisted building."],
     mode === "client"
-      ? ["Open To", "Freelance projects — premium websites, AI tools and automation for real businesses. Design first, 50% advance, balance on launch."]
+      ? ["Open To", "Freelance websites, AI tools and automation. 50% advance, balance on launch."]
       : ["Open To", "Remote part-time internships in AI products and web apps. Available immediately."],
   ];
   return (
@@ -913,10 +905,6 @@ export function Direction() {
           </article>
         ))}
       </div>
-      <p data-reveal className="mt-8 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-neutral-600">
-        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135] ring-1 ring-[#0B0C0A]/20" />
-        
-      </p>
     </section>
   );
 }
@@ -1032,7 +1020,7 @@ export function Pricing() {
     <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Starting prices. Final quote after a scope discussion. 50% advance; balance on launch.
+        Final quote after a scope discussion.
       </p>
       <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-2 py-2 md:px-3">
         {pricing.map((item, i) => (
@@ -1082,12 +1070,12 @@ const mauliCaseStudy = [
   {
     step: "What Was Built",
     frameLabel: "02 · WHAT WAS BUILT",
-    body: "Website, Google search/maps presence, and email/call outreach with reply tracking — human approval before anything sends. One-tap WhatsApp and call buttons.",
+    body: "Website, Google listing, and email/call outreach with reply tracking. Nothing sends without approval.",
   },
   {
     step: "The Result",
     frameLabel: "03 · THE RESULT",
-    body: "Live website and Google listing customers can find and enquire from via WhatsApp or call. No invented enquiry or sales numbers — the live site is the proof.",
+    body: "Live website and Google listing, with WhatsApp and call enquiry buttons.",
   },
 ];
 
@@ -1140,7 +1128,7 @@ export function MauliCaseStudy() {
     <section id="case-study" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        First client: my family&apos;s business. Same system, offered to yours.
+        My family&apos;s business, moved online.
       </p>
       <div className="mt-10 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
         {/* Proof stage: real screenshot of the live site in a tilted
@@ -1190,10 +1178,7 @@ export function MauliCaseStudy() {
                 {active.frameLabel}
               </span>
             </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t hairline bg-[#0B0C0A] px-4 py-3">
-              <span className="text-[10px] font-semibold tracking-[0.22em] text-silver-300">
-                
-              </span>
+            <figcaption className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t hairline bg-[#0B0C0A] px-4 py-3">
               <span className="flex items-center gap-1.5" role="group" aria-label="Case study steps">
                 {mauliCaseStudy.map((item, i) => (
                   <button
@@ -1296,10 +1281,6 @@ export function MauliCaseStudy() {
         </div>
       </div>
       <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
-        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-          
-        </p>
         <a
           href="https://mauliinterior-stores-web.vercel.app"
           target="_blank"
@@ -1337,7 +1318,7 @@ export function HireMeOn() {
     <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-        Prefer a platform? Hire there — or WhatsApp me directly.
+        Hire through a platform, or WhatsApp me directly.
       </p>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {HIRE_PLATFORMS.map((p) => (
@@ -1393,7 +1374,7 @@ export function Contact() {
     if (openingTimer.current) window.clearTimeout(openingTimer.current);
     openingTimer.current = window.setTimeout(() => setOpening(null), 2600);
   };
-  const [enquiry, setEnquiry] = useState({ name: "", business: "", need: "Business Website (from ₹19,999)", budget: "Not sure yet" });
+  const [enquiry, setEnquiry] = useState({ name: "", business: "", need: "", budget: "" });
   /* Selects carry defaults, so progress counts them only once the
      visitor actually confirms/changes them — ring starts at 0/4. */
   const [enquiryTouched, setEnquiryTouched] = useState({ need: false, budget: false });
@@ -1404,8 +1385,8 @@ export function Contact() {
     "Hi Swapnil, I want a quote for a project.",
     enquiry.name.trim() && `Name: ${enquiry.name.trim()}`,
     enquiry.business.trim() && `Business: ${enquiry.business.trim()}`,
-    `I need: ${enquiry.need}`,
-    `Budget: ${enquiry.budget}`,
+    enquiry.need && `I need: ${enquiry.need}`,
+    enquiry.budget && `Budget: ${enquiry.budget}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -1497,15 +1478,8 @@ export function Contact() {
           />
           <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
             {mode === "client"
-              ? "Tell me what you need. Design first, then build, then launch."
-              : "Open to remote part-time internships — available immediately. WhatsApp or email is fastest."}
-          </p>
-
-          <p data-reveal className="mt-5 flex items-center gap-2 text-xs font-medium tracking-wide text-silver-300">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-            {mode === "client"
-              ? ""
-              : ""}
+              ? "Use the form below, or WhatsApp me directly."
+              : "Open to remote part-time internships. WhatsApp or email is fastest."}
           </p>
           <div data-reveal className="mt-10 flex flex-wrap gap-3">
             <a
@@ -1566,14 +1540,23 @@ export function Contact() {
       </div>
 
       {mode === "client" && (
-        <div data-reveal className="mt-12 rounded-2xl border hairline bg-[#141613] p-7 md:p-9">
+        <div data-reveal className="relative isolate mt-12">
+          {/* Lime beam runs behind the form card only: the opaque card
+              (relative z-10) masks its middle, so the beam shows at the
+              edges and never crosses the inputs. */}
+          <span
+            aria-hidden
+            data-contact-beam
+            className="pointer-events-none absolute -inset-x-8 top-1/2 z-0 h-[3px] -translate-y-1/2 -rotate-2 rounded-full bg-[linear-gradient(90deg,transparent,rgba(198,241,53,0.9)_18%,rgba(198,241,53,0.9)_82%,transparent)] shadow-[0_0_24px_rgba(198,241,53,0.55)] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+          />
+          <div className="relative z-10 rounded-2xl border hairline bg-[#141613] p-7 shadow-[0_30px_80px_rgba(0,0,0,0.55)] md:p-9">
           <h3 className="display text-3xl font-semibold uppercase leading-tight">
             Tell me about your <span className="accent-word text-[#C6F135]">project.</span>
           </h3>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
             This form opens WhatsApp or email with your message ready. Nothing is submitted here.
           </p>
-          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+          <div className="relative z-10 mt-7 grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="enquiry-name" className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
                 YOUR NAME
@@ -1618,6 +1601,7 @@ export function Contact() {
                 onChange={(e) => updateEnquiry({ need: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
               >
+                <option value="" disabled>Select a service</option>
                 <option>Landing Page (from ₹9,999)</option>
                 <option>Business Website (from ₹19,999)</option>
                 <option>AI Chatbot &amp; Automation (from ₹14,999)</option>
@@ -1637,6 +1621,7 @@ export function Contact() {
                 onChange={(e) => updateEnquiry({ budget: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
               >
+                <option value="" disabled>Select a budget</option>
                 <option>Under ₹10,000</option>
                 <option>₹10,000 – ₹20,000</option>
                 <option>₹20,000 – ₹50,000</option>
@@ -1765,17 +1750,17 @@ export function Contact() {
                   {handoff.kind === "whatsapp" ? "Opening WhatsApp…" : "Opening your email app…"}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-silver-300">
-                  Your message is written and ready there — press send in{" "}
+                  Press send in{" "}
                   {handoff.kind === "whatsapp" ? "WhatsApp" : "your email app"} to deliver it.
-                  Nothing was submitted from this page, so if the app did not open, tap the
-                  button again.
+                  If it did not open, tap the button again.
                 </p>
               </div>
             </div>
           )}
           <p className="mt-5 text-xs leading-relaxed text-silver-300">
-            Prefer to just talk? WhatsApp +91 82088 11046, or email {EMAIL}. Replies within a day.
+            Prefer to just talk? WhatsApp +91 82088 11046, or email {EMAIL}.
           </p>
+          </div>
         </div>
       )}
 
@@ -1932,10 +1917,6 @@ export function Credentials() {
           <CredentialCard key={`${c.org}-${c.title}`} c={c} i={i} />
         ))}
       </div>
-      <p data-reveal className="mt-6 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.25em] text-silver-300">
-        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-        B.E. AI &amp; DS · DY PATIL PUNE · CLASS OF 2029 · <span className="text-[#C6F135]">CGPA 8.93</span>
-      </p>
     </section>
   );
 }
@@ -1964,7 +1945,7 @@ const backendEvidence = [
   },
   {
     title: "Testing",
-    body: "ANVIX: 1,389 tests. SkillGrid: 159 tests. Verified against the live product.",
+    body: "ANVIX: 1,389 tests. SkillGrid: 159 tests.",
   },
   {
     title: "How the code gets written",
@@ -1981,28 +1962,28 @@ const backendFlow = [
     sub: "BROWSER · REACT UI",
     line: "React UI in the browser.",
     detail:
-      "Next.js App Router with a server-rendered content shell, deployed on Vercel. The interface never holds secrets or grading logic.",
+      "Server-rendered shell on Vercel. Secrets and grading logic stay server-side.",
   },
   {
     title: "API",
     sub: "NEXT.JS API ROUTES",
     line: "Grading, XP and inference run server-side.",
     detail:
-      "Next.js server routes: AI chat, per-user inference, grading, code verdicts, XP, certificates.",
+      "AI chat, inference, grading, code verdicts, XP and certificates run here, not in the browser.",
   },
   {
     title: "SUPABASE",
     sub: "AUTH · POSTGRES · RLS",
     line: "Auth + row-level security; users see only their own data.",
     detail:
-      "Supabase Auth with row-level security in ANVIX and SkillGrid, so users only ever reach their own data. Postgres holds profiles, question banks, attempts and XP in SkillGrid, and per-user assistants and chats in ANVIX. ANVIX account deletion is type-to-confirm and fails closed.",
+      "Row-level security limits each user to their own data. ANVIX account deletion is type-to-confirm and fails closed.",
   },
   {
     title: "AI MODELS",
     sub: "AI MODELS + CODE JUDGE",
     line: "Multi-model routing in ANVIX; graded code verdicts in SkillGrid.",
     detail:
-      "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use deterministic rules where correctness matters.",
+      "ANVIX routes between models per user. Where a wrong answer matters, StockSense and CodeQuest use fixed rules instead.",
   },
 ];
 
@@ -2052,7 +2033,7 @@ export function BackendEvidence() {
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="BACKEND & AI / RECRUITER" title="Backend & AI." accent="hood." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Auth, schema, API routes and tests behind the live products.
+        How ANVIX and SkillGrid are built.
       </p>
 
       <div
@@ -2234,10 +2215,6 @@ export function BackendEvidence() {
             </div>
           )}
         </div>
-
-        <p className="mt-5 text-sm text-silver-300">
-          Deployed on Vercel · ANVIX 1,389 tests · SkillGrid 159 tests
-        </p>
       </div>
 
       <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
