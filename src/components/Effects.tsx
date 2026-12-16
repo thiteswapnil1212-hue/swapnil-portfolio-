@@ -5,85 +5,193 @@ import TechLogo from "@/components/TechLogo";
 /** Cursor ring follower — fine-pointer + hover devices ONLY.
  *  Removed on touch: never rendered visible until a real mouse move,
  *  hidden/disabled the moment a touch/pen pointer appears, and the
- *  media query is re-checked live (tablet/keyboard hybrids). Job:
- *  shows interactivity; expands over links/buttons.
+ *  media query is re-checked live (tablet/keyboard hybrids).
+ *  Job (group D): the ring now SAYS what the surface does —
+ *  [data-cursor="drag"] expands to a 56px ring labelled DRAG,
+ *  [data-cursor="view"] expands labelled VIEW (label inside the ring,
+ *  native cursor hidden only in that labelled state so the arrow
+ *  never sits on the word), plain links/buttons just grow the ring.
+ *  A link/button nested INSIDE a drag/view surface keeps its own
+ *  grow state; the surface itself (or a label span inside a button)
+ *  gets the word. While dragging, DRAG locks + contracts slightly.
  *  QA fix (2026-12-16): the old 32px ring + centre dot + glow + lime
  *  fill, lagging at 0.16 lerp, sat ON TOP of eyebrow/heading text and
- *  visually cut lime labels ("ALL PROJECTS / 10 PROJECTS"). Now a thin
- *  22px outline only — no dot, no fill, no glow — tracking tightly
- *  (0.38 lerp) so it never trails behind over text already passed.
- *  The native cursor stays visible; the ring is a quiet accent. */
+ *  visually cut lime labels ("ALL PROJECTS / 10 PROJECTS"). So the
+ *  resting ring stays a thin 22px outline only — no dot, no fill, no
+ *  glow — tracking tightly (0.38 lerp) so it never trails behind
+ *  over text already passed. The labelled state adds only a
+ *  translucent dark fill so the word stays readable over imagery;
+ *  border width is counter-scaled to hold a true ~1px line at every
+ *  size. Reduced motion: no ring at all. */
 export function CursorRing() {
   const ref = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
     if (!mq.matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let x = -100, y = -100, cx = -100, cy = -100, raf = 0, scale = 1, ts = 1;
-    let enabled = true;
-    const hide = () => { if (ref.current) ref.current.style.opacity = "0"; };
+    // 56px base box; scales give 22px rest / ~37px interactive / 56px labelled.
+    const REST = 22 / 56, GROW = 37 / 56, LABELLED = 1, DRAGGING = 0.92;
+    let x = -100, y = -100, cx = -100, cy = -100, raf = 0, scale = REST, ts = REST;
+    let enabled = true, pressed = false, label = "";
+    const setLabel = (next: string) => {
+      if (next === label) return;
+      label = next;
+      if (labelRef.current) {
+        if (next) labelRef.current.textContent = next;
+        labelRef.current.style.opacity = next ? "1" : "0";
+      }
+      if (ref.current) ref.current.style.backgroundColor = next ? "rgba(11,12,10,0.68)" : "transparent";
+      document.body.classList.toggle("fx-cursor-labelled", Boolean(next));
+    };
+    const hide = () => {
+      if (ref.current) ref.current.style.opacity = "0";
+      setLabel("");
+    };
     const move = (e: PointerEvent) => {
       if (!enabled || e.pointerType !== "mouse" || !mq.matches) { hide(); return; }
       x = e.clientX; y = e.clientY;
-      const t = e.target as HTMLElement;
-      ts = t.closest("a,button,[role=tab]") ? 1.7 : 1;
-      if (ref.current) ref.current.style.opacity = "0.85";
+      if (!(pressed && label)) {
+        const t = e.target instanceof HTMLElement ? e.target : null;
+        const surface = t?.closest<HTMLElement>("[data-cursor]") ?? null;
+        const interactive = t?.closest<HTMLElement>("a,button,[role=tab]") ?? null;
+        const word = surface?.dataset.cursor === "drag" ? "DRAG"
+          : surface?.dataset.cursor === "view" ? "VIEW" : "";
+        // Nested link/button inside the surface wins its own affordance.
+        const nested = Boolean(surface && interactive && interactive !== surface && surface.contains(interactive));
+        setLabel(nested ? "" : word);
+        ts = label ? LABELLED : interactive ? GROW : REST;
+      }
+      if (ref.current) ref.current.style.opacity = "0.9";
     };
-    const onTouch = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
-      enabled = false; hide();
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") { enabled = false; hide(); return; }
+      pressed = true;
+      if (label === "DRAG") ts = DRAGGING;
     };
+    const onUp = () => { pressed = false; if (label) ts = LABELLED; };
     const onMq = () => { enabled = mq.matches; if (!enabled) hide(); };
     const tick = () => {
       cx += (x - cx) * 0.38; cy += (y - cy) * 0.38; scale += (ts - scale) * 0.22;
-      if (ref.current) ref.current.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${scale})`;
+      if (ref.current) {
+        ref.current.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${scale})`;
+        ref.current.style.borderWidth = `${(1 / scale).toFixed(2)}px`;
+      }
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerdown", onTouch, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     window.addEventListener("touchstart", hide, { passive: true });
+    window.addEventListener("blur", hide);
     document.documentElement.addEventListener("pointerleave", hide);
     mq.addEventListener?.("change", onMq);
     raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerdown", onTouch);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("touchstart", hide);
+      window.removeEventListener("blur", hide);
       document.documentElement.removeEventListener("pointerleave", hide);
       mq.removeEventListener?.("change", onMq);
+      document.body.classList.remove("fx-cursor-labelled");
       cancelAnimationFrame(raf);
     };
   }, []);
   return (
-    <div ref={ref} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-[22px] w-[22px] rounded-full border border-[#C6F135]/55 transition-opacity duration-200 [@media(pointer:fine)_and_(hover:hover)]:block" />
+    <>
+      {/* Native arrow hidden ONLY while the ring carries a word. */}
+      <style>{`body.fx-cursor-labelled,body.fx-cursor-labelled *{cursor:none!important}`}</style>
+      <div
+        ref={ref}
+        aria-hidden
+        style={{ opacity: 0, transition: "opacity .2s ease, background-color .25s ease" }}
+        className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-14 w-14 items-center justify-center rounded-full border border-[#C6F135]/70 [@media(pointer:fine)_and_(hover:hover)]:flex"
+      >
+        <span
+          ref={labelRef}
+          style={{ opacity: 0, transition: "opacity .18s ease", marginRight: "-0.18em" }}
+          className="text-[9px] font-bold tracking-[0.18em] text-[#C6F135]"
+        />
+      </div>
+    </>
   );
 }
 
 /** Magnetic pull on primary CTAs — job: draws the click, confirms target.
- *  Delegated on document, so [data-magnetic] elements mounted later
- *  (mode switch recruiter<->client) are covered with no re-scan. */
+ *  Light by design (group D): the button leans toward the cursor but
+ *  the translate magnitude is hard-clamped to 6px, rAF-lerped so it
+ *  glides instead of snapping, and it springs back to exactly 0 on
+ *  leave/blur before the inline transform is removed. Delegated, so
+ *  [data-magnetic] elements mounted later (mode switch
+ *  recruiter<->client) are covered with no re-scan. Fine-pointer +
+ *  hover + mouse only; reduced motion (checked live) disables it.
+ *  While active, the element's CSS transition is narrowed to colour/
+ *  shadow properties so a Tailwind `transition` class cannot double-
+ *  smooth (and lag) the transform; the original inline value is
+ *  restored on release. */
 export function Magnetic() {
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!mq.matches || reduced.matches) return;
+    const MAX = 6; // px, magnitude clamp
     let current: HTMLElement | null = null;
-    const reset = () => { if (current) current.style.transform = ""; current = null; };
+    let prevTransition = "";
+    let cx = 0, cy = 0, tx = 0, ty = 0, raf = 0;
+    const release = (el: HTMLElement) => {
+      el.style.transition = prevTransition;
+      el.style.transform = "";
+    };
+    const tick = () => {
+      raf = 0;
+      if (!current) return;
+      cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24;
+      if (tx === 0 && ty === 0 && Math.abs(cx) < 0.05 && Math.abs(cy) < 0.05) {
+        release(current); current = null; cx = 0; cy = 0;
+        return;
+      }
+      current.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)`;
+      raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const reset = () => { tx = 0; ty = 0; kick(); };
     const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !mq.matches || reduced.matches) { reset(); return; }
       const t = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>("[data-magnetic]") : null;
-      if (current && current !== t) reset();
-      current = t;
-      if (!t) return;
+      if (!t) { reset(); return; }
+      if (current !== t) {
+        if (current) release(current); // hand off: old CTA returns via its own CSS transition
+        current = t; cx = 0; cy = 0;
+        prevTransition = t.style.transition;
+        t.style.transition =
+          "background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease";
+      }
       const r = t.getBoundingClientRect();
-      t.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+      // Centre of the UNtranslated box (rect already includes cx/cy).
+      let dx = (e.clientX - (r.left + r.width / 2 - cx)) * 0.14;
+      let dy = (e.clientY - (r.top + r.height / 2 - cy)) * 0.22;
+      const len = Math.hypot(dx, dy);
+      if (len > MAX) { dx = (dx / len) * MAX; dy = (dy / len) * MAX; }
+      tx = dx; ty = dy;
+      kick();
     };
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
+    document.documentElement.addEventListener("pointerleave", reset);
+    mq.addEventListener?.("change", reset);
+    reduced.addEventListener?.("change", reset);
     return () => {
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
-      reset();
+      document.documentElement.removeEventListener("pointerleave", reset);
+      mq.removeEventListener?.("change", reset);
+      reduced.removeEventListener?.("change", reset);
+      cancelAnimationFrame(raf);
+      if (current) release(current);
     };
   }, []);
   return null;
