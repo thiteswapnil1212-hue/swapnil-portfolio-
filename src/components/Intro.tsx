@@ -178,7 +178,7 @@ export default function Intro() {
        the cover now is seamless. Also runs when reduced-motion hid the
        intro, so the cover never traps the page. */
     document.getElementById("intro-cover")?.remove();
-    if (!initial.show) return;
+    if (!initial.show) { document.documentElement.classList.add("intro-done"); return; }
 
     let cancelled = false;
     const timers: number[] = [];
@@ -189,6 +189,8 @@ export default function Intro() {
 
     const beginExit = () => {
       if (cancelled || phaseRef.current !== "showing") return;
+      /* Release hero text animations as the curtain lifts. */
+      document.documentElement.classList.add("intro-done");
       setPhase("exiting");
       later(() => {
         if (!cancelled) setPhase("done");
@@ -242,6 +244,7 @@ export default function Intro() {
     /* --- Any interaction finishes instantly; nothing is intercepted. --- */
     const finishInstantly = () => {
       if (phaseRef.current === "showing" || phaseRef.current === "exiting") {
+        document.documentElement.classList.add("intro-done");
         setPhase("done");
       }
     };
@@ -576,7 +579,7 @@ export default function Intro() {
       <button
         type="button"
         tabIndex={-1}
-        onClick={() => setPhase("done")}
+        onClick={() => { document.documentElement.classList.add("intro-done"); setPhase("done"); }}
         className="pointer-events-auto absolute right-7 top-[max(1.75rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[rgba(220,222,228,0.32)] bg-[#141613] px-6 text-[11px] font-semibold tracking-[0.3em] text-[#f4f4f5] shadow-[0_10px_36px_rgba(0,0,0,0.5)] transition-opacity duration-[450ms] hover:border-[#C6F135] hover:text-[#C6F135] sm:right-9"
         style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : "auto" }}
       >
