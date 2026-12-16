@@ -119,9 +119,9 @@ export function Identity() {
     mode === "recruiter" ? roles.filter((r) => r.name !== "Freelance Developer") : roles;
   const role = visibleRoles[Math.min(selected, visibleRoles.length - 1)];
   return (
-    <section id="identity" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+    <section id="identity" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="IDENTITY / 01" title={visibleRoles.length === 4 ? "Four roles. One builder." : "Three roles. One builder."} accent="builder." />
-      <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-10 grid items-start gap-8 md:mt-12 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
           {/* Segment ring rotates to the selected role — selection is visible on the portrait stage */}
@@ -325,7 +325,7 @@ export function Toolbox() {
     );
   };
   return (
-    <section id="toolbox" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+    <section id="toolbox" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       {/* Orbit rotation lives here (globals.css is shared): the rotor turns
           slowly, each node counter-rotates so its logo stays upright.
           Hover / keyboard focus pauses both; reduced motion stops them. */}
@@ -375,7 +375,7 @@ export function Toolbox() {
         click it to open a live project that uses it. The list is information, always visible.
       </p>
 
-      <div className="mt-14 grid items-start gap-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-10 grid items-start gap-10 md:mt-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal>
         <div
           ref={orbitRef}
@@ -548,7 +548,7 @@ export function Toolbox() {
           </div>
           <ul key={tab} className="rise mt-6 divide-y divide-white/10 rounded-xl border hairline bg-ink/85 px-4 backdrop-blur-md">
             {skillTabs[tab].map((s, i) => (
-              <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
+              <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                 <span className="display flex items-center gap-3 text-xl font-medium uppercase tracking-wide text-silver-100 md:text-2xl">
                   <span className="text-sm font-semibold text-[#C6F135]">0{i + 1}</span>
                   {s.logos.length > 0 && (
@@ -629,7 +629,7 @@ export function SystemMap() {
   };
   const activePos = nodePos(active);
   return (
-    <section id="map" className="relative overflow-hidden px-5 py-28 md:px-14 md:py-36">
+    <section id="map" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="SYSTEM MAP / 04" title={client ? "Services, guided." : "Pick your path."} accent={client ? "guided." : "path."} />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         {client
@@ -637,7 +637,7 @@ export function SystemMap() {
           : "Four directions, one ring. Every node leads to a real, live proof — no dead ends, no mini-game."}
       </p>
 
-      <div className="mt-14 grid items-center gap-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2">
+      <div className="mt-10 grid items-center gap-10 md:mt-12 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2">
         <div>
           <div data-reveal className="relative mx-auto aspect-square w-full max-w-[520px]">
             {/* Filled stage: subtle radial disc + layered rings, never empty */}
@@ -830,13 +830,13 @@ export function Direction() {
       : ["Open To", "Remote internships (part-time, can start immediately) in AI products and web apps — the live proof is above, and the resume is in the contact section."],
   ];
   return (
-    <section id="direction" className="relative bg-[#f4f4f2] px-5 py-28 text-neutral-900 md:px-14 md:py-36">
+    <section id="direction" className="relative bg-[#f4f4f2] px-5 py-16 text-neutral-900 md:px-14 md:py-24">
       <Heading eyebrow="CURRENT DIRECTION / 05" title="Building the next thing." accent="next" light />
-      <div data-reveal className="mt-16 border-t border-neutral-300">
+      <div data-reveal className="mt-10 border-t border-neutral-300 md:mt-12">
         {rows.map(([title, body], i) => (
           <article
             key={title}
-            className="grid gap-3 border-b border-neutral-300 py-10 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
+            className="grid gap-3 border-b border-neutral-300 py-7 md:py-8 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
           >
             <p><span className="display inline-block rounded-full bg-[#C6F135] px-2.5 py-0.5 text-lg font-semibold text-[#0B0C0A]">0{i + 1}</span></p>
             <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{title}</h3>
@@ -844,7 +844,7 @@ export function Direction() {
           </article>
         ))}
       </div>
-      <p data-reveal className="mt-10 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-neutral-600">
+      <p data-reveal className="mt-8 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-neutral-600">
         <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135] ring-1 ring-[#0B0C0A]/20" />
         NO FAKE METRICS. NO FAKE TESTIMONIALS. EVERY CLAIM LINKS TO PROOF.
       </p>
@@ -874,17 +874,17 @@ const pricing = [
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-28 md:px-14 md:py-32">
+    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Market-rate starting points, no surprises later. Final quote after a short discussion of scope —
         50% advance to start, balance on launch.
       </p>
-      <div data-reveal className="relative z-10 mt-12 border-t hairline bg-[#141613] px-4 md:px-6">
+      <div data-reveal className="relative z-10 mt-10 border-t hairline bg-[#141613] px-4 md:px-6">
         {pricing.map((item, i) => (
           <div
             key={item.name}
-            className={`grid gap-2 border-b py-7 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 ${
+            className={`grid gap-2 border-b py-6 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-baseline md:gap-8 ${
               item.popular
                 ? "-mx-4 border-[#C6F135] bg-[#C6F135]/[0.06] px-4 shadow-[inset_3px_0_0_#C6F135] md:-mx-6 md:px-6"
                 : "hairline"
@@ -987,13 +987,13 @@ const mauliCaseStudy = [
 
 export function MauliCaseStudy() {
   return (
-    <section id="case-study" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+    <section id="case-study" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         My own family&apos;s business was the first client. This is what was built for it —
         and exactly what your business gets.
       </p>
-      <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 lg:grid-cols-3">
+      <div data-reveal className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 lg:grid-cols-3">
         {mauliCaseStudy.map((item, i) => (
           <article key={item.step} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A] md:p-9">
             <span className="display text-4xl font-semibold text-[#C6F135] transition group-hover:text-[#D8FF5C]">
@@ -1063,7 +1063,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-28 md:px-14 md:pt-36">
+    <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-16 md:px-14 md:pt-24">
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <Heading
@@ -1139,7 +1139,7 @@ export function Contact() {
       </div>
 
       {mode === "client" && (
-        <div data-reveal className="mt-16 rounded-2xl border hairline bg-[#141613] p-7 md:p-9">
+        <div data-reveal className="mt-12 rounded-2xl border hairline bg-[#141613] p-7 md:p-9">
           <h3 className="display text-3xl font-semibold uppercase leading-tight">
             Tell me about your <span className="accent-word text-[#C6F135]">project.</span>
           </h3>
@@ -1235,7 +1235,7 @@ export function Contact() {
         </div>
       )}
 
-      <footer className="mt-24 border-t border-[#C6F135]/30 pt-8">
+      <footer className="mt-16 border-t border-[#C6F135]/30 pt-8">
         <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
           <div>
             <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-100">
@@ -1314,13 +1314,13 @@ const credentials: { org: string; title: string; kind: string; id?: string }[] =
 
 export function Credentials() {
   return (
-    <section id="credentials" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+    <section id="credentials" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="CREDENTIALS / RECRUITER" title="Verified, not claimed." accent="Verified," />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Exact program titles, with credential IDs shown as issued. Where no public
         verification link exists, none is invented — the ID text is the record.
       </p>
-      <div data-reveal className="mt-12 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-reveal className="mt-10 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
         {credentials.map((c) => (
           <article key={`${c.org}-${c.title}`} className="group bg-[#141613] p-7 transition hover:bg-[#0B0C0A]">
             <div className="flex items-center justify-between gap-3">
@@ -1449,7 +1449,7 @@ export function BackendEvidence() {
   const shown = backendFlow[shownStep];
 
   return (
-    <section id="backend-evidence" className="relative overflow-hidden px-5 py-24 md:px-14 md:py-32">
+    <section id="backend-evidence" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24">
       <Heading eyebrow="BACKEND & AI / RECRUITER" title="Under the hood." accent="hood." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         The engineering behind the live products — auth, schema, API routes and
@@ -1460,7 +1460,7 @@ export function BackendEvidence() {
         ref={flowRef}
         data-reveal
         data-backend-flow={reducedMotion ? "numbered-steps" : pinned !== null ? "pinned" : flowInView ? "running" : "paused-offscreen"}
-        className="mt-12 rounded-2xl border hairline bg-[#141613] p-6 md:p-8"
+        className="mt-10 rounded-2xl border hairline bg-[#141613] p-6 md:p-8"
       >
         {/* Lime pulse travels UI -> API -> Supabase (Auth/RLS) -> AI models;
             the node it leaves is lit, the next lights on arrival. Clicking
