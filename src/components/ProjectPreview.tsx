@@ -16,8 +16,12 @@ import { Activity, CalendarCheck, Lock, ScanLine } from "lucide-react";
 const DASH_FLOW = "motion-safe:animate-[beam-flow_0.9s_linear_infinite]";
 
 function ConceptChip() {
+  // Bottom-CENTRE, shrunk: card/ring overlays own the bottom corners
+  // (number badge bottom-left, FEATURED bottom-right), so the honesty
+  // chip sits between them on the reserved scrim strip, never under
+  // or over either badge, and never on mock text.
   return (
-    <span className="absolute bottom-3 right-3 z-30 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 truncate whitespace-nowrap rounded-full border border-dashed border-[#C6F135]/70 bg-[#0B0C0A]/85 px-2.5 py-1 font-semibold tracking-[0.14em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [font-size:max(7px,2.1cqw)]">
+    <span className="absolute bottom-2 left-1/2 z-30 inline-flex max-w-[calc(100%-9rem)] -translate-x-1/2 items-center gap-1.5 truncate whitespace-nowrap rounded-full border border-dashed border-[#C6F135]/70 bg-[#0B0C0A]/90 px-2 py-0.5 font-semibold tracking-[0.14em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [font-size:max(6px,1.8cqw)]">
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135] motion-safe:animate-pulse" />
       <span className="min-w-0 truncate">CONCEPT PREVIEW</span>
     </span>
@@ -59,7 +63,7 @@ function NirmanPreview() {
   return (
     <div className="flex h-full">
       {/* Sidebar */}
-      <aside className="flex w-[23%] shrink-0 flex-col gap-[2.4cqw] border-r hairline bg-black/35 p-[3.5cqw]">
+      <aside className="flex w-[23%] shrink-0 flex-col gap-[1.7cqw] border-r hairline bg-black/35 p-[2.6cqw]">
         <div>
           <span className="grid aspect-square w-[max(20px,6cqw)] place-items-center rounded-lg bg-[#C6F135] font-bold tracking-tight text-[#0B0C0A] [font-size:max(8px,2.7cqw)]">
             ND
@@ -94,11 +98,11 @@ function NirmanPreview() {
       </aside>
 
       {/* Main dashboard */}
-      <div className="flex min-w-0 flex-1 flex-col gap-[2.6cqw] p-[3.5cqw]">
+      <div className="flex min-w-0 flex-1 flex-col gap-[1.4cqw] p-[2.4cqw]">
         <div className="flex items-start justify-between gap-[2cqw]">
           <div className="min-w-0">
             <Eyebrow>PROJECT HEALTH</Eyebrow>
-            <p className="mt-[0.8cqw] truncate font-semibold leading-none [font-size:max(10px,3.4cqw)]">
+            <p className="mt-[0.6cqw] truncate font-semibold leading-none [font-size:max(10px,3cqw)]">
               Infrastructure overview
             </p>
           </div>
@@ -109,7 +113,7 @@ function NirmanPreview() {
 
         <div className="grid grid-cols-3 gap-[2cqw]">
           {kpis.map((k) => (
-            <div key={k.label} className="min-w-0 rounded-lg border hairline bg-white/[0.03] p-[2cqw]">
+            <div key={k.label} className="min-w-0 rounded-lg border hairline bg-white/[0.03] p-[1.6cqw]">
               <p className="truncate whitespace-nowrap tracking-[0.12em] text-silver-500 [font-size:max(6px,1.75cqw)]">{k.label}</p>
               <p className="mt-[0.7cqw] truncate whitespace-nowrap font-semibold leading-none [font-size:max(7px,2.6cqw)]">{k.value}</p>
               <span aria-hidden className="mt-[1.4cqw] block h-[0.8cqw] min-h-[3px] overflow-hidden rounded-full bg-white/10">
@@ -145,7 +149,7 @@ function NirmanPreview() {
 
         {/* Risk gauge + project rows */}
         <div className="grid grid-cols-[auto_1fr] items-stretch gap-[2cqw]">
-          <div className="flex w-[max(64px,17cqw)] flex-col items-center justify-center rounded-lg border hairline bg-white/[0.03] px-[1.6cqw] py-[1.6cqw]">
+          <div className="flex w-[max(54px,13.5cqw)] flex-col items-center justify-center rounded-lg border hairline bg-white/[0.03] px-[1.3cqw] py-[1.2cqw]">
             <svg viewBox="0 0 100 56" className="w-full" aria-hidden>
               <path d="M8,52 A44,44 0 0 1 92,52" fill="none" stroke="rgba(220,222,228,0.14)" strokeWidth="8" strokeLinecap="round" />
               <path
@@ -164,7 +168,7 @@ function NirmanPreview() {
               RISK · <span className="text-[#C6F135]">MODERATE</span>
             </p>
           </div>
-          <ul className="flex flex-col justify-between gap-[1.4cqw] rounded-lg border hairline bg-white/[0.03] p-[2.2cqw]">
+          <ul className="flex flex-col justify-between gap-[1cqw] rounded-lg border hairline bg-white/[0.03] p-[1.7cqw]">
             {rows.map((r) => (
               <li key={r.name} className="flex items-center gap-[2cqw]">
                 <span className="w-[34%] shrink-0 truncate font-medium text-silver-300 [font-size:max(7px,2.3cqw)]">{r.name}</span>
@@ -275,10 +279,10 @@ function VisionSwipePreview() {
 
 function DoctorPreview() {
   return (
-    <div className="h-full p-[3.5cqw]">
+    <div className="h-full px-[3cqw] py-[1.1cqw]">
       <div className="flex h-full flex-col overflow-hidden rounded-xl border hairline bg-[#141613]/95 shadow-[0_24px_50px_rgba(0,0,0,0.55)]">
         {/* Browser chrome */}
-        <div className="flex items-center gap-[2cqw] border-b hairline bg-white/[0.04] px-[3cqw] py-[2cqw]">
+        <div className="flex items-center gap-[2cqw] border-b hairline bg-white/[0.04] px-[3cqw] py-[1.3cqw]">
           <span aria-hidden className="flex gap-[1.2cqw]">
             {[0, 1, 2].map((i) => (
               <span key={i} className="h-[max(6px,1.9cqw)] w-[max(6px,1.9cqw)] rounded-full bg-white/25" />
@@ -292,7 +296,7 @@ function DoctorPreview() {
         </div>
 
         {/* Site nav */}
-        <div className="flex items-center justify-between gap-[2cqw] px-[4cqw] py-[2.4cqw]">
+        <div className="flex items-center justify-between gap-[2cqw] px-[4cqw] py-[1.1cqw]">
           <div className="flex items-center gap-[2cqw]">
             <span className="grid aspect-square w-[max(20px,6cqw)] place-items-center rounded-full border border-[#C6F135]/70 font-bold text-[#C6F135] [font-size:max(8px,2.6cqw)]">
               DR
@@ -315,23 +319,23 @@ function DoctorPreview() {
         </div>
 
         {/* Hero */}
-        <div className="grid min-h-0 flex-1 grid-cols-[1.12fr_0.88fr] items-center gap-[3.5cqw] px-[4cqw] pb-[3.5cqw]">
+        <div className="grid min-h-0 flex-1 grid-cols-[1.12fr_0.88fr] items-center gap-[3.5cqw] px-[4cqw] pb-[1.4cqw]">
           <div>
             <p className="flex min-w-0 items-center gap-2 truncate whitespace-nowrap font-semibold tracking-[0.2em] text-silver-500 [font-size:max(6px,1.9cqw)]">
               <span aria-hidden className="h-px w-[max(14px,4cqw)] bg-[#C6F135]" /> <span className="min-w-0 truncate">TRUSTED CARE</span>
             </p>
-            <p className="mt-[1.6cqw] font-semibold leading-[1.04] tracking-tight [font-size:max(15px,6cqw)]">
+            <p className="mt-[1.1cqw] font-semibold leading-[1.04] tracking-tight [font-size:max(14px,4.7cqw)]">
               Your health,
               <span className="block text-[#C6F135]">in expert hands.</span>
             </p>
-            <p className="mt-[1.8cqw] max-w-[92%] leading-relaxed text-silver-500 [font-size:max(8px,2.5cqw)]">
+            <p className="mt-[1.2cqw] max-w-[92%] leading-snug text-silver-500 [font-size:max(8px,2.3cqw)]">
               A calm, premium website that turns visitors into booked appointments.
             </p>
-            <div className="mt-[2.8cqw] flex flex-wrap gap-[1.8cqw]">
-              <span className="max-w-full truncate whitespace-nowrap rounded-full bg-[#C6F135] px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.06em] text-[#0B0C0A] [font-size:max(6px,2cqw)]">
+            <div className="mt-[1.5cqw] flex flex-wrap gap-[1.4cqw]">
+              <span className="max-w-full truncate whitespace-nowrap rounded-full bg-[#C6F135] px-[2.6cqw] py-[1.1cqw] font-semibold tracking-[0.06em] text-[#0B0C0A] [font-size:max(6px,2cqw)]">
                 BOOK APPOINTMENT
               </span>
-              <span className="max-w-full truncate whitespace-nowrap rounded-full border hairline px-[3cqw] py-[1.5cqw] font-semibold tracking-[0.06em] text-silver-300 [font-size:max(6px,2cqw)]">
+              <span className="max-w-full truncate whitespace-nowrap rounded-full border hairline px-[2.6cqw] py-[1.1cqw] font-semibold tracking-[0.06em] text-silver-300 [font-size:max(6px,2cqw)]">
                 VIEW SERVICES
               </span>
             </div>
@@ -346,7 +350,7 @@ function DoctorPreview() {
                 <path d="M28,160 C34,116 56,102 80,102 C104,102 126,116 132,160 Z" fill="rgba(244,244,245,0.1)" stroke="rgba(244,244,245,0.55)" strokeWidth="1.6" />
               </svg>
             </div>
-            <div className="absolute bottom-[2.5cqw] left-[-7cqw] w-[86%] rounded-lg border hairline bg-[#151619] p-[2.4cqw] shadow-[0_18px_36px_rgba(0,0,0,0.6)]">
+            <div className="absolute bottom-[3.5cqw] left-[-7cqw] w-[86%] rounded-lg border hairline bg-[#151619] p-[2.4cqw] shadow-[0_18px_36px_rgba(0,0,0,0.6)]">
               <p className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap font-semibold tracking-[0.1em] [font-size:max(6px,2cqw)]">
                 <CalendarCheck aria-hidden className="h-[max(10px,3.2cqw)] w-[max(10px,3.2cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">BOOK A VISIT</span>
               </p>
@@ -378,7 +382,7 @@ const SELECTED = new Set(["C6", "C7"]);
 function SmartCinemaPreview() {
   const rowLetters = ["A", "B", "C", "D", "E"];
   return (
-    <div className="flex h-full flex-col px-[5cqw] pt-[3.5cqw]">
+    <div className="flex h-full flex-col px-[5cqw] pt-[2.2cqw]">
       <div className="flex items-start justify-between gap-[2cqw]">
         <div className="min-w-0">
           <Eyebrow>SMART CINEMA</Eyebrow>
@@ -388,14 +392,14 @@ function SmartCinemaPreview() {
       </div>
 
       {/* Screen arc */}
-      <svg viewBox="0 0 400 38" preserveAspectRatio="none" className="mt-[2.2cqw] h-[max(16px,6cqw)] w-full" aria-hidden>
+      <svg viewBox="0 0 400 38" preserveAspectRatio="none" className="mt-[1.4cqw] h-[max(14px,4.6cqw)] w-full" aria-hidden>
         <path d="M16,32 Q200,-16 384,32" fill="none" stroke="rgba(198,241,53,0.18)" strokeWidth="10" strokeLinecap="round" />
         <path d="M16,32 Q200,-16 384,32" fill="none" stroke="#C6F135" strokeWidth="3" strokeLinecap="round" />
       </svg>
       <p className="truncate whitespace-nowrap text-center font-semibold tracking-[0.4em] text-silver-500 [font-size:max(6px,1.9cqw)]">SCREEN</p>
 
       {/* Seat map */}
-      <div className="mt-[2.4cqw] flex flex-col items-center gap-[1.5cqw]" aria-hidden>
+      <div className="mt-[1.6cqw] flex flex-col items-center gap-[1.1cqw]" aria-hidden>
         {rowLetters.map((row) => (
           <div key={row} className="flex items-center gap-[1.4cqw]">
             <span className="w-[3cqw] text-center font-semibold text-silver-500 [font-size:max(7px,2.1cqw)]">{row}</span>
@@ -410,7 +414,7 @@ function SmartCinemaPreview() {
                 <span key={seat} className="flex items-center gap-[1.4cqw]">
                   {i === 6 && <span className="w-[2.6cqw]" />}
                   <span
-                    className={`block h-[max(9px,3.3cqw)] w-[max(11px,4.4cqw)] rounded-b-[0.7cqw] rounded-t-[1.4cqw] border ${state} ${
+                    className={`block h-[max(8px,2.9cqw)] w-[max(10px,4.2cqw)] rounded-b-[0.7cqw] rounded-t-[1.4cqw] border ${state} ${
                       SELECTED.has(seat) ? "motion-safe:animate-pulse" : ""
                     }`}
                   />
@@ -483,8 +487,23 @@ export function ProjectPreview({
           backgroundSize: "26px 26px",
         }}
       />
-      {/* Content box reserves a strip at the bottom for the honesty chip */}
-      <div className="absolute inset-0 pb-[max(38px,6.5cqw)]">
+      {/* Badge safe zones: the card/ring/detail overlays that sit ON
+          this preview (group + LIVE badges top corners, number /
+          FEATURED bottom corners, hover problem→result strip along
+          the bottom) are ~22px tall at a ~12px offset, so mock text
+          is kept out of the top ~34-46px and bottom ~34-42px bands
+          entirely — badges land on the gradient scrims below, never
+          on screenshot/mock text (Nirman sidebar + LIVE SYNC header,
+          Doctor browser chrome + nav). */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(42px,11.5cqw,56px)] bg-gradient-to-b from-[#0B0C0A]/90 via-[#0B0C0A]/45 to-transparent"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[clamp(42px,8cqw,52px)] bg-gradient-to-t from-[#0B0C0A]/90 via-[#0B0C0A]/45 to-transparent"
+      />
+      <div className="absolute inset-0 pb-[clamp(30px,5.5cqw,38px)] pt-[clamp(34px,8cqw,40px)]">
         {Mock ? (
           <Mock />
         ) : (
