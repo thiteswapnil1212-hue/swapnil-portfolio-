@@ -25,6 +25,7 @@ const chaptersByMode = {
     { id: "work", label: "Flagships" },
     { id: "identity", label: "Identity" },
     { id: "toolbox", label: "Skills" },
+    { id: "backend-evidence", label: "Backend & AI" },
     { id: "timeline", label: "Track Record" },
     { id: "credentials", label: "Credentials" },
     { id: "direction", label: "Direction" },
@@ -68,6 +69,7 @@ const equivalentSection: Record<AudienceMode, Record<string, string>> = {
     work: "cards",
     identity: "why",
     toolbox: "services",
+    "backend-evidence": "services",
     timeline: "case-study",
     credentials: "why",
     direction: "plan",
@@ -351,6 +353,8 @@ export default function Nav() {
     });
   };
   const chapters = chaptersByMode[mode];
+  const activeIndex = Math.max(0, chapters.findIndex((c) => c.id === active));
+  const activeChapter = chapters[activeIndex];
   const navLink = (id: string) => ({
     className: `link-underline inline-block whitespace-nowrap pb-1 transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${active === id ? "text-[#C6F135]" : ""}`,
     style: active === id ? { backgroundSize: "100% 1px" } : undefined,
@@ -569,14 +573,14 @@ export default function Nav() {
             {mode === "recruiter" ? (
               <ResumeButton label="RESUME" className="hidden min-h-10 items-center gap-1.5 rounded-full border border-silver-100/70 px-5 text-[11px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-silver-100 hover:text-ink hover:shadow-[0_10px_30px_rgba(214,216,221,0.18)] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex" />
             ) : (
-              <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote." target="_blank" rel="noreferrer" className="group relative hidden min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex">
+              <a href="#contact" className="group relative hidden min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex">
                 {/* Shine sweep on hover/focus — decorative, never blocks. */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
                 />
                 <span className="relative">
-                  <RollLabel text="GET A QUOTE" />
+                  <RollLabel text="START A PROJECT" />
                 </span>
                 <ArrowUpRight
                   aria-hidden
@@ -587,15 +591,48 @@ export default function Nav() {
           </div>
         </div>
       </header>
+      {/* Current-section label for widths without the chapter rail: sits
+          just under the header/progress bar, appears once past the hero,
+          and hides during the mode morph so it never collides with the
+          orientation label. Pointer-events-none — pure orientation. */}
+      {!morph?.active && active !== "hero" && (
+        <span
+          key={activeChapter.id}
+          data-scroll-section-label-mobile={activeChapter.id}
+          aria-hidden
+          className="rise pointer-events-none fixed right-3 top-[4.25rem] z-40 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 truncate rounded-full border hairline bg-[#0B0C0A]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-silver-100 backdrop-blur-md lg:hidden"
+        >
+          <span className="font-bold text-[#C6F135]">
+            {String(activeIndex + 1).padStart(2, "0")}
+          </span>
+          <span aria-hidden className="h-3 w-px bg-[#C6F135]/50" />
+          <span className="truncate">{activeChapter.label}</span>
+        </span>
+      )}
       {/* Chapter rail sits on its own blurred pill so the dots never read
           as stray marks over card/text edges at the right margin. */}
-      <div className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1 rounded-full border hairline bg-[#0B0C0A]/55 py-2 backdrop-blur-md lg:flex">
+      <div className="fixed right-3 top-1/2 z-40 hidden max-h-[calc(100dvh-6rem)] -translate-y-1/2 flex-col items-center gap-1 overflow-hidden rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex">
+        <span
+          key={activeChapter.id}
+          data-scroll-section-label={activeChapter.id}
+          aria-hidden
+          className="rise mb-1 flex flex-col items-center gap-2 [@media(max-height:560px)]:hidden"
+        >
+          <span className="text-[9px] font-bold tracking-[0.18em] text-[#C6F135]">
+            {String(activeIndex + 1).padStart(2, "0")}
+          </span>
+          <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.24em] text-silver-100 [writing-mode:vertical-rl]">
+            {activeChapter.label}
+          </span>
+          <span aria-hidden className="h-6 w-px bg-[#C6F135]/50" />
+        </span>
         {chapters.map((c) => (
           <a
             key={c.id}
             href={`#${c.id}`}
             title={c.label}
             aria-label={c.label}
+            aria-current={active === c.id ? "true" : undefined}
             className="group flex h-6 w-6 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             <span
