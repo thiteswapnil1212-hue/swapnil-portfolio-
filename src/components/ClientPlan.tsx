@@ -138,7 +138,15 @@ const stages: Stage[] = [
   },
 ];
 
-const packageTimelines = [
+const packageTimelines: {
+  name: string;
+  price: string;
+  total: string;
+  revisions: string;
+  support: string;
+  bar: string;
+  recommended?: boolean;
+}[] = [
   {
     name: "Landing Page",
     price: "₹9,999",
@@ -162,6 +170,7 @@ const packageTimelines = [
     revisions: "3 revision rounds",
     support: "14 days support",
     bar: "56%",
+    recommended: true,
   },
   {
     name: "Web App / MVP",
@@ -372,8 +381,17 @@ export function ClientPlan() {
         {packageTimelines.map((pkg, i) => (
           <article
             key={pkg.name}
-            className="group flex min-w-0 flex-col rounded-2xl border hairline bg-[#141613] p-7 transition hover:border-[#C6F135]/60"
+            className={`group relative flex min-w-0 flex-col rounded-2xl border p-7 transition ${
+              pkg.recommended
+                ? "border-2 border-[#C6F135] bg-[#C6F135]/[0.07] shadow-[0_24px_60px_rgba(198,241,53,0.18)] ring-1 ring-[#C6F135]/50"
+                : "hairline bg-[#141613] hover:border-[#C6F135]/60"
+            }`}
           >
+            {pkg.recommended && (
+              <span className="absolute -top-4 left-6 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
+                <Check className="h-4 w-4" aria-hidden /> RECOMMENDED
+              </span>
+            )}
             <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
               <span className="text-[#C6F135]">0{i + 1}</span> · FROM{" "}
               <span className="text-[#C6F135]">₹</span>
