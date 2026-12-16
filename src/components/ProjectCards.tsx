@@ -35,7 +35,7 @@ const clientResult = (result: string) =>
 
 type Filter = "all" | "flagship" | "hackathon" | "products" | "experiments";
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "ALL 10 PROJECTS" },
+  { id: "all", label: "ALL (10)" },
   { id: "flagship", label: "FLAGSHIP" },
   { id: "hackathon", label: "HACKATHON" },
   { id: "products", label: "PRODUCTS" },
@@ -209,7 +209,7 @@ function Card({
         </ul>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 [transform:translateZ(48px)]">
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 group-hover:bg-[#D8FF5C] group-active:scale-[.97] motion-reduce:transition-none motion-reduce:group-active:scale-100">
-            <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /> VIEW DETAILS
+            <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /> DETAILS
           </span>
           {p.liveUrl && (
             <a
@@ -434,8 +434,8 @@ function ArchitectureDiagram({ p }: { p: CardProject }) {
       </svg>
       <figcaption className="mt-2 px-2 text-center text-[11px] leading-relaxed text-silver-300">
         {fromData
-          ? "Architecture — how the pieces connect, top to bottom."
-          : "Simplified flow from this project's actual stack and features — not a deployment diagram."}
+          ? "Architecture."
+          : "Simplified flow."}
       </figcaption>
     </figure>
   );
@@ -482,7 +482,7 @@ export function DetailSheet({
       rel="noreferrer"
       className="group/cta inline-flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/70 px-7 text-xs font-semibold tracking-wider text-[#C6F135] transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
     >
-      <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP — GET A QUOTE
+      <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP QUOTE
     </a>
   );
 
@@ -744,11 +744,11 @@ export function DetailSheet({
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               <div>
-                <SectionTitle>THE PROBLEM</SectionTitle>
+                <SectionTitle>PROBLEM</SectionTitle>
                 <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.problem}</p>
               </div>
               <div>
-                <SectionTitle>WHAT WAS BUILT</SectionTitle>
+                <SectionTitle>BUILT</SectionTitle>
                 <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.built}</p>
               </div>
             </div>
@@ -763,7 +763,7 @@ export function DetailSheet({
             )}
 
             <div className="mt-8">
-              <SectionTitle>KEY FEATURES</SectionTitle>
+              <SectionTitle>FEATURES</SectionTitle>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {(detail?.features ?? []).map((f) => (
                   <li key={f} className="flex gap-2 text-sm leading-relaxed text-silver-300">
@@ -781,7 +781,7 @@ export function DetailSheet({
             </div>
 
             <div className="mt-8">
-              <SectionTitle>TECH STACK</SectionTitle>
+              <SectionTitle>STACK</SectionTitle>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
                   <li
@@ -812,7 +812,7 @@ export function DetailSheet({
             </div>
 
             <div className="mt-8">
-              <SectionTitle>HOW IT WAS BUILT</SectionTitle>
+              <SectionTitle>BUILD NOTE</SectionTitle>
               <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
             </div>
             </>
@@ -1018,7 +1018,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           onClick={() => setMoreOpen((open) => !open)}
           className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
         >
-          {moreOpen ? "HIDE MORE BUILDS" : `MORE BUILDS (${clientMore.length})`}
+          {moreOpen ? "HIDE" : `MORE BUILDS (${clientMore.length})`}
           <ChevronDown
             className={`h-4 w-4 transition duration-300 ${moreOpen ? "rotate-180 text-[#C6F135]" : ""}`}
             aria-hidden
@@ -1105,7 +1105,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-[#C6F135]/40 bg-[#141613] px-6 py-14 text-center sm:col-span-4 xl:col-span-6"
           >
             <p className="text-sm leading-relaxed text-silver-300">
-              Nothing in this category — view all projects instead.
+              No projects here.
             </p>
             <button
               type="button"
