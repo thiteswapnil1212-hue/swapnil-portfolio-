@@ -173,16 +173,24 @@ export function Identity() {
                 role="tab"
                 aria-selected={selected === i}
                 onClick={() => setSelected(i)}
-                className={`rounded-xl border p-6 text-left transition duration-500 hover:-translate-y-1 hover:rotate-[-0.6deg] ${
+                className={`relative overflow-hidden rounded-xl border p-6 text-left transition duration-500 hover:-translate-y-1 hover:rotate-[-0.6deg] active:scale-[.97] ${
                   selected === i
-                    ? "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]"
+                    ? "border-[#C6F135] text-[#0B0C0A]"
                     : "hairline bg-[#141613] hover:border-[#C6F135]/60"
                 }`}
               >
-                <span className={`text-[10px] font-semibold tracking-[0.28em] ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-300"}`}>
+                {/* Lime fill slides in from the left on select (back out on
+                    deselect) instead of the background swapping instantly. */}
+                <span
+                  aria-hidden
+                  className={`absolute inset-0 bg-[#C6F135] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    selected === i ? "translate-x-0" : "-translate-x-[101%]"
+                  }`}
+                />
+                <span className={`relative text-[10px] font-semibold tracking-[0.28em] transition-colors duration-300 ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-300"}`}>
                   <span className={selected === i ? "text-[#0B0C0A]" : "text-[#C6F135]"}>0{i + 1}</span> · {r.tag}
                 </span>
-                <span className="display mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
+                <span className="display relative mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
               </button>
             ))}
           </div>
@@ -276,6 +284,26 @@ export function Toolbox() {
   const [tab, setTab] = useState("Frontend & 3D");
   const [hovered, setHovered] = useState<(typeof orbitNodes)[number] | null>(null);
   const [orbitRef, orbitInView] = useInView<HTMLDivElement>(0.1);
+  /* Sliding pill behind the skill-category tabs: measured from the
+     selected button so it glides (incl. across wrapped rows) instead
+     of the lime background jumping between pills. Null until first
+     measure (SSR / first paint), when the selected button keeps its
+     own lime background as before. */
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const btn = tabBtnRefs.current[Object.keys(skillTabs).indexOf(tab)];
+      if (btn) {
+        setPill({ x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight });
+      }
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [tab]);
   const proofTimer = useRef<number | null>(null);
   const main = categoryMain[tab];
   const captionNode =
@@ -531,15 +559,29 @@ export function Toolbox() {
         </div>
 
         <div data-reveal>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
-            {Object.keys(skillTabs).map((t) => (
+          <div ref={tabListRef} className="relative flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
+            {pill && (
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 rounded-full bg-[#C6F135] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{ width: pill.w, height: pill.h, transform: `translate(${pill.x}px, ${pill.y}px)` }}
+              />
+            )}
+            {Object.keys(skillTabs).map((t, ti) => (
               <button
                 key={t}
+                ref={(el) => {
+                  tabBtnRefs.current[ti] = el;
+                }}
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition ${
-                  tab === t ? "bg-[#C6F135] text-[#0B0C0A]" : "border hairline bg-[#0B0C0A]/70 text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+                className={`relative z-10 min-h-11 rounded-full px-5 text-xs font-semibold tracking-wider transition active:scale-[.97] ${
+                  tab === t
+                    ? pill
+                      ? "border border-transparent text-[#0B0C0A]"
+                      : "border border-transparent bg-[#C6F135] text-[#0B0C0A]"
+                    : "border hairline bg-[#0B0C0A]/70 text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
                 }`}
               >
                 {t.toUpperCase()}
@@ -789,14 +831,15 @@ export function SystemMap() {
                 target={node.href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
                 data-proof-link={node.name}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+                data-magnetic
+                className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97]"
               >
-                {node.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
+                {node.cta} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
               </a>
               <a
                 href="#cards"
                 data-proof-projects={node.name}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]"
               >
                 SEE IN PROJECTS
               </a>
@@ -804,7 +847,7 @@ export function SystemMap() {
                 <a
                   href="#services"
                   data-proof-services={node.name}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-dashed border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-dashed border-silver-100/50 px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]"
                 >
                   SEE SERVICES
                 </a>
@@ -913,13 +956,14 @@ export function Pricing() {
                 href={`https://wa.me/918208811046?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${item.name}.`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition ${
+                data-magnetic
+                className={`btn-shine group mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition active:scale-[.97] ${
                   item.popular
                     ? "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
                     : "border hairline text-silver-100 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
                 }`}
               >
-                <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
+                <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
               </a>
             </div>
           </div>
@@ -958,9 +1002,10 @@ export function Pricing() {
         href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project."
         target="_blank"
         rel="noreferrer"
-        className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+        data-magnetic
+        className="btn-shine group mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97]"
       >
-        <WhatsAppIcon /> DM FOR QUOTE
+        <WhatsAppIcon /> DM FOR QUOTE <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
       </a>
     </section>
   );
@@ -1014,15 +1059,16 @@ export function MauliCaseStudy() {
           href="https://mauliinterior-stores-web.vercel.app"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+          data-magnetic
+          className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97]"
         >
-          OPEN THE LIVE SITE <ArrowUpRight className="h-4 w-4" aria-hidden />
+          OPEN THE LIVE SITE <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
         </a>
         <a
           href="#contact"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+          className="group inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]"
         >
-          BUILD MINE LIKE THIS
+          BUILD MINE LIKE THIS <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
         </a>
       </div>
     </section>
@@ -1036,6 +1082,25 @@ const EMAIL = "thiteswapnil1212@gmail.com";
 export function Contact() {
   const mode = usePortfolioStore((s) => s.mode);
   const [copied, setCopied] = useState(false);
+  /* Handoff feedback: the form never submits — clicking only opens
+     WhatsApp / the email app with the message ready. `opening` swaps
+     the button label briefly; `handoff` keeps an honest status panel
+     (check-draw + "press send there") until a field is edited. */
+  const [opening, setOpening] = useState<"whatsapp" | "email" | null>(null);
+  const [handoff, setHandoff] = useState<{ kind: "whatsapp" | "email"; n: number } | null>(null);
+  const openingTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (openingTimer.current) window.clearTimeout(openingTimer.current);
+    },
+    [],
+  );
+  const markHandoff = (kind: "whatsapp" | "email") => {
+    setOpening(kind);
+    setHandoff((prev) => ({ kind, n: (prev?.n ?? 0) + 1 }));
+    if (openingTimer.current) window.clearTimeout(openingTimer.current);
+    openingTimer.current = window.setTimeout(() => setOpening(null), 2600);
+  };
   const [enquiry, setEnquiry] = useState({ name: "", business: "", need: "Business Website (from ₹19,999)", budget: "Not sure yet" });
 
   /* No fake backend: the form only composes a message. Sending happens in
@@ -1051,6 +1116,12 @@ export function Contact() {
     .join("\n");
   const enquiryWhatsApp = `https://wa.me/918208811046?text=${encodeURIComponent(enquiryMessage)}`;
   const enquiryMailto = `mailto:${EMAIL}?subject=${encodeURIComponent("Project enquiry — website / AI tool")}&body=${encodeURIComponent(enquiryMessage)}`;
+  /* Editing any field makes the composed message new again, so the
+     previous handoff confirmation no longer applies. */
+  const updateEnquiry = (patch: Partial<typeof enquiry>) => {
+    setEnquiry({ ...enquiry, ...patch });
+    setHandoff(null);
+  };
 
   const copyEmail = async () => {
     try {
@@ -1064,6 +1135,32 @@ export function Contact() {
 
   return (
     <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-16 md:px-14 md:pt-24">
+      {/* Check-draw for the handoff status panel. Literal CSS only —
+          never interpolate inside styled-jsx (build hang). */}
+      <style jsx>{`
+        .contact-check-circle {
+          stroke-dasharray: 1;
+          stroke-dashoffset: 1;
+          transform: rotate(-90deg);
+          transform-origin: center;
+          animation: contact-check-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .contact-check-mark {
+          stroke-dasharray: 1;
+          stroke-dashoffset: 1;
+          animation: contact-check-draw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+        }
+        @keyframes contact-check-draw {
+          to { stroke-dashoffset: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .contact-check-circle,
+          .contact-check-mark {
+            animation: none;
+            stroke-dashoffset: 0;
+          }
+        }
+      `}</style>
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <Heading
@@ -1088,23 +1185,26 @@ export function Contact() {
               href="https://wa.me/918208811046"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+              data-magnetic
+              className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97]"
             >
-              <WhatsAppIcon /> WHATSAPP
+              <WhatsAppIcon /> WHATSAPP <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]"
+              className="group inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]"
             >
-              <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME
+              <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <ResumeButton label="VIEW RESUME" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135]" />
+            <span data-magnetic className="inline-flex">
+              <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]" />
+            </span>
           </div>
 
           <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">
             <button
               onClick={copyEmail}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-silver-100/40 px-5 text-xs font-medium tracking-wide text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-silver-100/40 px-5 text-xs font-medium tracking-wide text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]"
               aria-live="polite"
             >
               {copied ? <Check className="h-4 w-4 text-[#C6F135]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
@@ -1114,7 +1214,7 @@ export function Contact() {
               href="https://linkedin.com/in/swapnil-thite"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
             >
               <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
             </a>
@@ -1122,7 +1222,7 @@ export function Contact() {
               href="https://github.com/thiteswapnil1212-hue"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
             >
               <Github className="h-4 w-4" aria-hidden /> GITHUB
             </a>
@@ -1158,7 +1258,7 @@ export function Contact() {
                 autoComplete="name"
                 placeholder="e.g. Rahul Patil"
                 value={enquiry.name}
-                onChange={(e) => setEnquiry({ ...enquiry, name: e.target.value })}
+                onChange={(e) => updateEnquiry({ name: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
               />
             </div>
@@ -1172,7 +1272,7 @@ export function Contact() {
                 autoComplete="organization"
                 placeholder="e.g. Patil Furniture, Moshi"
                 value={enquiry.business}
-                onChange={(e) => setEnquiry({ ...enquiry, business: e.target.value })}
+                onChange={(e) => updateEnquiry({ business: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 placeholder:text-silver-300 focus:border-[#C6F135] focus:outline-none"
               />
             </div>
@@ -1183,7 +1283,7 @@ export function Contact() {
               <select
                 id="enquiry-need"
                 value={enquiry.need}
-                onChange={(e) => setEnquiry({ ...enquiry, need: e.target.value })}
+                onChange={(e) => updateEnquiry({ need: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
               >
                 <option>Landing Page (from ₹9,999)</option>
@@ -1202,7 +1302,7 @@ export function Contact() {
               <select
                 id="enquiry-budget"
                 value={enquiry.budget}
-                onChange={(e) => setEnquiry({ ...enquiry, budget: e.target.value })}
+                onChange={(e) => updateEnquiry({ budget: e.target.value })}
                 className="mt-2 min-h-12 w-full rounded-xl border hairline bg-[#0B0C0A] px-4 text-silver-100 focus:border-[#C6F135] focus:outline-none"
               >
                 <option>Under ₹10,000</option>
@@ -1218,17 +1318,68 @@ export function Contact() {
               href={enquiryWhatsApp}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C]"
+              data-magnetic
+              onClick={() => markHandoff("whatsapp")}
+              className="btn-shine group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97] sm:min-w-[248px]"
             >
-              <WhatsAppIcon /> SEND VIA WHATSAPP
+              {opening === "whatsapp" ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden /> OPENING WHATSAPP…
+                </>
+              ) : (
+                <>
+                  <WhatsAppIcon /> SEND VIA WHATSAPP <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                </>
+              )}
             </a>
             <a
               href={enquiryMailto}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135]"
+              onClick={() => markHandoff("email")}
+              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] sm:min-w-[248px]"
             >
-              <TechLogo name="Gmail" className="h-4 w-4" /> SEND VIA EMAIL INSTEAD
+              {opening === "email" ? (
+                <>
+                  <Check className="h-4 w-4 text-[#C6F135]" aria-hidden /> OPENING EMAIL…
+                </>
+              ) : (
+                <>
+                  <TechLogo name="Gmail" className="h-4 w-4" /> SEND VIA EMAIL INSTEAD <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                </>
+              )}
             </a>
           </div>
+          {handoff && (
+            <div
+              key={`${handoff.kind}-${handoff.n}`}
+              role="status"
+              aria-live="polite"
+              className="rise mt-6 flex items-start gap-4 rounded-xl border border-[#C6F135]/50 bg-[#C6F135]/[0.06] px-5 py-4"
+            >
+              <svg className="mt-0.5 h-9 w-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden>
+                <circle className="contact-check-circle" cx="18" cy="18" r="16" stroke="#C6F135" strokeWidth="2" pathLength={1} />
+                <path
+                  className="contact-check-mark"
+                  d="M11 18.5 L16 23.5 L25 13"
+                  stroke="#C6F135"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength={1}
+                />
+              </svg>
+              <div>
+                <p className="text-sm font-semibold tracking-wide text-[#C6F135]">
+                  {handoff.kind === "whatsapp" ? "Opening WhatsApp…" : "Opening your email app…"}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-silver-300">
+                  Your message is written and ready there — press send in{" "}
+                  {handoff.kind === "whatsapp" ? "WhatsApp" : "your email app"} to deliver it.
+                  Nothing was submitted from this page, so if the app did not open, tap the
+                  button again.
+                </p>
+              </div>
+            </div>
+          )}
           <p className="mt-5 text-xs leading-relaxed text-silver-300">
             Prefer to just talk? WhatsApp +91 82088 11046, or email {EMAIL}. Replies within a day.
           </p>
@@ -1262,7 +1413,7 @@ export function Contact() {
               href="https://wa.me/918208811046"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
             >
               <WhatsAppIcon className="h-4 w-4" /> WHATSAPP
             </a>
@@ -1270,7 +1421,7 @@ export function Contact() {
               href="https://linkedin.com/in/swapnil-thite"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
             >
               <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
             </a>
@@ -1278,7 +1429,7 @@ export function Contact() {
               href="https://github.com/thiteswapnil1212-hue"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
             >
               <Github className="h-4 w-4" aria-hidden /> GITHUB
             </a>
@@ -1286,8 +1437,8 @@ export function Contact() {
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-5 text-[11px] tracking-[0.22em] text-silver-300">
           <span>{mode === "client" ? "FROM ₹9,999 · DESIGN FIRST · 50% ADVANCE" : "AI & DS · DY PATIL PUNE · CLASS OF 2029"}</span>
-          <a href="#hero" className="inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135]">
-            BACK TO TOP <ArrowUp className="h-4 w-4" aria-hidden />
+          <a href="#hero" className="group inline-flex min-h-11 items-center gap-2 font-semibold text-silver-100 transition hover:text-[#C6F135] active:scale-[.97]">
+            BACK TO TOP <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
           </a>
         </div>
       </footer>
@@ -1619,7 +1770,7 @@ export function BackendEvidence() {
                 <button
                   type="button"
                   onClick={() => setPinned(null)}
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/60 px-5 text-[11px] font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A]"
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/60 px-5 text-[11px] font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
                 >
                   ▸ RESUME FLOW
                 </button>
