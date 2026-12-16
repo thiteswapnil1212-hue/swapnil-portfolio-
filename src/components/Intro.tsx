@@ -79,7 +79,7 @@ const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   client: [
     ["₹9,999", "FROM"],
     ["50%", "ADVANCE"],
-    ["10", "PROJECTS SHOWN"],
+    ["9", "BUILDS SHOWN"],
     ["LIVE", "PREVIEW"],
   ],
 };
