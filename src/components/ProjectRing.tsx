@@ -62,6 +62,7 @@ function RingCard({
     <article
       onClick={onSelect}
       data-ring-card={project.id}
+      data-ring-index={number - 1}
       className={`group absolute left-1/2 top-[132px] flex h-[452px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
         dragging
           ? ""
@@ -159,6 +160,7 @@ export default function ProjectRing() {
   const lastX = useRef(0);
   const lastT = useRef(0);
   const draggedAt = useRef(0);
+  const ringRef = useRef<HTMLDivElement>(null);
 
   const index = ((Math.round(pos) % count) + count) % count;
   const active = ordered[index];
@@ -172,6 +174,14 @@ export default function ProjectRing() {
       return Math.round(p) + delta;
     });
   const move = (dir: number) => setPos((p) => Math.round(p) + dir);
+
+  /** Chip tap: rotate AND bring the ring into view — the chips sit below
+   *  the cards, so without this the selected card comes to the front
+   *  above the viewport and the tap looks like it did nothing. */
+  const selectFromChip = (i: number) => {
+    goTo(i);
+    ringRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   /** Signed ring offset of project i from the current rotation. */
   const offsetOf = (i: number) => {
@@ -199,6 +209,7 @@ export default function ProjectRing() {
       </div>
 
       <div
+        ref={ringRef}
         data-reveal
         className="relative mx-auto mt-6 h-[612px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:h-[632px]"
         style={{ touchAction: "pan-y" }}
@@ -233,13 +244,24 @@ export default function ProjectRing() {
         onPointerUp={(e) => {
           if (!dragStart.current) return;
           const dx = e.clientX - dragStart.current.x;
-          if (Math.abs(dx) > 8) draggedAt.current = Date.now();
+          dragStart.current = null;
+          setDragging(false);
+          if (Math.abs(dx) <= 8) {
+            // A tap, not a drag. Pointer capture retargets the click to
+            // this container, so the card's own onClick never fires —
+            // resolve the tapped card here and bring it to the front.
+            const card = document
+              .elementFromPoint(e.clientX, e.clientY)
+              ?.closest<HTMLElement>("[data-ring-index]");
+            const i = card ? Number(card.dataset.ringIndex) : NaN;
+            if (Number.isInteger(i)) goTo(i);
+            return;
+          }
+          draggedAt.current = Date.now();
           // Snap to the nearest project, projecting a fast flick forward
           // so a short swipe still carries the ring round.
           const projected = pos - (velocity.current * 150) / STEP_PX;
           setPos(Math.round(projected));
-          dragStart.current = null;
-          setDragging(false);
         }}
         onPointerCancel={() => {
           dragStart.current = null;
@@ -304,7 +326,7 @@ export default function ProjectRing() {
             role="tab"
             aria-selected={i === index}
             aria-label={`Show project ${i + 1} of ${count}: ${p.name}`}
-            onClick={() => goTo(i)}
+            onClick={() => selectFromChip(i)}
             className={`min-h-10 rounded-full px-3.5 py-2 text-[10px] font-semibold tracking-wider transition motion-reduce:transition-none ${
               i === index
                 ? "bg-[#C6F135] text-[#0B0C0A]"
