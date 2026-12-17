@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+/** FLIP geometry must settle before paint on the client only. */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { ArrowUpRight, Github, MousePointerClick } from "lucide-react";
@@ -9,8 +12,19 @@ import { usePortfolioStore } from "@/lib/store";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
 /* The exact same detail sheet the project grid opens — one modal, two
-   entry points, so ring and grid can never drift apart. */
-import { DetailSheet } from "@/components/ProjectCards";
+   entry points, so ring and grid can never drift apart. Numbering and
+   order also come from the grid's canonical list, and the GRID | RING
+   toggle coordinates over the shared WORK_VIEW_EVENT. */
+import {
+  DetailSheet,
+  WORK_VIEW_EVENT,
+  WorkViewToggle,
+  captureFlipRects,
+  orderedProjects,
+  playFlip,
+  type FlipRect,
+  type WorkViewDetail,
+} from "@/components/ProjectCards";
 
 /**
  * Project ring — ALL 10 projects on one elliptical 3D ring.
@@ -19,6 +33,10 @@ import { DetailSheet } from "@/components/ProjectCards";
  * tap on a side card, or ←/→ keys when the ring is focused) jump
  * straight to a project by the shortest way round. A tap on the FRONT
  * card opens the same project detail sheet as the grid below.
+ *
+ * Recruiter GRID | RING toggle: grid is the default view, so this
+ * section stays hidden until RING is chosen in the grid (or #work is
+ * linked); its own toggle switches back. Cards FLIP between views.
  *
  * `pos` is the ring rotation in project-steps and is deliberately
  * unbounded (…-1, 0, 1, 2…): the active project is pos wrapped into
@@ -177,11 +195,16 @@ function RingCard({
           </span>
         ))}
       </p>
+      {/* Proof bar — always visible, same RESULT line as the grid card. */}
       <p
-        className={`mt-auto line-clamp-3 border-t pt-3 text-[13px] leading-relaxed ${
-          active ? "border-[#C6F135]/40 text-silver-300" : "border-white/10 text-silver-500"
+        data-proof-bar
+        className={`mt-auto line-clamp-3 rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed ${
+          active
+            ? "border-[#C6F135]/40 bg-[#0B0C0A]/70 text-silver-100"
+            : "border-white/10 text-silver-500"
         }`}
       >
+        <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
         {project.result}
       </p>
     </article>
@@ -190,13 +213,8 @@ function RingCard({
 
 export default function ProjectRing() {
   const mode = usePortfolioStore((s) => s.mode);
-  const ordered = useMemo(
-    () =>
-      [...allProjects].sort((a, b) =>
-        mode === "client" ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
-      ),
-    [mode],
-  );
+  // Canonical order/numbering — identical to grid badge + sheet counter.
+  const ordered = useMemo(() => orderedProjects(mode), [mode]);
   const count = ordered.length;
   const [pos, setPos] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -212,6 +230,73 @@ export default function ProjectRing() {
    *  click that may still land on the card can't act a second time. */
   const tapHandledAt = useRef(0);
   const ringRef = useRef<HTMLDivElement>(null);
+  /* GRID | RING toggle: hidden until the grid's toggle (or a #work link)
+     chooses ring view. Incoming cards FLIP from the grid rects handed
+     over the event; switching back hands ring rects to the grid. */
+  const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
+  visibleRef.current = visible;
+  const sectionRef = useRef<HTMLElement>(null);
+  const pendingFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean; focus: boolean } | null>(null);
+  const switchToGrid = useCallback((scroll = true) => {
+    const rects = captureFlipRects(ringRef.current, "[data-ring-card]", "data-ring-card");
+    setVisible(false);
+    window.history.replaceState(null, "", "#cards");
+    window.dispatchEvent(
+      new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
+        detail: { view: "grid", rects, source: "ring", scroll },
+      }),
+    );
+  }, []);
+  useEffect(() => {
+    const onView = (e: Event) => {
+      const detail = (e as CustomEvent<WorkViewDetail>).detail;
+      if (!detail || detail.source !== "cards") return;
+      if (detail.view === "ring") {
+        pendingFlip.current = { rects: detail.rects, scroll: detail.scroll !== false, focus: detail.scroll !== false };
+        setVisible(true);
+      } else if (visibleRef.current) {
+        // Grid toggle switched back: hand over ring rects for its FLIP
+        // (no scroll — the user is already at that toggle), then hide.
+        switchToGrid(false);
+      }
+    };
+    // #cards links mean the grid: switch back instead of jumping to the
+    // collapsed grid section while the ring is showing.
+    const onAnchor = (e: MouseEvent) => {
+      if (!visibleRef.current) return;
+      const anchor = (e.target as HTMLElement).closest?.('a[href="#cards"]');
+      if (!anchor) return;
+      e.preventDefault();
+      switchToGrid(true);
+    };
+    window.addEventListener(WORK_VIEW_EVENT, onView);
+    document.addEventListener("click", onAnchor);
+    // Deep link / refresh on #work opens straight in ring view.
+    if (window.location.hash === "#work") {
+      pendingFlip.current = { rects: {}, scroll: true, focus: false };
+      setVisible(true);
+    }
+    return () => {
+      window.removeEventListener(WORK_VIEW_EVENT, onView);
+      document.removeEventListener("click", onAnchor);
+    };
+  }, [switchToGrid]);
+  useIsoLayoutEffect(() => {
+    if (!visible || !pendingFlip.current) return;
+    const { rects, scroll, focus } = pendingFlip.current;
+    pendingFlip.current = null;
+    if (scroll) sectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    if (focus)
+      sectionRef.current
+        ?.querySelector<HTMLElement>('[data-work-view-option="ring"]')
+        ?.focus({ preventScroll: true });
+    ringRef.current
+      ?.querySelectorAll<HTMLElement>("[data-ring-card]")
+      .forEach((el, i) =>
+        playFlip(el, rects[el.dataset.ringCard as string], Math.min(i * 35, 280)),
+      );
+  }, [visible]);
 
   const index = ((Math.round(pos) % count) + count) % count;
   const active = ordered[index];
@@ -250,7 +335,13 @@ export default function ProjectRing() {
   };
 
   return (
-    <section id="work" className="relative overflow-hidden px-5 py-20 md:px-14 md:py-24">
+    <section
+      ref={sectionRef}
+      id="work"
+      data-work-view={visible ? "ring" : "grid"}
+      aria-hidden={!visible}
+      className={`relative scroll-mt-14 overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
+    >
       <div data-reveal>
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
@@ -265,6 +356,14 @@ export default function ProjectRing() {
           {String(count).padStart(2, "0")} — {active.name.toUpperCase()} · DRAG / SWIPE / TAP A
           NUMBER · TAP FRONT CARD FOR DETAILS
         </p>
+        <div className="mt-5">
+          <WorkViewToggle
+            view="ring"
+            onChange={(v) => {
+              if (v === "grid") switchToGrid(true);
+            }}
+          />
+        </div>
       </div>
 
       <div
