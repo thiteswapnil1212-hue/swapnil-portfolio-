@@ -416,8 +416,8 @@ export default function Nav() {
             mobile header wrapped to two rows / 149px tall, covering
             section eyebrows on anchor jumps and eating ~18% of a phone
             viewport while scrolling. */}
-        <div className="mx-auto flex h-16 max-w-[1440px] flex-nowrap items-center justify-between gap-x-2 px-4 sm:gap-x-3 sm:px-5 md:px-10 xl:px-14">
-          <span className="flex shrink-0 items-center gap-4">
+        <div className="relative mx-auto flex h-16 max-w-[1440px] flex-nowrap items-center justify-between gap-x-2 px-4 sm:gap-x-3 sm:px-5 md:px-10 xl:px-14">
+          <span className="relative flex shrink-0 items-center gap-4">
             <a
               href="#hero"
               className="display inline-flex min-h-10 items-center text-xl font-bold tracking-wide transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
@@ -429,13 +429,12 @@ export default function Nav() {
             >
               ST<span aria-hidden className="text-[#C6F135]">.</span>
             </a>
-            {mode === "recruiter" && (
-              <span className="hidden whitespace-nowrap text-[10px] font-semibold tracking-[0.18em] text-silver-300 min-[1400px]:block">
-                SOFTWARE ENGINEERING / AI PRODUCT INTERN
-              </span>
-            )}
+            {/* Absolute: subtitle must never push nav/buttons sideways. */}
+            <span aria-hidden={mode !== "recruiter"} className={`pointer-events-none absolute left-full ml-4 hidden whitespace-nowrap text-[10px] font-semibold tracking-[0.18em] text-silver-300 transition-opacity duration-500 min-[1700px]:block ${mode === "recruiter" ? "opacity-100" : "opacity-0"}`}>
+              SOFTWARE ENGINEERING / AI PRODUCT INTERN
+            </span>
           </span>
-          <nav className="hidden shrink-0 items-center gap-4 text-[11px] font-medium tracking-[0.12em] text-silver-300 lg:flex xl:gap-7 xl:text-xs xl:tracking-[0.18em]" aria-label="Sections">
+          <nav className="hidden w-[340px] shrink-0 items-center justify-between gap-4 text-[11px] font-medium tracking-[0.12em] text-silver-300 lg:flex xl:w-[440px] xl:gap-7 xl:text-xs xl:tracking-[0.18em]" aria-label="Sections">
             {mode === "recruiter" ? (
               <>
                 <a {...navLink("cards")} href="#cards">ALL PROJECTS</a>
@@ -512,7 +511,7 @@ export default function Nav() {
                     aria-selected={mode === m}
                     aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
                     onClick={() => switchMode(m)}
-                    className={`relative inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
+                    className={`relative inline-flex min-h-10 w-[86px] sm:w-[108px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
                       mode === m
                         ? "text-[#0B0C0A]"
                         : "text-silver-300 hover:bg-white/[0.06] hover:text-silver-100"
@@ -526,7 +525,7 @@ export default function Nav() {
                         transition={
                           morph?.reduced
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 320, damping: 32, mass: 0.9 }
+                            : { type: "spring", stiffness: 260, damping: 30, mass: 0.9 }
                         }
                       />
                     )}
@@ -556,7 +555,7 @@ export default function Nav() {
               <motion.span
                 role="status"
                 aria-live="polite"
-                className="pointer-events-none absolute right-0 top-full z-10 mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-[#0B0C0A]/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-lg backdrop-blur-md"
+                className="pointer-events-none absolute right-0 top-full z-10 mt-2.5 inline-flex w-[230px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-[#0B0C0A]/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-lg backdrop-blur-md"
                 initial={false}
                 animate={morph?.active ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
                 transition={
@@ -569,26 +568,20 @@ export default function Nav() {
                   : "Recruiter view · projects + proof"}
               </motion.span>
             </div>
-            {/* Resume dedupe: recruiter mode already carries VIEW RESUME
-                in the hero, the sticky pill and Contact — a fourth copy
-                in the header was clutter, so Nav keeps no resume CTA.
-                Client mode keeps its single START A PROJECT pill. */}
-            {mode === "client" && (
-              <a href="#contact" className="group relative hidden min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex">
-                {/* Shine sweep on hover/focus — decorative, never blocks. */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
-                />
-                <span className="relative">
-                  <RollLabel text="START A PROJECT" />
-                </span>
-                <ArrowUpRight
-                  aria-hidden
-                  className="relative h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
-                />
-              </a>
-            )}
+            {/* Fixed CTA slot BOTH modes, same width: client START A
+                PROJECT / recruiter VIEW RESUME. Previously recruiter had
+                no CTA, so toggle+socials jumped sideways on every switch. */}
+            <a
+              href={mode === "client" ? "#contact" : "/Swapnil_Thite_Resume.pdf"}
+              {...(mode === "recruiter" ? { target: "_blank", rel: "noreferrer" } : {})}
+              className="group relative hidden min-h-10 w-[176px] shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex"
+            >
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden" />
+              <motion.span key={mode} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease: [...MORPH_EASE] }} className="relative">
+                <RollLabel text={mode === "client" ? "START A PROJECT" : "VIEW RESUME"} />
+              </motion.span>
+              <ArrowUpRight aria-hidden className="relative h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
+            </a>
           </div>
         </div>
       </header>
@@ -616,13 +609,13 @@ export default function Nav() {
           can slide out to the left of the rail instead of clipping. */}
       <div
         data-side-rail="labels"
-        className="fixed right-3 top-1/2 z-40 hidden max-h-[calc(100dvh-6rem)] -translate-y-1/2 flex-col items-center gap-1 rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex"
+        className="fixed right-3 top-1/2 z-40 hidden h-[min(560px,calc(100dvh-6rem))] -translate-y-1/2 flex-col items-center justify-between gap-1 rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex"
       >
         <span
           key={activeChapter.id}
           data-scroll-section-label={activeChapter.id}
           aria-hidden
-          className="rise mb-1 flex flex-col items-center gap-2 [@media(max-height:560px)]:hidden"
+          className="rise mb-1 flex h-36 shrink-0 flex-col items-center justify-start gap-2 overflow-hidden [@media(max-height:560px)]:hidden"
         >
           <span className="text-[9px] font-bold tracking-[0.18em] text-[#C6F135]">
             {String(activeIndex + 1).padStart(2, "0")}
