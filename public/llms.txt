@@ -28,7 +28,13 @@ Key facts:
 - [GitHub](https://github.com/thiteswapnil1212-hue): thiteswapnil1212-hue
 - [Fiverr](https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you): website gig
 - [Upwork](https://www.upwork.com/freelancers/~01e7d272b1c2030501): web developer and AI chatbot builder
+- [Freelancer](https://www.freelancer.com/u/SwapnilThite): SwapnilThite
+- [PeoplePerHour](https://www.peopleperhour.com/freelancer/swapnil-thite-web-developer-and-ai-chatbot-zxnvyxvv): web developer and AI chatbot builder
+- [Truelancer](https://www.truelancer.com/freelancer/tluser287d132): freelancer
+- [Contra](https://contra.com/63_swapnil_thite_iujic3qr): Swapnil Thite
+- [Guru](https://www.guru.com/freelancers/swapnil-thite): Swapnil Thite
 
 ## Optional
+- [llms-full.txt](https://swapnil-portfolio-silk.vercel.app/llms-full.txt): full facts, services, Q&A for AI citation
 - [Resume](https://swapnil-portfolio-silk.vercel.app/Swapnil_Thite_Resume.pdf): one-page PDF resume
 - [Sitemap](https://swapnil-portfolio-silk.vercel.app/sitemap.xml): sitemap
