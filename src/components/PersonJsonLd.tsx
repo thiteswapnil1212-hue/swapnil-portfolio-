@@ -1,43 +1,111 @@
 /**
- * Person structured data (schema.org JSON-LD) for Swapnil Thite.
- * Rendered once from the root layout so search engines can tie the
- * portfolio to the same person as the LinkedIn / GitHub profiles in
- * `sameAs`. Keep URLs in sync with the social links in Nav.tsx.
+ * AEO structured data (schema.org JSON-LD): Person + services + FAQ.
+ * Facts mirror the visible page exactly — services/prices from
+ * Experiences.tsx ClientServices, FAQ from ClientFaq. Prices are
+ * starting prices ("from"), so offers use minPrice, not a fixed price.
+ * ProfessionalService is deprecated in schema.org; Service nodes with
+ * provider -> Person are the current pattern for a remote freelancer.
  */
-const personJsonLd = {
+const SITE = "https://swapnil-portfolio-silk.vercel.app";
+const PERSON_ID = `${SITE}/#swapnil-thite`;
+
+const services = [
+  { name: "Landing Page", minPrice: 9999, description: "One page: hero, proof, WhatsApp call to action. Delivery 5–7 days." },
+  { name: "Business Website", minPrice: 19999, description: "Multi-page site: services, gallery, contact, Google-ready. Delivery 2–3 weeks." },
+  { name: "AI Chatbot & Automation", minPrice: 14999, description: "WhatsApp/website assistant + follow-up flows. Delivery 1–2 weeks." },
+  { name: "Web App / MVP", minPrice: 49999, description: "Auth, database, dashboard — a working product. Delivery 4–8 weeks, by scope." },
+  { name: "Monthly Care Plan", minPrice: 999, description: "Updates, backups, small fixes and uptime check after launch. ₹999/month, cancel any month." },
+  { name: "Copywriting", minPrice: 2999, description: "Headline, services and about copy in simple English, from ₹2,999 by page count." },
+];
+
+const faqs: Array<[string, string]> = [
+  ["How much does a website cost?", "Landing page from ₹9,999; business website from ₹19,999; AI chatbot from ₹14,999; web app from ₹49,999. Exact quote fixed after scope discussion. 50% advance, 50% on launch."],
+  ["Where are you based? Do you work remotely?", "Pune/PCMC in person, remote across India. WhatsApp +91 82088 11046 — replies within a day."],
+  ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
+  ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
+  ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
+  ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
+  ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
+];
+
+const graph = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": "https://swapnil-portfolio-silk.vercel.app/#swapnil-thite",
-  name: "Swapnil Thite",
-  url: "https://swapnil-portfolio-silk.vercel.app",
-  image: "https://swapnil-portfolio-silk.vercel.app/swapnil-aws.jpg",
-  description:
-    "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
-  jobTitle: [
-    "Software Engineering / AI Product Intern",
-    "Freelance Web Developer",
-  ],
-  alumniOf: {
-    "@type": "EducationalOrganization",
-    name: "DY Patil Institute of Technology, Pimpri, Pune",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Pune",
-    addressCountry: "IN",
-  },
-  knowsAbout: [
-    "Next.js",
-    "TypeScript",
-    "Python",
-    "Supabase",
-    "PostgreSQL",
-    "AI products",
-    "Web development",
-  ],
-  sameAs: [
-    "https://www.linkedin.com/in/swapnil-thite",
-    "https://github.com/thiteswapnil1212-hue",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: "Swapnil Thite",
+      url: SITE,
+      image: `${SITE}/swapnil-aws.jpg`,
+      email: "thiteswapnil1212@gmail.com",
+      telephone: "+91 82088 11046",
+      description:
+        "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
+      jobTitle: ["Software Engineering / AI Product Intern", "Freelance Web Developer"],
+      affiliation: {
+        "@type": "EducationalOrganization",
+        name: "DY Patil Institute of Technology, Pimpri, Pune",
+      },
+      address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
+      knowsAbout: ["Next.js", "TypeScript", "Python", "Supabase", "PostgreSQL", "AI products", "Web development"],
+      sameAs: [
+        "https://www.linkedin.com/in/swapnil-thite",
+        "https://github.com/thiteswapnil1212-hue",
+        "https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you",
+        "https://www.upwork.com/freelancers/~01e7d272b1c2030501",
+        "https://www.freelancer.com/u/SwapnilThite",
+        "https://www.peopleperhour.com/freelancer/swapnil-thite-web-developer-and-ai-chatbot-zxnvyxvv",
+        "https://www.truelancer.com/freelancer/tluser287d132",
+        "https://contra.com/63_swapnil_thite_iujic3qr",
+        "https://www.guru.com/freelancers/swapnil-thite",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: "Swapnil Thite — Premium Websites & AI Products",
+      inLanguage: "en-IN",
+      publisher: { "@id": PERSON_ID },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${SITE}/#profilepage`,
+      url: SITE,
+      name: "Swapnil Thite — Premium Websites & AI Products",
+      isPartOf: { "@id": `${SITE}/#website` },
+      mainEntity: { "@id": PERSON_ID },
+    },
+    ...services.map((s) => ({
+      "@type": "Service",
+      name: s.name,
+      description: s.description,
+      serviceType: s.name,
+      provider: { "@id": PERSON_ID },
+      areaServed: [
+        { "@type": "City", name: "Pune" },
+        { "@type": "Country", name: "India" },
+      ],
+      offers: {
+        "@type": "Offer",
+        url: `${SITE}/#services`,
+        priceCurrency: "INR",
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          priceCurrency: "INR",
+          minPrice: s.minPrice,
+        },
+      },
+    })),
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE}/#faq-schema`,
+      mainEntity: faqs.map(([q, a]) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    },
   ],
 };
 
@@ -45,7 +113,7 @@ export default function PersonJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
     />
   );
 }
