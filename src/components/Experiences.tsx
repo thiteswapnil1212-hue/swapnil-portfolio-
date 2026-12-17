@@ -207,9 +207,14 @@ export function RecruiterHero() {
             <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
               <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <span data-magnetic className="inline-flex">
-              <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink active:scale-[.97]" />
-            </span>
+            {/* No second VIEW RESUME here: the fixed nav carries RESUME
+                (sm+), the sticky pill carries it past the hero, and
+                Contact carries it at the close — this slot earns its
+                place as the credentials jump instead of a third copy
+                of the same action in one viewport. */}
+            <a data-magnetic href="#credentials" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
+              <RollLabel text="SEE CREDENTIALS" /> <Award className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+            </a>
           </div>
           <p className="mt-5 text-xs tracking-wide text-silver-300">
             Remote · part-time · can start immediately · Pune, India
@@ -349,69 +354,93 @@ export function RecruiterTimeline() {
    ===================================================================== */
 
 export function ClientHero() {
+  /* Split hero, mirroring the recruiter dossier: outcome copy left,
+     the builder's portrait right and above the fold, so a client sees
+     who they are hiring in the first screen instead of after the
+     trust strip. The old centred column pushed the portrait below the
+     fold (and PortraitSlot carried a short-viewport workaround that
+     pushed it further); the slot below deliberately avoids that
+     instance's triggers (sub "Your builder" / aspect-[900/1050]) so
+     the portrait keeps the recruiter geometry at every height.
+     The trust strip is gone as a separate band: its three claims now
+     live as proof nodes around the portrait, plus the 10-builds
+     count, each node a real anchor to the section that proves it. */
+  const proofNodes = [
+    { icon: BadgeCheck, title: "10 builds", sub: "Live, demo, concept — labelled", href: "#cards", pos: "sm:left-0 sm:top-6", aria: "10 builds, labelled honestly — jump to featured work" },
+    { icon: ReceiptText, title: "From ₹9,999", sub: "Fixed quote in writing", href: "#services", pos: "sm:right-0 sm:top-28", aria: "Fixed quote from ₹9,999 — jump to services and pricing" },
+    { icon: ShieldCheck, title: "Live preview first", sub: "See the build before final pay", href: "#work", pos: "sm:left-0 sm:bottom-36", aria: "Live preview first — jump to featured work" },
+    { icon: BadgeCheck, title: "50% advance", sub: "Balance only on launch", href: "#services", pos: "sm:right-0 sm:bottom-16", aria: "50 percent advance, balance on launch — jump to services and pricing" },
+  ];
   return (
     <section id="hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_30%,#20231C_0%,#141613_50%,#0B0C0A_82%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-14 pt-32 text-center md:px-14 md:pt-40">
-        <p className="text-[11px] font-semibold tracking-[0.34em] text-[#C6F135]">
-          <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
-        </p>
-        <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display mx-auto mt-7 max-w-5xl font-semibold uppercase leading-[0.95] tracking-tight">
-          <span className="block text-[10vw] sm:text-6xl lg:text-7xl">
-            <Words text="A premium" />{" "}
-            <Words text="website" className="metallic-text" delay={300} />
-          </span>
-          <span className="block text-[10vw] sm:text-6xl lg:text-7xl">
-            <Words text="that builds" delay={450} />{" "}
-            <Words text="trust" className="text-[#C6F135]" delay={750} />
-          </span>
-          <span className="outline-text block text-[10vw] sm:text-6xl lg:text-7xl">
-            <Words text="and makes enquiries easy." delay={900} />
-          </span>
-        </h1>
-        <p data-words className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-silver-300">
-          I build websites and AI tools for businesses — design first, enquiry-ready,
-          launched on your own domain.
-        </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
-            <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-          </a>
-          <a data-magnetic href="#services" className="btn-shine group inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97]">
-            SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
-          </a>
+      <div className="relative mx-auto grid min-h-svh max-w-[1440px] items-center gap-10 px-5 pb-16 pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+        <div>
+          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
+            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
+            <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
+          </p>
+          <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
+            <span className="block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+              <Words text="A premium" />{" "}
+              <Words text="website" className="metallic-text" delay={300} />
+            </span>
+            <span className="block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+              <Words text="that builds" delay={450} />{" "}
+              <Words text="trust" className="text-[#C6F135]" delay={750} />
+            </span>
+            <span className="outline-text block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+              <Words text="and makes enquiries easy." delay={900} />
+            </span>
+          </h1>
+          <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
+            I build websites and AI tools for businesses — design first, enquiry-ready,
+            launched on your own domain.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
+              <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+            </a>
+            <a data-magnetic href="#services" className="btn-shine group inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97]">
+              SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+            </a>
+          </div>
+          <p className="mt-5 text-xs tracking-wide text-silver-300">
+            One person, start to launch · scope and price fixed before work starts
+          </p>
         </div>
-        {/* Trust strip leads with proof and price. Student/exam honesty
-            stays explicit where it affects planning — the Plan banner
-            and the FAQ — instead of leading the hero. */}
-        <ul aria-label="How working with me works" className="mx-auto mt-9 grid max-w-3xl gap-px overflow-hidden rounded-2xl border hairline bg-white/10 text-left sm:grid-cols-3">
-          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
-            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
-            <span className="text-sm leading-snug text-silver-300">
-              <strong className="block font-semibold text-silver-100">Live preview first</strong>
-              See the real build before final payment.
-            </span>
-          </li>
-          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
-            <ReceiptText className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
-            <span className="text-sm leading-snug text-silver-300">
-              <strong className="block font-semibold text-silver-100">Fixed quote from ₹9,999</strong>
-              Scope and price in writing before work starts.
-            </span>
-          </li>
-          <li className="flex items-start gap-3 bg-[#141613]/90 px-5 py-4">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C6F135]" aria-hidden />
-            <span className="text-sm leading-snug text-silver-300">
-              <strong className="block font-semibold text-silver-100">50% advance</strong>
-              Balance only on launch. Invoiced.
-            </span>
-          </li>
-        </ul>
-        <div data-parallax="0.05" className="relative mx-auto mt-10 w-full max-w-[340px]">
-          {/* Fade mask: the cut-out's torso edge dissolves into the
-              stage instead of ending in a hard accidental crop. */}
-          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Your builder" className="aspect-[900/1050] w-full [mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_95%,transparent_100%)]" />
+        <div className="relative mx-auto w-full max-w-[540px]">
+          <div data-parallax="0.05" className="relative mx-auto w-full max-w-[280px] sm:max-w-[330px]">
+            <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
+          </div>
+          {/* Name plate: the client headline never names the builder,
+              so the portrait composition carries it, below the photo
+              where no proof node can collide with it. */}
+          <p className="mx-auto mt-3 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
+            SWAPNIL THITE <span className="text-[#C6F135]">· YOUR BUILDER</span>
+          </p>
+          {/* Proof nodes orbit the portrait on sm+ (glass chips over the
+              ring/shoulder zone, never the face); on phones they settle
+              into a 2x2 grid under it so nothing overlaps the photo or
+              the copy. Each is an anchor to its proof section. */}
+          <ul aria-label="Proof points — tap to jump to the proof" className="mt-4 grid grid-cols-2 gap-2 sm:absolute sm:inset-x-0 sm:bottom-12 sm:top-0 sm:mt-0 sm:block">
+            {proofNodes.map((n) => (
+              <li key={n.title} className={`sm:absolute sm:z-30 ${n.pos}`}>
+                <a
+                  href={n.href}
+                  aria-label={n.aria}
+                  className="group flex h-full items-start gap-2.5 rounded-xl border hairline bg-[#141613]/90 px-3.5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-sm transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:w-[168px]"
+                >
+                  <n.icon className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+                  <span className="text-[11px] leading-snug text-silver-300">
+                    <strong className="block text-xs font-semibold tracking-wide text-silver-100 transition-colors group-hover:text-[#D8FF5C] motion-reduce:transition-none">{n.title}</strong>
+                    {n.sub}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -441,6 +470,94 @@ const services = [
   },
 ];
 
+/* Pricing bars (duration + 50/50 split) for the rendered service cards.
+   These previously existed only in Sections.tsx `Pricing`, which is
+   never mounted (page.tsx renders ClientServices for client pricing),
+   so the bars never appeared. They live here now, on the cards users
+   actually see. Price stays static text — never counted up. */
+function useSeenOnce<T extends HTMLElement>(threshold = 0.2) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold },
+    );
+    io.observe(el);
+    /* Safety latch: bars must never stay stuck at zero if IO never
+       fires (odd webviews / transformed ancestors). */
+    const fallback = window.setTimeout(() => setSeen(true), 3000);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, [threshold]);
+  return [ref, seen] as const;
+}
+
+/* Upper-bound weeks per service, matching `delivery` above; only for
+   relative duration-bar length against the longest package (8). */
+const durationWeeks = [1, 3, 2, 8];
+
+function PricingBars({ weeks, delivery, lime, className = "" }: { weeks: number; delivery: string; lime: boolean; className?: string }) {
+  const [barsRef, seen] = useSeenOnce<HTMLDivElement>(0.2);
+  return (
+    <div ref={barsRef} data-pricing-seen={seen || undefined} className={className}>
+      {/* Duration bar: length relative to the longest package (8 weeks);
+          the DELIVERY label above carries the real timeline. */}
+      <div data-pricing-duration={delivery}>
+        <div aria-hidden className={`mt-2 h-1.5 overflow-hidden rounded-full ${lime ? "bg-[#0B0C0A]/15" : "bg-white/10"}`}>
+          <div
+            className={`h-full rounded-full transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${lime ? "bg-[#0B0C0A]" : "bg-[#C6F135]"}`}
+            style={{ width: seen ? `${(weeks / 8) * 100}%` : "0%" }}
+          />
+        </div>
+      </div>
+      {/* 50/50 split: both halves grow from the centre seam on view. */}
+      <div className="mt-3" data-pricing-split="50/50">
+        <div aria-hidden className="flex h-1.5 gap-1 overflow-hidden">
+          <div
+            className={`h-full w-1/2 origin-right rounded-l-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${lime ? "bg-[#0B0C0A]" : "bg-[#C6F135]"}`}
+            style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
+          />
+          <div
+            className={`h-full w-1/2 origin-left rounded-r-full transition-transform delay-150 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${lime ? "bg-[#0B0C0A]/40" : "bg-silver-100/70"}`}
+            style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
+          />
+        </div>
+        <p className={`mt-1.5 flex justify-between gap-3 text-[10px] font-semibold tracking-[0.18em] ${lime ? "text-[#0B0C0A]/70" : "text-silver-300"}`}>
+          <span><span className={lime ? "text-[#0B0C0A]" : "text-[#C6F135]"}>50%</span> ADVANCE</span>
+          <span><span className={lime ? "text-[#0B0C0A]" : "text-silver-100"}>50%</span> ON LAUNCH</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* Pricing decision bar <-> StickyCta coordination: while the pricing
+   bar is on screen it already carries the WhatsApp action for the
+   selected package, so the generic client pill stands down instead
+   of stacking two WhatsApp buttons in the same corner. Module-level
+   pub/sub because the two components mount in different trees
+   (page.tsx renders StickyCta outside the mode wrapper). */
+let pricingBarVisible = false;
+const pricingBarListeners = new Set<() => void>();
+function setPricingBarVisible(v: boolean) {
+  if (v === pricingBarVisible) return;
+  pricingBarVisible = v;
+  pricingBarListeners.forEach((l) => l());
+}
+
 export function ClientServices() {
   /* Decision focus: the service under consideration — hovered, tapped
      or keyboard-focused via its CTA — lifts with a lime edge while
@@ -463,8 +580,39 @@ export function ClientServices() {
   const [focusedService, setFocusedService] = useState<number | null>(null);
   const [pinnedService, setPinnedService] = useState<number | null>(null);
   const selectedService = focusedService ?? hoveredService ?? pinnedService;
+  /* Sticky decision bar: while the pricing section is being scrolled,
+     the package under consideration (hover / focus / tap, defaulting
+     to the recommended Business Website) stays pinned to the bottom
+     with its price and a package-specific WhatsApp action, so the
+     decision never scrolls away from the comparison. It portals to
+     <body> for the same containing-block reason as StickyCta, and
+     stands the generic pill down while it is up (see pub/sub above).
+     Extra bottom padding on the section lets the last card row scroll
+     clear of the bar instead of ending underneath it. */
+  const sectionRef = useRef<HTMLElement>(null);
+  const [pricingInView, setPricingInView] = useState(false);
+  const [barMounted, setBarMounted] = useState(false);
+  useEffect(() => {
+    setBarMounted(true);
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setPricingInView(entry.isIntersecting),
+      // Up once pricing owns the middle of the viewport, down once it
+      // has scrolled past — not while only its heading peeks in.
+      { rootMargin: "-18% 0px -22% 0px", threshold: 0 },
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    setPricingBarVisible(pricingInView);
+  }, [pricingInView]);
+  useEffect(() => () => setPricingBarVisible(false), []);
+  const barService = services[selectedService ?? 1];
+  const barIndex = selectedService ?? 1;
   return (
-    <section id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
+    <section ref={sectionRef} id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-32 pt-16 md:px-14 md:pb-36 md:pt-20">
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
@@ -529,6 +677,7 @@ export function ClientServices() {
             <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"} ${dimCls}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
+            <PricingBars weeks={durationWeeks[i]} delivery={s.delivery} lime={i === 1} className={`[transform:translateZ(34px)] ${dimCls}`} />
             <p className={`display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
               <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>FROM</span>
               {s.price}
@@ -544,6 +693,69 @@ export function ClientServices() {
           );
         })}
       </div>
+      {barMounted &&
+        createPortal(
+          <div
+            data-pricing-bar
+            role="region"
+            aria-label={`Selected package: ${barService.name}, from ${barService.price}`}
+            className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-3xl transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
+              pricingInView
+                ? "visible translate-y-0 opacity-100"
+                : "invisible pointer-events-none translate-y-4 opacity-0"
+            }`}
+          >
+            <div className="flex items-center gap-3 rounded-2xl border border-[#C6F135]/50 bg-[#141613]/95 py-2.5 pl-5 pr-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-semibold tracking-[0.28em] text-[#C6F135]">
+                  {selectedService === null ? "RECOMMENDED PACKAGE" : "SELECTED PACKAGE"}
+                </p>
+                <p className="display truncate text-lg font-semibold uppercase leading-tight text-silver-100 sm:text-xl">
+                  {barService.name}
+                  <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
+                    {barService.delivery.toUpperCase()} · 50% ADVANCE
+                  </span>
+                </p>
+              </div>
+              {/* Package switcher: change the decision without scrolling
+                  back to the cards. Numbered to match the card eyebrows. */}
+              <div className="hidden shrink-0 items-center gap-1 sm:flex" role="group" aria-label="Choose a package">
+                {services.map((svc, i) => (
+                  <button
+                    key={svc.name}
+                    type="button"
+                    aria-pressed={barIndex === i}
+                    aria-label={`Select ${svc.name}, from ${svc.price}`}
+                    onClick={() => setPinnedService(i)}
+                    className={`flex min-h-9 min-w-9 items-center justify-center rounded-full text-[11px] font-semibold tracking-wider transition active:scale-[.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none ${
+                      barIndex === i
+                        ? "bg-[#C6F135] text-[#0B0C0A]"
+                        : "border hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
+                    }`}
+                  >
+                    0{i + 1}
+                  </button>
+                ))}
+              </div>
+              <p className="display shrink-0 text-xl font-semibold text-[#C6F135] sm:text-2xl">
+                <span className="mr-1.5 align-middle text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+                {barService.price}
+              </p>
+              <a
+                href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${barService.name} (from ${barService.price}).`)}`}
+                target="_blank" rel="noreferrer"
+                aria-label={`WhatsApp — get a quote for ${barService.name}, from ${barService.price}`}
+                className="btn-shine group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none sm:px-5 sm:text-xs"
+              >
+                <TechLogo name="WhatsApp" color="0b0c0a" className="h-4 w-4" />
+                <span className="hidden sm:inline"><RollLabel text="DM FOR THIS" /></span>
+                <span className="sm:hidden">WHATSAPP</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+              </a>
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
@@ -649,28 +861,36 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // and footer copy. Fades/slides out (and stops taking taps) rather
   // than popping; reappears when contact scrolls away.
   const [contactInView, setContactInView] = useState(false);
-  // Stay hidden through the hero: on mobile the pill sat over the
-  // portrait and its caption/chips, and in client mode it duplicated
-  // the hero's own WhatsApp CTA on desktop too (two identical lime
-  // WhatsApp buttons in one viewport). The hero CTA carries the action
-  // there; the pill slides in once the hero has scrolled almost fully
-  // past, and hides again if the visitor scrolls back up into it.
-  // Recruiter desktop keeps showing the resume pill from the start.
-  // isMobile mirrors Tailwind's md breakpoint (768px).
-  const [isMobile, setIsMobile] = useState(false);
+  // Stay hidden through the hero in BOTH modes and at every width:
+  // the fixed bottom-right pill sat over the recruiter hero's portrait
+  // chips (DY PATIL / AI & DS / CLASS OF 2029) on desktop and over the
+  // portrait/caption on mobile, and it duplicated the hero's own CTA
+  // (SEE CREDENTIALS / WhatsApp) already in the same viewport. The hero CTA
+  // carries the action there; the pill slides in once the hero has
+  // scrolled almost fully past, and hides again if the visitor scrolls
+  // back up into it.
   const [pastHero, setPastHero] = useState(false);
+  // Stand down while the pricing decision bar is up (client mode):
+  // the bar already carries the selected package's WhatsApp action.
+  const [pricingBar, setPricingBar] = useState(pricingBarVisible);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setPricingBar(pricingBarVisible);
+    pricingBarListeners.add(sync);
+    sync();
+    return () => {
+      pricingBarListeners.delete(sync);
+    };
+  }, []);
+  useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      setIsMobile(mq.matches);
       const hero = document.getElementById("hero");
       // Fail open: no hero on the page means nothing to cover.
       setPastHero(!hero || hero.getBoundingClientRect().bottom <= window.innerHeight * 0.18);
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
-    // Measure before mounting so a mobile first paint (or a refresh
+    // Measure before mounting so the first paint (or a refresh
     // restored mid-page) never flashes the pill over the hero.
     update();
     setMounted(true);
@@ -697,7 +917,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   }, [variant]);
   if (!mounted) return null;
 
-  const hidden = contactInView || (!pastHero && (isMobile || variant === "client"));
+  const hidden = contactInView || !pastHero || (variant === "client" && pricingBar);
   // Smaller on mobile (40px tall, tighter padding, 11px label, softer
   // shadow) so it covers less text/photo while scrolling; md: restores
   // the exact previous desktop size. The charcoal ring keeps the lime
