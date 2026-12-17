@@ -260,13 +260,48 @@ const FX_CSS = `
 .fx-words-in .fx-word{animation:fx-word-in .85s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
 @keyframes fx-word-in{from{opacity:0;transform:translateY(.65em) rotate(2deg);filter:blur(6px)}60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
 h2 .accent-word{background:transparent!important;padding-inline:0!important}
-#direction h2 .accent-word{color:#0B0C0A!important;box-shadow:inset 0 -.16em 0 #C6F135}
+/* Defect 2 fix: Direction sits on a charcoal stage (#141613), so the
+   old near-black "focus." was invisible. Lime accent word, with a
+   thin lime underline tick instead of the old inset block. */
+#direction h2 .accent-word{color:#C6F135!important;box-shadow:inset 0 -.09em 0 rgba(198,241,53,.55)}
+/* Anim 7 — Direction rows scroll-activate: the row nearest the
+   reading line lights its lime rail (through the number disc), the
+   disc itself turns lime, and a chevron nudges in at the right. */
+.fx-dir-row{position:relative;padding-right:2.75rem}
+.fx-dir-rail{position:absolute;left:21px;top:0;bottom:0;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(198,241,53,0),#C6F135 22%,#C6F135 78%,rgba(198,241,53,0));box-shadow:0 0 12px rgba(198,241,53,.55);transform:scaleY(0);transform-origin:center;transition:transform .65s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.fx-dir-row.fx-dir-active .fx-dir-rail{transform:scaleY(1)}
+.fx-dir-disc{position:relative;z-index:1}
+.fx-dir-row.fx-dir-active .fx-dir-disc{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 46%),linear-gradient(145deg,#D8FF5C 0%,#C6F135 55%,#9BC92A 100%)!important;border-color:#C6F135!important;box-shadow:0 0 0 2px rgba(198,241,53,.75),0 0 26px rgba(198,241,53,.5),inset 0 1px 6px rgba(255,255,255,.55)!important;transform:scale(1.09)}
+.fx-dir-row h3{transition:color .5s ease}
+.fx-dir-row.fx-dir-active h3{color:#D8FF5C}
+.fx-dir-chevron{position:absolute;right:0;top:50%;display:flex;height:30px;width:30px;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(198,241,53,.7);color:#C6F135;font-size:18px;line-height:1;opacity:0;transform:translate(-8px,-50%);transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.fx-dir-row.fx-dir-active .fx-dir-chevron{opacity:1;transform:translate(0,-50%);animation:fx-dir-nudge .7s cubic-bezier(.22,1,.36,1) .15s}
+@keyframes fx-dir-nudge{0%{transform:translate(0,-50%)}40%{transform:translate(5px,-50%)}100%{transform:translate(0,-50%)}}
+/* Anim 9a — Backend return lane: when the AI MODELS node lights, a
+   pulse travels back right-to-left under the flow and the RECEIVED
+   chip at the UI end lights on arrival. Decorative duplicate of the
+   detail caption for sighted users; aria-hidden in markup. */
+.fx-return-lane{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;min-height:28px}
+.fx-return-track{position:absolute;left:8px;right:8px;top:50%;height:1px;background:linear-gradient(90deg,rgba(198,241,53,.65),rgba(198,241,53,.18));pointer-events:none}
+.fx-return-chip{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(198,241,53,.35);background:#0B0C0A;padding:4px 10px;font-size:8px;font-weight:700;letter-spacing:.18em;color:#8f938a;transition:color .35s ease,border-color .35s ease,box-shadow .35s ease;white-space:nowrap}
+.fx-return-lane.fx-return-received .fx-return-chip{color:#0B0C0A;border-color:#C6F135;background:#C6F135;box-shadow:0 0 20px rgba(198,241,53,.55)}
+.fx-return-from{position:relative;z-index:1;border-radius:999px;border:1px solid rgba(232,234,238,.18);background:#0B0C0A;padding:4px 10px;font-size:8px;font-weight:700;letter-spacing:.18em;color:#a9acb3;white-space:nowrap}
+.fx-return-pulse{position:absolute;top:calc(50% - 4px);left:calc(100% - 16px);z-index:1;height:8px;width:8px;border-radius:999px;background:#C6F135;box-shadow:0 0 14px rgba(198,241,53,.95);opacity:0;pointer-events:none}
+.fx-return-lane.fx-return-run .fx-return-pulse{animation:fx-return-travel 1.35s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes fx-return-travel{0%{left:calc(100% - 16px);opacity:0}12%{opacity:1}82%{opacity:1}100%{left:10px;opacity:0}}
 .fx-cred{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,background-color .35s ease}
 @media (hover:hover) and (pointer:fine){.fx-cred:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px rgba(198,241,53,.45);z-index:2}}
 .fx-cred:focus-within{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px rgba(198,241,53,.45);z-index:2}
-[data-copy-id]{cursor:pointer;border-radius:6px}
+[data-copy-id]{position:relative;cursor:pointer;border-radius:6px}
+/* Anim 9b — credential ID reveal: the ID text itself is readable
+   from the first frame (never masked); on card entry a lime rule
+   draws under it and the COPY pill rises in, column-staggered. */
+[data-copy-id]::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:100%;background:linear-gradient(90deg,#C6F135,rgba(198,241,53,.12));transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.22,1,.36,1);transition-delay:var(--fx-cred-delay,0ms);pointer-events:none}
+#credentials article[data-credential-seen] [data-copy-id]::after{transform:scaleX(1)}
 [data-copy-id]:hover,[data-copy-id]:focus-visible{color:#D8FF5C;outline:1px solid rgba(198,241,53,.55);outline-offset:4px}
-.fx-copy-feedback{display:inline-block;margin-left:.6em;padding:.15em .55em;border:1px solid rgba(198,241,53,.5);border-radius:999px;font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.18em;color:#C6F135;vertical-align:middle;white-space:nowrap}
+.fx-copy-feedback{display:inline-block;margin-left:.6em;padding:.15em .55em;border:1px solid rgba(198,241,53,.5);border-radius:999px;font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.18em;color:#C6F135;vertical-align:middle;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--fx-cred-delay,0ms) + 350ms)}
+#credentials article[data-credential-seen] .fx-copy-feedback{opacity:1;transform:none}
+[data-copy-id]:focus-visible .fx-copy-feedback{opacity:1;transform:none;transition-delay:0ms}
 .fx-contact-shine{position:relative;overflow:hidden;isolation:isolate}
 .fx-contact-shine::after{content:"";position:absolute;inset:-40% -20%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-130%) skewX(-12deg)}
 .fx-contact-shine:hover::after,.fx-contact-shine:focus-visible::after,.fx-contact-shine.fx-shine-once::after{animation:fx-shine .9s cubic-bezier(.22,1,.36,1)}
@@ -284,6 +319,11 @@ h2 .accent-word{background:transparent!important;padding-inline:0!important}
 .fx-card-flash{box-shadow:0 0 0 2px #C6F135,0 0 46px rgba(198,241,53,.45)!important}
 @media (prefers-reduced-motion:reduce){
 .fx-words-in .fx-word{animation:none}
+.fx-dir-rail,.fx-dir-chevron,.fx-dir-row h3{transition:none}
+.fx-dir-row.fx-dir-active .fx-dir-chevron{animation:none}
+[data-copy-id]::after,.fx-copy-feedback{transition:none}
+.fx-return-pulse{display:none}
+.fx-return-chip{color:#0B0C0A;border-color:#C6F135;background:#C6F135}
 .fx-cred,.fx-cred:hover,.fx-cred:focus-within{transition:none;transform:none}
 .fx-contact-shine:hover::after,.fx-contact-shine:focus-visible::after,.fx-contact-shine.fx-shine-once::after{animation:none}
 .fx-loop-ring{opacity:.35;animation:none}
@@ -298,10 +338,16 @@ h2 .accent-word{background:transparent!important;padding-inline:0!important}
  *     elements are pinned to their exact final text, so no eyebrow is
  *     ever garbled and no stat/price ever shows a wrong transient value.
  *  3. Credentials (#credentials, Sections.tsx): hover/focus lift +
+ *     ID reveal (lime rule + COPY pill, ID always readable) +
  *     click/Enter-to-copy credential ID with "Copied" feedback.
  *  4. Contact (#contact): portrait ring draws closed once on entry
  *     (loop-close feel) + WhatsApp/email shine sweep on entry/hover.
- *  5. Parallax: [data-parallax] drift (unchanged job).
+ *  5. Direction (#direction): row nearest the reading line lights
+ *     its lime rail/disc/chevron as the reader scrolls (anim 7);
+ *     heading accent word is lime on the charcoal stage (defect 2).
+ *  6. Backend (#backend-evidence): return pulse travels AI MODELS
+ *     back to the UI end and lights RECEIVED (anim 9).
+ *  7. Parallax: [data-parallax] drift (unchanged job).
  *  MutationObserver re-scans so mode switches are covered. */
 export function TextFx() {
   useEffect(() => {
@@ -335,7 +381,7 @@ export function TextFx() {
       el.setAttribute("aria-label", ok ? `Credential ID ${id} copied` : `Copy credential ID ${id}`);
       window.clearTimeout(copyTimers.get(el));
       copyTimers.set(el, window.setTimeout(() => {
-        if (feedback) feedback.textContent = "COPY ID";
+        if (feedback) feedback.textContent = "COPY";
         el.setAttribute("aria-label", `Copy credential ID ${id}`);
       }, 2000));
     };
@@ -352,8 +398,11 @@ export function TextFx() {
     document.addEventListener("keydown", onCopyKey);
 
     const enhanceCredentialsAndContact = () => {
-      document.querySelectorAll<HTMLElement>("#credentials article").forEach((card) => {
+      document.querySelectorAll<HTMLElement>("#credentials article").forEach((card, cardIndex) => {
         card.classList.add("fx-cred");
+        /* Column stagger matching the card's own verification sweep,
+           so the ID rule + COPY pill reveal travels with it. */
+        card.style.setProperty("--fx-cred-delay", `${(cardIndex % 3) * 160}ms`);
         card.querySelectorAll<HTMLElement>("p").forEach((p) => {
           if (p.dataset.copyReady) return;
           const m = (p.textContent || "").trim().match(/^ID\s+(\S+)$/);
@@ -367,7 +416,7 @@ export function TextFx() {
           const feedback = document.createElement("span");
           feedback.className = "fx-copy-feedback";
           feedback.setAttribute("aria-live", "polite");
-          feedback.textContent = "COPY ID";
+          feedback.textContent = "COPY";
           p.appendChild(feedback);
         });
       });
@@ -382,6 +431,112 @@ export function TextFx() {
         ring.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><circle cx="50" cy="50" r="48" pathLength="100"/></svg>';
         wrap.appendChild(ring);
       }
+    };
+
+    /* ---- Anim 7: Direction rows scroll-activate ----
+       Injects the lime rail + chevron into each row and tags the
+       number disc; the row nearest the reading line (52% viewport
+       height) carries .fx-dir-active, one at a time, handing over
+       as the reader scrolls. State change only — under reduced
+       motion the CSS above removes the transitions/nudge. */
+    const enhanceDirection = () => {
+      document.querySelectorAll<HTMLElement>("#direction article").forEach((row) => {
+        if (row.dataset.fxDirReady) return;
+        row.dataset.fxDirReady = "1";
+        row.classList.add("fx-dir-row");
+        row.querySelector<HTMLElement>("p > span")?.classList.add("fx-dir-disc");
+        const rail = document.createElement("span");
+        rail.className = "fx-dir-rail";
+        rail.setAttribute("aria-hidden", "true");
+        const chevron = document.createElement("span");
+        chevron.className = "fx-dir-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "›";
+        row.append(rail, chevron);
+      });
+    };
+    let dirRaf = 0;
+    const updateDirection = () => {
+      dirRaf = 0;
+      const rows = Array.from(document.querySelectorAll<HTMLElement>("#direction article.fx-dir-row"));
+      if (!rows.length) return;
+      const vh = window.innerHeight;
+      const line = vh * 0.52;
+      let best: HTMLElement | null = null;
+      let bestDist = Infinity;
+      rows.forEach((row) => {
+        const r = row.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const dist = Math.abs(r.top + r.height / 2 - line);
+        if (dist < bestDist) { bestDist = dist; best = row; }
+      });
+      /* Only while a row is actually near the reading line — far
+         above/below the section nothing stays lit. */
+      const active = bestDist <= vh * 0.55 ? best : null;
+      rows.forEach((row) => row.classList.toggle("fx-dir-active", row === active));
+    };
+    const queueDirection = () => { if (!dirRaf) dirRaf = requestAnimationFrame(updateDirection); };
+
+    /* ---- Anim 9a: Backend return pulse -> RECEIVED ----
+       The flow's last packet is "RESPONSE ↩" to the UI, but nothing
+       travelled back. A return lane under the nodes carries a pulse
+       from AI MODELS (right) back to the UI end (left) each time the
+       AI node lights (auto-cycle, hover or pin — transition into lit
+       only, so a pinned node fires once), and the RECEIVED chip
+       lights when the pulse lands. Reduced motion: static lane,
+       chip already lit, no pulse (CSS above). */
+    let backendObserver: MutationObserver | null = null;
+    let backendObserved: HTMLElement | null = null;
+    let backendWasLit = false;
+    let returnTimers: number[] = [];
+    const checkBackendReturn = () => {
+      const lane = document.querySelector<HTMLElement>("#backend-evidence .fx-return-lane");
+      if (!lane) { backendWasLit = false; return; }
+      const lit = Boolean(
+        document.querySelector('#backend-evidence [data-backend-node="AI MODELS"][data-backend-lit]'),
+      );
+      if (lit && !backendWasLit && !reduced) {
+        returnTimers.forEach((t) => window.clearTimeout(t));
+        lane.classList.remove("fx-return-run", "fx-return-received");
+        /* Restart the travel animation even if the class was just on. */
+        void lane.offsetWidth;
+        lane.classList.add("fx-return-run");
+        returnTimers = [
+          window.setTimeout(() => lane.classList.add("fx-return-received"), 1180),
+          window.setTimeout(() => lane.classList.remove("fx-return-run"), 1450),
+        ];
+      }
+      if (!lit) lane.classList.remove("fx-return-received");
+      backendWasLit = lit;
+    };
+    const enhanceBackend = () => {
+      const flow = document.querySelector<HTMLElement>("#backend-evidence [data-backend-flow]");
+      if (!flow) return;
+      if (!flow.querySelector(".fx-return-lane")) {
+        const lane = document.createElement("div");
+        lane.className = "fx-return-lane";
+        lane.setAttribute("aria-hidden", "true");
+        lane.innerHTML =
+          '<span class="fx-return-track"></span>' +
+          '<span class="fx-return-chip">✓ RECEIVED · UI</span>' +
+          '<span class="fx-return-from">RESPONSE ↩ · AI MODELS</span>' +
+          '<span class="fx-return-pulse"></span>';
+        const detail = flow.querySelector("[data-backend-detail]");
+        if (detail) flow.insertBefore(lane, detail);
+        else flow.appendChild(lane);
+      }
+      if (backendObserved !== flow) {
+        backendObserver?.disconnect();
+        backendObserved = flow;
+        backendWasLit = false;
+        backendObserver = new MutationObserver(checkBackendReturn);
+        backendObserver.observe(flow, {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ["data-backend-lit", "data-backend-detail"],
+        });
+      }
+      checkBackendReturn();
     };
 
     /* ---- Contact entry: ring closes + shine sweeps once ---- */
@@ -462,6 +617,9 @@ export function TextFx() {
     const scan = () => {
       settleFinal();
       enhanceCredentialsAndContact();
+      enhanceDirection();
+      enhanceBackend();
+      queueDirection();
       watchContact();
       if (wordIO) {
         document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
@@ -485,8 +643,15 @@ export function TextFx() {
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", queueParallax, { passive: true });
     window.addEventListener("resize", queueParallax, { passive: true });
+    window.addEventListener("scroll", queueDirection, { passive: true });
+    window.addEventListener("resize", queueDirection, { passive: true });
     return () => {
       mo.disconnect();
+      backendObserver?.disconnect();
+      returnTimers.forEach((t) => window.clearTimeout(t));
+      cancelAnimationFrame(dirRaf);
+      window.removeEventListener("scroll", queueDirection);
+      window.removeEventListener("resize", queueDirection);
       wordIO?.disconnect();
       contactIO?.disconnect();
       document.removeEventListener("click", onCopyClick);
