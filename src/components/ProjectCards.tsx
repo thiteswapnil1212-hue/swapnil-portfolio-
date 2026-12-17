@@ -1485,17 +1485,17 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   viewRef.current = view;
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingViewFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean } | null>(null);
-  const switchView = useCallback((next: WorkView) => {
+  const switchView = useCallback((next: WorkView, auto = false) => {
     if (next === viewRef.current) return;
     const rects =
       next === "ring"
         ? captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id")
         : {};
     setView(next);
-    window.history.replaceState(null, "", next === "ring" ? "#work" : "#cards");
+    if (!auto) window.history.replaceState(null, "", next === "ring" ? "#work" : "#cards");
     window.dispatchEvent(
       new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
-        detail: { view: next, rects, source: "cards" },
+        detail: { view: next, rects, source: "cards", scroll: !auto },
       }),
     );
   }, []);
@@ -1528,6 +1528,35 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       window.removeEventListener(WORK_VIEW_EVENT, onView);
       document.removeEventListener("click", onAnchor);
     };
+  }, [variant, switchView]);
+  /* Auto grid -> ring, once: recruiter lands on GRID (all 10 readable),
+     and after the section has been in view ~1.6s the cards FLIP into
+     the RING in front of them — showing the ring exists without hiding
+     projects behind it first. Once per session, never under reduced
+     motion, cancelled by any interaction with the section, no scroll
+     hijack / focus steal (scroll:false), toggle stays fully manual. */
+  useEffect(() => {
+    if (variant !== "recruiter" || prefersReducedMotion()) return;
+    try { if (sessionStorage.getItem("ring-auto-shown")) return; } catch { return; }
+    const root = rootRef.current;
+    if (!root || viewRef.current !== "grid") return;
+    let timer = 0; let done = false;
+    const cancel = () => { window.clearTimeout(timer); done = true; };
+    const io = new IntersectionObserver((entries) => {
+      if (done || !entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      timer = window.setTimeout(() => {
+        if (done || viewRef.current !== "grid") return;
+        const r = root.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
+        try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
+        switchView("ring", true);
+      }, 1600);
+    }, { threshold: 0, rootMargin: "0px 0px -30% 0px" }); // tall section: ratio threshold would never fire
+    io.observe(root);
+    root.addEventListener("pointerdown", cancel, { once: true });
+    root.addEventListener("keydown", cancel, { once: true });
+    return () => { io.disconnect(); window.clearTimeout(timer); root.removeEventListener("pointerdown", cancel); root.removeEventListener("keydown", cancel); };
   }, [variant, switchView]);
   // Arriving back in grid view: bring the toggle into view and FLIP each
   // card in from where its ring twin sat.
