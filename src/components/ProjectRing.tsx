@@ -308,7 +308,9 @@ export default function ProjectRing() {
     if (!visible || !pendingFlip.current) return;
     const { rects, scroll, focus } = pendingFlip.current;
     pendingFlip.current = null;
-    if (scroll) sectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    // Centre the ring itself (not the heading) so the flying cards land
+    // in the middle of the viewport where the morph is unmissable.
+    if (scroll) ringRef.current?.scrollIntoView({ behavior: "auto", block: "center" });
     if (focus)
       sectionRef.current
         ?.querySelector<HTMLElement>('[data-work-view-option="ring"]')
@@ -316,7 +318,7 @@ export default function ProjectRing() {
     ringRef.current
       ?.querySelectorAll<HTMLElement>("[data-ring-card]")
       .forEach((el, i) =>
-        playFlip(el, rects[el.dataset.ringCard as string], Math.min(i * 35, 280)),
+        playFlip(el, rects[el.dataset.ringCard as string], Math.min(i * 90, 720)),
       );
   }, [visible]);
 
@@ -330,7 +332,7 @@ export default function ProjectRing() {
     let raf = 0;
     let inView = false;
     let last = 0;
-    const startAt = performance.now() + 750;
+    const startAt = performance.now() + 2800; // after the staged FLIP settles
     const io =
       "IntersectionObserver" in window && sectionRef.current
         ? new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }, { threshold: 0.15 })
@@ -428,13 +430,28 @@ export default function ProjectRing() {
           {String(count).padStart(2, "0")} — {active.name.toUpperCase()} · DRAG / SWIPE / TAP A
           NUMBER · TAP FRONT CARD FOR DETAILS
         </p>
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <WorkViewToggle
             view="ring"
             onChange={(v) => {
               if (v === "grid") switchToGrid(true);
             }}
           />
+          <button
+            type="button"
+            onClick={() => {
+              const rects = captureFlipRects(ringRef.current, "[data-ring-card]", "data-ring-card");
+              setVisible(false);
+              window.dispatchEvent(
+                new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
+                  detail: { view: "grid", rects, source: "ring", scroll: true, replay: true },
+                }),
+              );
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/60 px-5 text-[11px] font-semibold tracking-wider text-[#C6F135] transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            ↻ REPLAY GRID → RING
+          </button>
         </div>
       </div>
 
