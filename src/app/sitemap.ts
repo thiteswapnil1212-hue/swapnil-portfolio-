@@ -9,7 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://swapnil-portfolio-silk.vercel.app",
-      changeFrequency: "monthly",
+      lastModified: new Date("2026-12-17"),
+      changeFrequency: "weekly",
       priority: 1,
     },
   ];
