@@ -394,6 +394,14 @@ export default function Intro() {
         .intro-word { animation: intro-word 0.5s cubic-bezier(0.22,1,0.36,1) both; }
         @keyframes intro-scan { from { transform: translateX(-40vw); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(40vw); opacity: 0; } }
         .intro-scan { animation: intro-scan 1.9s cubic-bezier(0.76,0,0.24,1) 0.35s both; }
+        /* SKIP contract: fully visible by 400ms from first frame — no
+           staged delay. Hairlines flank it and draw in on the same
+           400ms beat, so the exit affordance reads from the start. */
+        @keyframes intro-skip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .intro-skip { animation: intro-skip-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
+        @keyframes intro-hairline-in { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+        .intro-hairline-l { transform-origin: right; animation: intro-hairline-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
+        .intro-hairline-r { transform-origin: left; animation: intro-hairline-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
       `}</style>
 
       {/* Charcoal veil: fully opaque from frame 1 (root is solid #0B0C0A
@@ -617,16 +625,31 @@ export default function Intro() {
         TAP · SCROLL · ANY KEY TO ENTER
       </p>
 
-      {/* SKIP: small, bottom-centre, clearly tappable (44px), subtle. */}
-      <button
-        type="button"
-        tabIndex={-1}
-        onClick={() => { document.documentElement.classList.add("intro-done"); setPhase("done"); }}
-        className="pointer-events-auto absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-all duration-[450ms] hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
-        style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : "auto" }}
+      {/* SKIP: small, bottom-centre, clearly tappable (44px), visible
+          by 400ms, flanked by hairlines that draw in with it. */}
+      <div
+        data-intro-skip="visible-by-400ms"
+        className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 transition-opacity duration-[450ms]"
+        style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : undefined }}
       >
-        SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
-      </button>
+        <span
+          aria-hidden="true"
+          className="intro-hairline-l h-px w-10 bg-gradient-to-l from-[rgba(198,241,53,0.75)] to-transparent sm:w-16"
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => { document.documentElement.classList.add("intro-done"); setPhase("done"); }}
+          className="intro-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
+          style={{ pointerEvents: exiting ? "none" : "auto" }}
+        >
+          SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
+        </button>
+        <span
+          aria-hidden="true"
+          className="intro-hairline-r h-px w-10 bg-gradient-to-r from-[rgba(198,241,53,0.75)] to-transparent sm:w-16"
+        />
+      </div>
     </div>,
     document.body,
   );
