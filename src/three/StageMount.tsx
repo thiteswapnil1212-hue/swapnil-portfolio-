@@ -35,9 +35,9 @@ const Stage = dynamic(() => import("./Stage"), {
 function StaticPoster() {
   return (
     <div aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
-      <div className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
+      <div className="absolute -right-[34vmin] -top-[34vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
       <div
-        className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
+        className="absolute -right-[34vmin] -top-[34vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
         style={{
           background:
             "conic-gradient(from -90deg, rgba(198,241,53,0.75) 0deg 70deg, transparent 70deg 360deg)",
@@ -45,7 +45,7 @@ function StaticPoster() {
           mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
         }}
       />
-      <div className="absolute -bottom-[26vmin] -left-[26vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
+      <div className="absolute -bottom-[40vmin] -left-[40vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
     </div>
   );
 }
