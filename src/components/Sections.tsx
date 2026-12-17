@@ -461,13 +461,16 @@ export function Toolbox() {
             );
           })}
 
-          {/* Centre disc: selected category's main logo + name */}
+          {/* Centre disc: liquid-chrome treatment (silver gradient +
+              specular highlight + inset rim), lime kept to the ring and
+              category label only — never a lime wash. */}
           <div
             data-orbit-center={tab}
-            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border-2 border-[#C6F135] text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            data-skill-disc="centre"
+            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border border-silver-100/70 text-center shadow-[inset_0_2px_10px_rgba(255,255,255,0.55),inset_0_-14px_28px_rgba(0,0,0,0.45),0_24px_60px_rgba(0,0,0,0.65)] ring-2 ring-[#C6F135]/70 ring-offset-2 ring-offset-[#0B0C0A]"
             style={{
               background:
-                "radial-gradient(circle at 32% 26%, #43464f 0%, #17181c 52%, #050505 100%)",
+                "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 42%), linear-gradient(145deg, #f4f5f7 0%, #c9cbd1 38%, #7d8089 68%, #e8eaee 100%)",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -478,10 +481,11 @@ export function Toolbox() {
               data-orbit-center-logo={main.label}
               className="rise h-10 w-10 object-contain"
             />
-            <span className="display text-sm font-semibold uppercase tracking-[0.14em] text-silver-100">
+            <span className="display text-sm font-semibold uppercase tracking-[0.14em] text-[#0B0C0A]">
               {main.label}
             </span>
-            <span className="px-3 text-[9px] font-semibold tracking-[0.22em] text-[#C6F135]">
+            <span className="flex items-center gap-1.5 px-3 text-[9px] font-bold tracking-[0.22em] text-neutral-700">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#7da316]" />
               {tab.toUpperCase()}
             </span>
           </div>
@@ -526,16 +530,20 @@ export function Toolbox() {
                     data-orbit-proof={node.proofId ?? "this-page"}
                     className="toolbox-orbit-node group flex min-h-11 flex-col items-center gap-1.5 px-1 py-1"
                   >
+                    {/* Chrome disc in both states: active earns the lime
+                        ring + lift, inactive sits darker brushed chrome.
+                        Logos keep their real colours on the silver. */}
                     <span
-                      className={`flex h-14 w-14 items-center justify-center rounded-full border shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:scale-110 md:h-[72px] md:w-[72px] ${
+                      data-skill-disc={node.label}
+                      className={`flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 group-hover:scale-110 md:h-[72px] md:w-[72px] ${
                         isActive
-                          ? "scale-110 border-[#C6F135] ring-2 ring-[#C6F135]/70 ring-offset-2 ring-offset-[#0B0C0A]"
-                          : "border-silver-100/45 group-hover:border-[#C6F135]"
+                          ? "scale-110 border-silver-100 shadow-[inset_0_2px_8px_rgba(255,255,255,0.65),inset_0_-10px_20px_rgba(0,0,0,0.4),0_18px_40px_rgba(0,0,0,0.6)] ring-2 ring-[#C6F135] ring-offset-2 ring-offset-[#0B0C0A]"
+                          : "border-silver-100/50 shadow-[inset_0_1px_6px_rgba(255,255,255,0.4),inset_0_-8px_16px_rgba(0,0,0,0.5),0_18px_40px_rgba(0,0,0,0.6)] group-hover:border-[#C6F135]"
                       }`}
                       style={{
                         background: isActive
-                          ? "linear-gradient(145deg, #D8FF5C 0%, #C6F135 55%, #a8d62a 100%)"
-                          : "radial-gradient(circle at 32% 26%, #3a3d44 0%, #141518 55%, #050505 100%)",
+                          ? "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #ffffff 0%, #d6d8dd 36%, #8b9099 68%, #eef0f3 100%)"
+                          : "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #b9bcc3 0%, #6f747d 42%, #3a3d44 74%, #9ba0a8 100%)",
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -545,7 +553,6 @@ export function Toolbox() {
                         loading="lazy"
                         data-orbit-logo={node.label}
                         className="h-8 w-8 object-contain transition md:h-9 md:w-9"
-                        style={isActive ? { filter: "brightness(0)" } : undefined}
                       />
                     </span>
                     <span
@@ -891,17 +898,38 @@ export function Direction() {
       : ["Open To", "Remote part-time internships in AI products and web apps. Available immediately."],
   ];
   return (
-    <section id="direction" className="relative bg-[#f4f4f2] px-5 py-14 text-neutral-900 md:px-14 md:py-20">
-      <Heading eyebrow="CURRENT DIRECTION / 05" title="Current focus." accent="next" light />
-      <div data-reveal className="mt-8 border-t border-neutral-300 md:mt-10">
+    /* Charcoal stage, not a lime wash: deep charcoal field, chrome
+       number discs, lime only as the accent word + hairline ticks. */
+    <section
+      id="direction"
+      data-current-focus="charcoal"
+      className="relative overflow-hidden border-y hairline bg-[#141613] px-5 py-14 text-silver-100 md:px-14 md:py-20"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 80% 60% at 18% 0%, rgba(214,216,221,0.09) 0%, rgba(20,22,19,0) 55%), linear-gradient(180deg, #191b17 0%, #141613 45%, #0B0C0A 100%)",
+      }}
+    >
+      <Heading eyebrow="CURRENT DIRECTION / 05" title="Current focus." accent="focus." />
+      <div data-reveal className="mt-8 border-t hairline md:mt-10">
         {rows.map(([title, body], i) => (
           <article
             key={title}
-            className="grid gap-3 border-b border-neutral-300 py-7 md:py-8 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
+            className="group grid gap-3 border-b hairline py-7 transition-colors duration-500 hover:bg-white/[0.025] md:py-8 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
           >
-            <p><span className="display inline-block rounded-full bg-[#C6F135] px-2.5 py-0.5 text-lg font-semibold text-[#0B0C0A]">0{i + 1}</span></p>
-            <h3 className="display text-3xl font-semibold uppercase leading-tight md:text-4xl">{title}</h3>
-            <p className="max-w-xl leading-relaxed text-neutral-600">{body}</p>
+            <p>
+              <span
+                aria-hidden
+                className="display inline-flex h-11 w-11 items-center justify-center rounded-full border border-silver-100/60 text-base font-semibold text-[#0B0C0A] shadow-[inset_0_1px_6px_rgba(255,255,255,0.6),inset_0_-6px_12px_rgba(0,0,0,0.35)] transition duration-500 group-hover:ring-2 group-hover:ring-[#C6F135]/80 group-hover:ring-offset-2 group-hover:ring-offset-[#141613]"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #ffffff 0%, #c9cbd1 42%, #7d8089 72%, #e8eaee 100%)",
+                }}
+              >
+                0{i + 1}
+              </span>
+            </p>
+            <h3 className="display text-3xl font-semibold uppercase leading-tight text-silver-100 md:text-4xl">{title}</h3>
+            <p className="max-w-xl leading-relaxed text-silver-300">{body}</p>
           </article>
         ))}
       </div>
@@ -1125,7 +1153,9 @@ export function MauliCaseStudy() {
 
   const active = mauliCaseStudy[activeStep];
   return (
-    <section id="case-study" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
+    /* overflow-x-clip (not hidden): hidden creates a scroll container
+       that silently breaks the sticky proof frame below. */
+    <section id="case-study" className="relative overflow-x-clip px-5 py-14 md:px-14 md:py-20">
       <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         My family&apos;s business, moved online.
@@ -1352,6 +1382,52 @@ export function HireMeOn() {
 
 const EMAIL = "thiteswapnil1212@gmail.com";
 
+/* Type-in text for the enquiry preview: characters land one by one
+   once the line is active (form in view / field filled), trailing the
+   visitor's own typing by a beat. Full text stays in aria-label;
+   reduced motion renders it whole, instantly. */
+function TypeInText({
+  text,
+  active,
+  className,
+}: {
+  text: string;
+  active: boolean;
+  className?: string;
+}) {
+  const [count, setCount] = useState(0);
+  const textRef = useRef(text);
+  textRef.current = text;
+  useEffect(() => {
+    if (!active) {
+      setCount(0);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(textRef.current.length);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setCount((c) => {
+        if (c >= textRef.current.length) {
+          window.clearInterval(id);
+          return c;
+        }
+        return c + 1;
+      });
+    }, 16);
+    return () => window.clearInterval(id);
+  }, [active, text.length]);
+  const shown = active ? text.slice(0, count) : "";
+  const typing = active && count < text.length;
+  return (
+    <span className={className} aria-label={active ? text : undefined}>
+      <span aria-hidden>{shown}</span>
+      {typing && <span aria-hidden className="contact-caret" />}
+    </span>
+  );
+}
+
 export function Contact() {
   const mode = usePortfolioStore((s) => s.mode);
   const [copied, setCopied] = useState(false);
@@ -1378,6 +1454,8 @@ export function Contact() {
   /* Selects carry defaults, so progress counts them only once the
      visitor actually confirms/changes them — ring starts at 0/4. */
   const [enquiryTouched, setEnquiryTouched] = useState({ need: false, budget: false });
+  /* Preview type-in starts when the form first scrolls into view. */
+  const [previewRef, previewSeen] = useSeenOnce<HTMLDivElement>(0.35);
 
   /* No fake backend: the form only composes a message. Sending happens in
      WhatsApp or the visitor's own email app, under their control. */
@@ -1461,11 +1539,52 @@ export function Contact() {
         @keyframes contact-check-draw {
           to { stroke-dashoffset: 0; }
         }
+        /* Type-in caret trailing the preview text. */
+        .contact-caret {
+          display: inline-block;
+          width: 2px;
+          height: 0.95em;
+          margin-left: 2px;
+          vertical-align: -0.12em;
+          background: #c6f135;
+          animation: contact-caret-blink 0.8s steps(1) infinite;
+        }
+        @keyframes contact-caret-blink {
+          0%, 55% { opacity: 1; }
+          56%, 100% { opacity: 0; }
+        }
+        /* Send ring: a lime halo breathing off the WhatsApp send pill
+           once the enquiry is valid; one wider burst on handoff. The
+           ring is a sibling of the pill (btn-shine clips its inside). */
+        .contact-send-ring {
+          animation: contact-send-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .contact-send-ring--burst {
+          animation: contact-send-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes contact-send-ring {
+          0% { transform: scale(1); opacity: 0.65; }
+          70%, 100% { transform: scale(1.07, 1.28); opacity: 0; }
+        }
+        @keyframes contact-send-burst {
+          0% { transform: scale(1); opacity: 0.9; }
+          100% { transform: scale(1.14, 1.55); opacity: 0; }
+        }
         @media (prefers-reduced-motion: reduce) {
           .contact-check-circle,
-          .contact-check-mark {
+          .contact-check-mark,
+          .contact-caret,
+          .contact-send-ring,
+          .contact-send-ring--burst {
             animation: none;
+          }
+          .contact-check-circle,
+          .contact-check-mark {
             stroke-dashoffset: 0;
+          }
+          .contact-send-ring,
+          .contact-send-ring--burst {
+            opacity: 0.45;
           }
         }
       `}</style>
@@ -1633,7 +1752,9 @@ export function Contact() {
           {/* Live preview: the exact message being composed, building
               line by line as fields fill. Ring = fields confirmed. */}
           <div
+            ref={previewRef}
             data-enquiry-preview={enquiryFilled}
+            data-contact-typein={previewSeen ? "running" : "waiting"}
             className="mt-7 flex flex-col items-start gap-5 rounded-xl border border-[#C6F135]/30 bg-[#0B0C0A] p-5 min-[480px]:flex-row md:p-6"
           >
             <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`Enquiry ${enquiryFilled} of 4 fields complete`}>
@@ -1660,8 +1781,11 @@ export function Contact() {
               <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
                 MESSAGE PREVIEW
               </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-silver-100">
-                Hi Swapnil, I want a quote for a project.
+              <p className="mt-2.5 min-h-5 text-sm leading-relaxed text-silver-100">
+                <TypeInText
+                  text="Hi Swapnil, I want a quote for a project."
+                  active={previewSeen}
+                />
               </p>
               <ul className="mt-1.5 space-y-1.5">
                 {previewLines.map((line) => (
@@ -1679,7 +1803,11 @@ export function Contact() {
                     />
                     <span className="min-w-0 break-words">
                       <span className={line.filled ? "text-[#C6F135]" : ""}>{line.label}:</span>{" "}
-                      {line.value || "—"}
+                      {line.filled && line.value ? (
+                        <TypeInText text={line.value} active={line.filled} />
+                      ) : (
+                        "—"
+                      )}
                     </span>
                   </li>
                 ))}
@@ -1687,6 +1815,20 @@ export function Contact() {
             </div>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
+            <span className="relative inline-flex">
+              {/* Send ring: breathes once the enquiry can actually send,
+                  bursts on handoff. Sibling of the pill so btn-shine's
+                  overflow clip never cuts it. */}
+              {enquiryValid && (
+                <span
+                  key={handoff?.kind === "whatsapp" ? `burst-${handoff.n}` : "ready"}
+                  aria-hidden
+                  data-contact-send-ring={handoff?.kind === "whatsapp" ? "burst" : "ready"}
+                  className={`pointer-events-none absolute inset-0 rounded-full border-2 border-[#C6F135] ${
+                    handoff?.kind === "whatsapp" ? "contact-send-ring--burst" : "contact-send-ring"
+                  }`}
+                />
+              )}
             <a
               href={enquiryWhatsApp}
               target="_blank"
@@ -1710,6 +1852,7 @@ export function Contact() {
                 </>
               )}
             </a>
+            </span>
             <a
               href={enquiryMailto}
               onClick={(e) => { if (validateEnquiry(e)) markHandoff("email"); }}
@@ -1960,6 +2103,7 @@ const backendFlow = [
   {
     title: "UI",
     sub: "BROWSER · REACT UI",
+    packet: "SEND REQUEST",
     line: "React UI in the browser.",
     detail:
       "Server-rendered shell on Vercel. Secrets and grading logic stay server-side.",
@@ -1967,6 +2111,7 @@ const backendFlow = [
   {
     title: "API",
     sub: "NEXT.JS API ROUTES",
+    packet: "AUTH + QUERY",
     line: "Grading, XP and inference run server-side.",
     detail:
       "AI chat, inference, grading, code verdicts, XP and certificates run here, not in the browser.",
@@ -1974,6 +2119,7 @@ const backendFlow = [
   {
     title: "SUPABASE",
     sub: "AUTH · POSTGRES · RLS",
+    packet: "USER CONTEXT",
     line: "Auth + row-level security; users see only their own data.",
     detail:
       "Row-level security limits each user to their own data. ANVIX account deletion is type-to-confirm and fails closed.",
@@ -1981,6 +2127,7 @@ const backendFlow = [
   {
     title: "AI MODELS",
     sub: "AI MODELS + CODE JUDGE",
+    packet: "RESPONSE ↩",
     line: "Multi-model routing in ANVIX; graded code verdicts in SkillGrid.",
     detail:
       "ANVIX routes between models per user. Where a wrong answer matters, StockSense and CodeQuest use fixed rules instead.",
@@ -2104,6 +2251,13 @@ export function BackendEvidence() {
                   </span>
                   <span className="text-[10px] font-semibold tracking-[0.2em] text-[#C6F135]">{node.sub}</span>
                   <span className="text-sm leading-relaxed text-silver-300">{node.line}</span>
+                  <span
+                    data-backend-packet={node.packet}
+                    className="mt-1 inline-flex items-center gap-1.5 rounded-full border hairline bg-[#141613] px-2.5 py-1 text-[8px] font-bold tracking-[0.18em] text-silver-300"
+                  >
+                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+                    PACKET OUT · {node.packet}
+                  </span>
                 </button>
               </li>
             ))}
@@ -2121,7 +2275,7 @@ export function BackendEvidence() {
                   {i > 0 && (
                     <div
                       aria-hidden
-                      className="relative mx-auto h-10 w-px shrink-0 bg-[#C6F135]/30 md:mx-1 md:my-auto md:h-px md:w-12 md:flex-none"
+                      className="relative mx-auto h-10 w-px shrink-0 bg-[#C6F135]/30 md:mx-1 md:my-auto md:h-px md:w-14 md:flex-none"
                     >
                       {pinned === null && flowInView && activeStep === i - 1 && (
                         <span
@@ -2129,6 +2283,19 @@ export function BackendEvidence() {
                           className="backend-pulse-dot absolute left-[calc(50%-4px)] top-0 h-2 w-2 rounded-full bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.95)] md:left-0 md:top-[calc(50%-4px)]"
                         />
                       )}
+                      {/* Packet caption riding the wire: what the pulse is
+                          carrying out of the previous node. Lights lime
+                          while that packet is in flight. */}
+                      <span
+                        data-backend-packet={backendFlow[i - 1].packet}
+                        className={`pointer-events-none absolute left-[calc(50%+10px)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-full border bg-[#0B0C0A] px-2 py-0.5 text-[8px] font-bold tracking-[0.18em] transition-colors duration-500 md:left-1/2 md:-translate-x-1/2 ${
+                          shownStep === i - 1
+                            ? "border-[#C6F135] text-[#C6F135] shadow-[0_0_16px_rgba(198,241,53,0.35)]"
+                            : "hairline text-silver-300"
+                        }`}
+                      >
+                        {backendFlow[i - 1].packet}
+                      </span>
                       <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] leading-none text-[#C6F135] md:-right-1 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0">
                         <span className="md:hidden">▾</span>
                         <span className="hidden md:inline">▸</span>
@@ -2191,12 +2358,23 @@ export function BackendEvidence() {
               Click any numbered step for its detail.
             </p>
           ) : (
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
                 STEP {shownStep + 1} / {backendFlow.length} · {shown.title}
               </span>
               <span key={shown.title} className="rise text-sm leading-relaxed text-silver-100">
                 {shown.line}
+              </span>
+              <span
+                key={`packet-${shown.title}`}
+                data-backend-packet-caption={shown.packet}
+                className="rise inline-flex items-center gap-1.5 rounded-full border border-[#C6F135]/50 bg-[#141613] px-2.5 py-1 text-[8px] font-bold tracking-[0.18em] text-[#C6F135]"
+              >
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135] shadow-[0_0_8px_rgba(198,241,53,0.9)]" />
+                PACKET OUT · {shown.packet}
+                {shownStep < backendFlow.length - 1
+                  ? ` → ${backendFlow[shownStep + 1].title}`
+                  : " → UI"}
               </span>
             </p>
           )}
