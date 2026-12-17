@@ -133,8 +133,15 @@ body::after {
 
 .cube-float:hover, .cube-float:focus-visible { animation-play-state: paused; }
 
-@keyframes modeFade { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
-.mode-fade { animation: modeFade 0.75s cubic-bezier(0.22,1,0.36,1) both; }
+/* Directional, readable-early: Nav sets --morph-dir on toggle; no
+   full-page blur (jank + retained containing block), backwards fill. */
+@keyframes modeFade { from { opacity: 0.35; transform: translate(calc(var(--morph-dir, 0) * 16px), 10px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+.mode-fade { animation: modeFade 1.15s cubic-bezier(0.22,1,0.36,1) backwards; }
+/* After first mode switch, intro entrance choreography must not replay
+   on every toggle — hero WAAPI in Nav owns toggle motion. */
+html.mode-switched.intro-armed #hero p, html.mode-switched.intro-armed #hero dl, html.mode-switched.intro-armed #hero a,
+html.mode-switched .letter-rise, html.mode-switched #hero a.proof-node, html.mode-switched #hero .proof-connector { animation: none !important; }
+html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s ease-in-out infinite alternate !important; }
 @media (prefers-reduced-motion: reduce) { .mode-fade { animation: none; } }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
