@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useAnimationControls } from "motion/react";
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
-import { ResumeButton } from "@/components/ResumeViewer";
 
 /* Button label roll (.btn-roll in globals): duplicate aria-hidden
    label rolls up on hover/focus; static under reduced motion. */
@@ -570,9 +569,11 @@ export default function Nav() {
                   : "Recruiter view · projects + proof"}
               </motion.span>
             </div>
-            {mode === "recruiter" ? (
-              <ResumeButton label="RESUME" className="hidden min-h-10 items-center gap-1.5 rounded-full border border-silver-100/70 px-5 text-[11px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-silver-100 hover:text-ink hover:shadow-[0_10px_30px_rgba(214,216,221,0.18)] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex" />
-            ) : (
+            {/* Resume dedupe: recruiter mode already carries VIEW RESUME
+                in the hero, the sticky pill and Contact — a fourth copy
+                in the header was clutter, so Nav keeps no resume CTA.
+                Client mode keeps its single START A PROJECT pill. */}
+            {mode === "client" && (
               <a href="#contact" className="group relative hidden min-h-10 items-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex">
                 {/* Shine sweep on hover/focus — decorative, never blocks. */}
                 <span
@@ -610,8 +611,13 @@ export default function Nav() {
         </span>
       )}
       {/* Chapter rail sits on its own blurred pill so the dots never read
-          as stray marks over card/text edges at the right margin. */}
-      <div className="fixed right-3 top-1/2 z-40 hidden max-h-[calc(100dvh-6rem)] -translate-y-1/2 flex-col items-center gap-1 overflow-hidden rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex">
+          as stray marks over card/text edges at the right margin.
+          overflow-visible (not hidden) so each dot's hover/focus label
+          can slide out to the left of the rail instead of clipping. */}
+      <div
+        data-side-rail="labels"
+        className="fixed right-3 top-1/2 z-40 hidden max-h-[calc(100dvh-6rem)] -translate-y-1/2 flex-col items-center gap-1 rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex"
+      >
         <span
           key={activeChapter.id}
           data-scroll-section-label={activeChapter.id}
@@ -626,15 +632,33 @@ export default function Nav() {
           </span>
           <span aria-hidden className="h-6 w-px bg-[#C6F135]/50" />
         </span>
-        {chapters.map((c) => (
+        {chapters.map((c, i) => (
           <a
             key={c.id}
             href={`#${c.id}`}
-            title={c.label}
             aria-label={c.label}
             aria-current={active === c.id ? "true" : undefined}
-            className="group flex h-6 w-6 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            data-side-rail-dot={c.id}
+            className="group relative flex h-6 w-6 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
+            {/* Side-rail label: slides out left of the dot on hover /
+                keyboard focus (active chapter also names itself in the
+                vertical label at the rail's head). */}
+            <span
+              aria-hidden
+              data-side-rail-label={c.id}
+              className={`pointer-events-none absolute right-full top-1/2 mr-2.5 flex -translate-y-1/2 translate-x-1 items-center gap-2 whitespace-nowrap rounded-full border bg-[#0B0C0A]/90 py-1 pl-2.5 pr-3 text-[9px] font-semibold uppercase tracking-[0.2em] shadow-lg backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none ${
+                active === c.id
+                  ? "border-[#C6F135]/60 text-silver-100 opacity-0"
+                  : "hairline text-silver-300 opacity-0"
+              }`}
+            >
+              <span className="font-bold text-[#C6F135]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span aria-hidden className="h-3 w-px bg-[#C6F135]/50" />
+              {c.label}
+            </span>
             <span
               aria-hidden
               className={`block rounded-full transition-all duration-500 ${active === c.id ? "h-2.5 w-2.5 bg-[#C6F135]" : "h-1.5 w-1.5 bg-silver-300/70 group-hover:bg-[#C6F135]/70"}`}
