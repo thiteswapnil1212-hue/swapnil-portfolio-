@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     "SkillGrid",
     "Mauli Interior",
   ],
-  authors: [{ name: "Swapnil Thite", url: "https://swapnil-portfolio-silk.vercel.app" }],
+  authors: [{ name: "Swapnil Thite", url: "https://swapnil-portfolio-silk.vercel.app/#swapnil-thite" }],
   creator: "Swapnil Thite",
   publisher: "Swapnil Thite",
   applicationName: "Swapnil Thite Portfolio",
@@ -113,7 +113,7 @@ const INTRO_COVER_FAILSAFE = `(function(){try{if(!window.matchMedia("(prefers-re
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en-IN" className={inter.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: INTRO_COVER_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
