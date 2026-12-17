@@ -375,30 +375,30 @@ export function ClientHero() {
     <section id="hero" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto grid min-h-svh max-w-[1440px] items-center gap-10 px-5 pb-16 pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
-        <div>
-          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
+      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-5 px-5 pb-16 pt-24 md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+        <div className="contents lg:block">
+          <p className="order-1 flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
             <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
           </p>
-          <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
-            <span className="block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+          <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display order-2 mt-4 lg:mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
+            <span className="block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="A premium" />{" "}
               <Words text="website" className="metallic-text" delay={300} />
             </span>
-            <span className="block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+            <span className="block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="that builds" delay={450} />{" "}
               <Words text="trust" className="text-[#C6F135]" delay={750} />
             </span>
-            <span className="outline-text block text-[11vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+            <span className="outline-text block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="and makes enquiries easy." delay={900} />
             </span>
           </h1>
-          <p data-words className="mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
+          <p data-words className="order-4 mt-2 lg:mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
             I build websites and AI tools for businesses — design first, enquiry-ready,
             launched on your own domain.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="order-5 mt-4 flex flex-wrap gap-3 lg:mt-9">
             <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
               <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
@@ -406,12 +406,12 @@ export function ClientHero() {
               SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </div>
-          <p className="mt-5 text-xs tracking-wide text-silver-300">
+          <p className="order-6 mt-3 text-xs lg:mt-5 tracking-wide text-silver-300">
             One person, start to launch · scope and price fixed before work starts
           </p>
         </div>
-        <div className="relative mx-auto w-full max-w-[540px]">
-          <div data-parallax="0.05" className="relative mx-auto w-full max-w-[280px] sm:max-w-[330px]">
+        <div className="relative order-3 mx-auto w-full max-w-[540px] lg:order-none">
+          <div data-parallax="0.05" className="relative mx-auto w-full max-w-[215px] sm:max-w-[330px]">
             <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
           </div>
           {/* Name plate: the client headline never names the builder,
