@@ -20,8 +20,9 @@ import { usePortfolioStore } from "@/lib/store";
  * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid —
  * all 10 shown, Doctor Portfolio included, labelled PRIVATE · CONCEPT.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
- * The RESULT proof bar is always visible on every card (never hover-only);
- * hover only adds the PROBLEM line over the screenshot.
+ * The RESULT proof bar is always visible on every card (never hover-only).
+ * PROBLEM over the screenshot: hover/focus on desktop, but ALWAYS visible
+ * on phones for the client featured cards (touch has no hover to reveal it).
  * Recruiter also gets a GRID | RING toggle: grid is the default view and
  * the standalone ProjectRing section stays hidden until RING is chosen
  * (the two coordinate over WORK_VIEW_EVENT, cards FLIP between views).
@@ -224,6 +225,57 @@ function lastRowClass(index: number, count: number): string {
   return classes.join(" ");
 }
 
+/**
+ * Desktop-only fill for the ANVIX featured card. At xl it sits beside
+ * Mauli (span 4 vs span 2), so the row stretches ANVIX well past its
+ * own content (~350px on a wide desktop) and the mt-auto proof bar
+ * left that stretch as a black void. The card's real architecture
+ * flow (same data as the detail sheet diagram — no invented metrics)
+ * fills it instead: compact at its minimum so it never stretches the
+ * row itself at narrow xl widths, flex-1 + justify-between spreads
+ * the nodes over whatever stretch wider screens give. Below xl there is no
+ * stretch (Mauli takes its own row), so it stays hidden there.
+ */
+function FeaturedArchitectureFill({ p }: { p: CardProject }) {
+  return (
+    <div className="mt-4 hidden flex-1 flex-col rounded-xl border hairline bg-[#0B0C0A]/60 px-4 py-3 [transform:translateZ(28px)] xl:flex">
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="text-[10px] font-semibold tracking-[0.22em] text-[#C6F135]">
+          HOW IT WORKS
+        </span>
+        {p.liveLabel && (
+          <span className="truncate font-mono text-[10px] text-silver-300">{p.liveLabel}</span>
+        )}
+      </p>
+      <ol className="relative mt-2.5 flex flex-1 flex-col justify-between gap-1">
+        {/* Connector line behind the node dots, top node to bottom node. */}
+        <span
+          aria-hidden
+          className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-[#C6F135]/50 via-[#C6F135]/25 to-[#C6F135]"
+        />
+        {p.architecture.map((node, i) => (
+          <li key={node.label} className="relative flex items-start gap-3">
+            <span
+              aria-hidden
+              className={`mt-0.5 h-[11px] w-[11px] shrink-0 rounded-full border-2 ${
+                i === p.architecture.length - 1
+                  ? "border-[#C6F135] bg-[#C6F135]"
+                  : "border-[#C6F135]/70 bg-[#0B0C0A]"
+              }`}
+            />
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold leading-tight text-silver-100">
+                {node.label}
+              </span>
+              <span className="block text-[10px] leading-[1.3] text-silver-300">{node.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Card({
   p,
   variant,
@@ -286,13 +338,20 @@ function Card({
         ) : (
           <ProjectPreview id={p.id} name={p.name} decorative />
         )}
-        {/* PROBLEM slide-up on hover/focus-within only — the RESULT is
-            never hover-only: it sits in the always-visible proof bar in
-            the card body below. Tap still opens the sheet. */}
+        {/* PROBLEM over the screenshot. Desktop: slide-up on hover/
+            focus-within. Featured (client) cards below md: always
+            visible — phones have no hover, so hover-only would hide it
+            entirely. pb-12 reserves the bottom strip for the numbering
+            + FEATURED badges (z-20) so they never cover the text.
+            The RESULT is never hover-only either: proof bar below. */}
         {detail && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-[105%] bg-gradient-to-t from-[#0B0C0A]/95 via-[#0B0C0A]/85 to-transparent px-4 pb-11 pt-10 opacity-0 transition duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#0B0C0A]/95 via-[#0B0C0A]/85 to-transparent px-4 pb-12 pt-12 transition duration-500 ease-out motion-reduce:transition-none md:pb-11 md:pt-10 ${
+              featured
+                ? "translate-y-0 opacity-100 md:translate-y-[105%] md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100"
+                : "translate-y-[105%] opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+            }`}
           >
             <p className="line-clamp-2 text-[11px] leading-snug text-silver-300">
               <span className="font-semibold tracking-[0.18em] text-[#C6F135]">PROBLEM </span>
@@ -341,6 +400,7 @@ function Card({
             </li>
           ))}
         </ul>
+        {featured && p.id === "anvix" && <FeaturedArchitectureFill p={p} />}
         {/* Proof bar — ALWAYS visible (touch has no hover): the one true
             result line, bottom-aligned across the row via mt-auto so
             proof + CTAs line up card to card. */}
@@ -1225,6 +1285,77 @@ export function DetailSheet({
 export default function ProjectCards({ variant }: { variant: "recruiter" | "client" }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [moreOpen, setMoreOpen] = useState(false);
+  /* More Builds smooth height: the grid stays mounted through the close
+     animation (moreMounted) while its wrapper height animates 0 <-> full
+     via WAAPI, then unmounts / releases to auto height + visible overflow
+     so card hover shadows are never clipped once settled. Reduced
+     motion: instant mount/unmount. Interrupting mid-close reopens from
+     the current height. */
+  const [moreMounted, setMoreMounted] = useState(false);
+  const moreWrapRef = useRef<HTMLDivElement>(null);
+  const moreAnimRef = useRef<Animation | null>(null);
+  const moreEnteringRef = useRef(false);
+  const toggleMore = () => {
+    if (moreOpen) {
+      setMoreOpen(false);
+    } else {
+      if (!moreMounted) moreEnteringRef.current = true;
+      setMoreMounted(true);
+      setMoreOpen(true);
+    }
+  };
+  useIsoLayoutEffect(() => {
+    const el = moreWrapRef.current;
+    if (!moreMounted || !el) return;
+    const entering = moreEnteringRef.current;
+    moreEnteringRef.current = false;
+    if (prefersReducedMotion()) {
+      moreAnimRef.current?.cancel();
+      moreAnimRef.current = null;
+      el.style.height = "";
+      el.style.overflow = "";
+      el.style.opacity = "";
+      if (!moreOpen) setMoreMounted(false);
+      return;
+    }
+    /* Measure BEFORE cancelling a running animation: cancel reverts
+       height to the inline start value, losing the current position
+       when a close is interrupted by a reopen (and vice versa). A fresh
+       mount measures full height, so entering starts from 0. */
+    const from = entering ? 0 : el.offsetHeight;
+    const fromOpacity = entering
+      ? 0
+      : Number.parseFloat(getComputedStyle(el).opacity) || 0;
+    moreAnimRef.current?.cancel();
+    moreAnimRef.current = null;
+    const to = moreOpen ? el.scrollHeight : 0;
+    if (from === to) {
+      if (!moreOpen) setMoreMounted(false);
+      return;
+    }
+    el.style.height = `${from}px`;
+    el.style.overflow = "hidden";
+    const anim = el.animate(
+      [
+        { height: `${from}px`, opacity: fromOpacity },
+        { height: `${to}px`, opacity: moreOpen ? 1 : 0 },
+      ],
+      { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    moreAnimRef.current = anim;
+    anim.onfinish = () => {
+      moreAnimRef.current = null;
+      el.style.height = "";
+      el.style.overflow = "";
+      el.style.opacity = "";
+      if (!moreOpen) setMoreMounted(false);
+    };
+    /* No cancel in cleanup: the next run measures the live animated
+       height first, then cancels (see above). */
+    return () => {
+      anim.onfinish = null;
+    };
+  }, [moreOpen, moreMounted]);
   const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect } | null>(null);
   const openCard = (p: CardProject, from: DOMRect) => setSelected({ p, from });
   // Filter FLIP: rects captured before the filter changes; survivors glide
@@ -1473,8 +1604,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           type="button"
           aria-expanded={moreOpen}
           aria-controls="client-more-builds"
-          onClick={() => setMoreOpen((open) => !open)}
-          className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
+          onClick={toggleMore}
+          /* scroll-mb clears the fixed sticky CTA pill (outside this
+             file) when the button is scrolled/focused into view. */
+          className="mt-8 inline-flex min-h-12 scroll-mb-24 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
         >
           {moreOpen ? "HIDE" : `MORE BUILDS (${clientMore.length})`}
           <ChevronDown
@@ -1482,12 +1615,18 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             aria-hidden
           />
         </button>
-        {moreOpen && (
+        {moreMounted && (
           <div
+            ref={moreWrapRef}
             id="client-more-builds"
+            aria-hidden={!moreOpen}
+            inert={!moreOpen}
+            className="pt-6"
+          >
+          <div
             data-cards-grid
             data-cards-count={clientMore.length}
-            className="mt-6 grid gap-6 sm:grid-cols-4 xl:grid-cols-6"
+            className="grid gap-6 sm:grid-cols-4 xl:grid-cols-6"
           >
             {clientMore.map((p, i) => (
               // Staggered rise on expand (.rise is reduced-motion safe).
@@ -1504,6 +1643,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
                 />
               </div>
             ))}
+          </div>
           </div>
         )}
         {detail}
@@ -1539,7 +1679,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             hidden until first measured so it never flashes at the origin. */}
         <span
           aria-hidden
-          className="absolute left-0 top-0 z-0 rounded-full bg-[#C6F135] shadow-[0_10px_28px_rgba(198,241,53,0.28)] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#C6F135] shadow-[0_10px_28px_rgba(198,241,53,0.28)] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           style={
             pill
               ? { width: pill.width, height: pill.height, transform: `translate(${pill.left}px, ${pill.top}px)`, opacity: 1 }
