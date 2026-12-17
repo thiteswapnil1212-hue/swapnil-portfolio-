@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -25,8 +25,23 @@ import { stageState, usePortfolioStore } from "@/lib/store";
  *    fades in for toolbox / system map / backend, the lime arc becomes a
  *    track dial for timeline / credentials / plan, and the ring closes
  *    down at contact. The lime arc length IS scroll progress.
+ * HARD CLIP (premium lane A): park maths alone cannot guarantee the
+ * orbit never crosses copy — perspective at z<0 pulls a world-space
+ * edge park back toward centre (the old dense park projected to ~81%
+ * of the width, contact ~76%, mobile ~67-74%: across cards/form).
+ * So outside the hero the whole canvas is feather-masked to the
+ * content-padding strips at the screen edges (plus a top nav band and
+ * a bottom band where the next section enters), parks are solved in
+ * PROJECTED NDC by unprojecting through the live camera, and side
+ * flips travel clipped behind that mask while shrunk/sunk/dimmed.
+ * The rim/blob sliver stays visible in the strip; widened safe zones
+ * (FAQ left of its centred column, timeline right of its text) open
+ * only while that section alone fills the viewport, so a neighbour
+ * section's full-width copy can never be exposed. The full-bleed
+ * marquee is the one text strip with no padding: the sculpture
+ * retreats/dims while it is on screen (guide.marquee from ScrollRig).
  * Hero keeps full centre-stage presence (the loved opening), blended out
- * by heroPresence as the hero leaves.
+ * by heroPresence as the hero leaves; the mask closes as it does.
  * guideT (0..1 through the current section) is the within-section guide:
  * the node network lights node-by-node as you read down, the lime arc
  * becomes a section dial that fills in arcTrack sections, the ring
@@ -39,6 +54,11 @@ interface GuideState {
   guideT?: number;
   heroPresence?: number;
   scrollVelocity?: number;
+  /** Viewport-relative rect of the guide section (px), for safe-zone widening. */
+  guideTop?: number;
+  guideBottom?: number;
+  /** 1 while the full-bleed stack marquee is in the viewport. */
+  marquee?: number;
 }
 const guide = stageState as typeof stageState & GuideState;
 
@@ -58,9 +78,9 @@ function PosterFallback() {
   // frozen — chrome rings parked in opposite corners, one lime arc.
   return (
     <div aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0C0A]">
-      <div className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
+      <div className="absolute -right-[34vmin] -top-[34vmin] h-[40vmin] w-[40vmin] rounded-full border border-white/15 opacity-25 md:opacity-45" />
       <div
-        className="absolute -right-[22vmin] -top-[22vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
+        className="absolute -right-[34vmin] -top-[34vmin] h-[40vmin] w-[40vmin] rounded-full opacity-30 md:opacity-55"
         style={{
           background:
             "conic-gradient(from -90deg, rgba(198,241,53,0.75) 0deg 70deg, transparent 70deg 360deg)",
@@ -68,7 +88,7 @@ function PosterFallback() {
           mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
         }}
       />
-      <div className="absolute -bottom-[26vmin] -left-[26vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
+      <div className="absolute -bottom-[40vmin] -left-[40vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
     </div>
   );
 }
@@ -86,6 +106,8 @@ interface Pose {
   nodes: number;
   arcTrack: number;
   close: number;
+  /** Projected centre |NDC| override (1 = screen edge). Default by density. */
+  park?: number;
 }
 
 const POSES: Record<string, Pose> = {
@@ -99,9 +121,9 @@ const POSES: Record<string, Pose> = {
   // Credentials is a full-width 3-col grid of small text + IDs: hard
   // safe-zone (see cred override in ChromeRing) — parked past the left
   // edge in the bottom corner, small, deep and dim, dial muted.
-  credentials:{ side: -1, y: -0.78, scale: 0.42, z: -3.1, dim: 0.42, ringOpen: 0.1, nodes: 0,    arcTrack: 0.55, close: 0 },
+  credentials:{ side: -1, y: -0.78, scale: 0.42, z: -3.1, dim: 0.42, ringOpen: 0.1, nodes: 0,    arcTrack: 0.55, close: 0, park: 1.09 },
   // Light section: sculpture is behind an opaque panel — park tiny/deep.
-  direction:  { side: 1,  y: -0.62, scale: 0.38, z: -3.4, dim: 0.35, ringOpen: 0,   nodes: 0,    arcTrack: 0.4,  close: 0 },
+  direction:  { side: 1,  y: -0.62, scale: 0.38, z: -3.4, dim: 0.35, ringOpen: 0,   nodes: 0,    arcTrack: 0.4,  close: 0, park: 1.12 },
   // Client flow
   services:   { side: 1,  y: 0.52,  scale: 0.48, z: -2.6, dim: 0.6,  ringOpen: 0.45, nodes: 0,   arcTrack: 0.2,  close: 0 },
   map:        { side: -1, y: -0.58, scale: 0.52, z: -2.3, dim: 0.72, ringOpen: 0.1, nodes: 0.9,  arcTrack: 0.15, close: 0 },
@@ -114,9 +136,15 @@ const POSES: Record<string, Pose> = {
   // parked past the left edge in the bottom corner, small/deep/dim.
   // A faint node network (platforms lighting up with guideT) + muted
   // dial give the guide presence without sitting on the cards.
-  "hire-me":  { side: -1, y: -0.62, scale: 0.44, z: -2.8, dim: 0.52, ringOpen: 0.15, nodes: 0.5, arcTrack: 0.45, close: 0 },
-  // Finale: ring closes, arc completes, comes a little closer/brighter.
-  contact:    { side: 1,  y: 0.46,  scale: 0.62, z: -1.5, dim: 0.95, ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1 },
+  // y corners harder than pricing: the heading sits top-left. The
+  // hire-only x override that used to live in ChromeRing is now the
+  // projected park below (centre past the edge, ~the old 1.62 world
+  // park's projection) + the canvas edge mask — same intent, exact.
+  "hire-me":  { side: -1, y: -0.8, scale: 0.44, z: -2.8, dim: 0.52, ringOpen: 0.15, nodes: 0.5, arcTrack: 0.45, close: 0, park: 1.07 },
+  // Finale: ring closes and the arc completes, but the enquiry form is
+  // full-width — park past the edge, smaller and dimmer than the old
+  // bright 0.96 park that projected across the form/portrait column.
+  contact:    { side: 1,  y: 0.46,  scale: 0.52, z: -1.9, dim: 0.72, ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1, park: 1.07 },
 };
 
 const DEFAULT_POSE: Pose = { side: 1, y: 0.52, scale: 0.5, z: -2.5, dim: 0.65, ringOpen: 0.3, nodes: 0, arcTrack: 0.3, close: 0 };
@@ -172,7 +200,7 @@ function useNodeNetwork(lite: boolean) {
   }, [lite]);
 }
 
-function ChromeRing({ lite }: { lite: boolean }) {
+function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLDivElement | null> }) {
   const group = useRef<THREE.Group>(null);
   const blob = useRef<THREE.Mesh>(null);
   const core = useRef<THREE.Mesh>(null);
@@ -201,6 +229,16 @@ function ChromeRing({ lite }: { lite: boolean }) {
      React re-render. Reduced-motion never mounts the canvas (poster). */
   const modeP = useRef(0);
   const modeV = useRef(0);
+  /* Safe-zone mask state: widenW = damped FAQ/timeline widening (side/
+     zone remembered so the mask can shrink back after the gate closes),
+     marqueeW = damped marquee retreat, maskKey = last applied mask
+     (quantised, so style writes happen only on real change). ray /
+     parkOut are unprojection scratch for the projected park solve. */
+  const widen = useRef({ w: 0, side: 0, zone: 0 });
+  const marqueeW = useRef(0);
+  const maskKey = useRef("");
+  const ray = useRef(new THREE.Vector3());
+  const parkOut = useRef(new THREE.Vector3());
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
   const network = useNodeNetwork(lite);
@@ -236,7 +274,6 @@ function ChromeRing({ lite }: { lite: boolean }) {
     const pose = POSES[guide.guideId ?? ""] ?? DEFAULT_POSE;
     const isMobile = state.size.width < 768;
     const halfW = state.viewport.width / 2;
-    const halfH = state.viewport.height / 2;
     /* Within-section progress. Missing guideT (older rig) stays neutral
        at 0.5 and disables the dial blend, so nothing regresses. On a
        section change (or anchor jump) snap: node lighting restarts at
@@ -272,55 +309,185 @@ function ChromeRing({ lite }: { lite: boolean }) {
        sculpture passes BEHIND the portrait, never over the pitch. */
     const crossE = THREE.MathUtils.clamp(1 - modeP.current * modeP.current, 0, 1);
 
-    // --- Safe-zone target -------------------------------------------------
-    // Right parks clear the left-aligned headings; left parks sit further
-    // out in the bottom corner. Dense sections and ALL mobile sections
-    // (full-width text, no safe column) park with the centre at/past the
-    // screen edge and pushed into the top/bottom corner, so only a dim
-    // rim peeks in — never a bright body across headings or copy.
-    const dense = DENSE_SECTIONS.has(guide.guideId ?? "");
-    /* Credentials hard safe-zone: the section is a full-width grid of
-       small credential text/IDs with no free column, so on top of the
-       dense park the centre goes well past the edge (only a faint rim
-       can peek in), it corners harder, shrinks, sinks and dims — the
-       scroll-guide presence stays, the text is never crossed. */
-    const cred = guide.guideId === "credentials";
-    /* Group A: dense desktop parks pushed further out (right 0.97 ->
-       1.14, left 1.16 -> 1.28 of half-width). At 0.97 the torus centre
-       sat at the screen edge but its ~2.15-radius ring still reached
-       ~75% of the width — across the right card column and its badges
-       (visible through card gaps / translucent panels even though the
-       canvas is z-0 behind main). Now only a dim rim peeks past the
-       edge on card sections; sparse sections keep the closer park. */
-    const xFrac = cred
-      ? isMobile ? 1.28 : 1.34
-      : isMobile
-        ? dense ? 1.18 : 1.08
-        : pose.side > 0
-          ? dense ? 1.14 : 0.96
-          : dense ? 1.28 : 1.1;
-    /* Eye guide: the park drifts down its edge as the section is read
-       (guideY offset below) and breathes a hair inward mid-section.
-       Dense/mobile parks sit past the edge, so the rim movement can
-       never reach a heading; amplitudes shrink there anyway. */
-    const guideX =
-      pose.side * halfW * xFrac -
-      pose.side * halfW * Math.sin(gtS * Math.PI) * (isMobile ? 0.008 : dense ? 0.012 : 0.035) * (1 - presence);
-    const yFrac = isMobile
-      ? Math.sign(pose.y) * Math.max(Math.abs(pose.y), cred ? 0.94 : dense ? 0.88 : 0.8)
-      : pose.y;
-    const guideY =
-      yFrac * halfH * (isMobile ? 0.94 : 1) +
-      (0.5 - gtS) * halfH * (isMobile ? 0.05 : dense ? 0.1 : 0.18) * (1 - presence);
+    // --- Safe-zone target (projected park + hard edge mask) ---------------
+    // Unknown sections park as dense (safe default); hero uses DEFAULT_POSE
+    // but presence blends it to the hero park and opens the mask.
+    const dense = DENSE_SECTIONS.has(guideIdNow) || !POSES[guideIdNow];
+    const cred = guideIdNow === "credentials";
+    const hire = guideIdNow === "hire-me";
+    const contact = guideIdNow === "contact";
+    const direction = guideIdNow === "direction";
+    const W = state.size.width;
+    const H = state.size.height;
+
+    /* Widened safe zones, gated on the section ALONE filling the
+       viewport (ScrollRig rect): FAQ's list is a centred max-w-3xl
+       column (free zone left of it, park side), timeline copy ends
+       ~940px from the left (heading/list/chips), freeing the right.
+       The instant a neighbour section enters top/bottom the gate
+       closes and the mask shrinks fast (rate 9) back to the padding
+       strip, so full-width neighbour copy is never exposed. Widening
+       itself is slower (rate 2) — a reveal, not a pop. */
+    const fillsViewport =
+      presence < 0.05 &&
+      W >= 1024 &&
+      typeof guide.guideTop === "number" &&
+      typeof guide.guideBottom === "number" &&
+      guide.guideTop <= 8 &&
+      guide.guideBottom >= H - 8;
+    const faqZone = fillsViewport && guideIdNow === "faq" ? Math.max(0, (W - 768) / 2) : 0;
+    const timelineZone = fillsViewport && guideIdNow === "timeline" ? Math.max(0, W - 940) : 0;
+    const widenTarget = faqZone > 150 || timelineZone > 150 ? 1 : 0;
+    if (widenTarget) {
+      widen.current.side = faqZone ? -1 : 1;
+      widen.current.zone = faqZone || timelineZone;
+    }
+    if (!placed.current) {
+      widen.current.w = widenTarget;
+      marqueeW.current = guide.marquee ? 1 : 0;
+    } else {
+      const wr = widenTarget > widen.current.w ? 2.0 : 9.0;
+      widen.current.w += (widenTarget - widen.current.w) * (1 - Math.exp(-wr * dt));
+      marqueeW.current += ((guide.marquee ? 1 : 0) - marqueeW.current) * (1 - Math.exp(-4 * dt));
+    }
+    const wW = widen.current.w;
+    const mW = marqueeW.current;
+
+    /* Content inset: sections pad px-5 (20px) on mobile, md:px-14
+       (56px) on desktop — except hire-me (px-5, max-w-6xl centred),
+       whose inset only reaches 56px past ~1224px viewport. The mask
+       strip is the minimum inset any visible section can have, so
+       the feather always finishes before copy starts. */
+    const inset = isMobile ? 20 : Math.min(56, Math.max(20, (W - 1152) / 2 + 20));
+    const stripL = THREE.MathUtils.lerp(
+      inset,
+      Math.max(inset, widen.current.zone - 18),
+      widen.current.side < 0 ? wW : 0,
+    );
+    const stripR = THREE.MathUtils.lerp(
+      inset,
+      Math.max(inset, widen.current.zone - 18),
+      widen.current.side > 0 ? wW : 0,
+    );
+
+    /* Park centre in PROJECTED NDC (1 = screen edge), solved below by
+       unprojecting through the live camera at the park depth — exact
+       under perspective, camera lean and dolly, unlike the old
+       world-space xFrac that projected back across the copy. Dense
+       parks sit on the edge (rim + blob sliver in the strip), sparse
+       a hair inside it; cred/hire/contact/direction override further
+       out (Pose.park). The marquee pushes it out and dims it (below):
+       full-bleed text has no padding strip to hide in. */
+    let parkNdc = pose.park ?? (dense ? 1.0 : 0.96);
+    if (isMobile) parkNdc = Math.max(parkNdc, 1.0);
+    parkNdc += mW * 0.1;
+    let centreNdc = pose.side * parkNdc;
+    if (wW > 0.001 && widen.current.side === pose.side) {
+      // Centre the sculpture in the widened free zone, clear of copy:
+      // FAQ centre stays left of the centred column, timeline centre
+      // right of the ~940px copy edge (zone = W - 940 there).
+      const zone = widen.current.zone;
+      const centrePx =
+        pose.side < 0
+          ? THREE.MathUtils.clamp(zone * 0.48, 120, 190)
+          : W - THREE.MathUtils.clamp(zone * 0.48, 120, 210);
+      centreNdc = THREE.MathUtils.lerp(centreNdc, (centrePx / W) * 2 - 1, wW);
+    }
+    // Eye guide: breathe a hair inward mid-section (mask still clips
+    // anything past the strip) and drift down the edge as it is read.
+    centreNdc -= pose.side * Math.sin(gtS * Math.PI) * 0.012 * (1 - presence);
+    const yNdc = THREE.MathUtils.clamp(
+      (isMobile
+        ? Math.sign(pose.y) * Math.max(Math.abs(pose.y) * 0.82, 0.64)
+        : pose.y * 0.8) +
+        (0.5 - gtS) * (isMobile ? 0.05 : dense ? 0.08 : 0.13) * (1 - presence),
+      -0.74,
+      0.74,
+    );
+    /* Scale/dim can come back up versus the old parks: the mask, not
+       faintness, now guarantees copy is never crossed, so the rim in
+       the strip should actually read. Form/ID/platform sections stay
+       the dimmest; direction is behind an opaque light panel. */
     const guideScale =
-      pose.scale * (isMobile ? (dense ? 0.46 : 0.54) : dense ? 0.78 : 0.92) * (cred ? 0.8 : 1);
-    const guideZ = pose.z - (isMobile ? 1.15 : dense ? 0.75 : 0) - (cred ? 0.7 : 0);
+      pose.scale *
+      (isMobile ? (dense ? 0.58 : 0.66) : dense ? 0.88 : 1.0) *
+      (cred || hire ? 0.85 : contact ? 0.9 : 1) *
+      (1 + 0.12 * wW) *
+      (1 - 0.15 * mW);
+    const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
-      pose.dim * (isMobile ? (dense ? 0.38 : 0.5) : dense ? 0.55 : 0.8) * (cred ? 0.65 : 1);
+      pose.dim *
+      (isMobile ? (dense ? 0.6 : 0.72) : dense ? 0.68 : 0.88) *
+      (cred ? 0.6 : hire ? 0.7 : contact ? 0.62 : direction ? 0.5 : 1) *
+      (1 + 0.15 * wW) *
+      (1 - 0.65 * mW);
+    // Solve the world park point for (centreNdc, yNdc) at guideZ.
+    ray.current.set(centreNdc, yNdc, 0.5).unproject(state.camera);
+    ray.current.sub(state.camera.position);
+    parkOut.current
+      .copy(state.camera.position)
+      .addScaledVector(ray.current, (guideZ - state.camera.position.z) / ray.current.z);
+    const guideX = parkOut.current.x;
+    const guideY = parkOut.current.y;
+
+    /* Hard edge mask on the canvas wrap (feathered, intersected):
+       horizontal = padding strips (widened zones above), vertical =
+       nav band on top + the band where the next section enters at
+       the bottom during hero exit. It opens with heroPresence (the
+       loved centre-stage hero is unmasked) and closes as the hero
+       leaves, so the sculpture retreats behind the content panel
+       instead of travelling across the entering section. Quantised
+       to whole px and cached — no style write on unchanged frames. */
+    const wrap = wrapRef.current;
+    if (wrap) {
+      if (presence >= 0.99) {
+        if (maskKey.current !== "none") {
+          maskKey.current = "none";
+          wrap.style.setProperty("mask-image", "none");
+          wrap.style.setProperty("-webkit-mask-image", "none");
+        }
+      } else {
+        const open = THREE.MathUtils.smoothstep(presence, 0.45, 0.95);
+        const effL = Math.round(THREE.MathUtils.lerp(stripL, W / 2, open * open));
+        const effR = Math.round(THREE.MathUtils.lerp(stripR, W / 2, open * open));
+        let feather = (isMobile ? 10 : 18) + 56 * open * (1 - open);
+        feather *= 1 - THREE.MathUtils.smoothstep(open, 0.9, 1);
+        // Narrow strips (tablet / hire-me inset = 20px) keep a solid
+        // core: feather never eats more than ~60% of the strip.
+        feather = Math.min(feather, Math.min(effL, effR) * 0.6 + 40 * open);
+        const fPx = Math.round(feather);
+        const top = Math.round(76 * (1 - open));
+        const bottom = Math.round(
+          Math.max(64 * (1 - open), Math.min(H * 0.42, (1 - presence) * H * 0.85)),
+        );
+        const key = `${effL}|${effR}|${fPx}|${top}|${bottom}`;
+        if (key !== maskKey.current) {
+          maskKey.current = key;
+          const horiz =
+            open >= 0.999
+              ? "linear-gradient(to right, #000, #000)"
+              : `linear-gradient(to right, #000 0, #000 ${Math.max(effL - fPx, 0)}px, transparent ${effL}px, transparent calc(100% - ${effR}px), #000 calc(100% - ${Math.max(effR - fPx, 0)}px), #000 100%)`;
+          const vert = `linear-gradient(to bottom, transparent 0, transparent ${Math.max(top - 30, 0)}px, #000 ${top > 0 ? top + 30 : 0}px, #000 calc(100% - ${bottom + 34}px), transparent calc(100% - ${Math.max(bottom - 34, 0)}px), transparent 100%)`;
+          const mask = `${horiz}, ${vert}`;
+          wrap.style.setProperty("mask-image", mask);
+          wrap.style.setProperty("-webkit-mask-image", mask);
+          wrap.style.setProperty("mask-composite", "intersect");
+          wrap.style.setProperty("-webkit-mask-composite", "source-in");
+        }
+      }
+    }
+
     // Hero on mobile: smaller, pushed off the centred name, and dimmed —
     // the portrait is the subject there, not the sculpture.
     const heroDim = isMobile ? 0.52 : 1;
-    const dimTarget = THREE.MathUtils.lerp(guideDim, heroDim, presence);
+    /* Hero-exit transit envelope: peaks mid-exit, where the sculpture
+       is between hero park and edge park — shrink/sink/dim there (in
+       targetScale/targetZ below) on top of the closing mask. */
+    const exitE = presence > 0 && presence < 1 ? Math.sin(Math.PI * presence) : 0;
+    const dimTarget =
+      THREE.MathUtils.lerp(guideDim, heroDim, presence) *
+      (1 - 0.45 * exitE) *
+      (1 - 0.5 * mW * presence);
     /* Hero park is mode-sided: recruiter left, client right — toggling
        sends the sculpture across the portrait with rotation (below),
        arcing up and sinking back mid-crossing, settling ~2.8s later. */
@@ -329,10 +496,13 @@ function ChromeRing({ lite }: { lite: boolean }) {
 
     const targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
     const targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
-    let targetZ = THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence;
+    let targetZ =
+      THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence - 0.7 * exitE;
     let targetScale =
       THREE.MathUtils.lerp(guideScale, 0.92 * (isMobile ? 0.48 : 1), presence) *
-      (1 - 0.16 * crossE * presence);
+      (1 - 0.16 * crossE * presence) *
+      (1 - 0.18 * exitE) *
+      (1 - 0.12 * mW * presence);
 
     if (!placed.current) {
       // First frame: snap — a mid-scroll load / anchor jump must not
@@ -344,12 +514,20 @@ function ChromeRing({ lite }: { lite: boolean }) {
       prevSp.current = sp;
       form.current.dim = dimTarget;
     } else {
-      // Transit guard: while crossing the centre column (side flip or
-      // hero exit), shrink + sink + dim so travel happens deep behind
-      // content, never on top of a heading.
+      // Transit guard: while crossing the centre column (side flip),
+      // shrink + sink + dim so travel happens deep behind the mask,
+      // never on top of a heading. Projected x (perspective-corrected),
+      // not world x — at park depth world x overstates screen x.
+      const projX =
+        g.position.x /
+        Math.max(
+          (halfW * (state.camera.position.z - g.position.z)) /
+            Math.max(state.camera.position.z, 1),
+          0.001,
+        );
       const crossing =
-        presence < 0.5 ? THREE.MathUtils.clamp(1 - Math.abs(g.position.x) / (halfW * 0.6), 0, 1) : 0;
-      targetScale *= 1 - 0.55 * crossing;
+        presence < 0.5 ? THREE.MathUtils.clamp(1 - Math.abs(projX) / 0.85, 0, 1) : 0;
+      targetScale *= 1 - 0.62 * crossing;
       targetZ -= 2.1 * crossing;
       /* Guide travel ~1.3s; in the hero, track tighter so the mode
          spring itself (not this damp) sets the 2.8s crossing pace. */
@@ -360,7 +538,7 @@ function ChromeRing({ lite }: { lite: boolean }) {
       g.scale.setScalar(g.scale.x + (targetScale - g.scale.x) * damp);
       form.current.dim +=
         (dimTarget *
-          (1 - 0.62 * crossing) *
+          (1 - 0.78 * crossing) *
           (1 - 0.25 * crossE * presence) -
           form.current.dim) *
         (1 - Math.exp(-3.2 * dt));
@@ -579,7 +757,7 @@ function CameraRig() {
        the damp makes it interruptible like everything else. */
     const modeSide = usePortfolioStore.getState().mode === "client" ? 1 : -1;
     const tx =
-      -side * 0.38 * (1 - presence) - modeSide * 0.22 * presence + stageState.pointerX * 0.18;
+      -side * 0.26 * (1 - presence) - modeSide * 0.22 * presence + stageState.pointerX * 0.18;
     const ty = Math.cos(sp * Math.PI * 5) * 0.16 * (1 - presence) + stageState.pointerY * 0.12;
     const tz = 6.4 - Math.sin(sp * Math.PI) * 0.45;
     const d = 1 - Math.exp(-2.8 * Math.min(delta, 0.05));
@@ -611,10 +789,30 @@ function AmbientParticles({ lite }: { lite: boolean }) {
     ref.current.position.y =
       Math.sin(state.clock.elapsedTime * 0.12) * 0.18 + stageState.scrollProgress * 1.2;
     ref.current.position.x = stageState.pointerX * 0.22;
-    // Credentials safe zone: particles fade right down so no lime dots
-    // sit on the small credential text/IDs; full strength elsewhere.
+    // Particles share the canvas edge mask, so outside the hero they
+    // only show in the padding strips — keep them faint there anyway,
+    // faintest over form/ID/platform sections, and retreat them while
+    // the full-bleed marquee (no padding strip) is on screen.
     if (matRef.current) {
-      const target = guide.guideId === "credentials" ? 0.1 : guide.guideId === "hire-me" ? 0.18 : 0.4;
+      const id = guide.guideId ?? "";
+      const base =
+        id === "credentials" || id === "hire-me" || id === "contact"
+          ? 0.1
+          : DENSE_SECTIONS.has(id)
+            ? 0.15
+            : id === "faq" || id === "timeline"
+              ? // Widened mask exposes a broad zone there (heading sits
+                // in it for FAQ) — dots go faintest while it is open.
+                typeof guide.guideTop === "number" &&
+                typeof guide.guideBottom === "number" &&
+                guide.guideTop <= 8 &&
+                guide.guideBottom >= window.innerHeight - 8
+                ? 0.08
+                : 0.18
+              : 0.22;
+      const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
+      const target =
+        THREE.MathUtils.lerp(base, 0.4, presence) * (guide.marquee ? 0.35 : 1);
       matRef.current.opacity += (target - matRef.current.opacity) * (1 - Math.exp(-2.5 * delta));
     }
   });
@@ -721,7 +919,7 @@ export default function Stage() {
             <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
             <CameraRig />
             <AmbientParticles lite={lite} />
-            <ChromeRing lite={lite} />
+            <ChromeRing lite={lite} wrapRef={wrapRef} />
             <Environment resolution={lite ? 128 : 256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
                 <Lightformer form="circle" intensity={12} position={[0, 5, -9]} scale={2} />
