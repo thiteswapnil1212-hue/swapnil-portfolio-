@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useAnimationControls } from "motion/react";
+import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 
@@ -166,6 +166,7 @@ export default function Nav() {
      wherever the dial currently is instead of snapping back. */
   const dialAngle = useRef(mode === "client" ? 90 : -90);
   const dialControls = useAnimationControls();
+  const prefersReduced = useReducedMotion();
 
   useEffect(
     () => () => {
@@ -219,11 +220,13 @@ export default function Nav() {
     const atBottom = maxScroll > 0 && scrollY >= maxScroll - 2;
     const docRatio = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
 
+    document.documentElement.classList.add("mode-switched");
+    document.documentElement.style.setProperty("--morph-dir", next === "client" ? "1" : "-1");
     setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1 });
     morphTimer.current = window.setTimeout(() => {
       if (morphSeq.current === seq)
         setMorph((m) => (m && m.id === seq ? { ...m, active: false } : m));
-    }, MORPH_MS);
+    }, reduced ? 1400 : MORPH_MS);
 
     /* Spin the dial at least a half-turn (a full extra turn when the
        short way would be a barely-visible nudge), clockwise toward
@@ -241,7 +244,7 @@ export default function Nav() {
       void dialControls.start({
         rotate: dialAngle.current,
         scale: [1, 1.28, 1],
-        transition: { duration: MORPH_MS / 1000, ease: [...MORPH_EASE], times: [0, 0.45, 1] },
+        transition: { duration: MORPH_MS / 1000, ease: [0.65, 0, 0.2, 1], times: [0, 0.5, 1] },
       });
     }
 
@@ -320,20 +323,21 @@ export default function Nav() {
       const hero = document.getElementById("hero");
       const band = hero?.lastElementChild?.firstElementChild;
       const blocks = band ? Array.from(band.children) : [];
+      /* Budgeted stagger: every block settles together ~2.45s inside
+         the 2.8s morph (fixed step+duration overran to 3.86s), text
+         readable by ~1.1s, drift in toggle direction. */
+      const dirSign = next === "client" ? 1 : -1;
       blocks.forEach((el, i) => {
         if (!(el instanceof HTMLElement)) return;
+        const delay = 120 + (blocks.length > 1 ? (i * 520) / (blocks.length - 1) : 0);
         heroAnims.current.push(
           el.animate(
             [
-              { opacity: 0.1, transform: "translateY(30px)", filter: "blur(6px)" },
-              { opacity: 1, transform: "translateY(0px)", filter: "blur(0px)" },
+              { opacity: 0.35, transform: `translate(${dirSign * 14}px, 10px)`, filter: "blur(3px)" },
+              { opacity: 1, filter: "blur(0px)", offset: 0.38 },
+              { opacity: 1, transform: "translate(0px, 0px)", filter: "blur(0px)" },
             ],
-            {
-              duration: 1700,
-              delay: 200 + i * 280,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              fill: "backwards",
-            },
+            { duration: 2450 - delay, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
           ),
         );
       });
@@ -577,7 +581,7 @@ export default function Nav() {
               className="group relative hidden min-h-10 w-[176px] shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex"
             >
               <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden" />
-              <motion.span key={mode} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease: [...MORPH_EASE] }} className="relative">
+              <motion.span key={mode} initial={prefersReduced ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease: [...MORPH_EASE] }} className="relative">
                 <RollLabel text={mode === "client" ? "START A PROJECT" : "VIEW RESUME"} />
               </motion.span>
               <ArrowUpRight aria-hidden className="relative h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
