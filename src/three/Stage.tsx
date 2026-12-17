@@ -378,8 +378,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        a hair inside it; cred/hire/contact/direction override further
        out (Pose.park). The marquee pushes it out and dims it (below):
        full-bleed text has no padding strip to hide in. */
-    let parkNdc = pose.park ?? (dense ? 1.0 : 0.96);
-    if (isMobile) parkNdc = Math.max(parkNdc, 1.0);
+    let parkNdc = pose.park ?? (dense ? 0.97 : 0.93);
+    if (isMobile) parkNdc = Math.max(parkNdc, 0.98);
     parkNdc += mW * 0.1;
     let centreNdc = pose.side * parkNdc;
     if (wW > 0.001 && widen.current.side === pose.side) {
@@ -397,12 +397,10 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     // anything past the strip) and drift down the edge as it is read.
     centreNdc -= pose.side * Math.sin(gtS * Math.PI) * 0.012 * (1 - presence);
     const yNdc = THREE.MathUtils.clamp(
-      (isMobile
-        ? Math.sign(pose.y) * Math.max(Math.abs(pose.y) * 0.82, 0.64)
-        : pose.y * 0.8) +
-        (0.5 - gtS) * (isMobile ? 0.05 : dense ? 0.08 : 0.13) * (1 - presence),
-      -0.74,
-      0.74,
+      pose.y * 0.45 +
+        (0.5 - gtS) * (isMobile ? 0.85 : 1.05) * (1 - presence),
+      -0.82,
+      0.82,
     );
     /* Scale/dim can come back up versus the old parks: the mask, not
        faintness, now guarantees copy is never crossed, so the rim in
@@ -410,14 +408,14 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        the dimmest; direction is behind an opaque light panel. */
     const guideScale =
       pose.scale *
-      (isMobile ? (dense ? 0.58 : 0.66) : dense ? 0.88 : 1.0) *
+      (isMobile ? (dense ? 0.85 : 0.95) : dense ? 1.12 : 1.25) *
       (cred || hire ? 0.85 : contact ? 0.9 : 1) *
       (1 + 0.12 * wW) *
       (1 - 0.15 * mW);
     const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
-      pose.dim *
-      (isMobile ? (dense ? 0.6 : 0.72) : dense ? 0.68 : 0.88) *
+      Math.min(1, pose.dim * 1.35) *
+      (isMobile ? (dense ? 0.85 : 0.95) : dense ? 0.92 : 1.0) *
       (cred ? 0.6 : hire ? 0.7 : contact ? 0.62 : direction ? 0.5 : 1) *
       (1 + 0.15 * wW) *
       (1 - 0.65 * mW);
@@ -448,17 +446,21 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         }
       } else {
         const open = THREE.MathUtils.smoothstep(presence, 0.45, 0.95);
-        const effL = Math.round(THREE.MathUtils.lerp(stripL, W / 2, open * open));
-        const effR = Math.round(THREE.MathUtils.lerp(stripR, W / 2, open * open));
-        let feather = (isMobile ? 10 : 18) + 56 * open * (1 - open);
+        // Soft shoulder past the padding strip: sculpture reads clearly
+        // at the edge and fades out before copy — journey visible,
+        // text never crossed at strength.
+        const shoulder = isMobile ? 34 : 92;
+        const effL = Math.round(THREE.MathUtils.lerp(stripL + shoulder, W / 2, open * open));
+        const effR = Math.round(THREE.MathUtils.lerp(stripR + shoulder, W / 2, open * open));
+        let feather = (isMobile ? 40 : 102) + 56 * open * (1 - open);
         feather *= 1 - THREE.MathUtils.smoothstep(open, 0.9, 1);
         // Narrow strips (tablet / hire-me inset = 20px) keep a solid
         // core: feather never eats more than ~60% of the strip.
-        feather = Math.min(feather, Math.min(effL, effR) * 0.6 + 40 * open);
+        feather = Math.min(feather, Math.min(effL, effR) - 24 + 40 * open);
         const fPx = Math.round(feather);
         const top = Math.round(76 * (1 - open));
         const bottom = Math.round(
-          Math.max(64 * (1 - open), Math.min(H * 0.42, (1 - presence) * H * 0.85)),
+          Math.max(24 * (1 - open), Math.min(H * 0.42, (1 - presence) * H * 0.85)),
         );
         const key = `${effL}|${effR}|${fPx}|${top}|${bottom}`;
         if (key !== maskKey.current) {
@@ -606,14 +608,14 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
          smoothed guideT keep the hand-off jump-free, and close still
          completes the ring at contact. */
       const dialFrac = 0.06 + 0.88 * gtS;
-      const dialW = hasGuideT ? f.arcTrack * (1 - presence) * 0.9 : 0;
+      const dialW = hasGuideT ? Math.max(0.55, f.arcTrack) * (1 - presence) : 0; // arc always reads section progress = guide, not decoration
       let frac = THREE.MathUtils.lerp(sp, dialFrac, dialW);
       frac = THREE.MathUtils.lerp(frac, 1, f.close * 0.75);
       frac = Math.max(frac, 0.02);
       arcMesh.current.geometry.setDrawRange(0, Math.floor(frac * TUBULAR) * RADIAL * 6);
       const m = arcMesh.current.material as THREE.MeshPhysicalMaterial;
       m.emissiveIntensity =
-        (0.55 + f.arcTrack * (0.45 + 0.45 * gtS) + f.close * 0.5 + crossE * 0.8 * presence) *
+        (0.9 + f.arcTrack * (0.45 + 0.45 * gtS) + f.close * 0.5 + crossE * 0.8 * presence) *
         Math.max(f.dim, 0.16);
     }
     if (blob.current) {
