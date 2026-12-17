@@ -80,6 +80,7 @@ function RingCard({
   number,
   offset,
   dragging,
+  swaying,
   onSelect,
 }: {
   project: CardProject;
@@ -88,6 +89,9 @@ function RingCard({
   /** Signed distance from the front of the ring, in (-5, 5]. 0 = front. */
   offset: number;
   dragging: boolean;
+  /** Idle sway drives the transform per-frame (anim 8): the 650ms
+   *  settle transition must be off or it smears the sway flat. */
+  swaying: boolean;
   onSelect: () => void;
 }) {
   const active = Math.abs(offset) < 0.5;
@@ -117,7 +121,7 @@ function RingCard({
       data-ring-card={project.id}
       data-ring-index={number - 1}
       className={`group absolute left-1/2 top-[132px] flex h-[452px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
-        dragging
+        dragging || swaying
           ? ""
           : "transition-[transform,opacity,filter,border-color,box-shadow] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
       } ${
@@ -218,6 +222,24 @@ export default function ProjectRing() {
   const count = ordered.length;
   const [pos, setPos] = useState(0);
   const [dragging, setDragging] = useState(false);
+  /* Anim 8 — idle sway: until the first real interaction the ring
+     breathes ±0.05 steps on a slow sine, so it reads as draggable
+     before anyone touches it. `sway` is added to pos only for card
+     offsets; index/active/aria stay on the settled pos. The first
+     drag/tap/key/chip folds the current sway into pos (no jump)
+     and sway never resumes. Reduced motion: no sway at all. */
+  const [sway, setSway] = useState(0);
+  const [swayActive, setSwayActive] = useState(false);
+  const swayRef = useRef(0);
+  const interactedRef = useRef(false);
+  const stopSway = useCallback(() => {
+    if (interactedRef.current) return;
+    interactedRef.current = true;
+    if (swayRef.current) setPos((p) => p + swayRef.current);
+    swayRef.current = 0;
+    setSway(0);
+    setSwayActive(false);
+  }, []);
   /* Detail sheet opened from the front card — same {project, from-rect}
      shape the grid passes, so the sheet expands out of the ring card. */
   const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect } | null>(null);
@@ -298,18 +320,67 @@ export default function ProjectRing() {
       );
   }, [visible]);
 
+  /* Idle sway loop (anim 8): runs only while the ring is the visible
+     view, on screen, tab visible, and untouched. Starts 750ms after
+     the view opens so the grid->ring FLIP settles first, amplitude
+     ramps in over 1.2s, ~30fps is plenty for a 5.6s sine. */
+  useEffect(() => {
+    if (!visible || interactedRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let inView = false;
+    let last = 0;
+    const startAt = performance.now() + 750;
+    const io =
+      "IntersectionObserver" in window && sectionRef.current
+        ? new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }, { threshold: 0.15 })
+        : null;
+    if (io && sectionRef.current) io.observe(sectionRef.current);
+    else inView = true;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (interactedRef.current || document.hidden || !inView || now < startAt) return;
+      if (now - last < 33) return;
+      last = now;
+      const t = (now - startAt) / 1000;
+      const ramp = Math.min(1, t / 1.2);
+      const next = Math.sin((t / 5.6) * Math.PI * 2) * 0.05 * ramp;
+      swayRef.current = next;
+      setSwayActive(true);
+      setSway(next);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      /* Leaving ring view untouched: park at the settled pos so the
+         grid FLIP rects are measured from un-swayed cards; sway may
+         resume on return since no drag ever happened. */
+      if (!interactedRef.current) {
+        swayRef.current = 0;
+        setSway(0);
+        setSwayActive(false);
+      }
+    };
+  }, [visible]);
+
   const index = ((Math.round(pos) % count) + count) % count;
   const active = ordered[index];
 
   /** Rotate to project i by the shortest way round the ring. */
-  const goTo = (i: number) =>
+  const goTo = (i: number) => {
+    stopSway();
     setPos((p) => {
       let delta = i - (((Math.round(p) % count) + count) % count);
       if (delta > count / 2) delta -= count;
       if (delta < -count / 2) delta += count;
       return Math.round(p) + delta;
     });
-  const move = (dir: number) => setPos((p) => Math.round(p) + dir);
+  };
+  const move = (dir: number) => {
+    stopSway();
+    setPos((p) => Math.round(p) + dir);
+  };
 
   /** Open the detail sheet for project i, expanding from its ring card. */
   const openDetail = (i: number, cardEl?: HTMLElement | null) => {
@@ -327,9 +398,10 @@ export default function ProjectRing() {
     ringRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  /** Signed ring offset of project i from the current rotation. */
+  /** Signed ring offset of project i from the current rotation
+   *  (settled pos + idle sway until first interaction). */
   const offsetOf = (i: number) => {
-    let offset = i - pos;
+    let offset = i - (pos + sway);
     offset -= Math.round(offset / count) * count;
     return offset;
   };
@@ -383,11 +455,17 @@ export default function ProjectRing() {
           if (e.key === "End") goTo(count - 1);
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
+            stopSway();
             openDetail(index);
           }
         }}
         onPointerDown={(e) => {
-          dragStart.current = { x: e.clientX, pos };
+          /* First touch ends the idle sway for good; capture the
+             sway-inclusive pos so the drag starts exactly where the
+             cards are, with no jump. */
+          const startPos = pos + swayRef.current;
+          stopSway();
+          dragStart.current = { x: e.clientX, pos: startPos };
           lastX.current = e.clientX;
           lastT.current = performance.now();
           velocity.current = 0;
@@ -464,6 +542,7 @@ export default function ProjectRing() {
             number={i + 1}
             offset={offsetOf(i)}
             dragging={dragging}
+            swaying={swayActive}
             onSelect={() => {
               // Fallback for clicks that reach the card directly (the
               // pointer path above normally resolves taps first, since
@@ -471,6 +550,7 @@ export default function ProjectRing() {
               // Never after a drag, never twice for one tap.
               if (Date.now() - draggedAt.current <= 250) return;
               if (Date.now() - tapHandledAt.current <= 400) return;
+              stopSway();
               if (i === index) openDetail(i);
               else goTo(i);
             }}
