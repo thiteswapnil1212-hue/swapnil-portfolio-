@@ -21,13 +21,17 @@ const services = [
 ];
 
 const faqs: Array<[string, string]> = [
+  ["Who is Swapnil Thite?", "Swapnil Thite is a freelance web developer and AI product builder in Pune, and a second-year B.E. (AI & DS) student at DY Patil Institute of Technology, Pimpri, Pune (graduating 2029). He built ANVIX, SkillGrid and the Mauli Interior website — all live."],
+  ["Is Swapnil Thite a freelance web developer in Pune?", "Yes. Swapnil Thite is a freelance web developer based in Pune/PCMC. He builds premium websites, AI chatbots and web apps for businesses — exact quote fixed after scope discussion, 50% advance and 50% on launch."],
+  ["What does Swapnil Thite build — Next.js websites and AI apps?", "Yes to both. Swapnil Thite builds websites and web apps with Next.js and TypeScript, AI chatbots and automation for WhatsApp and websites (from ₹14,999), and AI web apps/MVPs (from ₹49,999). ANVIX, his adaptive AI assistant, is live."],
   ["How much does a website cost?", "Landing page from ₹9,999; business website from ₹19,999; AI chatbot from ₹14,999; web app from ₹49,999. Exact quote fixed after scope discussion. 50% advance, 50% on launch."],
-  ["Where are you based? Do you work remotely?", "Pune/PCMC in person, remote across India. WhatsApp +91 82088 11046 — replies within a day."],
+  ["Does Swapnil Thite work with clients outside Pune?", "Yes. Swapnil Thite is based in Pune/PCMC for in-person work and works remotely with clients across India."],
   ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
   ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
   ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
   ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
   ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
+  ["How can I contact Swapnil Thite?", "WhatsApp +91 82088 11046 — replies within a day — or email thiteswapnil1212@gmail.com."],
 ];
 
 const graph = {
@@ -52,7 +56,7 @@ const graph = {
         name: "DY Patil Institute of Technology, Pimpri, Pune",
       },
       address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
-      knowsAbout: ["Next.js", "TypeScript", "Python", "Supabase", "PostgreSQL", "AI products", "Web development"],
+      knowsAbout: ["Next.js", "React", "TypeScript", "Python", "Supabase", "PostgreSQL", "AI products", "Web development", "Three.js", "GSAP"],
       sameAs: [
         "https://www.linkedin.com/in/swapnil-thite",
         "https://github.com/thiteswapnil1212-hue",
