@@ -195,6 +195,13 @@ export function ClientPlan() {
   const fillRef = useRef<HTMLSpanElement | null>(null);
   const tipRef = useRef<HTMLSpanElement | null>(null);
   const stageRefs = useRef<(HTMLLIElement | null)[]>([]);
+  /* 50/50 payment bar: two half-fills + tip, driven by the same scroll
+     pass as the spine (DOM writes only, no re-render, no count-up —
+     the 50% labels are static text that light up as each half fills). */
+  const payBarRef = useRef<HTMLDivElement | null>(null);
+  const payFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const payTipRef = useRef<HTMLSpanElement | null>(null);
+  const payLabelRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -220,6 +227,30 @@ export function ClientPlan() {
           tipRef.current.style.opacity =
             progress > 0.005 && progress < 0.995 ? "1" : "0";
         }
+      }
+      /* 50/50 bar: fills left-to-right as it travels from 85% to 40% of
+         viewport height; first half completes before the second starts,
+         so the split reads as two milestones, not one lump. Scrolling
+         back up drains it in reverse. */
+      const payBar = payBarRef.current;
+      if (payBar) {
+        const vh = window.innerHeight;
+        const progress = Math.min(
+          1,
+          Math.max(0, (vh * 0.85 - payBar.getBoundingClientRect().top) / (vh * 0.45)),
+        );
+        payFillRefs.current.forEach((fill, i) => {
+          if (fill)
+            fill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress * 2 - i))})`;
+        });
+        if (payTipRef.current) {
+          payTipRef.current.style.left = `${progress * 100}%`;
+          payTipRef.current.style.opacity =
+            progress > 0.005 && progress < 0.995 ? "1" : "0";
+        }
+        payLabelRefs.current.forEach((label, i) => {
+          if (label) label.style.opacity = progress * 2 - i >= 1 ? "1" : "0.45";
+        });
       }
       /* Current = last stage whose top has crossed the reading line.
          Once the line passes the final stage, every stage is completed
@@ -312,6 +343,20 @@ export function ClientPlan() {
           opacity: 0;
           transition: opacity 0.25s ease;
         }
+        .plan-pay-fill {
+          transform: scaleX(0);
+          transform-origin: left;
+          will-change: transform;
+        }
+        .plan-pay-tip {
+          transform: translate(-50%, -50%);
+          opacity: 0;
+          transition: opacity 0.25s ease;
+        }
+        .plan-pay-label {
+          opacity: 0.45;
+          transition: opacity 0.4s ease;
+        }
         .plan-stage-node {
           transition:
             background-color 0.3s ease,
@@ -354,6 +399,8 @@ export function ClientPlan() {
         }
         @media (prefers-reduced-motion: reduce) {
           .plan-spine-tip,
+          .plan-pay-tip,
+          .plan-pay-label,
           .plan-stage-node,
           .plan-stage-card {
             transition: none;
@@ -546,7 +593,9 @@ export function ClientPlan() {
             }}
             data-reveal
             aria-current={isActive ? "step" : undefined}
-            className="relative min-w-0 pb-6 pl-[72px] last:pb-0 md:pl-28"
+            /* scroll-mt clears the fixed nav + sticky rail on phones, so
+               an anchored/focused stage never lands underneath them. */
+            className="relative min-w-0 scroll-mt-72 pb-6 pl-[72px] last:pb-0 md:pl-28 lg:scroll-mt-32"
           >
             <span
               aria-hidden
@@ -638,9 +687,57 @@ export function ClientPlan() {
           Half to start. Half on <span className="accent-word text-[#C6F135]">launch.</span>
         </h3>
       </div>
+      {/* 50/50 split bar — scroll-filled (see payBarRef above): the left
+          half fills first (to start), then the right (on launch), with a
+          centre divider so the two milestones stay visibly separate.
+          Static labels, no count-up; the cards below carry the detail. */}
+      <div
+        ref={payBarRef}
+        role="img"
+        aria-label="Payment split: 50 percent to start the build, 50 percent balance on launch"
+        className="mt-8"
+      >
+        <div aria-hidden className="relative flex h-3 gap-1">
+          {[0, 1].map((i) => (
+            <span
+              key={i}
+              className="relative flex-1 overflow-hidden rounded-full bg-white/10"
+            >
+              <span
+                ref={(el) => {
+                  payFillRefs.current[i] = el;
+                }}
+                className="plan-pay-fill absolute inset-0 rounded-full bg-gradient-to-r from-[#C6F135]/70 via-[#C6F135] to-[#D8FF5C] shadow-[0_0_12px_rgba(198,241,53,0.45)]"
+              />
+            </span>
+          ))}
+          <span
+            ref={payTipRef}
+            className="plan-pay-tip pointer-events-none absolute left-0 top-1/2 z-10 h-3 w-3 rounded-full bg-[#D8FF5C] shadow-[0_0_14px_4px_rgba(198,241,53,0.65)]"
+          />
+        </div>
+        <div aria-hidden className="mt-3 flex text-[10px] font-semibold tracking-[0.22em] text-[#C6F135]">
+          <span
+            ref={(el) => {
+              payLabelRefs.current[0] = el;
+            }}
+            className="plan-pay-label flex-1"
+          >
+            50% TO START
+          </span>
+          <span
+            ref={(el) => {
+              payLabelRefs.current[1] = el;
+            }}
+            className="plan-pay-label flex-1 text-right"
+          >
+            50% ON LAUNCH
+          </span>
+        </div>
+      </div>
       <div
         data-reveal
-        className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
+        className="mt-6 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
       >
         {paymentMilestones.map((milestone) => (
           <article key={milestone.title} className="min-w-0 bg-[#141613] p-7 md:p-8">
@@ -836,7 +933,9 @@ export function ClientPlan() {
       {/* -------------------------------- CTA -------------------------------- */}
       <div
         data-reveal
-        className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-8"
+        /* scroll-mb: the fixed sticky CTA pill (outside this file) sits
+           bottom-right; this keeps the WhatsApp CTA scrollable clear of it. */
+        className="mt-12 flex scroll-mb-28 flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-8"
       >
         <p className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
           Stage one costs <span className="accent-word text-[#C6F135]">nothing.</span>
