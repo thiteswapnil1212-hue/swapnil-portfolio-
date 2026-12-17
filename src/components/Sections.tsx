@@ -683,9 +683,13 @@ export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
   const client = mode === "client";
   const [active, setActive] = useState(0);
+  /* Cross-slide direction for the proof panel: forward selections
+     slide in from the right, backward from the left. */
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const proofRef = useRef<HTMLDivElement>(null);
   const node = nodes[active];
   const selectNode = (i: number) => {
+    setSlideDir(i >= active ? 1 : -1);
     setActive(i);
     // On mobile the proof sits below the ring — bring it into view so the
     // tap visibly lands somewhere.
@@ -755,6 +759,26 @@ export function SystemMap() {
                   />
                 );
               })}
+              {/* Arc sweep: a lime arc on the node ring rotates to the
+                  selected node, so selection travels the ring instead
+                  of jumping. Dash = ~72deg of the r=41 circumference. */}
+              <circle
+                cx="50"
+                cy="50"
+                r="41"
+                fill="none"
+                stroke="#C6F135"
+                strokeWidth="0.7"
+                strokeLinecap="round"
+                strokeDasharray="52 206"
+                data-map-arc={node.name}
+                className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-box:view-box] motion-reduce:transition-none"
+                style={{
+                  transform: `rotate(${active * 90 - 36}deg)`,
+                  transformOrigin: "50% 50%",
+                  filter: "drop-shadow(0 0 3px rgba(198,241,53,0.8))",
+                }}
+              />
               <line
                 x1="50"
                 y1="50"
@@ -840,7 +864,32 @@ export function SystemMap() {
         </div>
 
         <div data-reveal>
-          <div ref={proofRef} key={node.name} data-proof={node.name} className="rise rounded-xl border border-[#C6F135]/60 bg-[#141613]/95 p-8 shadow-[0_0_0_1px_rgba(198,241,53,0.18),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10">
+          <style jsx>{`
+            @keyframes map-proof-in-right {
+              from { opacity: 0; transform: translateX(44px); }
+              to { opacity: 1; transform: translateX(0); }
+            }
+            @keyframes map-proof-in-left {
+              from { opacity: 0; transform: translateX(-44px); }
+              to { opacity: 1; transform: translateX(0); }
+            }
+            .map-proof-slide-right { animation: map-proof-in-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            .map-proof-slide-left { animation: map-proof-in-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            @media (prefers-reduced-motion: reduce) {
+              .map-proof-slide-right, .map-proof-slide-left { animation: none; }
+            }
+          `}</style>
+          <div ref={proofRef} key={node.name} data-proof={node.name} data-proof-slide={slideDir === 1 ? "right" : "left"} className={`${slideDir === 1 ? "map-proof-slide-right" : "map-proof-slide-left"} relative isolate overflow-hidden rounded-xl border border-[#C6F135]/60 bg-[#141613]/95 p-8 shadow-[0_0_0_1px_rgba(198,241,53,0.18),0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-10`}>
+            {/* Filled stage, never a black void (ANVIX panel especially):
+                radial chrome/lime light, dot grid, ring echo and an
+                oversized watermark of the node name behind the copy. */}
+            <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_75%_65%_at_82%_8%,rgba(198,241,53,0.20),transparent_55%),radial-gradient(ellipse_70%_60%_at_8%_100%,rgba(214,216,221,0.14),transparent_60%),linear-gradient(160deg,#1B1E19_0%,#141613_52%,#0B0C0A_100%)]" />
+            <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:radial-gradient(rgba(244,244,245,0.13)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_70%_at_75%_20%,black,transparent_75%)]" />
+            <span aria-hidden className="display pointer-events-none absolute -bottom-5 right-2 -z-10 select-none whitespace-nowrap text-[6.5rem] font-semibold uppercase leading-none text-silver-100/[0.07] md:text-[8.5rem]">
+              {node.name}
+            </span>
+            <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full border border-[#C6F135]/25" />
+            <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 -z-10 h-40 w-40 rounded-full border border-dashed border-silver-100/15" />
             <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
               <span>
@@ -973,25 +1022,43 @@ function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) 
       }`}
     >
       <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
-      <h3 className="display flex flex-wrap items-center gap-3 text-3xl font-semibold uppercase leading-tight md:text-4xl">
-        {item.name}
+      <h3 className="display flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-[1.65rem] font-semibold uppercase leading-[1.08] [overflow-wrap:break-word] sm:text-3xl md:text-4xl">
+        <span className="min-w-0">{item.name}</span>
         {item.popular && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
           </span>
         )}
       </h3>
       <div className="min-w-0">
         <p className="flex items-start gap-2 text-silver-300">
-          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+          {/* Check draws itself on view, sequenced row by row. */}
+          <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden data-pricing-check={item.name}>
+            <path
+              d="M2.5 8.5 L6 12 L13.5 4"
+              stroke="#C6F135"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength={1}
+              strokeDasharray={1}
+              className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ strokeDashoffset: seen ? 0 : 1, transitionDelay: seen ? `${i * 220}ms` : "0ms" }}
+            />
+          </svg>
           {item.note}
         </p>
         {/* Duration bar: length is relative to the longest package
             (8 weeks); the label carries the real timeline. */}
         <div className="mt-4" data-pricing-duration={item.duration}>
           <p className="flex items-baseline justify-between gap-3 text-[10px] font-semibold tracking-[0.22em] text-silver-300">
-            <span>DURATION</span>
-            <span className="text-[#C6F135]">{item.duration.toUpperCase()}</span>
+            {/* Label-roll: each label rolls up into its slot on view. */}
+            <span className="inline-block overflow-hidden pb-px">
+              <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 120}ms` : "0ms" }}>DURATION</span>
+            </span>
+            <span className="inline-block overflow-hidden pb-px">
+              <span className="inline-block text-[#C6F135] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 240}ms` : "0ms" }}>{item.duration.toUpperCase()}</span>
+            </span>
           </p>
           <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div
@@ -1013,14 +1080,15 @@ function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) 
             />
           </div>
           <p className="mt-1.5 flex justify-between gap-3 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
-            <span><span className="text-[#C6F135]">50%</span> ADVANCE</span>
-            <span><span className="text-silver-100">50%</span> ON LAUNCH</span>
+            <span className="inline-block overflow-hidden pb-px"><span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 360}ms` : "0ms" }}><span className="text-[#C6F135]">50%</span> ADVANCE</span></span>
+            <span className="inline-block overflow-hidden pb-px"><span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 480}ms` : "0ms" }}><span className="text-silver-100">50%</span> ON LAUNCH</span></span>
           </p>
         </div>
       </div>
-      <div className="md:text-right">
-        {/* Price is static text — never counted up. */}
-        <p className={`display whitespace-nowrap font-semibold ${item.popular ? "text-3xl text-[#C6F135] md:text-4xl" : "text-2xl text-silver-100 md:text-3xl"}`}>
+      <div className="min-w-0 md:text-right">
+        {/* Price is static text — never counted up. Wraps as its own
+            line on phones: name, badge and price never overlap. */}
+        <p className={`display font-semibold leading-none sm:whitespace-nowrap ${item.popular ? "text-[2rem] text-[#C6F135] md:text-4xl" : "text-[1.7rem] text-silver-100 md:text-3xl"}`}>
           <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
           <span className="text-[#C6F135]">₹</span>
           <span>{item.price}</span>
@@ -1054,6 +1122,26 @@ export function Pricing() {
         {pricing.map((item, i) => (
           <PricingRow key={item.name} item={item} i={i} />
         ))}
+      </div>
+      {/* Mobile sticky decision bar: recommended package stays readable
+          while scrolling prices — name wraps, price keeps its own
+          column, RECOMMENDED + CTA on their own row. No truncation. */}
+      <div data-pricing-sticky-bar className="sticky bottom-3 z-20 mt-6 rounded-2xl border-2 border-[#C6F135] bg-[#0B0C0A]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md md:hidden">
+        <div className="flex items-start justify-between gap-4">
+          <p className="display min-w-0 text-xl font-semibold uppercase leading-[1.1] [overflow-wrap:break-word]">Business Website</p>
+          <p className="display shrink-0 text-right text-2xl font-semibold leading-none text-[#C6F135]">
+            <span className="mb-1 block text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+            ₹19,999
+          </p>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C6F135] px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-[#0B0C0A]">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
+          </span>
+          <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%3A%20Business%20Website." target="_blank" rel="noreferrer" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#C6F135] active:scale-[.97]">
+            <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
+          </a>
+        </div>
       </div>
       <div data-reveal className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
         <article className="rounded-2xl border hairline bg-[#141613] p-7">
@@ -1123,6 +1211,14 @@ const mauliRingPos = [
   "inset-x-[6%] top-[65%] h-[28%]",
 ];
 const mauliRailFill = ["h-1/3", "h-2/3", "h-full"];
+/* Screenshot zooms to the claim each step makes: Problem = the hero
+   offer at the top, Built = the services middle, Result = the
+   enquiry/CTA zone at the bottom. Literal classes only. */
+const mauliZoom = [
+  "scale-[1.12] origin-[50%_16%]",
+  "scale-[1.28] origin-[50%_48%]",
+  "scale-[1.24] origin-[50%_84%]",
+];
 
 export function MauliCaseStudy() {
   const [activeStep, setActiveStep] = useState(0);
@@ -1188,13 +1284,14 @@ export function MauliCaseStudy() {
                 LIVE
               </span>
             </div>
-            <div className="relative">
+            <div className="relative overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/projects/mauli.jpg"
                 alt="Screenshot of the live Mauli Interior website"
                 loading="lazy"
-                className={`aspect-[16/10] w-full object-cover object-top transition-[filter] duration-700 motion-reduce:transition-none ${mauliFrameTone[activeStep]}`}
+                data-mauli-zoom={activeStep + 1}
+                className={`aspect-[16/10] w-full object-cover object-top transition-[filter,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 motion-reduce:transition-none ${mauliFrameTone[activeStep]} ${mauliZoom[activeStep]}`}
               />
               {/* Highlight ring travels down the screenshot per step */}
               <span
@@ -1520,7 +1617,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-14 md:px-14 md:pt-20">
+    <section id="contact" className="relative overflow-x-clip px-5 pb-16 pt-14 md:px-14 md:pt-20">
       {/* Check-draw for the handoff status panel. Literal CSS only —
           never interpolate inside styled-jsx (build hang). */}
       <style jsx>{`
@@ -1649,7 +1746,10 @@ export function Contact() {
           </div>
         </div>
 
-        <div data-reveal className="relative mx-auto w-full max-w-[340px]">
+        {/* Loop-ring ellipse is 175% of the portrait width: cap the
+            portrait at 54vw (300px desktop) so the whole ellipse stays
+            inside the section instead of clipping at its edges. */}
+        <div data-reveal data-contact-loop-ring className="relative mx-auto w-[min(300px,54vw)] lg:mr-10">
           <PortraitSlot
             label={"SWAPNIL\nTHITE"}
             sub="Pune, India"
