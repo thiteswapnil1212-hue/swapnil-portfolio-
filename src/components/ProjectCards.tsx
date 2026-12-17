@@ -8,7 +8,7 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Github, MessageCircle, MousePointerClick, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Github, LayoutGrid, MessageCircle, MousePointerClick, Orbit, X } from "lucide-react";
 import { allProjects, projectDetails, type CardProject } from "@/content/projects";
 import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
@@ -20,6 +20,11 @@ import { usePortfolioStore } from "@/lib/store";
  * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid —
  * all 10 shown, Doctor Portfolio included, labelled PRIVATE · CONCEPT.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
+ * The RESULT proof bar is always visible on every card (never hover-only);
+ * hover only adds the PROBLEM line over the screenshot.
+ * Recruiter also gets a GRID | RING toggle: grid is the default view and
+ * the standalone ProjectRing section stays hidden until RING is chosen
+ * (the two coordinate over WORK_VIEW_EVENT, cards FLIP between views).
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
@@ -32,6 +37,140 @@ const WHATSAPP_URL =
 /** Client copy never shows test counts (recruiter detail, not a client result). */
 const clientResult = (result: string) =>
   result.replace(/\s*·\s*[\d,]+ tests passing/i, "").replace(/,\s*[\d,]+ tests passing/i, "");
+
+/**
+ * Canonical project order + numbering per audience — the ONE numbering
+ * every surface shares: grid card badge, ring card/chips/ACTIVE line and
+ * the detail sheet counter all read position in this list, so a project
+ * is "03 / 10" everywhere (the sheet's prev/next still cycles whatever
+ * filtered set is on screen, but its counter never renumbers).
+ * Recruiter: recruiterRank order. Client: featured 4 first, then the
+ * rest by clientRank — exactly the client grid's visual order.
+ */
+export function orderedProjects(mode: "recruiter" | "client"): CardProject[] {
+  if (mode === "recruiter")
+    return [...allProjects].sort((a, b) => a.recruiterRank - b.recruiterRank);
+  const featured = CLIENT_FEATURED_IDS.map((id) =>
+    allProjects.find((p) => p.id === id),
+  ).filter((p): p is CardProject => Boolean(p));
+  const more = allProjects
+    .filter((p) => !CLIENT_FEATURED_IDS.includes(p.id))
+    .sort((a, b) => a.clientRank - b.clientRank);
+  return [...featured, ...more];
+}
+
+/* ---- Recruiter GRID | RING toggle (grid here, ring in ProjectRing) ---- */
+export type WorkView = "grid" | "ring";
+/** Document-coordinate rect, so FLIP deltas survive the scroll jump
+    between the grid section and the ring section. */
+export type FlipRect = { left: number; top: number; width: number; height: number };
+export const WORK_VIEW_EVENT = "portfolio:work-view";
+export type WorkViewDetail = {
+  view: WorkView;
+  /** Outgoing cards' rects by project id — incoming cards FLIP from them. */
+  rects: Record<string, FlipRect>;
+  source: "cards" | "ring";
+  /** Scroll the incoming view into place (false when the user is already
+      looking at the toggle that switched). */
+  scroll?: boolean;
+};
+
+export function captureFlipRects(
+  root: ParentNode | null,
+  selector: string,
+  attr: string,
+): Record<string, FlipRect> {
+  const rects: Record<string, FlipRect> = {};
+  if (!root) return rects;
+  root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+    const id = el.getAttribute(attr);
+    if (!id) return;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0)
+      rects[id] = {
+        left: r.left + window.scrollX,
+        top: r.top + window.scrollY,
+        width: r.width,
+        height: r.height,
+      };
+  });
+  return rects;
+}
+
+/**
+ * FLIP-ish entrance: start the incoming card offset/scaled toward where
+ * its outgoing twin sat, then settle to identity. Travel is capped —
+ * grid and ring live in different sections, so an uncapped delta would
+ * fling cards in from off-screen; capped, it reads as one morph.
+ * WAAPI only: inline transforms (ring placement, card tilt) are the
+ * animation's end state, never overwritten.
+ */
+export function playFlip(el: HTMLElement, from: FlipRect | undefined, delay: number) {
+  if (!from || prefersReducedMotion()) return;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0) return;
+  const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
+  const dx = clamp(from.left + from.width / 2 - (r.left + window.scrollX + r.width / 2), 420);
+  const dy = clamp(from.top + from.height / 2 - (r.top + window.scrollY + r.height / 2), 420);
+  const scale = Math.max(0.82, Math.min(1.18, from.width / r.width));
+  const computed = getComputedStyle(el).transform;
+  const end = computed && computed !== "none" ? computed : "translate(0px, 0px) scale(1)";
+  el.getAnimations().forEach((a) => {
+    if (a.id === "work-flip") a.cancel();
+  });
+  const anim = el.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) ${end}`, opacity: 0.35 },
+      { transform: end, opacity: getComputedStyle(el).opacity },
+    ],
+    {
+      duration: 560,
+      delay,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "backwards",
+    },
+  );
+  anim.id = "work-flip";
+}
+
+/** Segmented GRID | RING control — same control in both sections. */
+export function WorkViewToggle({
+  view,
+  onChange,
+}: {
+  view: WorkView;
+  onChange: (view: WorkView) => void;
+}) {
+  const options: { id: WorkView; label: string; Icon: typeof LayoutGrid }[] = [
+    { id: "grid", label: "GRID", Icon: LayoutGrid },
+    { id: "ring", label: "RING", Icon: Orbit },
+  ];
+  return (
+    <div
+      role="group"
+      aria-label="Project view: grid or ring"
+      data-work-view-toggle
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border hairline bg-[#0B0C0A]/70 p-1"
+    >
+      {options.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={view === id}
+          data-work-view-option={id}
+          onClick={() => onChange(id)}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition-[background-color,color,transform] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+            view === id
+              ? "bg-[#C6F135] text-[#0B0C0A] shadow-[0_10px_28px_rgba(198,241,53,0.28)]"
+              : "text-silver-300 hover:text-[#C6F135]"
+          }`}
+        >
+          <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 type Filter = "all" | "flagship" | "hackathon" | "products" | "experiments";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -114,16 +253,13 @@ function Card({
       data-card-number={number}
       data-tilt3d
       onClick={(e) => open(e.currentTarget)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open(e.currentTarget);
-        }
-      }}
-      tabIndex={0}
-      role="button"
-      aria-label={`View details: ${p.name}`}
-      className={`group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus:z-30 focus:border-[#C6F135] focus:outline-none ${featured ? "border-[#C6F135]/60" : ""} ${className}`}
+      /* NOT role="button": the card contains real links (live/GitHub),
+         and a link inside a button is invalid + breaks screen readers.
+         Mouse/tap anywhere opens via onClick; keyboard/AT use the real
+         DETAILS button below. tabIndex -1 only so marquee/toolbox
+         shortcuts can focus-flash the card programmatically. */
+      tabIndex={-1}
+      className={`group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus-within:z-30 focus-within:border-[#C6F135] focus:outline-none ${featured ? "border-[#C6F135]/60" : ""} ${className}`}
     >
       {/* Back plate: visible card thickness when tilted */}
       <span aria-hidden className="absolute inset-0 -z-10 rounded-2xl border border-white/10 bg-[#17181c] [transform:translateZ(-22px)]" />
@@ -145,26 +281,22 @@ function Card({
             alt={`${p.name} website screenshot`}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
-            className="h-full w-full origin-top object-cover object-top grayscale-[0.35] transition duration-700 ease-out group-hover:scale-[1.09] group-hover:grayscale-0 group-focus-visible:scale-[1.09] group-focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="h-full w-full origin-top object-cover object-top grayscale-[0.35] transition duration-700 ease-out group-hover:scale-[1.09] group-hover:grayscale-0 group-focus-within:scale-[1.09] group-focus-within:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <ProjectPreview id={p.id} name={p.name} decorative />
         )}
-        {/* Problem -> Result slide-up on hover/focus: the screenshot zooms
-            behind it, so the card answers "why / what came of it" before
-            the tap. Real detail/result copy only; tap still opens sheet. */}
+        {/* PROBLEM slide-up on hover/focus-within only — the RESULT is
+            never hover-only: it sits in the always-visible proof bar in
+            the card body below. Tap still opens the sheet. */}
         {detail && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-[105%] bg-gradient-to-t from-[#0B0C0A]/95 via-[#0B0C0A]/85 to-transparent px-4 pb-11 pt-10 opacity-0 transition duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-[105%] bg-gradient-to-t from-[#0B0C0A]/95 via-[#0B0C0A]/85 to-transparent px-4 pb-11 pt-10 opacity-0 transition duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none"
           >
             <p className="line-clamp-2 text-[11px] leading-snug text-silver-300">
               <span className="font-semibold tracking-[0.18em] text-[#C6F135]">PROBLEM </span>
               {detail.problem}
-            </p>
-            <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-silver-100">
-              <span className="font-semibold tracking-[0.18em] text-[#C6F135]">RESULT → </span>
-              {variant === "client" ? clientResult(p.result) : p.result}
             </p>
           </div>
         )}
@@ -184,10 +316,14 @@ function Card({
           </span>
         )}
       </div>
-      <span className="absolute left-6 top-6 z-20 rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+      {/* max-w reserves room for the status badge opposite: Smart Cinema's
+          "COLLEGE · PATENT APPLICATION IN PROCESS" is ~330px at this size,
+          wider than the card, so it used to run under the CONCEPT badge
+          and read as cut off. Capped, it wraps to two lines instead. */}
+      <span className="absolute left-6 top-6 z-20 max-w-[calc(100%-9.25rem)] rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold leading-snug tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         {p.groupLabel.toUpperCase()}
       </span>
-      <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
+      <span className="absolute right-6 top-6 z-20 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#C6F135]/40 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
         <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135]" /> {p.badge.toUpperCase()}
       </span>
       <div className="flex flex-1 flex-col p-6 [transform-style:preserve-3d]">
@@ -205,10 +341,39 @@ function Card({
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 [transform:translateZ(48px)]">
-          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 group-hover:bg-[#D8FF5C] group-active:scale-[.97] motion-reduce:transition-none motion-reduce:group-active:scale-100">
+        {/* Proof bar — ALWAYS visible (touch has no hover): the one true
+            result line, bottom-aligned across the row via mt-auto so
+            proof + CTAs line up card to card. */}
+        <div className="mt-auto pt-5 [transform:translateZ(34px)]">
+          <p
+            data-proof-bar
+            className="flex items-start gap-2.5 rounded-xl border border-[#C6F135]/40 bg-[#0B0C0A]/70 px-3.5 py-3"
+          >
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+            <span className="text-[13px] leading-snug text-silver-100">
+              <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
+              {variant === "client" ? clientResult(p.result) : p.result}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 pt-4 [transform:translateZ(48px)]">
+          {/* The card's real keyboard/AT control. Opens from the whole
+              card's rect so the sheet morphs out of the card, not the pill. */}
+          <button
+            type="button"
+            data-card-details
+            aria-label={`View details: ${p.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              open(
+                e.currentTarget.closest<HTMLElement>("[data-project-card]") ??
+                  e.currentTarget,
+              );
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition-[background-color,transform] duration-300 hover:bg-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141613] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
             <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /> DETAILS
-          </span>
+          </button>
           {p.liveUrl && (
             <a
               href={p.liveUrl}
@@ -399,17 +564,23 @@ export function DetailSheet({
   const isClient = (variant ?? mode) === "client";
   const [internalProject, setInternalProject] = useState<CardProject | null>(null);
   const p = onNavigate ? initialProject : (internalProject ?? initialProject);
+  /* Canonical numbering (same as card badge / ring): the counter shows
+     this project's stable number, even when prev/next cycles a filtered
+     subset. navPos below is only for cycling that subset. */
+  const canonical = useMemo(
+    () => orderedProjects(isClient ? "client" : "recruiter"),
+    [isClient],
+  );
+  const canonicalIndex = Math.max(
+    0,
+    canonical.findIndex((item) => item.id === p.id),
+  );
   const navProjects = useMemo(() => {
-    const list =
-      navList && navList.length > 0
-        ? navList
-        : [...allProjects].sort((a, b) =>
-            isClient ? a.clientRank - b.clientRank : a.recruiterRank - b.recruiterRank,
-          );
+    const list = navList && navList.length > 0 ? navList : canonical;
     // The open project is always cyclable, even if a caller passes a
     // list that somehow excludes it.
     return list.some((item) => item.id === p.id) ? list : [p, ...list];
-  }, [navList, isClient, p]);
+  }, [navList, canonical, p]);
   const navTotal = navProjects.length;
   const navIndex = Math.max(
     0,
@@ -449,6 +620,26 @@ export function DetailSheet({
     [],
   );
   const detail = projectDetails[p.id];
+  const shotRef = useRef<HTMLImageElement>(null);
+  /* Screenshot pan: slow Ken-Burns drift down the screenshot on open and
+     on every prev/next swap, so the modal shows more than the hero crop
+     of the site. One pass, then it rests (fill forwards); hovering the
+     screenshot pauses it. Reduced motion: static screenshot. The start
+     scale also continues the card->modal morph (card image is zoomed on
+     hover, modal image settles from a similar zoom). */
+  useEffect(() => {
+    const img = shotRef.current;
+    if (!img || prefersReducedMotion()) return;
+    const anim = img.animate(
+      [
+        { transform: "scale(1.14) translateY(2.5%)" },
+        { transform: "scale(1.08) translateY(-3.5%)" },
+      ],
+      { duration: 8000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+    );
+    anim.id = "shot-pan";
+    return () => anim.cancel();
+  }, [p.id]);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -680,11 +871,15 @@ export function DetailSheet({
       window.removeEventListener("keydown", onKey);
       // Focus returns to the card of the project last viewed (prev/next
       // may have moved past the tapped card), else the tapped element.
-      const cardEl = document.querySelector<HTMLElement>(
-        `[data-project-card="${currentIdRef.current}"]`,
+      // Focus returns to the DETAILS button of the project last viewed
+      // (the card itself is no longer a tab stop — links live inside it).
+      const detailsBtn = document.querySelector<HTMLElement>(
+        `[data-project-card="${currentIdRef.current}"] [data-card-details]`,
       );
-      if (cardEl && cardEl.tabIndex >= 0) cardEl.focus({ preventScroll: true });
-      else previouslyFocused?.focus?.({ preventScroll: true });
+      if (detailsBtn && detailsBtn.getClientRects().length > 0)
+        detailsBtn.focus({ preventScroll: true });
+      else if (previouslyFocused && previouslyFocused.getClientRects().length > 0)
+        previouslyFocused.focus({ preventScroll: true });
     };
     // requestClose reads refs + onClose; bind once per sheet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -755,6 +950,11 @@ export function DetailSheet({
           <span className="min-w-0 flex-1 truncate text-sm font-semibold uppercase tracking-wider text-silver-100">
             {p.name}
           </span>
+          <span aria-hidden className="hidden shrink-0 font-mono text-[10px] font-semibold tracking-[0.2em] text-silver-300 min-[420px]:inline">
+            <span className="text-[#C6F135]">{String(canonicalIndex + 1).padStart(2, "0")}</span>
+            {" / "}
+            {String(canonical.length).padStart(2, "0")}
+          </span>
           <span aria-hidden className="hidden shrink-0 items-center gap-1 text-[10px] font-semibold tracking-[0.2em] text-silver-300 md:flex">
             SCROLL <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#C6F135] motion-reduce:animate-none" />
           </span>
@@ -793,14 +993,23 @@ export function DetailSheet({
           {/* Prev/next slide wrapper: only the content moves, the header
               and footer bars stay fixed. Transform exists only mid-swap. */}
           <div style={navContentStyle}>
-          <div className="relative aspect-[16/9] overflow-hidden border-b hairline">
+          <div
+            className="relative aspect-[16/9] overflow-hidden border-b hairline"
+            onPointerEnter={() =>
+              shotRef.current?.getAnimations().forEach((a) => a.pause())
+            }
+            onPointerLeave={() =>
+              shotRef.current?.getAnimations().forEach((a) => a.play())
+            }
+          >
             {p.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
+                ref={shotRef}
                 src={p.image}
                 alt={`${p.name} website screenshot`}
                 draggable={false}
-                className="h-full w-full select-none object-cover object-top"
+                className="h-full w-full select-none object-cover object-top will-change-transform"
               />
             ) : (
               <ProjectPreview id={p.id} name={p.name} />
@@ -817,6 +1026,19 @@ export function DetailSheet({
               <span aria-hidden className="mt-3 block h-1 w-14 rounded-full bg-[#C6F135]" />
             </h3>
             <p className="mt-3 text-base leading-relaxed text-silver-300">{p.oneLiner}</p>
+
+            {/* Proof bar — same always-visible result line as the card,
+                first thing under the one-liner in both modes. */}
+            <p
+              data-proof-bar
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#C6F135]/40 bg-[#0B0C0A]/70 px-4 py-3.5"
+            >
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
+              <span className="text-[15px] leading-snug text-silver-100">
+                <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
+                {isClient ? clientResult(p.result) : p.result}
+              </span>
+            </p>
 
             {/* Live URL first and prominent — not buried at the bottom. */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -852,13 +1074,6 @@ export function DetailSheet({
                 <span className="font-semibold tracking-[0.18em] text-[#C6F135]">{isDemo ? "DEMO URL " : "LIVE URL "}</span>
                 {liveDisplay}
               </p>
-            )}
-
-            {isClient && (
-              <div className="mt-8 rounded-2xl border border-[#C6F135]/40 bg-[#101110] p-5">
-                <SectionTitle>RESULT</SectionTitle>
-                <p className="mt-2 text-base leading-relaxed text-silver-100">{clientResult(p.result)}</p>
-              </div>
             )}
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -919,15 +1134,9 @@ export function DetailSheet({
               )}
             </div>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <div>
-                <SectionTitle>ROLE</SectionTitle>
-                <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
-              </div>
-              <div>
-                <SectionTitle>RESULT</SectionTitle>
-                <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.result}</p>
-              </div>
+            <div className="mt-8">
+              <SectionTitle>ROLE</SectionTitle>
+              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
             </div>
 
             <div className="mt-8">
@@ -985,16 +1194,16 @@ export function DetailSheet({
             </button>
             <div className="flex min-w-0 flex-col items-center gap-1.5">
               <span aria-hidden className="font-mono text-[11px] font-semibold tracking-[0.22em] text-silver-300">
-                <span className="text-[#C6F135]">{navIndex + 1}</span> / {navTotal}
+                <span className="text-[#C6F135]">{canonicalIndex + 1}</span> / {canonical.length}
               </span>
               <span aria-hidden className="h-1 w-16 overflow-hidden rounded-full bg-white/10 sm:w-24">
                 <span
                   className="block h-full rounded-full bg-[#C6F135] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                  style={{ width: `${((navIndex + 1) / navTotal) * 100}%` }}
+                  style={{ width: `${((canonicalIndex + 1) / canonical.length) * 100}%` }}
                 />
               </span>
               <span className="sr-only" aria-live="polite">
-                {p.name}, project {navIndex + 1} of {navTotal}
+                {p.name}, project {canonicalIndex + 1} of {canonical.length}
               </span>
             </div>
             <button
@@ -1084,14 +1293,12 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     );
     return [...list].sort((a, b) => a.recruiterRank - b.recruiterRank);
   }, [filter]);
-  // Stable badge number per project in the set shown for this variant.
-  const numberById = useMemo(() => {
-    const ordered =
-      variant === "client"
-        ? [...clientFeatured, ...clientMore]
-        : [...allProjects].sort((a, b) => a.recruiterRank - b.recruiterRank);
-    return new Map(ordered.map((p, i) => [p.id, i + 1]));
-  }, [variant, clientFeatured, clientMore]);
+  // Stable badge number per project — canonical numbering, identical in
+  // grid, ring and detail sheet (see orderedProjects).
+  const numberById = useMemo(
+    () => new Map(orderedProjects(variant).map((p, i) => [p.id, i + 1])),
+    [variant],
+  );
 
   useIsoLayoutEffect(() => {
     const prev = prevRects.current;
@@ -1137,6 +1344,81 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         ? [...clientFeatured, ...clientMore]
         : clientFeatured
       : rows;
+  /* ---- Recruiter GRID | RING toggle ----
+     Grid is the default; the ProjectRing section below stays hidden
+     until RING is chosen here (or #work is linked). Switching captures
+     the outgoing cards' rects and hands them over WORK_VIEW_EVENT so
+     the incoming view FLIPs each card from its twin's position. */
+  const [view, setView] = useState<WorkView>("grid");
+  const viewRef = useRef<WorkView>("grid");
+  viewRef.current = view;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pendingViewFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean } | null>(null);
+  const switchView = useCallback((next: WorkView) => {
+    if (next === viewRef.current) return;
+    const rects =
+      next === "ring"
+        ? captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id")
+        : {};
+    setView(next);
+    window.history.replaceState(null, "", next === "ring" ? "#work" : "#cards");
+    window.dispatchEvent(
+      new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
+        detail: { view: next, rects, source: "cards" },
+      }),
+    );
+  }, []);
+  // Ring's own toggle (and its #cards anchor) switches back to grid.
+  useEffect(() => {
+    if (variant !== "recruiter") return;
+    const onView = (e: Event) => {
+      const detail = (e as CustomEvent<WorkViewDetail>).detail;
+      if (!detail || detail.source !== "ring") return;
+      if (detail.view === "grid" && viewRef.current !== "grid") {
+        pendingViewFlip.current = { rects: detail.rects, scroll: detail.scroll !== false };
+        setView("grid");
+      }
+    };
+    // #work links (hero CTA, live-products stat) mean the ring: show it
+    // instead of jumping to a hidden section.
+    const onAnchor = (e: MouseEvent) => {
+      if (viewRef.current !== "grid") return;
+      const anchor = (e.target as HTMLElement).closest?.('a[href="#work"]');
+      if (!anchor) return;
+      e.preventDefault();
+      switchView("ring");
+    };
+    window.addEventListener(WORK_VIEW_EVENT, onView);
+    document.addEventListener("click", onAnchor);
+    // Deep link / refresh on #work opens straight in ring view (the ring
+    // section shows + scrolls itself; no FLIP, nothing was on screen).
+    if (window.location.hash === "#work") setView("ring");
+    return () => {
+      window.removeEventListener(WORK_VIEW_EVENT, onView);
+      document.removeEventListener("click", onAnchor);
+    };
+  }, [variant, switchView]);
+  // Arriving back in grid view: bring the toggle into view and FLIP each
+  // card in from where its ring twin sat.
+  useIsoLayoutEffect(() => {
+    if (view !== "grid" || !pendingViewFlip.current) return;
+    const { rects, scroll } = pendingViewFlip.current;
+    pendingViewFlip.current = null;
+    if (scroll) {
+      rootRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      // Focus follows the view so keyboard users land on the toggle they
+      // can switch back with, not on <body> where the ring toggle was.
+      rootRef.current
+        ?.querySelector<HTMLElement>('[data-work-view-option="grid"]')
+        ?.focus({ preventScroll: true });
+    }
+    gridRef.current
+      ?.querySelectorAll<HTMLElement>("[data-flip-id]")
+      .forEach((el, i) =>
+        playFlip(el, rects[el.dataset.flipId as string], Math.min(i * 35, 280)),
+      );
+  }, [view]);
+
   const detail = selected
     ? createPortal(
         <DetailSheet
@@ -1232,8 +1514,27 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   return (
     // No scroll-reveal wrapper here on purpose: the cards must never sit
     // behind a GSAP opacity gate. They render visible, full stop.
-    <div data-project-cards>
-      <div className="relative isolate flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
+    <div ref={rootRef} data-project-cards data-work-view={view} className="scroll-mt-24">
+      <div className="flex flex-wrap items-center gap-3">
+        <WorkViewToggle view={view} onChange={switchView} />
+        <span aria-hidden className="hidden text-[10px] font-semibold tracking-[0.22em] text-silver-500 sm:inline">
+          GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM
+        </span>
+      </div>
+      {view === "ring" ? (
+        <p className="mt-6 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
+          Ring view is on — drag through all 10 projects below.
+          <button
+            type="button"
+            onClick={() => switchView("grid")}
+            className="inline-flex min-h-11 items-center rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            BACK TO GRID
+          </button>
+        </p>
+      ) : (
+      <>
+      <div className="relative isolate mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
         {/* Lime pill slides to the active chip (x + y, so wrapped rows work);
             hidden until first measured so it never flashes at the origin. */}
         <span
@@ -1310,6 +1611,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           </div>
         ))}
       </div>
+      </>
+      )}
       {detail}
     </div>
   );
