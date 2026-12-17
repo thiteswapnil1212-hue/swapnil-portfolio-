@@ -17,6 +17,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  verification: {
+    google: "LcyAJt9BmZijUliyiotG_GuaVDetCm_KdFAMkJ9P2hA",
+  },
   metadataBase: new URL("https://swapnil-portfolio-silk.vercel.app"),
   alternates: {
     canonical: "https://swapnil-portfolio-silk.vercel.app",
