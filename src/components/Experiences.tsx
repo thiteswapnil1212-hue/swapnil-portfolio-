@@ -1006,6 +1006,8 @@ export function ClientTrust() {
 }
 
 const faqs = [
+  ["How much does a website cost?", "Landing page from ₹9,999; business website from ₹19,999; AI chatbot from ₹14,999; web app from ₹49,999. Exact quote fixed after scope discussion. 50% advance, 50% on launch."],
+  ["Where are you based? Do you work remotely?", "Pune/PCMC in person, remote across India. WhatsApp +91 82088 11046 — replies within a day."],
   ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
   ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
   ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
