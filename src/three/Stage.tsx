@@ -378,11 +378,11 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        a hair inside it; cred/hire/contact/direction override further
        out (Pose.park). The marquee pushes it out and dims it (below):
        full-bleed text has no padding strip to hide in. */
-    let parkNdc = pose.park ?? (dense ? 0.97 : 0.93);
-    if (isMobile) parkNdc = Math.max(parkNdc, 0.98);
+    let parkNdc = Math.min(pose.park ?? (dense ? 0.64 : 0.56), 0.68);
+    if (isMobile) parkNdc = 0.42;
     parkNdc += mW * 0.1;
-    let centreNdc = pose.side * parkNdc;
-    if (wW > 0.001 && widen.current.side === pose.side) {
+    let centreNdc = parkNdc; // always centre/right background
+    if (false && wW > 0.001) {
       // Centre the sculpture in the widened free zone, clear of copy:
       // FAQ centre stays left of the centred column, timeline centre
       // right of the ~940px copy edge (zone = W - 940 there).
@@ -395,7 +395,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     }
     // Eye guide: breathe a hair inward mid-section (mask still clips
     // anything past the strip) and drift down the edge as it is read.
-    centreNdc -= pose.side * Math.sin(gtS * Math.PI) * 0.012 * (1 - presence);
+    centreNdc -= Math.sin(gtS * Math.PI) * 0.012 * (1 - presence);
     const yNdc = THREE.MathUtils.clamp(
       pose.y * 0.45 +
         (0.5 - gtS) * (isMobile ? 0.85 : 1.05) * (1 - presence),
@@ -408,13 +408,13 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        the dimmest; direction is behind an opaque light panel. */
     const guideScale =
       pose.scale *
-      (isMobile ? (dense ? 0.85 : 0.95) : dense ? 1.12 : 1.25) *
+      (isMobile ? 1.25 : dense ? 1.65 : 1.85) *
       (cred || hire ? 0.85 : contact ? 0.9 : 1) *
       (1 + 0.12 * wW) *
       (1 - 0.15 * mW);
     const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
-      Math.min(1, pose.dim * 1.35) *
+      Math.min(0.95, pose.dim * 1.25) *
       (isMobile ? (dense ? 0.85 : 0.95) : dense ? 0.92 : 1.0) *
       (cred ? 0.6 : hire ? 0.7 : contact ? 0.62 : direction ? 0.5 : 1) *
       (1 + 0.15 * wW) *
@@ -438,6 +438,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        to whole px and cached — no style write on unchanged frames. */
     const wrap = wrapRef.current;
     if (wrap) {
+      wrap.style.zIndex = presence > 0.5 ? "0" : "15";
       if (presence >= 0.99) {
         if (maskKey.current !== "none") {
           maskKey.current = "none";
@@ -446,30 +447,17 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         }
       } else {
         const open = THREE.MathUtils.smoothstep(presence, 0.45, 0.95);
-        // Soft shoulder past the padding strip: sculpture reads clearly
-        // at the edge and fades out before copy — journey visible,
-        // text never crossed at strength.
-        const shoulder = isMobile ? 34 : 92;
-        const effL = Math.round(THREE.MathUtils.lerp(stripL + shoulder, W / 2, open * open));
-        const effR = Math.round(THREE.MathUtils.lerp(stripR + shoulder, W / 2, open * open));
-        let feather = (isMobile ? 40 : 102) + 56 * open * (1 - open);
-        feather *= 1 - THREE.MathUtils.smoothstep(open, 0.9, 1);
-        // Narrow strips (tablet / hire-me inset = 20px) keep a solid
-        // core: feather never eats more than ~60% of the strip.
-        feather = Math.min(feather, Math.min(effL, effR) - 24 + 40 * open);
-        const fPx = Math.round(feather);
-        const top = Math.round(76 * (1 - open));
-        const bottom = Math.round(
-          Math.max(24 * (1 - open), Math.min(H * 0.42, (1 - presence) * H * 0.85)),
-        );
-        const key = `${effL}|${effR}|${fPx}|${top}|${bottom}`;
+        // Soft reveal: sculpture clearly visible centre/right behind
+        // content at reduced strength on the left where headings sit.
+        // No hard edge strip — readability comes from dimming + the
+        // left fade, not from hiding the sculpture.
+        const key = `soft-${Math.round(open * 20)}-${isMobile ? 1 : 0}`;
         if (key !== maskKey.current) {
           maskKey.current = key;
-          const horiz =
-            open >= 0.999
-              ? "linear-gradient(to right, #000, #000)"
-              : `linear-gradient(to right, #000 0, #000 ${Math.max(effL - fPx, 0)}px, transparent ${effL}px, transparent calc(100% - ${effR}px), #000 calc(100% - ${Math.max(effR - fPx, 0)}px), #000 100%)`;
-          const vert = `linear-gradient(to bottom, transparent 0, transparent ${Math.max(top - 30, 0)}px, #000 ${top > 0 ? top + 30 : 0}px, #000 calc(100% - ${bottom + 34}px), transparent calc(100% - ${Math.max(bottom - 34, 0)}px), transparent 100%)`;
+          const leftA = (0.16 + 0.84 * open).toFixed(2);
+          const midA = (0.34 + 0.66 * open).toFixed(2);
+          const horiz = `linear-gradient(to right, rgba(0,0,0,${leftA}) 0, rgba(0,0,0,${midA}) 38%, rgba(0,0,0,0.55) 62%, rgba(0,0,0,0.55) 100%)`;
+          const vert = `linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 40px), transparent 100%)`;
           const mask = `${horiz}, ${vert}`;
           wrap.style.setProperty("mask-image", mask);
           wrap.style.setProperty("-webkit-mask-image", mask);
@@ -901,7 +889,7 @@ export default function Stage() {
 
   return (
     <StageErrorBoundary>
-      <div ref={wrapRef} aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-0">
+      <div ref={wrapRef} aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-[15]">
         <Canvas
           dpr={dpr}
           frameloop={active ? "always" : "never"}
