@@ -1001,18 +1001,44 @@ export function ClientTrust() {
           </article>
         ))}
       </div>
+      <div id="about" data-reveal className="mt-5 grid gap-8 rounded-2xl border hairline bg-[#141613] p-6 md:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">ABOUT SWAPNIL / PUNE–PCMC</p>
+          <h3 className="display mt-3 text-2xl font-semibold uppercase md:text-3xl">Swapnil Thite. Your builder.</h3>
+          <p className="mt-3 max-w-xl leading-relaxed text-silver-300">I&apos;m Swapnil Thite, a Pune-based web developer and AI builder. I build premium websites, AI chatbots and web apps for local businesses — one person, start to launch. Second-year B.E. (AI &amp; DS) at DY Patil, Pimpri.</p>
+          <p className="mt-5 text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">EXPERTISE</p>
+          <ul aria-label="Technologies Swapnil builds with" className="mt-3 flex flex-wrap gap-2">
+            {["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "AI APIs", "Three.js", "GSAP", "Vercel"].map((t) => (
+              <li key={t} className="rounded-full border hairline px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]">{t}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICE AREA</p>
+          <p className="mt-3 leading-relaxed text-silver-300">Website development in Pune &amp; Pimpri-Chinchwad — in person across Pune–PCMC, remote across India.</p>
+          <ul aria-label="Areas served in person" className="mt-4 flex flex-wrap gap-2">
+            {["Pimpri", "Chinchwad", "Akurdi", "Nigdi", "Bhosari", "Moshi", "Wakad", "Hinjawadi", "Baner", "Aundh"].map((a) => (
+              <li key={a} className="rounded-full border hairline px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]">{a}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
 
 const faqs = [
+  ["Who is Swapnil Thite?", "Swapnil Thite is a freelance web developer and AI product builder in Pune, and a second-year B.E. (AI & DS) student at DY Patil Institute of Technology, Pimpri, Pune (graduating 2029). He built ANVIX, SkillGrid and the Mauli Interior website — all live."],
+  ["Is Swapnil Thite a freelance web developer in Pune?", "Yes. Swapnil Thite is a freelance web developer based in Pune/PCMC. He builds premium websites, AI chatbots and web apps for businesses — exact quote fixed after scope discussion, 50% advance and 50% on launch."],
+  ["What does Swapnil Thite build — Next.js websites and AI apps?", "Yes to both. Swapnil Thite builds websites and web apps with Next.js and TypeScript, AI chatbots and automation for WhatsApp and websites (from ₹14,999), and AI web apps/MVPs (from ₹49,999). ANVIX, his adaptive AI assistant, is live."],
   ["How much does a website cost?", "Landing page from ₹9,999; business website from ₹19,999; AI chatbot from ₹14,999; web app from ₹49,999. Exact quote fixed after scope discussion. 50% advance, 50% on launch."],
-  ["Where are you based? Do you work remotely?", "Pune/PCMC in person, remote across India. WhatsApp +91 82088 11046 — replies within a day."],
+  ["Does Swapnil Thite work with clients outside Pune?", "Yes. Swapnil Thite is based in Pune/PCMC for in-person work and works remotely with clients across India."],
   ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
   ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
   ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
   ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
   ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
+  ["How can I contact Swapnil Thite?", "WhatsApp +91 82088 11046 — replies within a day — or email thiteswapnil1212@gmail.com."],
 ];
 
 export function ClientFaq() {
