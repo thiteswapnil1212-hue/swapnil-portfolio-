@@ -266,10 +266,37 @@ export function ClientPlan() {
     };
   }, []);
 
+  /* Sticky rail readout: mirrors the spine's active stage. Before the
+     first stage / after the last it says so instead of faking a stage. */
+  const railLabels = ["Discovery", "Design", "Build", "Revisions", "Launch", "Support"];
+  const railStage = stages[Math.min(Math.max(activeStage, 0), stages.length - 1)];
+  const railTitle =
+    activeStage < 0
+      ? "Six stages, start to support"
+      : activeStage >= stages.length
+        ? "All six stages"
+        : railStage.title;
+  const railMeta =
+    activeStage < 0
+      ? "Scroll — the rail tracks you"
+      : activeStage >= stages.length
+        ? "Launch + support included"
+        : railStage.duration;
+  const railProgress = Math.min(1, Math.max(0, (activeStage + 1) / stages.length));
+  const jumpToStage = (i: number) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stageRefs.current[i]?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "center",
+    });
+  };
+
   return (
+    /* overflow-x-clip (not hidden): hidden creates a scroll container
+       that silently breaks the sticky plan rail below. */
     <section
       id="plan"
-      className="relative overflow-hidden px-5 py-16 md:px-14 md:py-24"
+      className="relative overflow-x-clip px-5 py-16 md:px-14 md:py-24"
     >
       {/* Active-spine states. Literal CSS only — never interpolate inside
           styled-jsx (build hang). Reduced motion: no lift, no pop, no
@@ -383,8 +410,114 @@ export function ClientPlan() {
         </div>
       </div>
 
-      {/* ------------------------- 6-stage timeline ------------------------- */}
-      <ol ref={listRef} className="relative mt-12">
+      {/* ------------- Sticky rail + 6-stage timeline -------------
+          Rail sticks (compact bar on phones, full index on desktop)
+          while the stages scroll past; it releases at the timeline's
+          end because its grid parent ends there. No data-reveal on the
+          rail: a retained transform would fight position:sticky. */}
+      {/* flex-col on phones (a 1-col grid would trap the sticky rail in
+          its own row); 2-col grid on desktop, rail + timeline one row. */}
+      <div className="mt-12 flex flex-col gap-6 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <aside
+          data-plan-sticky-rail={activeStage}
+          aria-label="Plan stages"
+          className="sticky top-[4.75rem] z-30 w-full self-start rounded-2xl border hairline bg-[#0B0C0A]/85 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md lg:top-28 lg:p-6"
+        >
+          <p className="flex items-center justify-between gap-3 text-[10px] font-semibold tracking-[0.28em] text-silver-300">
+            <span className="flex items-center gap-2">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+              THE PLAN
+            </span>
+            <span className="text-[#C6F135]">
+              {activeStage < 0
+                ? "00"
+                : String(Math.min(activeStage + 1, stages.length)).padStart(2, "0")}{" "}
+              / 06
+            </span>
+          </p>
+          <p
+            aria-hidden
+            className="display mt-4 hidden text-6xl font-semibold leading-none text-silver-100 lg:block"
+          >
+            {activeStage < 0
+              ? "06"
+              : String(Math.min(activeStage + 1, stages.length)).padStart(2, "0")}
+            <span className="text-[#C6F135]">.</span>
+          </p>
+          <p key={railTitle} className="rise display mt-2 text-xl font-semibold uppercase leading-tight text-silver-100 lg:mt-3 lg:text-2xl">
+            {railTitle}
+          </p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.2em] text-silver-300">
+            <Clock3 className="h-3.5 w-3.5 text-[#C6F135]" aria-hidden />
+            {railMeta.toUpperCase()}
+          </p>
+          <div aria-hidden className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-[#C6F135] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ width: `${railProgress * 100}%` }}
+            />
+          </div>
+          {/* Phone: tappable stage ticks. Desktop: full index below. */}
+          <div className="mt-4 flex gap-1.5 lg:hidden">
+            {stages.map((stage, i) => (
+              <button
+                key={stage.title}
+                type="button"
+                onClick={() => jumpToStage(i)}
+                aria-label={`Go to stage ${i + 1}: ${stage.title}`}
+                aria-current={i === activeStage ? "step" : undefined}
+                className="flex min-h-11 flex-1 items-center"
+              >
+                <span
+                  aria-hidden
+                  className={`h-1.5 w-full rounded-full transition-colors duration-500 ${
+                    i < activeStage
+                      ? "bg-[#C6F135]"
+                      : i === activeStage
+                        ? "bg-[#D8FF5C] shadow-[0_0_10px_rgba(198,241,53,0.8)]"
+                        : "bg-white/15"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+          <ol className="mt-5 hidden flex-col gap-1 lg:flex">
+            {stages.map((stage, i) => {
+              const isActive = i === activeStage;
+              const isDone = i < activeStage;
+              return (
+                <li key={stage.title}>
+                  <button
+                    type="button"
+                    onClick={() => jumpToStage(i)}
+                    aria-current={isActive ? "step" : undefined}
+                    data-plan-rail-stage={railLabels[i]}
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 text-left text-[11px] font-semibold tracking-[0.18em] transition duration-500 active:scale-[.98] motion-reduce:transition-none ${
+                      isActive
+                        ? "border-[#C6F135] bg-[#C6F135]/[0.08] text-silver-100"
+                        : isDone
+                          ? "hairline text-silver-300 hover:border-[#C6F135]/60 hover:text-silver-100"
+                          : "border-transparent text-silver-500 hover:border-white/15 hover:text-silver-300"
+                    }`}
+                  >
+                    <span
+                      aria-hidden
+                      className={`display text-sm ${isActive || isDone ? "text-[#C6F135]" : ""}`}
+                    >
+                      0{i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{railLabels[i].toUpperCase()}</span>
+                    {isDone && <Check className="h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />}
+                    {isActive && (
+                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135] shadow-[0_0_10px_rgba(198,241,53,0.9)]" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+      <ol ref={listRef} className="relative w-full min-w-0">
         {/* Spine: faint track, lime fill scaled by scroll progress, and a
             glowing tip riding the fill edge. Centred under the stage
             nodes (56px mobile / 72px desktop) at every width. */}
@@ -496,6 +629,7 @@ export function ClientPlan() {
           );
         })}
       </ol>
+      </div>
 
       {/* ------------------------ Payment milestones ------------------------ */}
       <div data-reveal className="mt-14 md:mt-16">
