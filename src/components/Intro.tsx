@@ -165,9 +165,31 @@ function Letters({
   );
 }
 
+/* FLIP morph (anim1): on natural exit the intro chrome ring travels to
+   the hero portrait's orbit ring (Experiences marks the slot wrapper
+   data-hero-ring-target; PortraitSlot's arc is 175% of slot width,
+   scaleY 0.42, tilted -14deg). A fixed clone does the travelling so
+   the curtain/content transforms are untouched. Guarded: if the hero
+   ring centre is off-viewport (mobile client portrait below the fold)
+   or anything measures implausibly, no clone — the lime hairline on
+   the curtain lip carries the continuity instead. Skip/interaction
+   stays instant with no morph. Reduced motion never shows the intro. */
+type RingFlip = {
+  size: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  scaleX: number;
+  scaleY: number;
+};
+
 export default function Intro() {
   const [initial] = useState(decideInitial);
   const [phase, setPhase] = useState<Phase>(initial.show ? "showing" : "hidden");
+  const [ringFlip, setRingFlip] = useState<RingFlip | null>(null);
+  const [ringFlipActive, setRingFlipActive] = useState(false);
+  const ringRef = useRef<HTMLDivElement>(null);
   /* 0..1, advanced only by real asset-settled events in the effect below. */
   const [progress, setProgress] = useState(0);
   const [beat, setBeat] = useState(0);
@@ -198,6 +220,44 @@ export default function Intro() {
 
     const beginExit = () => {
       if (cancelled || phaseRef.current !== "showing") return;
+      /* FLIP measure BEFORE any exit transform applies: intro ring rect
+         vs hero slot rect. Hero chrome ellipse is ~1.645x slot width
+         wide and ~0.69x tall (arc 175% x r188/400, scaleY 0.42);
+         intro chrome diameter is 0.8x its box (r80/200). Only morph
+         when the destination centre is on-screen — otherwise the
+         curtain-lip hairline is the continuity (see render). */
+      try {
+        const from = ringRef.current?.getBoundingClientRect();
+        const target = document
+          .querySelector<HTMLElement>("[data-hero-ring-target]")
+          ?.getBoundingClientRect();
+        if (from && target && from.width > 80 && target.width > 80) {
+          const toCx = target.left + target.width / 2;
+          const toCy = target.top + target.height / 2;
+          if (
+            toCx > 0 && toCx < window.innerWidth &&
+            toCy > 0 && toCy < window.innerHeight
+          ) {
+            setRingFlip({
+              size: from.width,
+              fromX: from.left + from.width / 2 - from.width / 2,
+              fromY: from.top + from.height / 2 - from.width / 2,
+              toX: toCx - from.width / 2,
+              toY: toCy - from.width / 2,
+              scaleX: (target.width * 1.645) / (from.width * 0.8),
+              scaleY: (target.width * 0.691) / (from.width * 0.8),
+            });
+            /* Clone mounts at the intro rect first, then transitions. */
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                if (!cancelled) setRingFlipActive(true);
+              }),
+            );
+          }
+        }
+      } catch {
+        /* measurement failed — hairline fallback, exit proceeds */
+      }
       /* Release hero text animations as the curtain lifts. */
       document.documentElement.classList.add("intro-done");
       setPhase("exiting");
@@ -303,6 +363,7 @@ export default function Intro() {
      stacking context at 10, so nav/pill (z-40, outside main) painted
      over the intro despite z-[200] inside. */
   return createPortal(
+    <>
     <div
       aria-hidden="true"
       data-intro-phase={phase}
@@ -458,7 +519,7 @@ export default function Intro() {
       </p>
 
       <div
-        className="relative z-10 flex w-full max-w-5xl flex-col items-center px-5 text-center"
+        className="relative z-10 flex max-h-full w-full max-w-5xl flex-col items-center px-4 pb-[7.75rem] pt-5 text-center sm:px-5 sm:pb-0 sm:pt-0"
         style={{
           opacity: exiting ? 0 : 1,
           transform: exiting ? "translateY(-56px) scale(0.985)" : "none",
@@ -466,7 +527,7 @@ export default function Intro() {
         }}
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
-        <div className="intro-breathe relative h-[min(30vh,13.5rem)] w-[min(30vh,13.5rem)] sm:h-60 sm:w-60 lg:h-72 lg:w-72">
+        <div ref={ringRef} data-intro-ring className="intro-breathe relative h-[min(24dvh,10rem)] w-[min(24dvh,10rem)] shrink-0 transition-opacity duration-200 sm:h-60 sm:w-60 lg:h-72 lg:w-72" style={{ opacity: exiting && ringFlip ? 0 : 1 }}>
           {Array.from({ length: 14 }).map((_, i) => {
             const a = (i / 14) * Math.PI * 2;
             const d = 58 + (i % 3) * 16;
@@ -548,7 +609,7 @@ export default function Intro() {
             </g>
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="display flex items-baseline text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+            <span className="display flex items-baseline text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
               <span className="intro-chrome-text">ST</span>
               <span className="text-[#C6F135]">.</span>
             </span>
@@ -559,27 +620,27 @@ export default function Intro() {
         </div>
 
         {/* Name assembles; final text is in the DOM from the first frame. */}
-        <p className="display relative mt-6 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.88] tracking-tight sm:mt-7">
-          <span className="block text-[min(16.5vw,12vh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
+        <p className="display relative mt-4 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.88] tracking-tight sm:mt-7">
+          <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
             <Letters text="SWAPNIL" className="intro-chrome-text" delay={200} />
           </span>{" "}
-          <span className="block text-[min(16.5vw,12vh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
+          <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
             <Letters text="THITE" className="intro-outline-text" delay={720} />
           </span>
           <span aria-hidden="true" className="intro-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.16)] to-transparent" />
         </p>
 
         {/* Correct audience from the first frame (synchronous mode read). */}
-        <div className="intro-rise mt-5 flex items-center gap-4" style={{ animationDelay: "1300ms" }}>
-          <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#C6F135] sm:text-[13px]">
+        <div className="intro-rise mt-3 flex max-w-full items-center gap-2.5 px-1 sm:mt-5 sm:gap-4 sm:px-0" style={{ animationDelay: "1300ms" }}>
+          <span aria-hidden="true" className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
+          <p className="min-w-0 text-center text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:text-[13px] sm:tracking-[0.3em]">
             {ROLE_LINE[mode]}
           </p>
-          <span aria-hidden="true" className="h-px w-10 bg-gradient-to-l from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
+          <span aria-hidden="true" className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
         </div>
 
         {/* Cycling craft word + beat dots: the middle beat. */}
-        <div className="intro-rise mt-4 flex h-6 items-center gap-3" style={{ animationDelay: "950ms" }}>
+        <div className="intro-rise mt-3 flex h-6 items-center gap-3 sm:mt-4" style={{ animationDelay: "950ms" }}>
           <span key={beat} className="intro-word text-[11px] font-semibold uppercase text-[#e9ebef] sm:text-xs">
             {BEAT_WORDS[mode][beat]}
           </span>
@@ -591,15 +652,15 @@ export default function Intro() {
         </div>
 
         {/* Proof chips land staggered on final values only — no count-up. */}
-        <div className="mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-4 grid w-full max-w-[21rem] grid-cols-2 gap-2 sm:mt-5 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5">
           {PROOF_CHIPS[mode].map(([value, label], i) => (
             <span
               key={label}
-              className="intro-rise inline-flex items-center gap-2.5 rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-5 py-3 text-[11px] font-semibold tracking-[0.18em] shadow-[0_10px_36px_rgba(0,0,0,0.45)]"
+              className="intro-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] shadow-[0_10px_36px_rgba(0,0,0,0.45)] min-[400px]:gap-2 min-[400px]:px-3 min-[400px]:tracking-[0.12em] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
               style={{ animationDelay: `${1480 + i * 150}ms` }}
             >
-              <span aria-hidden="true" className="intro-pulse-dot h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
-              <span className="display text-base text-[#C6F135]">{value}</span>
+              <span aria-hidden="true" className="intro-pulse-dot hidden h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135] min-[400px]:block" />
+              <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
               <span className="text-[#d6d8dd]">{label}</span>
             </span>
           ))}
@@ -614,8 +675,11 @@ export default function Intro() {
         </div>
       </div>
 
-      {/* Lime edge rides the curtain's bottom lip during exit reveal. */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transition: "opacity 200ms ease-out", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
+      {/* Lime hairline rides the curtain's bottom lip during exit —
+          the continuity fallback when no FLIP morph runs (hero ring
+          off-viewport): it draws outward from centre as the curtain
+          lifts, handing the eye to the hero's lime accents. */}
+      <div aria-hidden="true" data-intro-hairline className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transform: exiting ? "scaleX(1)" : "scaleX(0.2)", transition: "opacity 200ms ease-out, transform 600ms cubic-bezier(0.76, 0, 0.24, 1)", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
@@ -650,7 +714,45 @@ export default function Intro() {
           className="intro-hairline-r h-px w-10 bg-gradient-to-r from-[rgba(198,241,53,0.75)] to-transparent sm:w-16"
         />
       </div>
-    </div>,
+    </div>
+    {/* FLIP clone: chrome + lime ring only (ST/dial fade with the
+        content), travelling from the intro ring rect to the hero
+        orbit ellipse as the curtain lifts, fading into the real
+        hero ring over the last ~180ms. Sibling of the curtain, not a
+        child: fixed inside its transform + overflow-hidden would
+        be clipped and carried up with it. */}
+    {exiting && ringFlip && (
+      <div
+        aria-hidden="true"
+        data-intro-ring-flip
+        className="pointer-events-none fixed left-0 top-0 z-[201] will-change-transform"
+        style={{
+          width: ringFlip.size,
+          height: ringFlip.size,
+          opacity: ringFlipActive ? 0 : 1,
+          transform: ringFlipActive
+            ? `translate(${ringFlip.toX}px, ${ringFlip.toY}px) rotate(-14deg) scale(${ringFlip.scaleX}, ${ringFlip.scaleY})`
+            : `translate(${ringFlip.fromX}px, ${ringFlip.fromY}px) rotate(0deg) scale(1, 1)`,
+          transition:
+            "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), opacity 180ms ease-out 420ms",
+        }}
+      >
+        <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
+          <defs>
+            <linearGradient id="intro-flip-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f5f6f8" />
+              <stop offset="38%" stopColor="#9ba0a8" />
+              <stop offset="55%" stopColor="#e8eaee" />
+              <stop offset="78%" stopColor="#6f747d" />
+              <stop offset="100%" stopColor="#dfe2e7" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="url(#intro-flip-chrome)" strokeWidth="2.5" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 6px rgba(233,235,239,0.35))" }} />
+          <circle cx="100" cy="100" r="68" fill="none" stroke="#C6F135" strokeWidth="5" strokeLinecap="round" strokeDasharray={LIME_C} strokeDashoffset={LIME_C * (1 - progress)} transform="rotate(-90 100 100)" style={{ opacity: progress > 0 ? 1 : 0, filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))" }} />
+        </svg>
+      </div>
+    )}
+    </>,
     document.body,
   );
 }
