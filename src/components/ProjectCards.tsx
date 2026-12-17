@@ -74,6 +74,8 @@ export type WorkViewDetail = {
   /** Scroll the incoming view into place (false when the user is already
       looking at the toggle that switched). */
   scroll?: boolean;
+  /** Ring asked to replay the full grid -> ring morph. */
+  replay?: boolean;
 };
 
 export function captureFlipRects(
@@ -107,25 +109,52 @@ export function captureFlipRects(
  * animation's end state, never overwritten.
  */
 export function playFlip(el: HTMLElement, from: FlipRect | undefined, delay: number) {
-  if (!from || prefersReducedMotion()) return;
+  if (prefersReducedMotion()) return;
   const r = el.getBoundingClientRect();
   if (r.width === 0) return;
   const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
-  const dx = clamp(from.left + from.width / 2 - (r.left + window.scrollX + r.width / 2), 420);
-  const dy = clamp(from.top + from.height / 2 - (r.top + window.scrollY + r.height / 2), 420);
-  const scale = Math.max(0.82, Math.min(1.18, from.width / r.width));
+  // No outgoing twin (filtered grid): still enter visibly from below-centre
+  // instead of popping into the ring.
+  const dx = from
+    ? clamp(from.left + from.width / 2 - (r.left + window.scrollX + r.width / 2), 520)
+    : clamp(window.innerWidth / 2 - (r.left + r.width / 2), 420);
+  const dy = from
+    ? clamp(from.top + from.height / 2 - (r.top + window.scrollY + r.height / 2), 520)
+    : 260;
+  const scale = from ? Math.max(0.72, Math.min(1.12, from.width / r.width)) : 0.72;
   const computed = getComputedStyle(el).transform;
   const end = computed && computed !== "none" ? computed : "translate(0px, 0px) scale(1)";
+  const endOpacity = getComputedStyle(el).opacity;
   el.getAnimations().forEach((a) => {
     if (a.id === "work-flip") a.cancel();
   });
+  const tilt = dx < 0 ? 9 : -9;
   const anim = el.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) ${end}`, opacity: 0.35 },
-      { transform: end, opacity: getComputedStyle(el).opacity },
+      {
+        transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale}) ${end}`,
+        opacity: 0.12,
+        filter: "brightness(1.7) drop-shadow(0 0 22px rgba(198,241,53,0.75))",
+        offset: 0,
+      },
+      {
+        // Arc apex: card lifts above the straight line, straightens and
+        // glows — this is the beat that makes the morph readable.
+        transform: `translate(${dx * 0.38}px, ${dy * 0.38 - 92}px) rotate(${-tilt * 0.45}deg) scale(1.07) ${end}`,
+        opacity: 1,
+        filter: "brightness(1.35) drop-shadow(0 18px 34px rgba(198,241,53,0.45))",
+        offset: 0.48,
+      },
+      {
+        transform: `translate(0px, -14px) rotate(0deg) scale(1.025) ${end}`,
+        opacity: 1,
+        filter: "brightness(1.15) drop-shadow(0 0 16px rgba(198,241,53,0.35))",
+        offset: 0.82,
+      },
+      { transform: end, opacity: endOpacity, filter: "brightness(1)", offset: 1 },
     ],
     {
-      duration: 560,
+      duration: 1500,
       delay,
       easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       fill: "backwards",
@@ -1485,20 +1514,60 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   viewRef.current = view;
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingViewFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean } | null>(null);
+  const [morphing, setMorphing] = useState(false);
+  const morphTimer = useRef(0);
   const switchView = useCallback((next: WorkView, auto = false) => {
     if (next === viewRef.current) return;
-    const rects =
-      next === "ring"
-        ? captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id")
-        : {};
-    setView(next);
-    if (!auto) window.history.replaceState(null, "", next === "ring" ? "#work" : "#cards");
-    window.dispatchEvent(
-      new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
-        detail: { view: next, rects, source: "cards", scroll: !auto },
-      }),
-    );
+    if (next !== "ring" || prefersReducedMotion()) {
+      setView(next);
+      if (!auto) window.history.replaceState(null, "", next === "ring" ? "#work" : "#cards");
+      window.dispatchEvent(
+        new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
+          detail: { view: next, rects: {}, source: "cards", scroll: true },
+        }),
+      );
+      return;
+    }
+    if (morphTimer.current) return; // morph already staged
+    /* Stage 1 (in the grid, where the user is looking): every card lifts,
+       tilts and lights up in sequence, so the transformation has a clear
+       start. Stage 2 then scrolls to the ring and FLIPs the same cards
+       along an arc into place. Previously this switched instantly with
+       scroll:false and a 560ms FLIP below the fold — invisible. */
+    const rects = captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id");
+    setMorphing(true);
+    gridRef.current
+      ?.querySelectorAll<HTMLElement>("[data-flip-id]")
+      .forEach((el, i) => {
+        el.animate(
+          [
+            { transform: "translateY(0) rotate(0deg) scale(1)", filter: "brightness(1)" },
+            {
+              transform: `translateY(-30px) rotate(${i % 2 ? 3.5 : -3.5}deg) scale(1.045)`,
+              filter: "brightness(1.45) drop-shadow(0 22px 36px rgba(198,241,53,0.5))",
+              offset: 0.55,
+            },
+            {
+              transform: `translateY(-12px) rotate(${i % 2 ? -1.5 : 1.5}deg) scale(1.02)`,
+              filter: "brightness(1.25) drop-shadow(0 0 24px rgba(198,241,53,0.55))",
+            },
+          ],
+          { duration: 900, delay: i * 75, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+        );
+      });
+    morphTimer.current = window.setTimeout(() => {
+      morphTimer.current = 0;
+      setMorphing(false);
+      setView("ring");
+      window.history.replaceState(null, "", "#work");
+      window.dispatchEvent(
+        new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
+          detail: { view: "ring", rects, source: "cards", scroll: true },
+        }),
+      );
+    }, 1250);
   }, []);
+  useEffect(() => () => window.clearTimeout(morphTimer.current), []);
   // Ring's own toggle (and its #cards anchor) switches back to grid.
   useEffect(() => {
     if (variant !== "recruiter") return;
@@ -1508,6 +1577,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       if (detail.view === "grid" && viewRef.current !== "grid") {
         pendingViewFlip.current = { rects: detail.rects, scroll: detail.scroll !== false };
         setView("grid");
+        if (detail.replay) {
+          // Replay: let the grid settle in view, then run the staged morph.
+          window.setTimeout(() => switchView("ring", true), 1500);
+        }
       }
     };
     // #work links (hero CTA, live-products stat) mean the ring: show it
@@ -1551,7 +1624,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
         try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
         switchView("ring", true);
-      }, 1600);
+      }, 2400);
     }, { threshold: 0, rootMargin: "0px 0px -30% 0px" }); // tall section: ratio threshold would never fire
     io.observe(root);
     root.addEventListener("pointerdown", cancel, { once: true });
@@ -1575,7 +1648,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     gridRef.current
       ?.querySelectorAll<HTMLElement>("[data-flip-id]")
       .forEach((el, i) =>
-        playFlip(el, rects[el.dataset.flipId as string], Math.min(i * 35, 280)),
+        playFlip(el, rects[el.dataset.flipId as string], Math.min(i * 90, 720)),
       );
   }, [view]);
 
@@ -1686,8 +1759,15 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     <div ref={rootRef} data-project-cards data-work-view={view} className="scroll-mt-24">
       <div className="flex flex-wrap items-center gap-3">
         <WorkViewToggle view={view} onChange={switchView} />
-        <span aria-hidden className="hidden text-[10px] font-semibold tracking-[0.22em] text-silver-500 sm:inline">
-          GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM
+        <span
+          aria-live="polite"
+          className={`hidden text-[10px] font-semibold tracking-[0.22em] sm:inline ${
+            morphing ? "animate-pulse text-[#C6F135] motion-reduce:animate-none" : "text-silver-500"
+          }`}
+        >
+          {morphing
+            ? "WATCH — THE GRID IS BECOMING THE RING"
+            : "GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM"}
         </span>
       </div>
       {view === "ring" ? (
