@@ -18,14 +18,22 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  *   guideT         0..1 progress through that section
  *   heroPresence   1 while the hero fills the screen, 0 once it leaves
  *   scrollVelocity smoothed px/s, signed
- * Stage turns guideId into a safe-zone pose (edge park opposite the text,
- * shrink/dim behind dense content, form hint per section).
+ *   guideTop/Bottom viewport-relative rect of the guide section (px) —
+ *                  Stage only widens its edge mask into a section's free
+ *                  zone while that section alone fills the viewport
+ *   marquee        1 while the full-bleed stack marquee is on screen
+ *                  (no padding strip there, so the sculpture retreats)
+ * Stage turns guideId into a safe-zone pose (projected edge park +
+ * feathered edge mask, shrink/dim in transit, form hint per section).
  */
 interface GuideState {
   guideId?: string;
   guideT?: number;
   heroPresence?: number;
   scrollVelocity?: number;
+  guideTop?: number;
+  guideBottom?: number;
+  marquee?: number;
 }
 const guide = stageState as typeof stageState & GuideState;
 
@@ -58,6 +66,7 @@ export default function ScrollRig() {
 
     // --- Section guide measurement (rAF-throttled, passive) -------------
     let sections: HTMLElement[] = [];
+    let marqueeEl: HTMLElement | null = null;
     const collect = () => {
       const seen = new Set<string>();
       sections = Array.from(document.querySelectorAll<HTMLElement>("section[id]")).filter((el) => {
@@ -65,6 +74,7 @@ export default function ScrollRig() {
         seen.add(el.id);
         return true;
       });
+      marqueeEl = document.querySelector<HTMLElement>(".marquee");
     };
     collect();
 
@@ -114,6 +124,15 @@ export default function ScrollRig() {
         const r = best.getBoundingClientRect();
         guide.guideId = best.id;
         guide.guideT = Math.min(1, Math.max(0, (line - r.top) / Math.max(r.height, 1)));
+        guide.guideTop = r.top;
+        guide.guideBottom = r.bottom;
+      }
+      if (marqueeEl && !marqueeEl.isConnected) collect();
+      if (marqueeEl) {
+        const mr = marqueeEl.getBoundingClientRect();
+        guide.marquee = mr.bottom > 0 && mr.top < vh ? 1 : 0;
+      } else {
+        guide.marquee = 0;
       }
     };
     const queue = () => {
