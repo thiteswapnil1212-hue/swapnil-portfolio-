@@ -1,0 +1,34 @@
+# Swapnil Thite — Premium Websites & AI Products
+
+> Swapnil Thite is a freelance web developer and AI product builder in Pune, India. He builds premium business websites, AI chatbots and web apps for clients in Pune/PCMC in person and remotely across India. Starting prices: landing page from ₹9,999, business website from ₹19,999, AI chatbot from ₹14,999, web app/MVP from ₹49,999. Payment is 50% advance and 50% on launch. He is also a second-year B.E. (AI & DS) student at DY Patil Institute of Technology, Pimpri, Pune, open to remote part-time internships.
+
+Key facts:
+- Location: Pune / PCMC, India; remote across India
+- Contact: WhatsApp +91 82088 11046 (https://wa.me/918208811046), email thiteswapnil1212@gmail.com
+- Process: discovery chat, design approval before build, live preview during build, launch on the client's own domain, support after launch
+- Terms: final quote fixed after scope discussion; domain/hosting paid by the client in their own name; no guarantee of sales, customers, enquiries or Google rankings
+- Add-ons: Monthly Care Plan ₹999/month; Copywriting from ₹2,999
+
+## Services
+- [Landing Page](https://swapnil-portfolio-silk.vercel.app/#services): one page with WhatsApp call to action, from ₹9,999, 5–7 days
+- [Business Website](https://swapnil-portfolio-silk.vercel.app/#services): multi-page business site, from ₹19,999, 2–3 weeks
+- [AI Chatbot & Automation](https://swapnil-portfolio-silk.vercel.app/#services): WhatsApp/website assistant with lead capture, from ₹14,999, 1–2 weeks
+- [Web App / MVP](https://swapnil-portfolio-silk.vercel.app/#services): auth, database and dashboard product, from ₹49,999, 4–8 weeks by scope
+- [Process and terms](https://swapnil-portfolio-silk.vercel.app/#plan): stages, payment milestones, cancellation and ownership
+- [FAQ](https://swapnil-portfolio-silk.vercel.app/#faq): timelines, pricing, revisions, student status
+
+## Work
+- [ANVIX](https://anvix-ai.vercel.app): adaptive AI assistant, live
+- [SkillGrid](https://skill-grid-weld.vercel.app): placement-prep app, live
+- [Mauli Interior](https://mauliinterior-stores-web.vercel.app): family furnishing business website, live
+- [Portfolio](https://swapnil-portfolio-silk.vercel.app): all 10 builds with honest Live/Demo/Concept labels
+
+## Profiles
+- [LinkedIn](https://www.linkedin.com/in/swapnil-thite): Swapnil Thite
+- [GitHub](https://github.com/thiteswapnil1212-hue): thiteswapnil1212-hue
+- [Fiverr](https://www.fiverr.com/swapnil__1212_/build-a-modern-business-or-portfolio-website-for-you): website gig
+- [Upwork](https://www.upwork.com/freelancers/~01e7d272b1c2030501): web developer and AI chatbot builder
+
+## Optional
+- [Resume](https://swapnil-portfolio-silk.vercel.app/Swapnil_Thite_Resume.pdf): one-page PDF resume
+- [Sitemap](https://swapnil-portfolio-silk.vercel.app/sitemap.xml): sitemap
