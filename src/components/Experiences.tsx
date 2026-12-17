@@ -147,7 +147,13 @@ function handleProofClick(e: ReactMouseEvent<HTMLAnchorElement>, href: string) {
      back in the hero) and flashes its lime ring. Focus is only moved
      if it is still on the tapped stat — never stolen. */
   const timer = window.setTimeout(() => {
-    const heading = section.querySelector<HTMLElement>("h2") ?? section;
+    // Alias anchors (#work in client mode is a span inside #cards)
+    // resolve to their containing section's heading, so the flash
+    // always lands on visible proof text.
+    const heading =
+      section.querySelector<HTMLElement>("h2") ??
+      section.closest("section")?.querySelector<HTMLElement>("h2") ??
+      section;
     if (document.activeElement === anchor || document.activeElement === document.body) {
       if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -221,7 +227,10 @@ export function RecruiterHero() {
           </p>
         </div>
         <div data-parallax="0.05" className="relative mx-auto w-full max-w-[420px]">
-          <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
+          {/* data-hero-ring-target: intro ring FLIP-morphs to this slot's orbit ring on exit. */}
+          <div data-hero-ring-target className="relative">
+            <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
+          </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-300">
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
@@ -365,23 +374,67 @@ export function ClientHero() {
      The trust strip is gone as a separate band: its three claims now
      live as proof nodes around the portrait, plus the 10-builds
      count, each node a real anchor to the section that proves it. */
+  /* Connector hairlines (anim4): sm+ each node throws a hairline
+     toward the portrait ring with a lime dot at the far end; on
+     phones the top row stems up to the nameplate instead (bottom
+     row would cross the row above, so it stays clean). */
   const proofNodes = [
-    { icon: BadgeCheck, title: "10 builds", sub: "Live, demo, concept — labelled", href: "#cards", pos: "sm:left-0 sm:top-6", aria: "10 builds, labelled honestly — jump to featured work" },
-    { icon: ReceiptText, title: "From ₹9,999", sub: "Fixed quote in writing", href: "#services", pos: "sm:right-0 sm:top-28", aria: "Fixed quote from ₹9,999 — jump to services and pricing" },
-    { icon: ShieldCheck, title: "Live preview first", sub: "See the build before final pay", href: "#work", pos: "sm:left-0 sm:bottom-36", aria: "Live preview first — jump to featured work" },
-    { icon: BadgeCheck, title: "50% advance", sub: "Balance only on launch", href: "#services", pos: "sm:right-0 sm:bottom-16", aria: "50 percent advance, balance on launch — jump to services and pricing" },
+    { icon: BadgeCheck, title: "10 builds", sub: "Live, demo, concept — labelled", href: "#cards", pos: "sm:left-0 sm:top-6", side: "left", topRow: true, aria: "10 builds, labelled honestly — jump to featured work" },
+    { icon: ReceiptText, title: "From ₹9,999", sub: "Fixed quote in writing", href: "#services", pos: "sm:right-0 sm:top-28", side: "right", topRow: true, aria: "Fixed quote from ₹9,999 — jump to services and pricing" },
+    { icon: ShieldCheck, title: "Live preview first", sub: "See the build before final pay", href: "#work", pos: "sm:left-0 sm:bottom-36", side: "left", topRow: false, aria: "Live preview first — jump to featured work" },
+    { icon: BadgeCheck, title: "50% advance", sub: "Balance only on launch", href: "#services", pos: "sm:right-0 sm:bottom-16", side: "right", topRow: false, aria: "50 percent advance, balance on launch — jump to services and pricing" },
   ];
   return (
     <section id="hero" className="relative overflow-hidden">
+      {/* Proof-node pop + connector draw (anim4) and mobile CTA
+          sequencing (defect6). Scoped under html.intro-armed so
+          no-JS / unarmed renders are simply visible; paused until
+          .intro-done like every hero animation; still under
+          reduced motion. Stagger rides --proof-delay on each li. */}
+      <style>{`
+        @keyframes proof-node-pop {
+          0% { opacity: 0; transform: translateY(14px) scale(0.82); }
+          60% { opacity: 1; transform: translateY(-2px) scale(1.04); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes proof-line-x { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+        @keyframes proof-line-y { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+        html.intro-armed #hero a.proof-node {
+          animation: proof-node-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+          animation-delay: var(--proof-delay, 0ms);
+        }
+        html.intro-armed #hero .proof-connector {
+          animation: proof-line-y 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+          animation-delay: calc(var(--proof-delay, 0ms) + 220ms);
+          transform-origin: bottom;
+        }
+        @media (min-width: 640px) {
+          html.intro-armed #hero .proof-connector { animation-name: proof-line-x; }
+          html.intro-armed #hero .proof-connector[data-side="left"] { transform-origin: left; }
+          html.intro-armed #hero .proof-connector[data-side="right"] { transform-origin: right; }
+        }
+        html.intro-armed:not(.intro-done) #hero a.proof-node,
+        html.intro-armed:not(.intro-done) #hero .proof-connector { animation-play-state: paused; }
+        /* Mobile: CTA rises right as the headline's last words land
+           (delays run to 1350ms), pitch follows — not before. */
+        @media (max-width: 1023.98px) {
+          html.intro-armed #hero a.client-hero-cta { animation-delay: 1450ms; }
+          html.intro-armed #hero p.client-hero-pitch { animation-delay: 1650ms; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          html.intro-armed #hero a.proof-node,
+          html.intro-armed #hero .proof-connector { animation: none; }
+        }
+      `}</style>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-5 px-5 pb-16 pt-24 md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-4 px-5 pb-16 pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents lg:block">
-          <p className="order-1 flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135]">
+          <p className="order-1 flex items-center gap-3 text-[10px] font-semibold leading-relaxed tracking-[0.24em] text-[#C6F135] sm:text-[11px] sm:tracking-[0.32em]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
             <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
           </p>
-          <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display order-2 mt-4 lg:mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
+          <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display order-2 mt-2 lg:mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
             <span className="block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="A premium" />{" "}
               <Words text="website" className="metallic-text" delay={300} />
@@ -394,24 +447,24 @@ export function ClientHero() {
               <Words text="and makes enquiries easy." delay={900} />
             </span>
           </h1>
-          <p data-words className="order-4 mt-2 lg:mt-7 max-w-xl text-lg leading-relaxed text-silver-300">
+          <p data-words className="client-hero-pitch order-4 mt-0 lg:mt-7 max-w-xl text-base leading-relaxed text-silver-300 sm:text-lg">
             I build websites and AI tools for businesses — design first, enquiry-ready,
             launched on your own domain.
           </p>
-          <div className="order-5 mt-4 flex flex-wrap gap-3 lg:mt-9">
-            <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine group inline-flex min-h-13 items-center gap-2 rounded-full bg-[#C6F135] px-8 py-3.5 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
+          <div className="order-3 mt-1 flex flex-wrap gap-2.5 lg:mt-9 lg:gap-3">
+            <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine client-hero-cta group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 py-3 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] sm:w-auto lg:min-h-13 lg:px-8 lg:py-3.5">
               <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <a data-magnetic href="#services" className="btn-shine group inline-flex items-center gap-2 rounded-full border hairline px-8 py-3.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97]">
+            <a data-magnetic href="#services" className="btn-shine client-hero-cta group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border hairline px-6 py-3 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97] sm:w-auto lg:px-8 lg:py-3.5">
               SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </div>
-          <p className="order-6 mt-3 text-xs lg:mt-5 tracking-wide text-silver-300">
+          <p className="order-6 mt-0 text-xs lg:mt-5 tracking-wide text-silver-300">
             One person, start to launch · scope and price fixed before work starts
           </p>
         </div>
-        <div className="relative order-3 mx-auto w-full max-w-[540px] lg:order-none">
-          <div data-parallax="0.05" className="relative mx-auto w-full max-w-[215px] sm:max-w-[330px]">
+        <div className="relative order-5 mx-auto w-full max-w-[540px] lg:order-none">
+          <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[190px] min-[400px]:max-w-[215px] sm:max-w-[330px]">
             <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
           </div>
           {/* Name plate: the client headline never names the builder,
@@ -425,12 +478,43 @@ export function ClientHero() {
               into a 2x2 grid under it so nothing overlaps the photo or
               the copy. Each is an anchor to its proof section. */}
           <ul aria-label="Proof points — tap to jump to the proof" className="mt-4 grid grid-cols-2 gap-2 sm:absolute sm:inset-x-0 sm:bottom-12 sm:top-0 sm:mt-0 sm:block">
-            {proofNodes.map((n) => (
-              <li key={n.title} className={`sm:absolute sm:z-30 ${n.pos}`}>
+            {proofNodes.map((n, i) => (
+              <li
+                key={n.title}
+                className={`relative sm:absolute sm:z-30 ${n.pos}`}
+                style={{ ["--proof-delay" as string]: `${1750 + i * 150}ms` }}
+              >
+                {/* Connector hairline to the portrait ring (sm+) /
+                    nameplate stem (mobile top row), drawn after the
+                    node pops. Decorative only. */}
+                <span
+                  aria-hidden
+                  data-side={n.side}
+                  className={`proof-connector pointer-events-none absolute z-0 ${
+                    n.topRow
+                      ? "left-1/2 -top-3 h-3 w-px bg-[linear-gradient(to_top,rgba(198,241,53,0.75),transparent)]"
+                      : "hidden"
+                  } sm:block sm:top-1/2 sm:h-px sm:w-12 ${
+                    n.side === "left"
+                      ? "sm:left-full sm:bg-[linear-gradient(to_right,rgba(198,241,53,0.75),transparent)]"
+                      : "sm:left-auto sm:right-full sm:bg-[linear-gradient(to_left,rgba(198,241,53,0.75),transparent)]"
+                  }`}
+                >
+                  {n.topRow && (
+                    <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#C6F135] shadow-[0_0_8px_rgba(198,241,53,0.9)] sm:hidden" />
+                  )}
+                  <span
+                    className={`absolute top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#C6F135] shadow-[0_0_8px_rgba(198,241,53,0.9)] sm:block ${
+                      n.side === "left" ? "-right-1" : "-left-1"
+                    }`}
+                  />
+                </span>
                 <a
                   href={n.href}
+                  onClick={(e) => handleProofClick(e, n.href)}
                   aria-label={n.aria}
-                  className="group flex h-full items-start gap-2.5 rounded-xl border hairline bg-[#141613]/90 px-3.5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-sm transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:w-[168px]"
+                  data-proof-node
+                  className="proof-node group relative z-10 flex h-full items-start gap-2.5 rounded-xl border hairline bg-[#141613]/90 px-3.5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-sm transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:w-[168px]"
                 >
                   <n.icon className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
                   <span className="text-[11px] leading-snug text-silver-300">
@@ -544,6 +628,36 @@ function PricingBars({ weeks, delivery, lime, className = "" }: { weeks: number;
   );
 }
 
+/* Shield-check with pathLength=1 on both strokes so CSS can draw it
+   (stroke-dashoffset 1 -> 0): shield first, tick after. Used for the
+   pricing-card checks (anim3: sequential draw on the selected card)
+   and the Why-me icons (anim10: staggered draw on entry). Static and
+   fully drawn by default — the dash only exists inside the
+   no-preference media query in each section's scoped style, so
+   no-JS / reduced-motion renders never hide the icon. Paths match
+   lucide's ShieldCheck exactly. */
+function DrawShieldCheck({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <path
+        className="draw-shield"
+        pathLength={1}
+        d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+      />
+      <path className="draw-tick" pathLength={1} d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
 /* Pricing decision bar <-> StickyCta coordination: while the pricing
    bar is on screen it already carries the WhatsApp action for the
    selected package, so the generic client pill stands down instead
@@ -611,8 +725,60 @@ export function ClientServices() {
   useEffect(() => () => setPricingBarVisible(false), []);
   const barService = services[selectedService ?? 1];
   const barIndex = selectedService ?? 1;
+  /* anim3 label-roll switch: when the bar's package changes (card
+     hover / focus / tap, or the 01–04 switcher), the outgoing name
+     and price roll out while the incoming ones roll in — up when
+     moving to a later package, down when moving back, like a
+     mechanical counter. The previous label is kept mounted
+     (aria-hidden, absolute) for the 480ms roll, then dropped.
+     Price text itself is static — it rolls, never counts. */
+  const [prevBarIndex, setPrevBarIndex] = useState<number | null>(null);
+  const [rollDir, setRollDir] = useState<1 | -1>(1);
+  const lastBarIndex = useRef(barIndex);
+  useEffect(() => {
+    if (barIndex === lastBarIndex.current) return;
+    setRollDir(barIndex > lastBarIndex.current ? 1 : -1);
+    setPrevBarIndex(lastBarIndex.current);
+    lastBarIndex.current = barIndex;
+    const t = window.setTimeout(() => setPrevBarIndex(null), 480);
+    return () => window.clearTimeout(t);
+  }, [barIndex]);
+  const prevBarService = prevBarIndex !== null ? services[prevBarIndex] : null;
   return (
-    <section ref={sectionRef} id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-32 pt-16 md:px-14 md:pb-36 md:pt-20">
+    <section ref={sectionRef} id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-44 pt-16 sm:pb-32 md:px-14 md:pb-36 md:pt-20">
+      {/* anim3: bar label roll + selected-card checks drawing in
+          sequence (shield, then tick, staggered by --check-delay).
+          All inside no-preference: reduced motion gets instant label
+          swap (outgoing label hidden) and fully drawn checks. */}
+      <style>{`
+        @keyframes bar-label-in-up { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bar-label-in-down { from { opacity: 0; transform: translateY(-70%); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bar-label-out-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70%); } }
+        @keyframes bar-label-out-down { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(70%); } }
+        @keyframes shield-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @media (prefers-reduced-motion: no-preference) {
+          .bar-label-in, .bar-label-out {
+            animation-duration: 0.45s;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .bar-label-in { animation-fill-mode: backwards; }
+          .bar-label-out { animation-fill-mode: forwards; }
+          .bar-label-in[data-dir="1"] { animation-name: bar-label-in-up; }
+          .bar-label-in[data-dir="-1"] { animation-name: bar-label-in-down; }
+          .bar-label-out[data-dir="1"] { animation-name: bar-label-out-up; }
+          .bar-label-out[data-dir="-1"] { animation-name: bar-label-out-down; }
+          article[data-selected] .service-check .draw-shield,
+          article[data-selected] .service-check .draw-tick {
+            stroke-dasharray: 1;
+            animation: shield-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+            animation-delay: var(--check-delay, 0ms);
+          }
+          article[data-selected] .service-check .draw-tick {
+            animation-duration: 0.28s;
+            animation-delay: calc(var(--check-delay, 0ms) + 320ms);
+          }
+        }
+      `}</style>
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
@@ -670,8 +836,11 @@ export function ClientServices() {
             <h3 className={`display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)] ${dimCls}`}>{s.name}</h3>
             <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"} ${dimCls}`}>{s.note}</p>
             <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
-              {s.points.map((pt) => (
-                <li key={pt} className="flex gap-2"><ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} aria-hidden />{pt}</li>
+              {s.points.map((pt, ptIdx) => (
+                <li key={pt} className="flex gap-2" style={{ ["--check-delay" as string]: `${ptIdx * 80}ms` }}>
+                  <DrawShieldCheck className={`service-check mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} />
+                  {pt}
+                </li>
               ))}
             </ul>
             <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"} ${dimCls}`}>
@@ -705,18 +874,37 @@ export function ClientServices() {
                 : "invisible pointer-events-none translate-y-4 opacity-0"
             }`}
           >
-            <div className="flex items-center gap-3 rounded-2xl border border-[#C6F135]/50 bg-[#141613]/95 py-2.5 pl-5 pr-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:gap-4">
-              <div className="min-w-0 flex-1">
-                <p className="text-[9px] font-semibold tracking-[0.28em] text-[#C6F135]">
+            {/* defect1 mobile layout: two rows — eyebrow + full package
+                name (wraps, never truncates) on top, price + WhatsApp
+                below — so name, RECOMMENDED label and price are all
+                readable with nothing overlapping on a phone. sm+
+                collapses back to the single-row bar (sm:contents on
+                the price/CTA wrapper keeps the original flex order). */}
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-[#C6F135]/50 bg-[#141613]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:flex-row sm:items-center sm:gap-4 sm:py-2.5 sm:pl-5 sm:pr-2.5">
+              <div className="min-w-0 sm:flex-1">
+                <p className="whitespace-nowrap text-[9px] font-semibold tracking-[0.24em] text-[#C6F135] sm:tracking-[0.28em]">
                   {selectedService === null ? "RECOMMENDED PACKAGE" : "SELECTED PACKAGE"}
                 </p>
-                <p className="display truncate text-lg font-semibold uppercase leading-tight text-silver-100 sm:text-xl">
-                  {barService.name}
-                  <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
-                    {barService.delivery.toUpperCase()} · 50% ADVANCE
+                {/* Grid-stacked roll window: height fits the taller
+                    name, so a two-line outgoing name never clips. */}
+                <p className="display relative grid overflow-hidden pb-0.5 text-base font-semibold uppercase leading-tight text-silver-100 sm:text-xl">
+                  <span key={barIndex} data-dir={rollDir} className="bar-label-in col-start-1 row-start-1 block">
+                    {barService.name}
+                    <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
+                      {barService.delivery.toUpperCase()} · 50% ADVANCE
+                    </span>
                   </span>
+                  {prevBarService && (
+                    <span aria-hidden data-dir={rollDir} className="bar-label-out col-start-1 row-start-1 block motion-reduce:hidden">
+                      {prevBarService.name}
+                      <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
+                        {prevBarService.delivery.toUpperCase()} · 50% ADVANCE
+                      </span>
+                    </span>
+                  )}
                 </p>
               </div>
+              <div className="flex items-center justify-between gap-3 sm:contents">
               {/* Package switcher: change the decision without scrolling
                   back to the cards. Numbered to match the card eyebrows. */}
               <div className="hidden shrink-0 items-center gap-1 sm:flex" role="group" aria-label="Choose a package">
@@ -733,13 +921,22 @@ export function ClientServices() {
                         : "border hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
                     }`}
                   >
-                    0{i + 1}
+                    <RollLabel text={`0${i + 1}`} />
                   </button>
                 ))}
               </div>
-              <p className="display shrink-0 text-xl font-semibold text-[#C6F135] sm:text-2xl">
-                <span className="mr-1.5 align-middle text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
-                {barService.price}
+              <p className="display flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-xl font-semibold text-[#C6F135] sm:text-2xl">
+                <span className="text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+                {/* Grid-stacked roll window: width fits the wider of
+                    the two prices, so ₹49,999 never clips rolling out. */}
+                <span className="relative inline-grid overflow-hidden pb-0.5">
+                  <span key={barIndex} data-dir={rollDir} className="bar-label-in col-start-1 row-start-1 block">{barService.price}</span>
+                  {prevBarService && (
+                    <span aria-hidden data-dir={rollDir} className="bar-label-out col-start-1 row-start-1 block motion-reduce:hidden">
+                      {prevBarService.price}
+                    </span>
+                  )}
+                </span>
               </p>
               <a
                 href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${barService.name} (from ${barService.price}).`)}`}
@@ -752,6 +949,7 @@ export function ClientServices() {
                 <span className="sm:hidden">WHATSAPP</span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
               </a>
+              </div>
             </div>
           </div>,
           document.body,
@@ -768,14 +966,36 @@ const trust = [
 ];
 
 export function ClientTrust() {
+  /* anim10: Why-me icons stroke-draw in sequence (shield, then
+     tick) the first time the grid enters view, staggered per card
+     via --why-delay. Icons are fully drawn before/without the
+     trigger (dash exists only under no-preference + seen), and
+     useSeenOnce's fallback latch guarantees the draw eventually
+     runs even if IntersectionObserver never fires. */
+  const [whyRef, whySeen] = useSeenOnce<HTMLDivElement>(0.15);
   return (
     <section id="why" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
+      <style>{`
+        @keyframes shield-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @media (prefers-reduced-motion: no-preference) {
+          [data-why-seen] .why-icon .draw-shield,
+          [data-why-seen] .why-icon .draw-tick {
+            stroke-dasharray: 1;
+            animation: shield-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+            animation-delay: var(--why-delay, 0ms);
+          }
+          [data-why-seen] .why-icon .draw-tick {
+            animation-duration: 0.3s;
+            animation-delay: calc(var(--why-delay, 0ms) + 380ms);
+          }
+        }
+      `}</style>
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">WHY WORK WITH ME</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why me.</h2>
-      <div data-reveal className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
-        {trust.map(([t, b]) => (
-          <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19]">
-            <ShieldCheck className="h-6 w-6 text-[#C6F135]" aria-hidden />
+      <div ref={whyRef} data-reveal data-why-seen={whySeen || undefined} className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
+        {trust.map(([t, b], i) => (
+          <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19] motion-reduce:transition-none" style={{ ["--why-delay" as string]: `${i * 170}ms` }}>
+            <DrawShieldCheck className="why-icon h-6 w-6 text-[#C6F135]" />
             <h3 className="display mt-4 text-2xl font-semibold uppercase">{t}</h3>
             <p className="mt-2 leading-relaxed text-silver-300">{b}</p>
           </article>
@@ -797,22 +1017,68 @@ export function ClientFaq() {
   const [open, setOpen] = useState(-1);
   return (
     <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
+      {/* anim10: FAQ height animates BOTH ways via grid-template-rows
+          0fr <-> 1fr (answer stays mounted, so closing collapses
+          instead of vanishing). Visibility flips after the close
+          finishes, keeping closed answers out of the a11y tree and
+          tab order; reduced motion opens/closes instantly. */}
+      <style>{`
+        .faq-panel {
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          visibility: hidden;
+          transition:
+            grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.35s ease,
+            visibility 0s linear 0.5s;
+        }
+        .faq-panel[data-open="true"] {
+          grid-template-rows: 1fr;
+          opacity: 1;
+          visibility: visible;
+          transition:
+            grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.35s ease 0.05s,
+            visibility 0s;
+        }
+        .faq-panel-inner { min-height: 0; overflow: hidden; }
+        @media (prefers-reduced-motion: reduce) {
+          .faq-panel, .faq-panel[data-open="true"] { transition: none; }
+        }
+      `}</style>
       <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
       <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
-        {faqs.map(([q, a], i) => (
+        {faqs.map(([q, a], i) => {
+          const isOpen = open === i;
+          return (
           <div key={q}>
             <button
-              onClick={() => setOpen(open === i ? -1 : i)}
-              aria-expanded={open === i}
-              className="group flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left"
+              id={`faq-button-${i}`}
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              aria-expanded={isOpen}
+              aria-controls={`faq-panel-${i}`}
+              className="group flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135]"
             >
-              <span className={`display text-xl font-semibold uppercase tracking-wide transition group-hover:text-[#D8FF5C] md:text-2xl ${open === i ? "text-[#C6F135]" : ""}`}>{q}</span>
-              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 ${open === i ? "rotate-180 text-[#C6F135]" : "text-silver-300 group-hover:text-[#C6F135]"}`} aria-hidden />
+              <span className={`display text-xl font-semibold uppercase tracking-wide transition group-hover:text-[#D8FF5C] motion-reduce:transition-none md:text-2xl ${isOpen ? "text-[#C6F135]" : ""}`}>{q}</span>
+              <ChevronDown className={`h-5 w-5 shrink-0 transition duration-300 motion-reduce:transition-none ${isOpen ? "rotate-180 text-[#C6F135]" : "text-silver-300 group-hover:text-[#C6F135]"}`} aria-hidden />
             </button>
-            {open === i && <p className="faq-answer max-w-2xl pb-6 leading-relaxed text-silver-300">{a}</p>}
+            <div
+              id={`faq-panel-${i}`}
+              role="region"
+              aria-labelledby={`faq-button-${i}`}
+              aria-hidden={!isOpen}
+              data-open={isOpen}
+              className="faq-panel"
+            >
+              <div className="faq-panel-inner">
+                <p className="max-w-2xl pb-6 leading-relaxed text-silver-300">{a}</p>
+              </div>
+            </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
