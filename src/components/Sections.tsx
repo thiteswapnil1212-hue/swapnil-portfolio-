@@ -8,6 +8,7 @@ import {
   Bot,
   Building2,
   Check,
+  ChevronDown,
   Copy,
   Github,
   LayoutDashboard,
@@ -662,7 +663,7 @@ const nodes = [
   {
     name: "Web Apps",
     icon: LayoutDashboard,
-    proof: "SkillGrid — live placement-prep app: 1,152 aptitude + 4,772 company-DSA questions, 90 companies, mock tests, XP, duels. ~15 external users.",
+    proof: "SkillGrid — live placement-prep app: 1,152 aptitude + 4,772 company-DSA questions, 90 companies, mock tests, XP, duels.",
     href: "https://skill-grid-weld.vercel.app",
     cta: "OPEN SKILLGRID",
     service: "Full web app — auth, database, dashboards",
@@ -689,6 +690,10 @@ export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
   const client = mode === "client";
   const [active, setActive] = useState(0);
+  /* Mobile: the ring + proof panel start collapsed behind a toggle —
+     Services + Work already say this; the map is a guided extra, not
+     a full screen before the case study. Desktop always shows it. */
+  const [mapOpen, setMapOpen] = useState(false);
   /* Cross-slide direction for the proof panel: forward selections
      slide in from the right, backward from the left. */
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
@@ -716,8 +721,21 @@ export function SystemMap() {
           ? "Four services. Tap a node to see an example of each."
           : "Tap a node to see an example."}
       </p>
+      <button
+        type="button"
+        aria-expanded={mapOpen}
+        aria-controls="system-map-panel"
+        onClick={() => setMapOpen((v) => !v)}
+        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-[11px] font-semibold tracking-[0.18em] text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] lg:hidden"
+      >
+        {mapOpen ? "HIDE THE MAP" : "OPEN THE MAP — 4 SERVICES, WITH EXAMPLES"}
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[#C6F135] transition duration-300 motion-reduce:transition-none ${mapOpen ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
 
-      <div className="mt-8 grid items-center gap-10 md:mt-10 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2">
+      <div id="system-map-panel" className={`mt-8 ${mapOpen ? "grid" : "hidden lg:grid"} items-center gap-10 md:mt-10 rounded-3xl border hairline bg-ink/85 p-6 backdrop-blur-md md:p-10 lg:grid-cols-2`}>
         <div>
           <div data-reveal className="relative mx-auto aspect-square w-full max-w-[520px]">
             {/* Filled stage: subtle radial disc + layered rings, never empty */}
@@ -1448,12 +1466,12 @@ const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: 
 
 export function HireMeOn() {
   return (
-    <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-16 md:py-24" aria-label="Hire me on freelance platforms">
+    <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-12 md:py-20" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
         Hire through a platform, or WhatsApp me directly.
       </p>
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {HIRE_PLATFORMS.map((p) => (
           <a
             key={p.name}
@@ -1461,11 +1479,11 @@ export function HireMeOn() {
             target="_blank"
             rel="noopener noreferrer"
             data-reveal
-            className="group flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-[#111310]/90 p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
+            className="group flex flex-col items-start gap-2.5 rounded-2xl border border-white/10 bg-[#111310]/90 p-4 sm:p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
           >
             {p.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)_55%,rgba(0,0,0,0.35))] shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:border-[#C6F135]/70 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_28px_rgba(198,241,53,0.35)] group-focus-visible:-translate-y-1 motion-reduce:translate-y-0 motion-reduce:transition-none"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain transition duration-500 group-hover:scale-110 motion-reduce:transition-none" loading="lazy" /></span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl sm:h-11 sm:w-11 border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)_55%,rgba(0,0,0,0.35))] shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:border-[#C6F135]/70 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_28px_rgba(198,241,53,0.35)] group-focus-visible:-translate-y-1 motion-reduce:translate-y-0 motion-reduce:transition-none"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain transition duration-500 group-hover:scale-110 motion-reduce:transition-none" loading="lazy" /></span>
             ) : (
               <span aria-hidden className="flex h-7 items-center rounded-md border border-white/15 px-1.5 text-[10px] font-bold tracking-widest text-zinc-300">{p.mono}</span>
             )}
@@ -1719,9 +1737,13 @@ export function Contact() {
             >
               <TechLogo name="Gmail" className="h-4 w-4" /> EMAIL ME <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <span data-magnetic className="inline-flex">
-              <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]" />
-            </span>
+            {/* Client contact = WhatsApp / email / form only. Resume is
+                recruiter proof; socials live once, in the footer. */}
+            {mode !== "client" && (
+              <span data-magnetic className="inline-flex">
+                <ResumeButton label="VIEW RESUME" className="btn-shine inline-flex min-h-12 items-center gap-2 rounded-full border hairline px-7 text-xs font-semibold tracking-wider transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97]" />
+              </span>
+            )}
           </div>
 
           <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">
@@ -1733,22 +1755,26 @@ export function Contact() {
               {copied ? <Check className="h-4 w-4 text-[#C6F135]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
               {copied ? "COPIED" : EMAIL}
             </button>
-            <a
-              href="https://linkedin.com/in/swapnil-thite"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
-            >
-              <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
-            </a>
-            <a
-              href="https://github.com/thiteswapnil1212-hue"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
-            >
-              <Github className="h-4 w-4" aria-hidden /> GITHUB
-            </a>
+            {mode !== "client" && (
+              <>
+                <a
+                  href="https://linkedin.com/in/swapnil-thite"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
+                >
+                  <Linkedin className="h-4 w-4" aria-hidden /> LINKEDIN
+                </a>
+                <a
+                  href="https://github.com/thiteswapnil1212-hue"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-xs font-semibold tracking-wider text-silver-300 transition hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97]"
+                >
+                  <Github className="h-4 w-4" aria-hidden /> GITHUB
+                </a>
+              </>
+            )}
           </div>
         </div>
 
