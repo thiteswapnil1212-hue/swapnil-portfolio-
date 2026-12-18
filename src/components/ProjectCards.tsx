@@ -23,9 +23,11 @@ import { usePortfolioStore } from "@/lib/store";
  * The RESULT proof bar is always visible on every card (never hover-only).
  * PROBLEM over the screenshot: hover/focus on desktop, but ALWAYS visible
  * on phones for the client featured cards (touch has no hover to reveal it).
- * Recruiter also gets a GRID | RING toggle: grid is the default view and
- * the standalone ProjectRing section stays hidden until RING is chosen
- * (the two coordinate over WORK_VIEW_EVENT, cards FLIP between views).
+ * RING is primary in both modes (all 10; client Mauli first, recruiter
+ * ANVIX > SkillGrid > StockSense first). This file owns the ONE
+ * RING | GRID toggle, under the work heading; ProjectRing below has no
+ * second heading/toggle. The two coordinate over WORK_VIEW_EVENT and
+ * cards FLIP between views.
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
@@ -72,7 +74,7 @@ export function orderedProjects(mode: "recruiter" | "client"): CardProject[] {
   return [...featured, ...more];
 }
 
-/* ---- Recruiter GRID | RING toggle (grid here, ring in ProjectRing) ---- */
+/* ---- The ONE RING | GRID toggle (here; ring cards in ProjectRing) ---- */
 export type WorkView = "grid" | "ring";
 /** Document-coordinate rect, so FLIP deltas survive the scroll jump
     between the grid section and the ring section. */
@@ -175,7 +177,7 @@ export function playFlip(el: HTMLElement, from: FlipRect | undefined, delay: num
   anim.id = "work-flip";
 }
 
-/** Segmented GRID | RING control — same control in both sections. */
+/** Segmented RING | GRID control — rendered once, here only. */
 export function WorkViewToggle({
   view,
   onChange,
@@ -350,7 +352,7 @@ function Card({
          DETAILS button below. tabIndex -1 only so marquee/toolbox
          shortcuts can focus-flash the card programmatically. */
       tabIndex={-1}
-      className={`group relative flex cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus-within:z-30 focus-within:border-[#C6F135] focus:outline-none ${featured ? "border-[#C6F135]/60" : ""} ${className}`}
+      className={`group relative flex scroll-mb-28 cursor-pointer flex-col rounded-2xl border hairline bg-[#141613] transition-[border-color,box-shadow] duration-500 [transform-style:preserve-3d] will-change-transform hover:z-30 hover:border-[#C6F135] hover:shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35)] focus-within:z-30 focus-within:border-[#C6F135] focus:outline-none ${featured ? "border-[#C6F135]/60" : ""} ${className}`}
     >
       {/* Back plate: visible card thickness when tilted */}
       <span aria-hidden className="absolute inset-0 -z-10 rounded-2xl border border-white/10 bg-[#17181c] [transform:translateZ(-22px)]" />
@@ -1442,8 +1444,12 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   const chipRefs = useRef(new Map<Filter, HTMLButtonElement>());
   const [pill, setPill] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const measurePill = useCallback(() => {
+    // Lane F: chips only mount in grid view, so this must re-run when
+    // `view` flips ring -> grid (effect below) — measuring only on
+    // filter change left the lime pill unmeasured and the selected
+    // ALL (10) chip ink-on-charcoal, i.e. invisible.
     const el = chipRefs.current.get(filter);
-    if (!el) return;
+    if (!el || el.offsetWidth === 0) return;
     setPill((prev) => {
       const next = { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
       return prev && prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height
@@ -1538,12 +1544,20 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         ? [...clientFeatured, ...clientMore]
         : clientFeatured
       : rows;
-  /* ---- Recruiter GRID | RING toggle ----
-     Grid is the default; the ProjectRing section below stays hidden
-     until RING is chosen here (or #work is linked). Switching captures
+  /* ---- RING | GRID toggle (the only one, both modes) ----
+     Ring is primary/default; the ProjectRing section below shows until
+     GRID is chosen here. Switching captures
      the outgoing cards' rects and hands them over WORK_VIEW_EVENT so
      the incoming view FLIPs each card from its twin's position. */
   const [view, setView] = useState<WorkView>("ring");
+  // Grid mount re-measure for the filter pill (Lane F ALL-chip fix):
+  // layout effect runs after chips mount, rAF catches font/layout settle.
+  useIsoLayoutEffect(() => {
+    if (view !== "grid") return;
+    measurePill();
+    const raf = requestAnimationFrame(measurePill);
+    return () => cancelAnimationFrame(raf);
+  }, [view, measurePill]);
   const viewRef = useRef<WorkView>("ring");
   viewRef.current = view;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1724,15 +1738,12 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         <div className="flex flex-wrap items-center gap-3">
           <WorkViewToggle view={view} onChange={switchView} />
           <span aria-live="polite" className={`text-[10px] font-semibold tracking-[0.22em] ${morphing ? "animate-pulse text-[#C6F135] motion-reduce:animate-none" : "text-silver-500"}`}>
-            {morphing ? "WATCH — THE GRID IS BECOMING THE RING" : view === "ring" ? "RING — DRAG THROUGH ALL 10 BUILDS" : "GRID — FEATURED FIRST"}
+            {morphing ? "WATCH — THE GRID IS BECOMING THE RING" : view === "ring" ? "RING — DRAG THROUGH ALL 10 BUILDS" : "GRID — FEATURED FIRST, MORE BELOW"}
           </span>
         </div>
-        {view === "ring" ? (
-          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
-            <span className="hidden sm:inline">Drag through all 10 builds below — or switch to grid.</span>
-            <button type="button" onClick={() => switchView("grid")} className="inline-flex min-h-11 items-center rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100">SEE GRID</button>
-          </p>
-        ) : (<>
+        {/* Ring view: toggle row only — ring cards follow directly in
+            ProjectRing (no stub text, no second toggle/heading). */}
+        {view === "ring" ? null : (<>
         <p className="mt-6 flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300 sm:text-[11px] sm:tracking-[0.22em]">
           <ShowingEyebrow shown={moreOpen ? clientTotal : clientFeatured.length} total={clientTotal} noun="BUILDS" />
         </p>
@@ -1819,30 +1830,18 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           className={`text-[10px] font-semibold tracking-[0.22em] ${
             morphing
               ? "animate-pulse text-[#C6F135] motion-reduce:animate-none"
-              : view === "ring"
-                ? "hidden"
-                : "text-silver-500"
+              : "text-silver-500"
           }`}
         >
           {morphing
             ? "WATCH — THE GRID IS BECOMING THE RING"
             : view === "ring"
-              ? ""
+              ? "RING — DRAG THROUGH ALL 10 PROJECTS"
               : "GRID — ALL 10 AT ONCE"}
         </span>
       </div>
-      {view === "ring" ? (
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
-          <span className="hidden sm:inline">Drag through all 10 projects below — or switch to grid.</span>
-          <button
-            type="button"
-            onClick={() => switchView("grid")}
-            className="inline-flex min-h-11 items-center rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
-            BACK TO GRID
-          </button>
-        </p>
-      ) : (
+      {/* Ring view: toggle row only — ring cards follow directly. */}
+      {view === "ring" ? null : (
       <>
       <div className="relative isolate mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
         {/* Lime pill slides to the active chip (x + y, so wrapped rows work);
@@ -1868,7 +1867,9 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             onClick={() => { captureRects(); setFilter(f.id); }}
             className={`relative z-10 min-h-11 rounded-full border px-5 text-[11px] font-semibold tracking-wider transition-[color,border-color,transform] duration-300 active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
               filter === f.id
-                ? "border-transparent text-[#0B0C0A]"
+                ? pill
+                  ? "border-transparent text-[#0B0C0A]"
+                  : "border-[#C6F135] bg-[#C6F135] text-[#0B0C0A]"
                 : "hairline text-silver-300 hover:border-[#C6F135]/70 hover:text-[#C6F135]"
             }`}
           >
