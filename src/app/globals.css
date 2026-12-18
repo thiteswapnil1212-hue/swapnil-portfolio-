@@ -601,3 +601,13 @@ a:not([data-tilt3d]):active,
   [data-sticky-cta]:hover, [data-sticky-cta]:focus-within { opacity: 1; }
 }
 main > section:last-of-type { padding-bottom: max(6.5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px))); }
+
+/* Lane D grid->ring payoff: while ring view is on, the cards section
+   header collapses so the ring stage rises into the SAME viewport the
+   grid was read in — auto morph never scrolls the page (Lane A hijack
+   fix), yet the FLIP + front card land on-screen instead of below a
+   collapsed header + black gap. Grid view restores the header. */
+#cards:has([data-work-view="ring"]) { padding-top: 1.25rem; padding-bottom: 0.5rem; }
+#cards:has([data-work-view="ring"]) > p,
+#cards:has([data-work-view="ring"]) > h2 { display: none; }
+#cards:has([data-work-view="ring"]) > div { margin-top: 0; }
