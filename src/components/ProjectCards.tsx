@@ -1669,10 +1669,17 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         if (done || viewRef.current !== "grid") return;
         const r = root.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
-        // Deep in the grid (row 3+): collapsing would shift content up
-        // under the reader and the FLIP would play off-screen. Only
-        // auto-morph when the grid top is near the viewport top.
-        if (r.top < -window.innerHeight * 0.5) return;
+        // Payoff-on-screen gate (Lane D): auto-morph ONLY while the
+        // cards section top sits in the viewport band under the header.
+        // Deeper in the grid (row 3+) collapsing would shift content up
+        // under the reader and the ring FLIP would land below the fold
+        // (collapsed header + black gap). With the section top in view,
+        // the compact ring stage (globals :has collapse + tighter ring
+        // header) puts the front card inside the same viewport — no
+        // page scroll, no yank. Manual toggle/replay scroll smoothly.
+        const sectionTop =
+          document.getElementById("cards")?.getBoundingClientRect().top ?? r.top;
+        if (sectionTop < -140 || sectionTop > window.innerHeight * 0.32) return;
         try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
         switchView("ring", true);
       }, 4000);
@@ -1712,7 +1719,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     const { rects, scroll } = pendingViewFlip.current;
     pendingViewFlip.current = null;
     if (scroll) {
-      rootRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      rootRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
       // Focus follows the view so keyboard users land on the toggle they
       // can switch back with, not on <body> where the ring toggle was.
       rootRef.current
@@ -1833,18 +1843,24 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         <WorkViewToggle view={view} onChange={switchView} />
         <span
           aria-live="polite"
-          className={`hidden text-[10px] font-semibold tracking-[0.22em] sm:inline ${
-            morphing ? "animate-pulse text-[#C6F135] motion-reduce:animate-none" : "text-silver-500"
+          className={`text-[10px] font-semibold tracking-[0.22em] ${
+            morphing
+              ? "animate-pulse text-[#C6F135] motion-reduce:animate-none"
+              : view === "ring"
+                ? "hidden"
+                : "text-silver-500"
           }`}
         >
           {morphing
             ? "WATCH — THE GRID IS BECOMING THE RING"
-            : "GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM"}
+            : view === "ring"
+              ? ""
+              : "GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM"}
         </span>
       </div>
       {view === "ring" ? (
-        <p className="mt-6 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
-          Ring view is on — drag through all 10 projects below.
+        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
+          <span className="hidden sm:inline">Ring view is on — drag through all 10 projects below.</span>
           <button
             type="button"
             onClick={() => switchView("grid")}
