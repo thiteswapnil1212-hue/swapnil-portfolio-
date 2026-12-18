@@ -202,10 +202,23 @@ function RingCard({
           </span>
         ))}
       </p>
+      {/* Top feature — front card only. The fixed-height slot is always
+          reserved (empty on side/back cards, where it just merges into
+          the mt-auto gap above the proof bar) so cards never shift or
+          resize as the ring rotates. */}
+      <p
+        aria-hidden={!active}
+        className={`mt-2 line-clamp-2 min-h-[34px] text-[12.5px] leading-snug text-silver-100 transition-opacity duration-500 motion-reduce:transition-none ${
+          active ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <span className="font-semibold tracking-[0.16em] text-[#C6F135]">TOP FEATURE </span>
+        {project.features[0]}
+      </p>
       {/* Proof bar — always visible, same RESULT line as the grid card. */}
       <p
         data-proof-bar
-        className={`mt-auto line-clamp-3 rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed ${
+        className={`mt-auto line-clamp-3 rounded-xl border px-3 py-2.5 text-[13px] leading-snug ${
           active
             ? "border-[#C6F135]/40 bg-[#0B0C0A]/70 text-silver-100"
             : "border-white/10 text-silver-500"
