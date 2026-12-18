@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { ArrowUpRight, Github, MousePointerClick } from "lucide-react";
+import { ArrowUpRight, Github, MessageCircle, MousePointerClick } from "lucide-react";
 import { allProjects, type CardProject } from "@/content/projects";
 import { usePortfolioStore } from "@/lib/store";
 import TechLogo from "@/components/TechLogo";
@@ -17,6 +17,7 @@ import { ProjectPreview } from "@/components/ProjectPreview";
    toggle coordinates over the shared WORK_VIEW_EVENT. */
 import {
   DetailSheet,
+  clientResult,
   WORK_VIEW_EVENT,
   WorkViewToggle,
   captureFlipRects,
@@ -77,6 +78,7 @@ function statusLabel(p: CardProject): string {
 
 function RingCard({
   project,
+  client,
   number,
   offset,
   dragging,
@@ -84,6 +86,7 @@ function RingCard({
   onSelect,
 }: {
   project: CardProject;
+  client: boolean;
   /** 1-based position in the ring, shown as 01–10. */
   number: number;
   /** Signed distance from the front of the ring, in (-5, 5]. 0 = front. */
@@ -209,7 +212,7 @@ function RingCard({
         }`}
       >
         <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
-        {project.result}
+        {client ? clientResult(project) : project.result}
       </p>
     </article>
   );
@@ -255,8 +258,8 @@ export default function ProjectRing() {
   /* GRID | RING toggle: hidden until the grid's toggle (or a #work link)
      chooses ring view. Incoming cards FLIP from the grid rects handed
      over the event; switching back hands ring rects to the grid. */
-  const [visible, setVisible] = useState(false);
-  const visibleRef = useRef(false);
+  const [visible, setVisible] = useState(true);
+  const visibleRef = useRef(true);
   visibleRef.current = visible;
   const sectionRef = useRef<HTMLElement>(null);
   const pendingFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean; focus: boolean } | null>(null);
@@ -294,11 +297,8 @@ export default function ProjectRing() {
     };
     window.addEventListener(WORK_VIEW_EVENT, onView);
     document.addEventListener("click", onAnchor);
-    // Deep link / refresh on #work opens straight in ring view.
-    if (window.location.hash === "#work") {
-      pendingFlip.current = { rects: {}, scroll: true, focus: false };
-      setVisible(true);
-    }
+    // Ring is the default view in both modes; #cards deep link opens grid.
+    if (window.location.hash === "#cards") setVisible(false);
     return () => {
       window.removeEventListener(WORK_VIEW_EVENT, onView);
       document.removeEventListener("click", onAnchor);
@@ -330,6 +330,28 @@ export default function ProjectRing() {
       .forEach((el, i) =>
         playFlip(el, rects[el.dataset.ringCard as string], (focus && !reduced ? 320 : 0) + Math.min(i * 90, 720)),
       );
+  }, [visible]);
+
+  /* Entry animation: ring is primary/default now, so when the section
+     first scrolls into view the cards arc in once (staggered playFlip
+     from below-centre). Once per mount, reduced-motion safe, no scroll
+     hijack — it only animates what is already on screen. */
+  const enteredRef = useRef(false);
+  useEffect(() => {
+    if (!visible || enteredRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || enteredRef.current) return;
+      enteredRef.current = true;
+      io.disconnect();
+      ringRef.current
+        ?.querySelectorAll<HTMLElement>("[data-ring-card]")
+        .forEach((el, i) => playFlip(el, undefined, Math.min(i * 90, 720)));
+    }, { threshold: 0.12 });
+    io.observe(section);
+    return () => io.disconnect();
   }, [visible]);
 
   /* Idle sway loop (anim 8): runs only while the ring is the visible
@@ -449,21 +471,6 @@ export default function ProjectRing() {
               if (v === "grid") switchToGrid(true);
             }}
           />
-          <button
-            type="button"
-            onClick={() => {
-              const rects = captureFlipRects(ringRef.current, "[data-ring-card]", "data-ring-card");
-              setVisible(false);
-              window.dispatchEvent(
-                new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
-                  detail: { view: "grid", rects, source: "ring", scroll: true, replay: true },
-                }),
-              );
-            }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#C6F135]/60 px-5 text-[11px] font-semibold tracking-wider text-[#C6F135] transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
-            ↻ REPLAY GRID → RING
-          </button>
         </div>
       </div>
 
@@ -568,6 +575,7 @@ export default function ProjectRing() {
           <RingCard
             key={p.id}
             project={p}
+            client={mode === "client"}
             number={i + 1}
             offset={offsetOf(i)}
             dragging={dragging}
@@ -608,7 +616,7 @@ export default function ProjectRing() {
             />
           </a>
         )}
-        {active.githubUrl && (
+        {mode !== "client" && active.githubUrl && (
           <a
             href={active.githubUrl}
             target="_blank"
@@ -619,7 +627,12 @@ export default function ProjectRing() {
             {(active.githubLabel ?? "GitHub").toUpperCase()}
           </a>
         )}
-        {!active.liveUrl && !active.githubUrl && (
+        {mode === "client" && (
+          <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20saw%20your%20portfolio%20and%20want%20a%20website%20like%20this." target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/60 px-7 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none">
+            <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP QUOTE
+          </a>
+        )}
+        {!active.liveUrl && (mode === "client" || !active.githubUrl) && (
           <p className="inline-flex min-h-12 items-center rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-500">
             {(active.note ?? active.groupLabel).toUpperCase()} — NO PUBLIC LINK
           </p>
@@ -639,7 +652,7 @@ export default function ProjectRing() {
             aria-selected={i === index}
             aria-label={`Show project ${i + 1} of ${count}: ${p.name}`}
             onClick={() => selectFromChip(i)}
-            className={`relative min-h-10 rounded-full border px-3.5 py-2 text-[10px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+            className={`relative min-h-11 rounded-full border px-3.5 py-2 text-[10px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
               i === index
                 ? "border-[#C6F135] text-[#0B0C0A]"
                 : "hairline text-silver-500 hover:-translate-y-px hover:border-[#C6F135]/70 hover:text-[#C6F135] motion-reduce:hover:translate-y-0"
