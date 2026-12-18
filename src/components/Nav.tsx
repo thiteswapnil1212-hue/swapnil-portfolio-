@@ -168,6 +168,15 @@ export default function Nav() {
   const dialControls = useAnimationControls();
   const prefersReduced = useReducedMotion();
 
+  /* External mode change (deep-link/persisted mode applied after mount
+     by hydrateMode): snap the dial to the selected side. Manual
+     toggles set morph active before setMode, so they keep their spin. */
+  useEffect(() => {
+    if (morph?.active) return;
+    dialAngle.current = mode === "client" ? 90 : -90;
+    dialControls.set({ rotate: dialAngle.current, scale: 1 });
+  }, [mode, morph?.active, dialControls]);
+
   useEffect(
     () => () => {
       if (morphTimer.current !== null) window.clearTimeout(morphTimer.current);
@@ -373,6 +382,21 @@ export default function Nav() {
   // switchMode sets the title synchronously on toggle.
   useIsoLayoutEffect(() => {
     document.title = TITLES[mode];
+    // Next's metadata handling re-asserts the static (client) title
+    // after hydration effects run (verified: it wins over a rAF
+    // re-assert on ?mode=recruiter loads). Re-assert on the next frame
+    // and once more after head streaming settles; a toggle within the
+    // window cancels the stale timer via cleanup.
+    const raf = requestAnimationFrame(() => {
+      document.title = TITLES[mode];
+    });
+    const timer = window.setTimeout(() => {
+      document.title = TITLES[mode];
+    }, 1200);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
   }, [mode]);
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
