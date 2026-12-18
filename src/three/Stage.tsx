@@ -42,6 +42,12 @@ import { stageState, usePortfolioStore } from "@/lib/store";
  * retreats/dims while it is on screen (guide.marquee from ScrollRig).
  * Hero keeps full centre-stage presence (the loved opening), blended out
  * by heroPresence as the hero leaves; the mask closes as it does.
+ * LANE F: outside the hero the park centre sits at/past the right
+ * edge (outside the text column), the canvas mask caps alpha at
+ * <=0.35 wherever it overlaps content (full strength only in the
+ * right padding strip), and fast scroll (>~2,500px/s) fades it to
+ * ~0.15. Scroll travel stays visible — rim arc drifting down the
+ * edge, rotating with progress — it just never crosses copy strong.
  * guideT (0..1 through the current section) is the within-section guide:
  * the node network lights node-by-node as you read down, the lime arc
  * becomes a section dial that fills in arcTrack sections, the ring
@@ -239,7 +245,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const maskKey = useRef("");
   /* Damped mask alphas (left/mid/right) so contact/dense free-zone
      tightening fades in with the travel, never pops. */
-  const maskAlpha = useRef({ left: 0.16, mid: 0.34, right: 0.55 });
+  const maskAlpha = useRef({ left: 0.08, mid: 0.2, right: 0.35 });
+  const velS = useRef(0); // smoothed scroll velocity px/s (fast-scroll fade)
   const ray = useRef(new THREE.Vector3());
   const parkOut = useRef(new THREE.Vector3());
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
@@ -387,8 +394,11 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        as a giant lime U. Non-park sections keep the loved visible
        centre-right travel; mobile parks further right too (full-width
        text), edge sliver + travel still read. */
-    let parkNdc = pose.park ?? (dense ? 0.64 : 0.56);
-    if (isMobile) parkNdc = pose.park ? Math.min(pose.park, 0.98) : dense ? 0.58 : 0.5;
+    // Lane F park: centre at/past the right edge, outside the text
+    // column (was 0.56-0.64 = centre-right, across headings/cards).
+    // The rim still reaches into frame and travels with scroll.
+    let parkNdc = pose.park ? Math.max(pose.park, 1.0) : dense ? 0.94 : 0.88;
+    if (isMobile) parkNdc = pose.park ? Math.max(pose.park, 1.02) : 1.0;
     parkNdc += mW * 0.1;
     let centreNdc = parkNdc; // always centre/right background
     if (false && wW > 0.001) {
@@ -404,7 +414,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     }
     // Eye guide: breathe a hair inward mid-section (mask still clips
     // anything past the strip) and drift down the edge as it is read.
-    centreNdc -= Math.sin(gtS * Math.PI) * 0.012 * (1 - presence);
+    centreNdc -= Math.sin(gtS * Math.PI) * 0.012 * (1 - presence); // breathe, never into copy
     const yNdc = THREE.MathUtils.clamp(
       pose.y * 0.45 +
         (0.5 - gtS) * (isMobile ? 0.85 : 1.05) * (1 - presence),
@@ -417,13 +427,13 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        the dimmest; direction is behind an opaque light panel. */
     const guideScale =
       pose.scale *
-      (isMobile ? 1.25 : dense ? 1.65 : 1.85) *
+      (isMobile ? 0.72 : dense ? 1.35 : 1.55) *
       (cred || hire ? 0.85 : contact ? 0.62 : 1) *
       (1 + 0.12 * wW) *
       (1 - 0.15 * mW);
     const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
-      Math.min(0.95, pose.dim * 1.25) *
+      Math.min(0.62, pose.dim * 0.95) *
       (isMobile ? (dense ? 0.85 : 0.95) : dense ? 0.92 : 1.0) *
       (cred ? 0.6 : hire ? 0.7 : contact ? 0.5 : direction ? 0.5 : 1) *
       (1 + 0.15 * wW) *
@@ -463,22 +473,27 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         // contact (heading/form/footer) and dense sections tighten the
         // mask further — damped, so travel stays visible, text wins.
         const ma = maskAlpha.current;
+        // Lane F: overlap alpha capped at 0.35 everywhere content
+        // sits; full strength only in the right padding strip below.
         const mTarget = contact
-          ? { left: 0.1, mid: 0.16, right: 0.24 }
+          ? { left: 0.05, mid: 0.1, right: 0.2 }
           : dense
-            ? { left: 0.12, mid: 0.26, right: 0.42 }
-            : { left: 0.16, mid: 0.34, right: 0.55 };
+            ? { left: 0.06, mid: 0.16, right: 0.32 }
+            : { left: 0.08, mid: 0.2, right: 0.35 };
         const mk = 1 - Math.exp(-3 * dt);
         ma.left += (mTarget.left - ma.left) * mk;
         ma.mid += (mTarget.mid - ma.mid) * mk;
         ma.right += (mTarget.right - ma.right) * mk;
-        const key = `soft-${Math.round(open * 20)}-${Math.round(ma.right * 50)}-${Math.round(ma.mid * 50)}-${isMobile ? 1 : 0}`;
+        const key = `soft-${Math.round(open * 20)}-${Math.round(ma.right * 50)}-${Math.round(ma.mid * 50)}-${isMobile ? 1 : 0}-${inset}`;
         if (key !== maskKey.current) {
           maskKey.current = key;
           const leftA = (ma.left + (1 - ma.left) * open).toFixed(2);
           const midA = (ma.mid + (1 - ma.mid) * open).toFixed(2);
           const rightA = (ma.right + (1 - ma.right) * open).toFixed(2);
-          const horiz = `linear-gradient(to right, rgba(0,0,0,${leftA}) 0, rgba(0,0,0,${midA}) 38%, rgba(0,0,0,${rightA}) 62%, rgba(0,0,0,${rightA}) 100%)`;
+          // Right padding strip (no copy there) may run strong so the
+          // travelling rim still reads; feather ends at the inset.
+          const stripA = (0.9 + 0.1 * open).toFixed(2);
+          const horiz = `linear-gradient(to right, rgba(0,0,0,${leftA}) 0, rgba(0,0,0,${midA}) 38%, rgba(0,0,0,${rightA}) 72%, rgba(0,0,0,${rightA}) calc(100% - ${inset}px), rgba(0,0,0,${stripA}) calc(100% - ${Math.max(inset - 12, 6)}px), rgba(0,0,0,${stripA}) 100%)`;
           const vert = `linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 40px), transparent 100%)`;
           const mask = `${horiz}, ${vert}`;
           wrap.style.setProperty("mask-image", mask);
@@ -496,10 +511,21 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        is between hero park and edge park — shrink/sink/dim there (in
        targetScale/targetZ below) on top of the closing mask. */
     const exitE = presence > 0 && presence < 1 ? Math.sin(Math.PI * presence) : 0;
+    /* Fast-scroll fade (Lane F): velocity from scrollProgress delta
+       (guide.scrollVelocity goes stale when scrolling stops; this
+       decays to 0 on its own). >2,500px/s starts the fade, ~4,000
+       reaches ~0.15 strength outside the hero; anchor jumps fade
+       instead of streaking across copy. */
+    const scrollable = Math.max(document.documentElement.scrollHeight - H, 1);
+    const rawVel = dt > 0 ? (Math.abs(sp - prevSp.current) * scrollable) / dt : 0;
+    velS.current += (rawVel - velS.current) * (1 - Math.exp(-10 * dt));
+    const fast = THREE.MathUtils.clamp((velS.current - 2500) / 1500, 0, 1);
+    const fastFade = 1 - 0.85 * fast * (1 - presence * 0.5);
     const dimTarget =
       THREE.MathUtils.lerp(guideDim, heroDim, presence) *
       (1 - 0.45 * exitE) *
-      (1 - 0.5 * mW * presence);
+      (1 - 0.5 * mW * presence) *
+      fastFade;
     /* Hero park is mode-sided: recruiter left, client right — toggling
        sends the sculpture across the portrait with rotation (below),
        arcing up and sinking back mid-crossing, settling ~2.8s later. */
@@ -809,9 +835,9 @@ function AmbientParticles({ lite }: { lite: boolean }) {
       const id = guide.guideId ?? "";
       const base =
         id === "credentials" || id === "hire-me" || id === "contact"
-          ? 0.1
+          ? 0.07
           : DENSE_SECTIONS.has(id)
-            ? 0.15
+            ? 0.1
             : id === "faq" || id === "timeline"
               ? // Widened mask exposes a broad zone there (heading sits
                 // in it for FAQ) — dots go faintest while it is open.
@@ -819,9 +845,9 @@ function AmbientParticles({ lite }: { lite: boolean }) {
                 typeof guide.guideBottom === "number" &&
                 guide.guideTop <= 8 &&
                 guide.guideBottom >= window.innerHeight - 8
-                ? 0.08
-                : 0.18
-              : 0.22;
+                ? 0.06
+                : 0.12
+              : 0.14;
       const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
       const target =
         THREE.MathUtils.lerp(base, 0.4, presence) * (guide.marquee ? 0.35 : 1);
