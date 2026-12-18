@@ -17,7 +17,7 @@ import { usePortfolioStore } from "@/lib/store";
 /**
  * Recruiter: every project as a proper card, all 10 visible by default.
  * Client: 4 featured builds (Mauli Interior first and biggest, then ANVIX,
- * SkillGrid, CodeQuest AI), the rest under an expandable "More builds" grid —
+ * Doctor Portfolio, SkillGrid), the rest under an expandable "More builds" grid —
  * all 10 shown, Doctor Portfolio included, labelled PRIVATE · CONCEPT.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
  * The RESULT proof bar is always visible on every card (never hover-only).
@@ -31,13 +31,25 @@ import { usePortfolioStore } from "@/lib/store";
  */
 
 /** Client featured order — Mauli Interior first; all 10 shown in client mode. */
-const CLIENT_FEATURED_IDS = ["mauli", "anvix", "skillgrid", "codequest"];
+/* Mauli first (real business), then client-relevant: AI product, client
+   work, live web app. Hackathon builds sit under More builds. */
+const CLIENT_FEATURED_IDS = ["mauli", "anvix", "doctor", "skillgrid"];
 /** Same WhatsApp number as Nav/Hero/ClientPlan — client modal CTA. */
 const WHATSAPP_URL =
   "https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20saw%20your%20portfolio%20and%20want%20a%20website%20like%20this.";
-/** Client copy never shows test counts (recruiter detail, not a client result). */
-const clientResult = (result: string) =>
-  result.replace(/\s*·\s*[\d,]+ tests passing/i, "").replace(/,\s*[\d,]+ tests passing/i, "");
+/** Client copy never shows test counts or early user counts (recruiter
+ *  detail, not a client result) — and ANVIX gets a real result line,
+ *  not a bare "Live" once its test count is stripped. */
+const clientResult = (p: CardProject) =>
+  p.id === "anvix"
+    ? "Live AI assistant — suggestions and assistants adapt to each user."
+    : p.result
+        .replace(/\s*·\s*[\d,]+ tests passing/i, "")
+        .replace(/,\s*[\d,]+ tests passing/i, "")
+        .replace(/\s*·\s*~[\d,]+ external users/i, "");
+/** Same rule for the detail sheet's Built line in client mode. */
+const clientBuilt = (built: string) =>
+  built.replace(/\s*~[\d,]+ external users so far; retention not claimed\./i, "");
 
 /**
  * Canonical project order + numbering per audience — the ONE numbering
@@ -440,7 +452,7 @@ function Card({
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
             <span className="text-[13px] leading-snug text-silver-100">
               <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
-              {variant === "client" ? clientResult(p.result) : p.result}
+              {variant === "client" ? clientResult(p) : p.result}
             </span>
           </p>
         </div>
@@ -1124,7 +1136,7 @@ export function DetailSheet({
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
               <span className="text-[15px] leading-snug text-silver-100">
                 <span className="font-semibold tracking-[0.16em] text-[#C6F135]">RESULT </span>
-                {isClient ? clientResult(p.result) : p.result}
+                {isClient ? clientResult(p) : p.result}
               </span>
             </p>
 
@@ -1171,7 +1183,7 @@ export function DetailSheet({
               </div>
               <div>
                 <SectionTitle>BUILT</SectionTitle>
-                <p className="mt-2 text-sm leading-relaxed text-silver-300">{detail?.built}</p>
+                <p className="mt-2 text-sm leading-relaxed text-silver-300">{isClient && detail ? clientBuilt(detail.built) : detail?.built}</p>
               </div>
             </div>
 
@@ -1731,7 +1743,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     : null;
 
   if (variant === "client") {
-    // Mauli spans widest; ANVIX beside it; SkillGrid + CodeQuest share row two.
+    // Mauli spans widest; ANVIX beside it; Doctor + SkillGrid share row two.
     const featuredSpans = [
       "sm:col-span-2 xl:col-span-4",
       "xl:col-span-2",
