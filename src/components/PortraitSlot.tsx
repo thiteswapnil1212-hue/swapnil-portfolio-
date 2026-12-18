@@ -1,6 +1,5 @@
 "use client";
 
-import { PORTRAIT_WEBP } from "@/lib/portrait";
 import { useEffect, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 
@@ -53,11 +52,22 @@ export default function PortraitSlot({
   label,
   sub,
   className = "",
+  variant = "below-fold",
 }: {
   label: string;
   sub: string;
   className?: string;
+  /**
+   * Loading priority, declared explicitly by the caller — never inferred
+   * from className/sub (the old isHero/isClientHero string matches never
+   * fired on the live Experiences heroes, so fetchPriority was dead code).
+   * "hero": above the fold — eager, fetchPriority high, preloaded.
+   * "below-fold" (default): lazy, fetchPriority low.
+   * Loading only: geometry/proof-chip behaviour is unchanged.
+   */
+  variant?: "hero" | "below-fold";
 }) {
+  const isPriority = variant === "hero";
   const [hasPhoto, setHasPhoto] = useState(false);
   const backRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
@@ -268,12 +278,26 @@ export default function PortraitSlot({
       )}
       {/* Portrait layer — exact final geometry */}
       <div ref={photoRef} className="relative z-10 h-full w-full will-change-transform">
-        {/* WebP first (102KB vs 822KB PNG, alpha preserved exactly);
+        {/* WebP first (60KB vs 822KB PNG, alpha preserved exactly);
             PNG stays as the fallback for browsers without WebP.
-            picture is display:contents so the img keeps positioning
-            against this layer exactly as before — no geometry change. */}
+            Public URL, not the base64 data URI: byte-identical file,
+            but cacheable and preloadable, and it keeps ~80KB of base64
+            out of the SSR HTML/JS. picture is display:contents so the
+            img keeps positioning against this layer exactly as before
+            — no geometry change. */}
+        {isPriority && (
+          /* React hoists + dedupes this into <head>. type lets
+             non-WebP browsers skip it and take the PNG fallback. */
+          <link
+            rel="preload"
+            as="image"
+            href="/swapnil-cutout.webp"
+            type="image/webp"
+            fetchPriority="high"
+          />
+        )}
         <picture className="contents">
-          <source srcSet={PORTRAIT_WEBP} type="image/webp" />
+          <source srcSet="/swapnil-cutout.webp" type="image/webp" />
           
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -283,7 +307,8 @@ export default function PortraitSlot({
             width={900}
             height={1224}
             decoding="async"
-            fetchPriority={isHero || isClientHero ? "high" : undefined}
+            loading={isPriority ? "eager" : "lazy"}
+            fetchPriority={isPriority ? "high" : "low"}
             draggable={false}
             onLoad={() => setHasPhoto(true)}
             onError={() => setHasPhoto(false)}
