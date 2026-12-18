@@ -31,7 +31,7 @@ const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
  *   1 Hero -> 2 ClientServices (services + prices) -> 3 WorkCards
  *   (work anchor) -> 4 SystemMap -> 5 MauliCaseStudy -> 6 ClientPlan
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
- *   (No ProjectRing in client mode — recruiter only.)
+ *   ProjectRing is primary in BOTH modes; grid is the secondary toggle.
  */
 /* Layout effect on the client: mode swap lands before first paint
    (no client-hero flash for reduced-motion users, whose intro cover
@@ -81,8 +81,9 @@ export default function Home() {
           {/* 1 */} <ClientHero />
           {/* 2 — services + prices up front */}
           <ClientServices />
-          {/* 3 — work cards (work anchor) */}
+          {/* 3 — work: ring primary (all 10), grid secondary toggle */}
           <WorkCards variant="client" />
+          <ProjectRing />
           {/* 4 */} <SystemMap />
           {/* 5 — Mauli Interior case study */}
           <MauliCaseStudy />
