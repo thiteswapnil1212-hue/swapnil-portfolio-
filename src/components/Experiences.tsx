@@ -229,7 +229,7 @@ export function RecruiterHero() {
         <div data-parallax="0.05" className="relative mx-auto w-full max-w-[420px]">
           {/* data-hero-ring-target: intro ring FLIP-morphs to this slot's orbit ring on exit. */}
           <div data-hero-ring-target className="relative">
-            <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
+            <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold tracking-[0.18em] text-silver-300">
             <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
@@ -465,7 +465,7 @@ export function ClientHero() {
         </div>
         <div className="relative order-5 mx-auto w-full max-w-[540px] lg:order-none">
           <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[190px] min-[400px]:max-w-[215px] sm:max-w-[330px]">
-            <PortraitSlot label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
+            <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
           </div>
           {/* Name plate: the client headline never names the builder,
               so the portrait composition carries it, below the photo
