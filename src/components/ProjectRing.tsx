@@ -415,7 +415,9 @@ export default function ProjectRing() {
       id="work"
       data-work-view={visible ? "ring" : "grid"}
       aria-hidden={!visible}
-      className={`relative scroll-mt-20 overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
+      // No scroll-mt: html scroll-padding-top (80px) already clears the
+      // fixed header; stacking both left a dead gap above the heading.
+      className={`relative overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
     >
       <div data-reveal>
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
