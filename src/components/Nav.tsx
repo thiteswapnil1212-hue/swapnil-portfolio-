@@ -130,17 +130,20 @@ const socialLinks = [
   },
 ];
 
-/* Mode-toggle morph (~2.8s, premium re-orientation): the audience swap
-   itself is instant (new content is clickable from the first frame —
-   nothing ever overlays with pointer events or blocks it), while the
-   header dial/label/hairline, a pointer-events-none light sweep, the
-   hero pitch + stats/pricing crossfade-rise, and the Stage sculpture's
-   side-crossing (Stage.tsx springs on the same mode change) all play
-   over the morph so the switch reads deliberate, not a page glitch.
-   Rapid clicks re-target everything mid-flight (dial controls, WAAPI
-   hero animations cancelled + restarted, sculpture spring reverses);
-   reduced motion collapses everything to an instant swap. */
-const MORPH_MS = 2800;
+/* Mode-toggle morph (Lane G: 1.4s, was 2.8s stacked clocks): the
+   audience swap itself is instant (new content is clickable from the
+   first frame — nothing ever overlays with pointer events or blocks
+   it), while the header dial/label/hairline, a pointer-events-none
+   light sweep, the hero pitch + stats/pricing crossfade-rise (no
+   blur), and the Stage sculpture's side-crossing (Stage.tsx springs
+   on the same mode change) all play inside the morph so the switch
+   reads deliberate, not a page glitch. The session's 2nd+ toggle and
+   any mid-page toggle run 0.9s (mid-page: header-only sweep, hero
+   untouched). Rapid clicks re-target everything mid-flight (dial
+   controls, WAAPI hero animations cancelled + restarted, sculpture
+   spring reverses); reduced motion collapses to an instant swap. */
+const MORPH_MS = 1400;
+const MORPH_FAST_MS = 900;
 const MORPH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Nav() {
@@ -152,6 +155,8 @@ export default function Nav() {
     reduced: boolean;
     active: boolean;
     dir: 1 | -1;
+    ms: number;
+    midPage: boolean;
   } | null>(null);
   const morphSeq = useRef(0);
   const morphTimer = useRef<number | null>(null);
@@ -231,13 +236,22 @@ export default function Nav() {
     const atBottom = maxScroll > 0 && scrollY >= maxScroll - 2;
     const docRatio = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
 
+    /* Lane G morph budget: first toggle at the hero gets the full
+       1.4s ceremony; repeat toggles and mid-page toggles (reader is
+       working, not watching) get 0.9s. */
+    const midPage = targetId !== "hero";
+    const morphMs = seq > 1 || midPage ? MORPH_FAST_MS : MORPH_MS;
     document.documentElement.classList.add("mode-switched");
     document.documentElement.style.setProperty("--morph-dir", next === "client" ? "1" : "-1");
-    setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1 });
+    document.documentElement.style.setProperty(
+      "--mode-fade-ms",
+      morphMs === MORPH_FAST_MS ? "450ms" : "700ms",
+    );
+    setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1, ms: morphMs, midPage });
     morphTimer.current = window.setTimeout(() => {
       if (morphSeq.current === seq)
         setMorph((m) => (m && m.id === seq ? { ...m, active: false } : m));
-    }, reduced ? 1400 : MORPH_MS);
+    }, reduced ? MORPH_FAST_MS : morphMs);
 
     /* Spin the dial at least a half-turn (a full extra turn when the
        short way would be a barely-visible nudge), clockwise toward
@@ -250,12 +264,13 @@ export default function Nav() {
     if (reduced) {
       dialControls.set({ rotate: dialAngle.current, scale: 1 });
     } else {
-      /* Full 2.8s dial turn with a gentle swell mid-crossing; starting
-         again mid-flight re-targets from the current angle (interrupt). */
+      /* Dial turn inside the morph budget with a gentle swell
+         mid-crossing; starting again mid-flight re-targets from the
+         current angle (interrupt). */
       void dialControls.start({
         rotate: dialAngle.current,
         scale: [1, 1.28, 1],
-        transition: { duration: MORPH_MS / 1000, ease: [0.65, 0, 0.2, 1], times: [0, 0.5, 1] },
+        transition: { duration: morphMs / 1000, ease: [0.65, 0, 0.2, 1], times: [0, 0.5, 1] },
       });
     }
 
@@ -325,30 +340,30 @@ export default function Nav() {
          and leave the (off-screen) hero alone. */
       if (reduced || morphSeq.current !== seq || targetId !== "hero") return;
       /* Hero content morph: the swapped pitch block and the
-         stats/pricing block crossfade + rise with a stagger, timed to
-         settle as the sculpture finishes crossing (~2.8s). WAAPI only —
-         pointer events are never touched, so CTAs stay clickable
-         throughout; a re-click cancels these above and restarts.
-         Selectors are structural with guards: if the hero layout ever
-         changes, this simply no-ops instead of breaking the swap. */
+         stats/pricing block crossfade + rise, stagger 60ms (45ms on
+         the fast morph), NO blur — text readable from the first
+         frame, settled inside the morph budget (<=1.12s of 1.4s,
+         <=0.79s of 0.9s). WAAPI only — pointer events are never
+         touched, so CTAs stay clickable throughout; a re-click
+         cancels these above and restarts. Selectors are structural
+         with guards: if the hero layout ever changes, this simply
+         no-ops instead of breaking the swap. */
       const hero = document.getElementById("hero");
       const band = hero?.lastElementChild?.firstElementChild;
       const blocks = band ? Array.from(band.children) : [];
-      /* Budgeted stagger: every block settles together ~2.45s inside
-         the 2.8s morph (fixed step+duration overran to 3.86s), text
-         readable by ~1.1s, drift in toggle direction. */
+      const fast = morphMs === MORPH_FAST_MS;
       const dirSign = next === "client" ? 1 : -1;
       blocks.forEach((el, i) => {
         if (!(el instanceof HTMLElement)) return;
-        const delay = 120 + (blocks.length > 1 ? (i * 520) / (blocks.length - 1) : 0);
+        const delay = Math.min(i * (fast ? 45 : 60), fast ? 225 : 360);
         heroAnims.current.push(
           el.animate(
             [
-              { opacity: 0.35, transform: `translate(${dirSign * 14}px, 10px)`, filter: "blur(3px)" },
-              { opacity: 1, filter: "blur(0px)", offset: 0.38 },
-              { opacity: 1, transform: "translate(0px, 0px)", filter: "blur(0px)" },
+              { opacity: 0.55, transform: `translate(${dirSign * 6}px, 8px)` },
+              { opacity: 1, offset: 0.45 },
+              { opacity: 1, transform: "translate(0px, 0px)" },
             ],
-            { duration: 2450 - delay, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+            { duration: fast ? 560 : 760, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
           ),
         );
       });
@@ -357,8 +372,8 @@ export default function Nav() {
         if (!(el instanceof HTMLElement)) return;
         heroAnims.current.push(
           el.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 1900,
-            delay: 350,
+            duration: fast ? 400 : 500,
+            delay: 100,
             easing: "cubic-bezier(0.22, 1, 0.36, 1)",
             fill: "backwards",
           }),
@@ -422,23 +437,25 @@ export default function Nav() {
     <>
       {/* Scroll progress bar lives in Effects' <ScrollProgress /> (page.tsx) —
           no duplicate mobile bar here. */}
-      {/* Morph light sweep: a soft lime/silver band crosses the viewport
-          in the toggle's direction over the full 2.8s, echoing the
-          sculpture's side-crossing. Pointer-events-none, below the
-          header, unmounts when the morph timer ends. */}
+      {/* Morph light sweep: a soft lime/silver band crosses in the
+          toggle's direction inside the morph budget, echoing the
+          sculpture's side-crossing. Mid-page toggles sweep the header
+          band only — the reader's section is never washed over.
+          Pointer-events-none, below the header, unmounts when the
+          morph timer ends. */}
       {morph?.active && !morph.reduced && (
         <motion.div
           key={morph.id}
           aria-hidden
           data-morph-sweep="true"
-          className="pointer-events-none fixed inset-y-0 left-0 z-30 w-[45vw]"
+          className={`pointer-events-none fixed left-0 z-30 w-[45vw] ${morph.midPage ? "top-0 h-16" : "inset-y-0"}`}
           style={{
             background:
               "linear-gradient(100deg, transparent 0%, rgba(198,241,53,0.16) 42%, rgba(214,216,221,0.22) 55%, transparent 100%)",
           }}
           initial={{ x: morph.dir > 0 ? "-55vw" : "115vw", opacity: 0, skewX: -8 * morph.dir }}
           animate={{ x: morph.dir > 0 ? "115vw" : "-55vw", opacity: [0, 1, 1, 0] }}
-          transition={{ duration: MORPH_MS / 1000, ease: [...MORPH_EASE], times: [0, 0.18, 0.75, 1] }}
+          transition={{ duration: morph.ms / 1000, ease: [...MORPH_EASE], times: [0, 0.18, 0.75, 1] }}
         />
       )}
       <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-[#0B0C0A]/70 backdrop-blur-md">
@@ -572,9 +589,9 @@ export default function Nav() {
                   initial={{ scaleX: 0, opacity: 1 }}
                   animate={{ scaleX: 1, opacity: 0 }}
                   transition={{
-                    duration: MORPH_MS / 1000,
+                    duration: morph.ms / 1000,
                     ease: [...MORPH_EASE],
-                    opacity: { duration: 0.3, delay: MORPH_MS / 1000 - 0.3 },
+                    opacity: { duration: 0.3, delay: morph.ms / 1000 - 0.3 },
                   }}
                 />
               )}
