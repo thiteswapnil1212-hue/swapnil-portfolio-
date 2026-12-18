@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/**
+ * Content checks (Lane E) — no dependencies, plain Node.
+ * Guards the things that have actually drifted before:
+ *  - FAQ single-source sync (visible FAQ + FAQPage JSON-LD share faqs.ts)
+ *  - project counts (3 flagships + 8 index = 10 unique, Mauli counted once)
+ *  - every live/GitHub link is a well-formed https URL
+ *  - flagship images exist in public/
+ *  - FAQ pricing still matches the published packages
+ * Run: npm test
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(join(root, p), "utf8");
+
+let failures = 0;
+const check = (ok, label) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
+  if (!ok) failures++;
+};
+
+/* --- FAQ sync --- */
+const faqsSrc = read("src/content/faqs.ts");
+const faqEntries = [...faqsSrc.matchAll(/\["([^"]+)",\s*"((?:[^"\\]|\\.)*)"\]/g)];
+check(faqEntries.length >= 5, `faqs: ${faqEntries.length} entries (>= 5)`);
+const questions = faqEntries.map((m) => m[1]);
+check(new Set(questions).size === questions.length, "faqs: questions unique");
+check(
+  faqEntries.every((m) => m[1].trim().length > 0 && m[2].trim().length > 20),
+  "faqs: every answer non-trivial",
+);
+for (const consumer of ["src/components/Experiences.tsx", "src/components/PersonJsonLd.tsx"]) {
+  check(
+    read(consumer).includes('from "@/content/faqs"'),
+    `faqs sync: ${consumer} imports the shared source`,
+  );
+}
+for (const price of ["₹9,999", "₹19,999", "₹14,999", "₹49,999"]) {
+  check(faqsSrc.includes(price), `faqs pricing mentions ${price}`);
+}
+
+/* --- Projects --- */
+const projectsSrc = read("src/content/projects.ts");
+const flagshipBlock = projectsSrc.split("export const moreProjects")[0];
+const indexBlock = (projectsSrc.split("export const indexProjects")[1] ?? "").split(
+  "export interface CardProject",
+)[0];
+const allBlock = (projectsSrc.split("export const allProjects")[1] ?? "").split(
+  "export interface ProjectDetail",
+)[0];
+const allIds = [...allBlock.matchAll(/\bid:\s*"([^"]+)"/g)].map((m) => m[1]);
+check(allIds.length === 10, `projects: ${allIds.length} card projects (= 10 claimed)`);
+check(new Set(allIds).size === allIds.length, "projects: card ids unique");
+const flagshipIds = [...flagshipBlock.matchAll(/\bid:\s*"([^"]+)"/g)].map((m) => m[1]);
+const indexIds = [...indexBlock.matchAll(/\bid:\s*"([^"]+)"/g)].map((m) => m[1]);
+check(flagshipIds.length === 3, `projects: ${flagshipIds.length} flagships (= 3)`);
+check(indexIds.length === 8, `projects: ${indexIds.length} index entries (= 8)`);
+// Mauli appears as flagship "mauli" and index "mauli-index" — same build.
+const uniqueBuilds = new Set([...flagshipIds, ...indexIds].map((id) => id.replace(/-index$/, "")));
+check(uniqueBuilds.size === 10, `projects: ${uniqueBuilds.size} unique builds (= 10 claimed)`);
+check(
+  new Set([...flagshipIds, ...indexIds]).size === flagshipIds.length + indexIds.length,
+  "projects: ids unique",
+);
+
+/* --- Links --- */
+const urls = [...projectsSrc.matchAll(/(?:liveUrl|githubUrl)\s*:\s*"([^"]+)"/g)].map((m) => m[1]);
+check(urls.length >= 8, `links: ${urls.length} live/GitHub URLs found`);
+for (const url of urls) {
+  let ok = false;
+  try {
+    ok = new URL(url).protocol === "https:";
+  } catch {
+    ok = false;
+  }
+  check(ok, `links: https URL ${url}`);
+}
+
+/* --- Flagship images on disk --- */
+const images = [...flagshipBlock.matchAll(/\bimage:\s*"([^"]+)"/g)].map((m) => m[1]);
+check(images.length === flagshipIds.length, "images: one per flagship");
+for (const img of images) {
+  check(existsSync(join(root, "public", img)), `images: public${img} exists`);
+}
+
+console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
+process.exit(failures === 0 ? 0 : 1);
