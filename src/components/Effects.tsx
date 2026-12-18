@@ -308,7 +308,7 @@ h2 .accent-word{background:transparent!important;padding-inline:0!important}
 @keyframes fx-shine{to{transform:translateX(130%) skewX(-12deg)}}
 .fx-loop-ring{position:absolute;inset:-5% -9%;z-index:30;pointer-events:none;opacity:0}
 .fx-loop-ring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
-.fx-loop-ring circle{fill:none;stroke:#C6F135;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(198,241,53,.55))}
+.fx-loop-ring circle{fill:none;stroke:#C6F135;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(198,241,53,.55))}
 .fx-loop-ring.fx-loop-closed{animation:fx-loop-fade 1.6s ease forwards}
 .fx-loop-ring.fx-loop-closed circle{animation:fx-loop-draw 1.5s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes fx-loop-draw{to{stroke-dashoffset:0}}
@@ -422,8 +422,11 @@ export function TextFx() {
       });
       document.querySelectorAll<HTMLElement>('#contact a[href^="https://wa.me"], #contact a[href^="mailto:"]')
         .forEach((a) => a.classList.add("fx-contact-shine"));
-      const portrait = document.querySelector<HTMLElement>('#contact [role="img"]');
-      const wrap = portrait?.parentElement;
+      /* Lane D: target the portrait wrap explicitly. The old
+         '#contact [role="img"]' matched the enquiry progress ring in
+         the form, so the loop ellipse stretched over its wide parent
+         and sliced HAVE A PROJECT?/form/footer as a giant lime U. */
+      const wrap = document.querySelector<HTMLElement>("#contact [data-contact-loop-ring]");
       if (wrap && !wrap.querySelector(".fx-loop-ring")) {
         const ring = document.createElement("span");
         ring.className = "fx-loop-ring";
