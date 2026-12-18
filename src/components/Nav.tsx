@@ -39,6 +39,7 @@ const chaptersByMode = {
     { id: "plan", label: "Plan" },
     { id: "why", label: "Why Me" },
     { id: "faq", label: "FAQ" },
+    { id: "hire-me", label: "Hire Me" },
     { id: "contact", label: "Contact" },
   ],
 };
@@ -83,6 +84,7 @@ const equivalentSection: Record<AudienceMode, Record<string, string>> = {
     plan: "direction",
     why: "identity",
     faq: "direction",
+    "hire-me": "contact",
     contact: "contact",
   },
 };
