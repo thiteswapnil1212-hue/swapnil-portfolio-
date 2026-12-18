@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
   Camera,
   Check,
+  ChevronDown,
   Clock3,
   Globe,
   GraduationCap,
@@ -72,7 +73,7 @@ const stages: Stage[] = [
     ],
     youReceive: [
       "Reviewable design draft",
-      "Changes until approved",
+      "2–3 revision rounds, by package",
       "Confirmed launch date",
     ],
   },
@@ -182,6 +183,42 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
+/* Mobile-only expander: on phones the Plan's detail blocks start
+   collapsed behind an accessible toggle (the section was 11 of the
+   page's 31.5 mobile screens); desktop (lg+) always shows everything,
+   toggle hidden. Content stays in the DOM either way. */
+function MobileDetails({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-[11px] font-semibold tracking-[0.18em] text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] lg:hidden"
+      >
+        {open ? "HIDE DETAILS" : label}
+        <ChevronDown
+          className={`h-4 w-4 text-[#C6F135] transition duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+      <div id={id} className={open ? "block" : "hidden lg:block"}>
+        {children}
+      </div>
+    </>
+  );
+}
+
 export function ClientPlan() {
   /* Active spine: the lime fill, glowing tip and current/completed stage
      states follow a reading line at 55% of the viewport height as the
@@ -189,6 +226,13 @@ export function ClientPlan() {
      the DOM (no re-render per scroll frame); React state changes only
      when the current stage changes. Scrolling back up reverses it. */
   const [activeStage, setActiveStage] = useState(-1);
+  /* Mobile stage expanders: first stage open, rest collapsed (lg+ all
+     open via CSS). One tap per stage, aria-expanded on each toggle. */
+  const [openStages, setOpenStages] = useState<number[]>([0]);
+  const toggleStage = (i: number) =>
+    setOpenStages((prev) =>
+      prev.includes(i) ? prev.filter((n) => n !== i) : [...prev, i],
+    );
   const activeStageRef = useRef(-1);
   const listRef = useRef<HTMLOListElement | null>(null);
   const trackRef = useRef<HTMLSpanElement | null>(null);
@@ -315,6 +359,7 @@ export function ClientPlan() {
         : railStage.duration;
   const railProgress = Math.min(1, Math.max(0, (activeStage + 1) / stages.length));
   const jumpToStage = (i: number) => {
+    setOpenStages((prev) => (prev.includes(i) ? prev : [...prev, i]));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     stageRefs.current[i]?.scrollIntoView({
       behavior: reduced ? "auto" : "smooth",
@@ -616,7 +661,7 @@ export function ClientPlan() {
               )}
             </span>
             <article
-              className={`plan-stage-card min-w-0 rounded-2xl border bg-[#141613] p-6 md:p-8 ${
+              className={`plan-stage-card min-w-0 rounded-2xl border bg-[#141613] p-5 md:p-8 ${
                 isActive
                   ? "plan-stage-card--active border-[#C6F135]"
                   : isDone
@@ -636,6 +681,23 @@ export function ClientPlan() {
                   {stage.duration.toUpperCase()}
                 </span>
               </div>
+              <button
+                type="button"
+                aria-expanded={openStages.includes(i)}
+                aria-controls={`plan-stage-body-${i}`}
+                onClick={() => toggleStage(i)}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border hairline px-5 text-[11px] font-semibold tracking-[0.18em] text-silver-100 transition hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] lg:hidden"
+              >
+                {openStages.includes(i) ? "HIDE DETAILS" : "WHAT HAPPENS + YOU PROVIDE / RECEIVE"}
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[#C6F135] transition duration-300 motion-reduce:transition-none ${openStages.includes(i) ? "rotate-180" : ""}`}
+                  aria-hidden
+                />
+              </button>
+              <div
+                id={`plan-stage-body-${i}`}
+                className={openStages.includes(i) ? "block" : "hidden lg:block"}
+              >
               <p className="mt-4 max-w-3xl leading-relaxed text-silver-300">
                 {stage.happens}
               </p>
@@ -673,6 +735,7 @@ export function ClientPlan() {
                   </ul>
                 </div>
               </div>
+              </div>
             </article>
           </li>
           );
@@ -683,7 +746,7 @@ export function ClientPlan() {
       {/* ------------------------ Payment milestones ------------------------ */}
       <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>PAYMENT MILESTONES</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
+        <h3 className="display mt-3 text-2xl font-semibold uppercase leading-tight md:text-5xl">
           Half to start. Half on <span className="accent-word text-[#C6F135]">launch.</span>
         </h3>
       </div>
@@ -735,6 +798,7 @@ export function ClientPlan() {
           </span>
         </div>
       </div>
+      <MobileDetails id="plan-payment-details" label="SHOW PAYMENT DETAILS">
       <div
         data-reveal
         className="mt-6 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-3"
@@ -751,15 +815,17 @@ export function ClientPlan() {
           </article>
         ))}
       </div>
+      </MobileDetails>
 
       {/* ------------------- Cancellation & ownership terms ------------------ */}
       <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>CANCELLATION &amp; OWNERSHIP</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
+        <h3 className="display mt-3 text-2xl font-semibold uppercase leading-tight md:text-5xl">
           Clear terms, before you{" "}
           <span className="accent-word text-[#C6F135]">pay.</span>
         </h3>
       </div>
+      <MobileDetails id="plan-terms-details" label="SHOW TERMS">
       <div
         data-reveal
         className="mt-8 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 md:grid-cols-2"
@@ -820,15 +886,17 @@ export function ClientPlan() {
           </ul>
         </article>
       </div>
+      </MobileDetails>
 
       {/* ------------------------- Optional add-ons -------------------------- */}
       <div data-reveal className="mt-14 md:mt-16">
         <SectionLabel>OPTIONAL ADD-ONS</SectionLabel>
-        <h3 className="display mt-3 text-3xl font-semibold uppercase leading-tight md:text-5xl">
+        <h3 className="display mt-3 text-2xl font-semibold uppercase leading-tight md:text-5xl">
           Only if you{" "}
           <span className="accent-word text-[#C6F135]">need</span> them.
         </h3>
       </div>
+      <MobileDetails id="plan-addons-details" label="SHOW ADD-ONS">
       <div data-reveal className="mt-8 grid gap-5 md:grid-cols-2">
         <article className="flex min-w-0 flex-col rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:p-8">
           <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-500">
@@ -886,11 +954,13 @@ export function ClientPlan() {
           </p>
         </article>
       </div>
+      </MobileDetails>
 
       {/* ------------------------- Not included ------------------------- */}
+      <MobileDetails id="plan-exclusions-details" label="WHAT'S NOT INCLUDED">
       <div
         data-reveal
-        className="mt-14 rounded-2xl md:mt-16 border hairline bg-[#141613] p-7 md:p-9"
+        className="mt-6 rounded-2xl border hairline bg-[#141613] p-7 md:mt-16 md:p-9"
       >
         <SectionLabel>NOT INCLUDED IN THE PRICE</SectionLabel>
         <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
@@ -909,11 +979,13 @@ export function ClientPlan() {
           Domain/hosting: usually ₹500–₹2,000/year, paid by you, in your name.
         </p>
       </div>
+      </MobileDetails>
 
       {/* --------------------- What I don't guarantee --------------------- */}
+      <MobileDetails id="plan-guarantee-details" label="WHAT I DON'T GUARANTEE">
       <div
         data-reveal
-        className="mt-14 rounded-2xl md:mt-16 border border-[#C6F135]/50 bg-[#141613] p-7 md:p-9"
+        className="mt-6 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:mt-16 md:p-9"
       >
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C6F135]/60 text-[#C6F135]">
@@ -929,6 +1001,7 @@ export function ClientPlan() {
           </div>
         </div>
       </div>
+      </MobileDetails>
 
       {/* -------------------------------- CTA -------------------------------- */}
       <div
