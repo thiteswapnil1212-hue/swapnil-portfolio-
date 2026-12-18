@@ -709,6 +709,7 @@ export function ClientServices() {
      clear of the bar instead of ending underneath it. */
   const sectionRef = useRef<HTMLElement>(null);
   const [pricingInView, setPricingInView] = useState(false);
+  const [priceOccluded, setPriceOccluded] = useState(false);
   const [barMounted, setBarMounted] = useState(false);
   useEffect(() => {
     setBarMounted(true);
@@ -725,8 +726,27 @@ export function ClientServices() {
     return () => io.disconnect();
   }, []);
   useEffect(() => {
-    setPricingBarVisible(pricingInView);
-  }, [pricingInView]);
+    // H1: bar stands down while any card price is in bottom band it would cover.
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const hit = Array.from(sectionRef.current?.querySelectorAll("[data-service-price]") ?? []).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > vh - 140 && r.top < vh;
+      });
+      setPriceOccluded(hit);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  const barVisible = pricingInView && !priceOccluded;
+  useEffect(() => {
+    setPricingBarVisible(barVisible);
+  }, [barVisible]);
   useEffect(() => () => setPricingBarVisible(false), []);
   const barService = services[selectedService ?? 1];
   const barIndex = selectedService ?? 1;
@@ -824,7 +844,7 @@ export function ClientServices() {
             } ${i === 1 ? "border-2 border-[#D8FF5C] bg-[#C6F135] text-[#0B0C0A] shadow-[0_28px_70px_rgba(198,241,53,0.28)] ring-1 ring-[#C6F135]/60" : "hairline bg-[#141613] hover:border-[#C6F135]/60"}`}
           >
             {i === 1 && (
-              <span className={`absolute -top-4 left-6 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)] [transform:translateZ(90px)] ${dimCls}`}>
+              <span className={`absolute -top-4 left-6 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#C6F135] bg-[#0B0C0A] px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[#C6F135] shadow-[0_12px_30px_rgba(0,0,0,0.55)] [transform:translateZ(55px)] ${dimCls}`}>
                 <BadgeCheck className="h-4 w-4" aria-hidden /> RECOMMENDED
               </span>
             )}
@@ -867,7 +887,7 @@ export function ClientServices() {
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
             <PricingBars weeks={durationWeeks[i]} delivery={s.delivery} lime={i === 1} className={`[transform:translateZ(34px)] ${dimCls}`} />
-            <p className={`display mt-auto pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
+            <p data-service-price className={`display mt-auto scroll-mb-36 pt-6 text-4xl font-semibold [transform:translateZ(60px)] ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`}>
               <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>FROM</span>
               {s.price}
             </p>
@@ -889,7 +909,7 @@ export function ClientServices() {
             role="region"
             aria-label={`Selected package: ${barService.name}, from ${barService.price}`}
             className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-3xl transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
-              pricingInView
+              barVisible
                 ? "visible translate-y-0 opacity-100"
                 : "invisible pointer-events-none translate-y-4 opacity-0"
             }`}
@@ -900,7 +920,7 @@ export function ClientServices() {
                 readable with nothing overlapping on a phone. sm+
                 collapses back to the single-row bar (sm:contents on
                 the price/CTA wrapper keeps the original flex order). */}
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-[#C6F135]/50 bg-[#141613]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:flex-row sm:items-center sm:gap-4 sm:py-2.5 sm:pl-5 sm:pr-2.5">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-[#C6F135]/50 bg-[#141613]/95 px-3 py-3 sm:px-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:flex-row sm:items-center sm:gap-4 sm:py-2.5 sm:pl-5 sm:pr-2.5">
               <div className="min-w-0 sm:flex-1">
                 <p className="whitespace-nowrap text-[9px] font-semibold tracking-[0.24em] text-[#C6F135] sm:tracking-[0.28em]">
                   {selectedService === null ? "RECOMMENDED PACKAGE" : "SELECTED PACKAGE"}
@@ -945,8 +965,8 @@ export function ClientServices() {
                   </button>
                 ))}
               </div>
-              <p className="display flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-xl font-semibold text-[#C6F135] sm:text-2xl">
-                <span className="text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+              <p className="display flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-lg font-semibold text-[#C6F135] sm:text-2xl">
+                <span className="hidden text-[9px] font-medium tracking-[0.25em] text-silver-300 min-[360px]:inline">FROM</span>
                 {/* Grid-stacked roll window: width fits the wider of
                     the two prices, so ₹49,999 never clips rolling out. */}
                 <span className="relative inline-grid overflow-hidden pb-0.5">
