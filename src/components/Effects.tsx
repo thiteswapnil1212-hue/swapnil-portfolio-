@@ -257,8 +257,10 @@ export function ScrollProgress() {
    and every animation below is still under reduced motion. */
 const FX_CSS = `
 .fx-word{display:inline-block}
-.fx-words-in .fx-word{animation:fx-word-in .85s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
-@keyframes fx-word-in{from{opacity:0;transform:translateY(.65em) rotate(2deg);filter:blur(6px)}60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
+/* Lane G heading/pitch entry: 700ms word-rise, transform/opacity only
+   (blur removed), readable by 55%. */
+.fx-words-in .fx-word{animation:fx-word-in .7s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
+@keyframes fx-word-in{from{opacity:0;transform:translateY(.65em) rotate(2deg)}55%{opacity:1}to{opacity:1;transform:none}}
 h2 .accent-word{background:transparent!important;padding-inline:0!important}
 /* Defect 2 fix: Direction sits on a charcoal stage (#141613), so the
    old near-black "focus." was invisible. Lime accent word, with a
@@ -581,7 +583,7 @@ export function TextFx() {
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           const word = document.createElement("span");
           word.className = "fx-word";
-          word.style.setProperty("--fx-word-delay", `${Math.min(i * 80, 720)}ms`);
+          word.style.setProperty("--fx-word-delay", `${Math.min(i * 60, 420)}ms`);
           word.textContent = part;
           frag.appendChild(word);
           i += 1;
@@ -590,12 +592,13 @@ export function TextFx() {
       });
       return i;
     };
+    /* Same 82%vh trigger line as ScrollRig reveal v2. */
     const wordIO = !reduced && "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => entries.forEach((en) => {
           if (!en.isIntersecting) return;
           en.target.classList.add("fx-words-in");
           wordIO?.unobserve(en.target);
-        }), { threshold: 0.25, rootMargin: "0px 0px -4% 0px" })
+        }), { threshold: 0, rootMargin: "0px 0px -18% 0px" })
       : null;
 
     /* ---- Parallax ---- */
@@ -628,6 +631,11 @@ export function TextFx() {
         document.querySelectorAll<HTMLElement>("main h2, [data-words]").forEach((el) => {
           if (el.dataset.fxWordsDone) return;
           el.dataset.fxWordsDone = "1";
+          /* Lane G single entry: a heading inside (or carrying)
+             [data-reveal] already gets the 0.7s reveal — word-rise on
+             top was the second of three stacked entrances. Pitch
+             [data-words] outside reveals keep the word-rise. */
+          if (el.closest("[data-reveal]")) return;
           if (splitWords(el) === 0) return;
           // Already past/on screen: leave fully readable, no replay.
           if (el.getBoundingClientRect().bottom < 0) return;
