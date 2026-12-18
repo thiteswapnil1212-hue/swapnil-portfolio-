@@ -335,7 +335,7 @@ export default function ProjectRing() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (scroll)
       sectionRef.current?.scrollIntoView({
-        behavior: focus && !reduced ? "smooth" : "auto",
+        behavior: "auto",
         block: "start",
       });
     if (focus)
@@ -345,7 +345,7 @@ export default function ProjectRing() {
     ringRef.current
       ?.querySelectorAll<HTMLElement>("[data-ring-card]")
       .forEach((el, i) =>
-        playFlip(el, rects[el.dataset.ringCard as string], (focus && !reduced ? 320 : 0) + Math.min(i * 90, 720)),
+        playFlip(el, rects[el.dataset.ringCard as string], Math.min(i * 18, 162)),
       );
   }, [visible]);
 
@@ -365,7 +365,7 @@ export default function ProjectRing() {
       io.disconnect();
       ringRef.current
         ?.querySelectorAll<HTMLElement>("[data-ring-card]")
-        .forEach((el, i) => playFlip(el, undefined, Math.min(i * 90, 720)));
+        .forEach((el, i) => playFlip(el, undefined, Math.min(i * 18, 162)));
     }, { threshold: 0.12 });
     io.observe(section);
     return () => io.disconnect();
@@ -381,7 +381,7 @@ export default function ProjectRing() {
     let raf = 0;
     let inView = false;
     let last = 0;
-    const startAt = performance.now() + 2800; // after the staged FLIP settles
+    const startAt = performance.now() + 900; // after the 850ms FLIP settles
     const io =
       "IntersectionObserver" in window && sectionRef.current
         ? new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }, { threshold: 0.15 })
@@ -465,7 +465,7 @@ export default function ProjectRing() {
       aria-hidden={!visible}
       // No scroll-mt: html scroll-padding-top (80px) already clears the
       // fixed header; stacking both left a dead gap above the heading.
-      className={`relative -mt-10 overflow-hidden px-5 pb-24 pt-0 md:-mt-14 md:px-14 md:pb-28 md:pt-0 ${visible ? "" : "hidden"}`}
+      className={`relative overflow-hidden px-5 pb-24 pt-5 md:px-14 md:pb-28 md:pt-6 ${visible ? "" : "hidden"}`}
     >
       {/* No heading/toggle here — one chapter header above (Lane F).
           ACTIVE line only: order + how to drive the ring. */}
@@ -501,6 +501,7 @@ export default function ProjectRing() {
           /* First touch ends the idle sway for good; capture the
              sway-inclusive pos so the drag starts exactly where the
              cards are, with no jump. */
+          ringRef.current?.querySelectorAll<HTMLElement>("[data-ring-card]").forEach((el)=>el.getAnimations().forEach((a)=>{if(a.id==="work-flip")a.cancel();}));
           const startPos = pos + swayRef.current;
           stopSway();
           dragStart.current = { x: e.clientX, pos: startPos };
