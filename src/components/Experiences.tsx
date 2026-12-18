@@ -1124,9 +1124,6 @@ export function ClientFaq() {
 export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
-      {/* Client mode has no flagship ring section; this alias keeps the
-          existing client nav "work" anchor landing on the work cards. */}
-      {variant === "client" && <span id="work" aria-hidden className="absolute -top-24" />}
       <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
         <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
         {variant === "recruiter" ? (
@@ -1137,15 +1134,15 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         {variant === "recruiter" ? (
-          <><span className="text-[#C6F135]">10</span> projects. Tap any card.</>
+          <><span className="text-[#C6F135]">10</span> projects. Drag the ring.</>
         ) : (
-          <>Featured <span className="text-[#C6F135]">work.</span> Tap any card.</>
+          <>Featured <span className="text-[#C6F135]">work.</span> Drag the ring.</>
         )}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "All 10 projects. Tap a card for problem, build, contribution and links."
-          : "Four featured builds first. Tap a card for details or the live demo; expand More builds for the rest."}
+          ? "All 10 projects on the ring. Tap the front card for problem, build, contribution and links — grid view is one toggle away."
+          : "All 10 builds on the ring, Mauli first. Tap the front card for details or the live demo — grid view is one toggle away."}
       </p>
       <div className="mt-8">
         <ProjectCards variant={variant} />
