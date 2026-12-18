@@ -120,7 +120,7 @@ function RingCard({
       onClick={onSelect}
       data-ring-card={project.id}
       data-ring-index={number - 1}
-      className={`group absolute left-1/2 top-[132px] flex h-[452px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
+      className={`group absolute left-1/2 top-[60px] flex h-[452px] md:top-[92px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
         dragging || swaying
           ? ""
           : "transition-[transform,opacity,filter,border-color,box-shadow] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -308,10 +308,19 @@ export default function ProjectRing() {
     if (!visible || !pendingFlip.current) return;
     const { rects, scroll, focus } = pendingFlip.current;
     pendingFlip.current = null;
-    // Land on the section top (scroll-mt clears the fixed header) so
-    // the heading is readable and the flying cards settle below it —
+    // Land on the section top (scroll-padding clears the fixed header)
+    // so the heading is readable and the flying cards settle below it —
     // centring the ring pushed the heading under the header (Lane A).
-    if (scroll) sectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    // Manual toggle/replay (focus=true) glide there smoothly and the
+    // FLIP starts mid-glide; auto morph (scroll=false) never moves the
+    // page — the compact stage is already in the viewport (Lane D);
+    // deep-link (focus=false) lands instantly, no long glide from top.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (scroll)
+      sectionRef.current?.scrollIntoView({
+        behavior: focus && !reduced ? "smooth" : "auto",
+        block: "start",
+      });
     if (focus)
       sectionRef.current
         ?.querySelector<HTMLElement>('[data-work-view-option="ring"]')
@@ -319,7 +328,7 @@ export default function ProjectRing() {
     ringRef.current
       ?.querySelectorAll<HTMLElement>("[data-ring-card]")
       .forEach((el, i) =>
-        playFlip(el, rects[el.dataset.ringCard as string], Math.min(i * 90, 720)),
+        playFlip(el, rects[el.dataset.ringCard as string], (focus && !reduced ? 320 : 0) + Math.min(i * 90, 720)),
       );
   }, [visible]);
 
@@ -417,23 +426,23 @@ export default function ProjectRing() {
       aria-hidden={!visible}
       // No scroll-mt: html scroll-padding-top (80px) already clears the
       // fixed header; stacking both left a dead gap above the heading.
-      className={`relative overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
+      className={`relative overflow-hidden px-5 py-6 md:px-14 md:py-14 ${visible ? "" : "hidden"}`}
     >
       <div data-reveal>
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-          ALL {count} PROJECTS <span className="text-[#C6F135]">/ 02</span>
+          ALL {count} PROJECTS <span className="text-[#C6F135]">/ 03</span>
         </p>
-        <h2 className="display mt-4 text-6xl font-semibold uppercase leading-none md:text-8xl">
+        <h2 className="display mt-2 text-[2.35rem] font-semibold uppercase leading-[0.95] sm:text-5xl md:mt-3 md:text-7xl md:leading-none">
           Drag the <span className="accent-word text-[#C6F135]">project</span> ring.
         </h2>
-        <p className="mt-5 text-xs font-semibold tracking-[0.22em] text-silver-500">
+        <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-silver-500">
           ACTIVE{" "}
           <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>/
-          {String(count).padStart(2, "0")} — {active.name.toUpperCase()} · DRAG / SWIPE / TAP A
-          NUMBER · TAP FRONT CARD FOR DETAILS
+          {String(count).padStart(2, "0")} — {active.name.toUpperCase()}
+          <span className="hidden sm:inline"> · DRAG / SWIPE / TAP A NUMBER · TAP FRONT CARD FOR DETAILS</span>
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3 md:mt-4">
           <WorkViewToggle
             view="ring"
             onChange={(v) => {
@@ -462,7 +471,7 @@ export default function ProjectRing() {
         ref={ringRef}
         data-reveal
         data-cursor="drag"
-        className="relative mx-auto mt-6 h-[612px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:h-[632px]"
+        className="relative mx-auto mt-0 h-[528px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:mt-2 md:h-[584px]"
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
         role="group"
