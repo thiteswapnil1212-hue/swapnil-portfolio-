@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./fonts.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
 import PersonJsonLd from "@/components/PersonJsonLd";
 import ScrollRig from "@/components/ScrollRig";
@@ -120,6 +121,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PersonJsonLd />
       </head>
       <body>
+        {/* Skip link (Lane E a11y): first tab stop, jumps past nav/intro
+            chrome straight to the content. Visually hidden until focused. */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-full focus:bg-[#C6F135] focus:px-5 focus:py-2.5 focus:text-xs focus:font-semibold focus:tracking-wider focus:text-[#0B0C0A]"
+        >
+          Skip to content
+        </a>
         <div id="intro-cover" aria-hidden="true">
           <div className="ic-ring">
             <span className="ic-st">
@@ -135,7 +144,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Stage />
         <ScrollRig />
         <Nav />
-        <main className="relative z-10">{children}</main>
+        <main id="main" tabIndex={-1} className="relative z-10 outline-none">
+          {children}
+        </main>
+        {/* Vercel Analytics (Lane E). No-ops until Analytics is enabled
+            for the project in the Vercel dashboard. */}
+        <Analytics />
       </body>
     </html>
   );
