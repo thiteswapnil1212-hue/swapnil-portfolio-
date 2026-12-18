@@ -144,7 +144,7 @@ const POSES: Record<string, Pose> = {
   // Finale: ring closes and the arc completes, but the enquiry form is
   // full-width — park past the edge, smaller and dimmer than the old
   // bright 0.96 park that projected across the form/portrait column.
-  contact:    { side: 1,  y: 0.46,  scale: 0.52, z: -1.9, dim: 0.72, ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1, park: 1.07 },
+  contact:    { side: 1,  y: 0.46,  scale: 0.46, z: -2.2, dim: 0.6,  ringOpen: 0,   nodes: 0,    arcTrack: 0.35, close: 1, park: 1.04 },
 };
 
 const DEFAULT_POSE: Pose = { side: 1, y: 0.52, scale: 0.5, z: -2.5, dim: 0.65, ringOpen: 0.3, nodes: 0, arcTrack: 0.3, close: 0 };
@@ -237,6 +237,9 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const widen = useRef({ w: 0, side: 0, zone: 0 });
   const marqueeW = useRef(0);
   const maskKey = useRef("");
+  /* Damped mask alphas (left/mid/right) so contact/dense free-zone
+     tightening fades in with the travel, never pops. */
+  const maskAlpha = useRef({ left: 0.16, mid: 0.34, right: 0.55 });
   const ray = useRef(new THREE.Vector3());
   const parkOut = useRef(new THREE.Vector3());
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
@@ -378,8 +381,14 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        a hair inside it; cred/hire/contact/direction override further
        out (Pose.park). The marquee pushes it out and dims it (below):
        full-bleed text has no padding strip to hide in. */
-    let parkNdc = Math.min(pose.park ?? (dense ? 0.64 : 0.56), 0.68);
-    if (isMobile) parkNdc = 0.42;
+    /* Lane D: explicit Pose.park (contact/credentials/hire-me/direction)
+       must actually park past the edge — the old 0.68 cap silently
+       defeated it and the contact arc sliced HAVE A PROJECT?/form/footer
+       as a giant lime U. Non-park sections keep the loved visible
+       centre-right travel; mobile parks further right too (full-width
+       text), edge sliver + travel still read. */
+    let parkNdc = pose.park ?? (dense ? 0.64 : 0.56);
+    if (isMobile) parkNdc = pose.park ? Math.min(pose.park, 0.98) : dense ? 0.58 : 0.5;
     parkNdc += mW * 0.1;
     let centreNdc = parkNdc; // always centre/right background
     if (false && wW > 0.001) {
@@ -409,14 +418,14 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     const guideScale =
       pose.scale *
       (isMobile ? 1.25 : dense ? 1.65 : 1.85) *
-      (cred || hire ? 0.85 : contact ? 0.9 : 1) *
+      (cred || hire ? 0.85 : contact ? 0.62 : 1) *
       (1 + 0.12 * wW) *
       (1 - 0.15 * mW);
     const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
       Math.min(0.95, pose.dim * 1.25) *
       (isMobile ? (dense ? 0.85 : 0.95) : dense ? 0.92 : 1.0) *
-      (cred ? 0.6 : hire ? 0.7 : contact ? 0.62 : direction ? 0.5 : 1) *
+      (cred ? 0.6 : hire ? 0.7 : contact ? 0.5 : direction ? 0.5 : 1) *
       (1 + 0.15 * wW) *
       (1 - 0.65 * mW);
     // Solve the world park point for (centreNdc, yNdc) at guideZ.
@@ -450,13 +459,26 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         // Soft reveal: sculpture clearly visible centre/right behind
         // content at reduced strength on the left where headings sit.
         // No hard edge strip — readability comes from dimming + the
-        // left fade, not from hiding the sculpture.
-        const key = `soft-${Math.round(open * 20)}-${isMobile ? 1 : 0}`;
+        // left fade, not from hiding the sculpture. Lane D free zone:
+        // contact (heading/form/footer) and dense sections tighten the
+        // mask further — damped, so travel stays visible, text wins.
+        const ma = maskAlpha.current;
+        const mTarget = contact
+          ? { left: 0.1, mid: 0.16, right: 0.24 }
+          : dense
+            ? { left: 0.12, mid: 0.26, right: 0.42 }
+            : { left: 0.16, mid: 0.34, right: 0.55 };
+        const mk = 1 - Math.exp(-3 * dt);
+        ma.left += (mTarget.left - ma.left) * mk;
+        ma.mid += (mTarget.mid - ma.mid) * mk;
+        ma.right += (mTarget.right - ma.right) * mk;
+        const key = `soft-${Math.round(open * 20)}-${Math.round(ma.right * 50)}-${Math.round(ma.mid * 50)}-${isMobile ? 1 : 0}`;
         if (key !== maskKey.current) {
           maskKey.current = key;
-          const leftA = (0.16 + 0.84 * open).toFixed(2);
-          const midA = (0.34 + 0.66 * open).toFixed(2);
-          const horiz = `linear-gradient(to right, rgba(0,0,0,${leftA}) 0, rgba(0,0,0,${midA}) 38%, rgba(0,0,0,0.55) 62%, rgba(0,0,0,0.55) 100%)`;
+          const leftA = (ma.left + (1 - ma.left) * open).toFixed(2);
+          const midA = (ma.mid + (1 - ma.mid) * open).toFixed(2);
+          const rightA = (ma.right + (1 - ma.right) * open).toFixed(2);
+          const horiz = `linear-gradient(to right, rgba(0,0,0,${leftA}) 0, rgba(0,0,0,${midA}) 38%, rgba(0,0,0,${rightA}) 62%, rgba(0,0,0,${rightA}) 100%)`;
           const vert = `linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 40px), transparent 100%)`;
           const mask = `${horiz}, ${vert}`;
           wrap.style.setProperty("mask-image", mask);
