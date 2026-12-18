@@ -21,6 +21,7 @@ import PortraitSlot from "@/components/PortraitSlot";
 import ProjectCards from "@/components/ProjectCards";
 import TechLogo from "@/components/TechLogo";
 import { ResumeButton } from "@/components/ResumeViewer";
+import { faqs } from "@/content/faqs";
 
 const WA = "https://wa.me/918208811046";
 
@@ -693,6 +694,9 @@ export function ClientServices() {
   const [hoveredService, setHoveredService] = useState<number | null>(null);
   const [focusedService, setFocusedService] = useState<number | null>(null);
   const [pinnedService, setPinnedService] = useState<number | null>(null);
+  /* Mobile: each card shows 3 points; the rest sit behind a toggle so
+     four prices compare in ~2 screens, not 4. sm+ always shows all. */
+  const [openPoints, setOpenPoints] = useState<number[]>([]);
   const selectedService = focusedService ?? hoveredService ?? pinnedService;
   /* Sticky decision bar: while the pricing section is being scrolled,
      the package under consideration (hover / focus / tap, defaulting
@@ -810,7 +814,7 @@ export function ClientServices() {
               const viaCta = (e.target as HTMLElement).closest("a") !== null;
               setPinnedService((p) => (!viaCta && p === i ? null : i));
             }}
-            className={`relative flex flex-col rounded-2xl border p-7 outline-2 outline-offset-2 transition-[translate,scale,border-color,outline-color] duration-500 ease-out [transform-style:preserve-3d] will-change-transform motion-reduce:transition-none ${
+            className={`relative flex flex-col rounded-2xl border p-6 outline-2 sm:p-7 outline-offset-2 transition-[translate,scale,border-color,outline-color] duration-500 ease-out [transform-style:preserve-3d] will-change-transform motion-reduce:transition-none ${
               isSelected
                 ? "z-30 -translate-y-1 scale-[1.01] outline-[#C6F135] sm:-translate-y-2 motion-reduce:translate-y-0 motion-reduce:scale-100"
                 : isDimmed
@@ -835,14 +839,29 @@ export function ClientServices() {
             </div>
             <h3 className={`display mt-3 text-3xl font-semibold uppercase leading-tight [transform:translateZ(62px)] ${dimCls}`}>{s.name}</h3>
             <p className={`mt-3 text-sm leading-relaxed [transform:translateZ(38px)] ${i === 1 ? "text-[#0B0C0A]/80" : "text-silver-300"} ${dimCls}`}>{s.note}</p>
-            <ul className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
+            <ul id={`service-points-${i}`} className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
               {s.points.map((pt, ptIdx) => (
-                <li key={pt} className="flex gap-2" style={{ ["--check-delay" as string]: `${ptIdx * 80}ms` }}>
+                <li key={pt} className={`${ptIdx >= 3 && !openPoints.includes(i) ? "hidden sm:flex" : "flex"} gap-2`} style={{ ["--check-delay" as string]: `${ptIdx * 80}ms` }}>
                   <DrawShieldCheck className={`service-check mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} />
                   {pt}
                 </li>
               ))}
             </ul>
+            <button
+              type="button"
+              aria-expanded={openPoints.includes(i)}
+              aria-controls={`service-points-${i}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenPoints((prev) =>
+                  prev.includes(i) ? prev.filter((n) => n !== i) : [...prev, i],
+                );
+              }}
+              className={`mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full border px-4 text-[10px] font-semibold tracking-[0.18em] transition active:scale-[.97] sm:hidden ${i === 1 ? "border-[#0B0C0A]/40 text-[#0B0C0A]" : "hairline text-silver-100 hover:border-[#C6F135] hover:text-[#C6F135]"}`}
+            >
+              {openPoints.includes(i) ? "SHOW LESS" : `ALL ${s.points.length} POINTS`}
+              <ChevronDown className={`h-3.5 w-3.5 transition duration-300 motion-reduce:transition-none ${openPoints.includes(i) ? "rotate-180" : ""}`} aria-hidden />
+            </button>
             <p className={`mt-5 text-[11px] font-semibold tracking-[0.22em] [transform:translateZ(34px)] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"} ${dimCls}`}>
               DELIVERY: {s.delivery.toUpperCase()}
             </p>
@@ -994,7 +1013,7 @@ export function ClientTrust() {
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why me.</h2>
       <div ref={whyRef} data-reveal data-why-seen={whySeen || undefined} className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b], i) => (
-          <article key={t} className="bg-[#141613] p-8 transition hover:bg-[#1B1E19] motion-reduce:transition-none" style={{ ["--why-delay" as string]: `${i * 170}ms` }}>
+          <article key={t} className="bg-[#141613] p-6 transition md:p-8 hover:bg-[#1B1E19] motion-reduce:transition-none" style={{ ["--why-delay" as string]: `${i * 170}ms` }}>
             <DrawShieldCheck className="why-icon h-6 w-6 text-[#C6F135]" />
             <h3 className="display mt-4 text-2xl font-semibold uppercase">{t}</h3>
             <p className="mt-2 leading-relaxed text-silver-300">{b}</p>
@@ -1027,19 +1046,7 @@ export function ClientTrust() {
   );
 }
 
-const faqs = [
-  ["Who is Swapnil Thite?", "Swapnil Thite is a freelance web developer and AI product builder in Pune, and a second-year B.E. (AI & DS) student at DY Patil Institute of Technology, Pimpri, Pune (graduating 2029). He built ANVIX, SkillGrid and the Mauli Interior website — all live."],
-  ["Is Swapnil Thite a freelance web developer in Pune?", "Yes. Swapnil Thite is a freelance web developer based in Pune/PCMC. He builds premium websites, AI chatbots and web apps for businesses — exact quote fixed after scope discussion, 50% advance and 50% on launch."],
-  ["What does Swapnil Thite build — Next.js websites and AI apps?", "Yes to both. Swapnil Thite builds websites and web apps with Next.js and TypeScript, AI chatbots and automation for WhatsApp and websites (from ₹14,999), and AI web apps/MVPs (from ₹49,999). ANVIX, his adaptive AI assistant, is live."],
-  ["How much does a website cost?", "Landing page from ₹9,999; business website from ₹19,999; AI chatbot from ₹14,999; web app from ₹49,999. Exact quote fixed after scope discussion. 50% advance, 50% on launch."],
-  ["Does Swapnil Thite work with clients outside Pune?", "Yes. Swapnil Thite is based in Pune/PCMC for in-person work and works remotely with clients across India."],
-  ["How long will it take?", "Landing page 5–7 days; business website 2–3 weeks; web app by scope. Date fixed at design approval; risks flagged early."],
-  ["Is the price final, or will it grow?", "Final quote fixed after scope discussion. New features priced first; you decide before work starts."],
-  ["Are revisions included?", "Yes — 2–3 design rounds by plan. Small text/photo changes covered in support period. Full redesign quoted separately."],
-  ["Are you a student? What about exams?", "Yes — second-year B.E. (AI & DS), DY Patil Pune. You deal with me directly. Exam dates shared before we start; timelines planned around them."],
-  ["I do not have photos or content. Is that a problem?", "No. I plan the structure, guide copy, and give you a simple photo list."],
-  ["How can I contact Swapnil Thite?", "WhatsApp +91 82088 11046 — replies within a day — or email thiteswapnil1212@gmail.com."],
-];
+/* FAQ copy: src/content/faqs.ts — shared with the JSON-LD schema. */
 
 export function ClientFaq() {
   const [open, setOpen] = useState(-1);
