@@ -310,7 +310,6 @@ function Card({
   variant,
   number,
   total,
-  eager,
   featured = false,
   className = "",
   onOpen,
@@ -320,7 +319,6 @@ function Card({
   /** Stable position in the set shown for this variant, so the count is obvious. */
   number: number;
   total: number;
-  eager: boolean;
   featured?: boolean;
   className?: string;
   onOpen: (p: CardProject, from: DOMRect) => void;
@@ -360,8 +358,9 @@ function Card({
           <img
             src={p.image}
             alt={`${p.name} website screenshot`}
-            loading={eager ? "eager" : "lazy"}
+            loading="lazy"
             decoding="async"
+            fetchPriority="low"
             className="h-full w-full origin-top object-cover object-top grayscale-[0.35] transition duration-700 ease-out group-hover:scale-[1.09] group-hover:grayscale-0 group-focus-within:scale-[1.09] group-focus-within:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
@@ -1758,7 +1757,6 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
               variant={variant}
               number={numberById.get(p.id) ?? i + 1}
               total={clientTotal}
-              eager={i < 3}
               featured
               className={featuredSpans[i] ?? ""}
               onOpen={openCard}
@@ -1802,7 +1800,6 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
                   variant={variant}
                   number={numberById.get(p.id) ?? clientFeatured.length + i + 1}
                   total={clientTotal}
-                  eager={false}
                   className="h-full"
                   onOpen={openCard}
                 />
@@ -1916,7 +1913,6 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
               variant={variant}
               number={numberById.get(p.id) ?? i + 1}
               total={allProjects.length}
-              eager={i < 3}
               className="h-full"
               onOpen={openCard}
             />
