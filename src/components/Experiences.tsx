@@ -716,9 +716,10 @@ export function ClientServices() {
     if (!section || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       ([entry]) => setPricingInView(entry.isIntersecting),
-      // Up once pricing owns the middle of the viewport, down once it
-      // has scrolled past — not while only its heading peeks in.
-      { rootMargin: "-18% 0px -22% 0px", threshold: 0 },
+      // Lane F: up only once pricing owns the middle 40% of the
+      // viewport (first prices already read), down as it leaves —
+      // less time covering service-card bottoms/DM buttons.
+      { rootMargin: "-30% 0px -30% 0px", threshold: 0 },
     );
     io.observe(section);
     return () => io.disconnect();
@@ -749,7 +750,7 @@ export function ClientServices() {
   }, [barIndex]);
   const prevBarService = prevBarIndex !== null ? services[prevBarIndex] : null;
   return (
-    <section ref={sectionRef} id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-44 pt-16 sm:pb-32 md:px-14 md:pb-36 md:pt-20">
+    <section ref={sectionRef} id="services" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-48 pt-16 sm:pb-36 md:px-14 md:pb-40 md:pt-20">
       {/* anim3: bar label roll + selected-card checks drawing in
           sequence (shield, then tick, staggered by --check-delay).
           All inside no-preference: reduced motion gets instant label
@@ -788,7 +789,7 @@ export function ClientServices() {
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Starting prices. Your exact quote is fixed after the scope discussion.
       </p>
-      <div data-reveal onMouseLeave={() => setHoveredService(null)} className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-reveal onMouseLeave={() => setHoveredService(null)} className="mt-10 grid gap-x-5 gap-y-9 sm:gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {services.map((s, i) => {
           const isSelected = selectedService === i;
           const isDimmed = selectedService !== null && !isSelected;
@@ -814,7 +815,7 @@ export function ClientServices() {
               const viaCta = (e.target as HTMLElement).closest("a") !== null;
               setPinnedService((p) => (!viaCta && p === i ? null : i));
             }}
-            className={`relative flex flex-col rounded-2xl border p-6 outline-2 sm:p-7 outline-offset-2 transition-[translate,scale,border-color,outline-color] duration-500 ease-out [transform-style:preserve-3d] will-change-transform motion-reduce:transition-none ${
+            className={`relative flex scroll-mb-40 flex-col rounded-2xl border p-6 outline-2 sm:p-7 outline-offset-2 transition-[translate,scale,border-color,outline-color] duration-500 ease-out [transform-style:preserve-3d] will-change-transform motion-reduce:transition-none ${
               isSelected
                 ? "z-30 -translate-y-1 scale-[1.01] outline-[#C6F135] sm:-translate-y-2 motion-reduce:translate-y-0 motion-reduce:scale-100"
                 : isDimmed
@@ -829,7 +830,7 @@ export function ClientServices() {
             )}
             <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)] ${dimCls}`} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
-            <div className={`flex items-center justify-between [transform:translateZ(55px)] ${dimCls}`}>
+            <div className={`flex items-center justify-between [transform:translateZ(55px)] ${i === 1 ? "mt-8" : ""} ${dimCls}`}>
               <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
                 0{i + 1}{i === 1 ? " · MOST BUSINESSES START HERE" : ""}
               </p>
@@ -873,7 +874,7 @@ export function ClientServices() {
             <a
               href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
-              className={`btn-shine group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] motion-reduce:transition-none ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613] focus-visible:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
+              className={`btn-shine group mt-5 inline-flex min-h-11 scroll-mb-40 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] motion-reduce:transition-none ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613] focus-visible:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
               <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
@@ -909,14 +910,14 @@ export function ClientServices() {
                 <p className="display relative grid overflow-hidden pb-0.5 text-base font-semibold uppercase leading-tight text-silver-100 sm:text-xl">
                   <span key={barIndex} data-dir={rollDir} className="bar-label-in col-start-1 row-start-1 block">
                     {barService.name}
-                    <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
+                    <span className="ml-2 hidden whitespace-nowrap text-[10px] font-medium tracking-[0.18em] text-silver-300 lg:inline">
                       {barService.delivery.toUpperCase()} · 50% ADVANCE
                     </span>
                   </span>
                   {prevBarService && (
                     <span aria-hidden data-dir={rollDir} className="bar-label-out col-start-1 row-start-1 block motion-reduce:hidden">
                       {prevBarService.name}
-                      <span className="ml-2 hidden text-[10px] font-medium tracking-[0.18em] text-silver-300 md:inline">
+                      <span className="ml-2 hidden whitespace-nowrap text-[10px] font-medium tracking-[0.18em] text-silver-300 lg:inline">
                         {prevBarService.delivery.toUpperCase()} · 50% ADVANCE
                       </span>
                     </span>
@@ -1134,15 +1135,15 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         {variant === "recruiter" ? (
-          <><span className="text-[#C6F135]">10</span> projects. Drag the ring.</>
+          <><span className="text-[#C6F135]">10</span> projects. Ring or grid.</>
         ) : (
-          <>Featured <span className="text-[#C6F135]">work.</span> Drag the ring.</>
+          <>Featured <span className="text-[#C6F135]">work.</span> Ring or grid.</>
         )}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "All 10 projects on the ring. Tap the front card for problem, build, contribution and links — grid view is one toggle away."
-          : "All 10 builds on the ring, Mauli first. Tap the front card for details or the live demo — grid view is one toggle away."}
+          ? "All 10 projects, ring or grid. Tap a card for problem, build, contribution and links."
+          : "All 10 builds, Mauli first — ring or grid. Tap a card for details or the live demo."}
       </p>
       <div className="mt-8">
         <ProjectCards variant={variant} />
@@ -1176,6 +1177,10 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // Stand down while the pricing decision bar is up (client mode):
   // the bar already carries the selected package's WhatsApp action.
   const [pricingBar, setPricingBar] = useState(pricingBarVisible);
+  // Lane F: stand down over the work chapter — the pill covered the
+  // ring LIVE SITE button and grid card text; ring/grid carry their
+  // own actions there. Returns for the next chapter.
+  const [workInView, setWorkInView] = useState(false);
   useEffect(() => {
     const sync = () => setPricingBar(pricingBarVisible);
     pricingBarListeners.add(sync);
@@ -1211,16 +1216,37 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
       );
       io.observe(contact);
     }
+    // Work chapter (#cards header/grid + #work ring): hide while
+    // either owns the viewport above the pill's bottom band.
+    const workEls = ["cards", "work"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    let workIo: IntersectionObserver | undefined;
+    if (workEls.length && typeof IntersectionObserver !== "undefined") {
+      const seen = new Set<string>();
+      workIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) seen.add(e.target.id);
+            else seen.delete(e.target.id);
+          });
+          setWorkInView(seen.size > 0);
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+      );
+      workEls.forEach((el) => workIo?.observe(el));
+    }
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       io?.disconnect();
+      workIo?.disconnect();
     };
   }, [variant]);
   if (!mounted) return null;
 
-  const hidden = contactInView || !pastHero || (variant === "client" && pricingBar);
+  const hidden = contactInView || workInView || !pastHero || (variant === "client" && pricingBar);
   // Smaller on mobile (40px tall, tighter padding, 11px label, softer
   // shadow) so it covers less text/photo while scrolling; md: restores
   // the exact previous desktop size. The charcoal ring keeps the lime
