@@ -1554,10 +1554,13 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         window.removeEventListener("wheel", cancelAutoMorph as () => void);
         window.removeEventListener("touchmove", cancelAutoMorph as () => void);
         window.removeEventListener("keydown", cancelAutoMorph as () => void);
+        window.removeEventListener("pointerdown", cancelAutoMorph as () => void);
       };
       window.addEventListener("wheel", cancelAutoMorph, { passive: true, once: true });
       window.addEventListener("touchmove", cancelAutoMorph, { passive: true, once: true });
       window.addEventListener("keydown", cancelAutoMorph, { once: true });
+      // Scrollbar drag fires no wheel/touch — pointerdown catches it.
+      window.addEventListener("pointerdown", cancelAutoMorph, { once: true });
       window.setTimeout(cleanup, 1400);
     }
     gridRef.current
@@ -1583,7 +1586,9 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       morphTimer.current = 0;
       setMorphing(false);
       setView("ring");
-      window.history.replaceState(null, "", "#work");
+      // Auto morph must not write #work: a refresh would deep-link
+      // straight into the ring the user never chose.
+      if (!auto) window.history.replaceState(null, "", "#work");
       window.dispatchEvent(
         new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
           // Auto morph never scrolls the page (Lane A hijack bug): the
@@ -1653,6 +1658,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         if (done || viewRef.current !== "grid") return;
         const r = root.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
+        // Deep in the grid (row 3+): collapsing would shift content up
+        // under the reader and the FLIP would play off-screen. Only
+        // auto-morph when the grid top is near the viewport top.
+        if (r.top < -window.innerHeight * 0.5) return;
         try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
         switchView("ring", true);
       }, 4000);
@@ -1671,14 +1680,18 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     window.addEventListener("wheel", onScroll, { passive: true });
     window.addEventListener("touchmove", onScroll, { passive: true });
     window.addEventListener("keydown", cancel, { once: true });
-    root.addEventListener("pointerdown", cancel, { once: true });
+    // Window-level once armed: scrollbar drag / interaction cancels.
+    // (Before arming, clicks elsewhere — intro skip, nav — must not
+    // kill the auto morph before the grid is even seen.)
+    const onPointer = () => { if (armed) cancel(); };
+    window.addEventListener("pointerdown", onPointer);
     return () => {
       io.disconnect();
       window.clearTimeout(timer);
       window.removeEventListener("wheel", onScroll);
       window.removeEventListener("touchmove", onScroll);
       window.removeEventListener("keydown", cancel);
-      root.removeEventListener("pointerdown", cancel);
+      window.removeEventListener("pointerdown", onPointer);
     };
   }, [variant, switchView]);
   // Arriving back in grid view: bring the toggle into view and FLIP each
