@@ -13,13 +13,13 @@ import TechLogo from "@/components/TechLogo";
 import { ProjectPreview } from "@/components/ProjectPreview";
 /* The exact same detail sheet the project grid opens — one modal, two
    entry points, so ring and grid can never drift apart. Numbering and
-   order also come from the grid's canonical list, and the GRID | RING
-   toggle coordinates over the shared WORK_VIEW_EVENT. */
+   order also come from the grid's canonical list, and the ONE
+   RING | GRID toggle (in ProjectCards, under the work heading)
+   coordinates over the shared WORK_VIEW_EVENT. */
 import {
   DetailSheet,
   clientResult,
   WORK_VIEW_EVENT,
-  WorkViewToggle,
   captureFlipRects,
   orderedProjects,
   playFlip,
@@ -35,9 +35,12 @@ import {
  * straight to a project by the shortest way round. A tap on the FRONT
  * card opens the same project detail sheet as the grid below.
  *
- * Recruiter GRID | RING toggle: grid is the default view, so this
- * section stays hidden until RING is chosen in the grid (or #work is
- * linked); its own toggle switches back. Cards FLIP between views.
+ * Ring is primary in both modes, all 10 (client Mauli first,
+ * recruiter ANVIX > SkillGrid > StockSense first — orderedProjects).
+ * No heading/toggle here (Lane F duplicate): the work heading + the
+ * one toggle live in WorkCards/ProjectCards directly above, and this
+ * section is pulled up into that section's bottom padding so heading,
+ * toggle and ring read as one chapter. Cards FLIP between views.
  *
  * `pos` is the ring rotation in project-steps and is deliberately
  * unbounded (…-1, 0, 1, 2…): the active project is pos wrapped into
@@ -268,9 +271,10 @@ export default function ProjectRing() {
    *  click that may still land on the card can't act a second time. */
   const tapHandledAt = useRef(0);
   const ringRef = useRef<HTMLDivElement>(null);
-  /* GRID | RING toggle: hidden until the grid's toggle (or a #work link)
-     chooses ring view. Incoming cards FLIP from the grid rects handed
-     over the event; switching back hands ring rects to the grid. */
+  /* RING | GRID: ring shows by default; the one toggle in
+     ProjectCards switches views. Incoming cards FLIP from the grid
+     rects handed over the event; switching back hands ring rects
+     to the grid. */
   const [visible, setVisible] = useState(true);
   const visibleRef = useRef(true);
   visibleRef.current = visible;
@@ -335,8 +339,8 @@ export default function ProjectRing() {
         block: "start",
       });
     if (focus)
-      sectionRef.current
-        ?.querySelector<HTMLElement>('[data-work-view-option="ring"]')
+      document
+        .querySelector<HTMLElement>('[data-work-view-option="ring"]')
         ?.focus({ preventScroll: true });
     ringRef.current
       ?.querySelectorAll<HTMLElement>("[data-ring-card]")
@@ -461,31 +465,16 @@ export default function ProjectRing() {
       aria-hidden={!visible}
       // No scroll-mt: html scroll-padding-top (80px) already clears the
       // fixed header; stacking both left a dead gap above the heading.
-      className={`relative overflow-hidden px-5 py-6 md:px-14 md:py-14 ${visible ? "" : "hidden"}`}
+      className={`relative -mt-10 overflow-hidden px-5 pb-24 pt-0 md:-mt-14 md:px-14 md:pb-28 md:pt-0 ${visible ? "" : "hidden"}`}
     >
-      <div data-reveal>
-        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
-          ALL {count} PROJECTS <span className="text-[#C6F135]">/ 03</span>
-        </p>
-        <h2 className="display mt-2 text-[2.35rem] font-semibold uppercase leading-[0.95] sm:text-5xl md:mt-3 md:text-7xl md:leading-none">
-          Drag the <span className="accent-word text-[#C6F135]">project</span> ring.
-        </h2>
-        <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-silver-500">
-          ACTIVE{" "}
-          <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>/
-          {String(count).padStart(2, "0")} — {active.name.toUpperCase()}
-          <span className="hidden sm:inline"> · DRAG / SWIPE / TAP A NUMBER · TAP FRONT CARD FOR DETAILS</span>
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-3 md:mt-4">
-          <WorkViewToggle
-            view="ring"
-            onChange={(v) => {
-              if (v === "grid") switchToGrid(true);
-            }}
-          />
-        </div>
-      </div>
+      {/* No heading/toggle here — one chapter header above (Lane F).
+          ACTIVE line only: order + how to drive the ring. */}
+      <p data-reveal className="text-xs font-semibold tracking-[0.22em] text-silver-500">
+        ACTIVE{" "}
+        <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>/
+        {String(count).padStart(2, "0")} — {active.name.toUpperCase()}
+        <span className="hidden sm:inline"> · DRAG / SWIPE / TAP A NUMBER · TAP FRONT CARD FOR DETAILS</span>
+      </p>
 
       <div
         ref={ringRef}
@@ -610,7 +599,7 @@ export default function ProjectRing() {
 
       {/* Actions are separate from drag so they can never fire by accident.
           Projects with no public link say so instead of a dead button. */}
-      <div className="mt-2 flex min-h-12 flex-wrap items-center justify-center gap-3">
+      <div className="mt-2 flex min-h-12 scroll-mb-28 flex-wrap items-center justify-center gap-3">
         {active.liveUrl && (
           <a
             href={active.liveUrl}
@@ -654,7 +643,7 @@ export default function ProjectRing() {
 
       {/* Numbered chips: every project reachable in one tap, no arrows. */}
       <div
-        className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-2"
+        className="mx-auto mt-6 flex max-w-4xl scroll-mb-28 flex-wrap justify-center gap-2"
         role="tablist"
         aria-label={`All ${count} projects`}
       >
