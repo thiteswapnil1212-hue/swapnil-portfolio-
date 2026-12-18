@@ -306,8 +306,8 @@ export function RecruiterTimeline() {
 
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
-      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">TRACK RECORD / RECRUITER</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Track record.</h2>
+      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />TRACK RECORD <span className="text-[#C6F135]">/ 07</span></p>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Track <span className="accent-word text-[#C6F135]">record.</span></h2>
       <ol ref={listRef} data-reveal className="relative mt-10 pl-8 md:ml-40 md:pl-14">
         {/* Track + scroll-drawn progress line */}
         <span aria-hidden className="absolute bottom-1 left-0 top-1 w-px bg-silver-100/25" />
@@ -783,8 +783,8 @@ export function ClientServices() {
           }
         }
       `}</style>
-      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICES + PRICING / CLIENT</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your build.</h2>
+      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />SERVICES + PRICING <span className="text-[#C6F135]">/ 02</span></p>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your <span className="accent-word text-[#C6F135]">build.</span></h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Starting prices. Your exact quote is fixed after the scope discussion.
       </p>
@@ -1009,8 +1009,8 @@ export function ClientTrust() {
           }
         }
       `}</style>
-      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">WHY WORK WITH ME</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why me.</h2>
+      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />WHY WORK WITH ME <span className="text-[#C6F135]">/ 07</span></p>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why <span className="accent-word text-[#C6F135]">me.</span></h2>
       <div ref={whyRef} data-reveal data-why-seen={whySeen || undefined} className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b], i) => (
           <article key={t} className="bg-[#141613] p-6 transition md:p-8 hover:bg-[#1B1E19] motion-reduce:transition-none" style={{ ["--why-delay" as string]: `${i * 170}ms` }}>
@@ -1082,8 +1082,8 @@ export function ClientFaq() {
           .faq-panel, .faq-panel[data-open="true"] { transition: none; }
         }
       `}</style>
-      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">FAQ / CLIENT</p>
-      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight answers.</h2>
+      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />FAQ <span className="text-[#C6F135]">/ 08</span></p>
+      <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight <span className="accent-word text-[#C6F135]">answers.</span></h2>
       <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => {
           const isOpen = open === i;
@@ -1127,8 +1127,13 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       {/* Client mode has no flagship ring section; this alias keeps the
           existing client nav "work" anchor landing on the work cards. */}
       {variant === "client" && <span id="work" aria-hidden className="absolute -top-24" />}
-      <p data-reveal className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">
-        {variant === "recruiter" ? "ALL PROJECTS / 10 PROJECTS" : "SELECTED WORK / FEATURED + MORE BUILDS"}
+      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+        {variant === "recruiter" ? (
+          <>ALL PROJECTS <span className="text-[#C6F135]">/ 02</span></>
+        ) : (
+          <>SELECTED WORK <span className="text-[#C6F135]">/ 03</span></>
+        )}
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         {variant === "recruiter" ? (
