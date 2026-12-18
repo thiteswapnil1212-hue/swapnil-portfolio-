@@ -398,22 +398,17 @@ export default function Nav() {
   // This layout effect is the pre-paint-after-hydration backstop, and
   // switchMode sets the title synchronously on toggle.
   useIsoLayoutEffect(() => {
-    document.title = TITLES[mode];
-    // Next's metadata handling re-asserts the static (client) title
-    // after hydration effects run (verified: it wins over a rAF
-    // re-assert on ?mode=recruiter loads). Re-assert on the next frame
-    // and once more after head streaming settles; a toggle within the
-    // window cancels the stale timer via cleanup.
-    const raf = requestAnimationFrame(() => {
-      document.title = TITLES[mode];
+    const want = TITLES[mode];
+    if (document.title !== want) document.title = want;
+    // Next metadata can re-assert static client title late; observer is deterministic.
+    const titleEl = document.querySelector("title");
+    if (!titleEl) return;
+    const obs = new MutationObserver(() => {
+      if (document.title !== want) document.title = want;
     });
-    const timer = window.setTimeout(() => {
-      document.title = TITLES[mode];
-    }, 1200);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(timer);
-    };
+    obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    const timer = window.setTimeout(() => obs.disconnect(), 5000);
+    return () => { obs.disconnect(); window.clearTimeout(timer); };
   }, [mode]);
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
