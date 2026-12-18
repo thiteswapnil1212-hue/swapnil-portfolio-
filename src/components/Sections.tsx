@@ -82,21 +82,21 @@ function Heading({
 const roles = [
   {
     name: "AI & DS Student",
-    tag: "01",
+    tag: "STUDENT",
     detail:
       "B.E. Artificial Intelligence & Data Science, DY Patil Institute of Technology, Pimpri Pune. Graduating 2029 · CGPA 8.93.",
     proof: "DY Patil · Pimpri, Pune",
   },
   {
     name: "Product Builder",
-    tag: "02",
+    tag: "BUILDER",
     detail:
       "ANVIX (adaptive AI assistant) and SkillGrid are live; SkillGrid has ~15 external users. I own idea, flow, design and testing, and build with AI coding agents.",
     proof: "ANVIX · SkillGrid — live below",
   },
   {
     name: "Business Operator",
-    tag: "03",
+    tag: "OPERATOR",
     detail:
       "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, outreach.",
     proof: "Mauli Interior · Moshi / Bhosari",
@@ -121,7 +121,7 @@ export function Identity() {
   const role = visibleRoles[Math.min(selected, visibleRoles.length - 1)];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="IDENTITY / 01" title={visibleRoles.length === 4 ? "Four roles. One builder." : "About."} accent="builder." />
+      <Heading eyebrow="IDENTITY / 04" title={visibleRoles.length === 4 ? "Four roles. One builder." : "About."} accent={visibleRoles.length === 4 ? "builder." : "About"} />
       <div className="mt-8 grid items-start gap-8 md:mt-10 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-reveal className="relative mx-auto w-full max-w-[380px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
@@ -428,7 +428,7 @@ export function Toolbox() {
           }
         }
       `}</style>
-      <Heading eyebrow="TOOLBOX / 03" title="Skills." accent="vault" />
+      <Heading eyebrow="TOOLBOX / 05" title="Skills." accent="Skills" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         Click a logo to open a project that uses it.
       </p>
@@ -982,7 +982,7 @@ export function Direction() {
           "radial-gradient(ellipse 80% 60% at 18% 0%, rgba(214,216,221,0.09) 0%, rgba(20,22,19,0) 55%), linear-gradient(180deg, #191b17 0%, #141613 45%, #0B0C0A 100%)",
       }}
     >
-      <Heading eyebrow="CURRENT DIRECTION / 05" title="Current focus." accent="focus." />
+      <Heading eyebrow="CURRENT DIRECTION / 09" title="Current focus." accent="focus." />
       <div data-reveal className="mt-8 border-t hairline md:mt-10">
         {rows.map(([title, body], i) => (
           <article
@@ -1229,19 +1229,23 @@ const mauliFrameTone = [
   "grayscale-0 brightness-100",
   "grayscale-0 brightness-105 saturate-[1.08]",
 ];
+/* Boxes hug real content in the hero screenshot (headline / nav+quote
+   / CTA row) — never an empty rectangle over the curtain photo. */
 const mauliRingPos = [
-  "inset-x-[6%] top-[7%] h-[34%]",
-  "inset-x-[6%] top-[36%] h-[34%]",
-  "inset-x-[6%] top-[65%] h-[28%]",
+  "left-[3%] top-[29%] h-[34%] w-[52%]",
+  "left-[19%] top-[2%] h-[11%] w-[78%]",
+  "left-[3%] top-[71%] h-[25%] w-[46%]",
 ];
 const mauliRailFill = ["h-1/3", "h-2/3", "h-full"];
 /* Screenshot zooms to the claim each step makes: Problem = the hero
    offer at the top, Built = the services middle, Result = the
    enquiry/CTA zone at the bottom. Literal classes only. */
+/* Near-1 zoom only: the old 1.12-1.28 zooms cropped the headline's
+   left edge out of the frame. Tone + travelling box carry the story. */
 const mauliZoom = [
-  "scale-[1.12] origin-[50%_16%]",
-  "scale-[1.28] origin-[50%_48%]",
-  "scale-[1.24] origin-[50%_84%]",
+  "scale-[1.02] origin-[30%_45%]",
+  "scale-[1.02] origin-[60%_10%]",
+  "scale-[1.02] origin-[25%_82%]",
 ];
 
 export function MauliCaseStudy() {
@@ -1276,7 +1280,7 @@ export function MauliCaseStudy() {
     /* overflow-x-clip (not hidden): hidden creates a scroll container
        that silently breaks the sticky proof frame below. */
     <section id="case-study" className="relative overflow-x-clip px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="CASE STUDY / CLIENT" title="Mauli Interior, online." accent="online." />
+      <Heading eyebrow="CASE STUDY / 05" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         My family&apos;s business, moved online.
       </p>
@@ -1321,12 +1325,15 @@ export function MauliCaseStudy() {
               <span
                 aria-hidden
                 className={`pointer-events-none absolute rounded-xl border-2 border-[#C6F135] shadow-[0_0_36px_rgba(198,241,53,0.45),inset_0_0_36px_rgba(198,241,53,0.12)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${mauliRingPos[activeStep]}`}
-              />
-              <span
-                key={active.frameLabel}
-                className="rise pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-full bg-[#0B0C0A]/90 px-3.5 py-2 text-[9px] font-semibold leading-relaxed tracking-[0.18em] text-[#C6F135] ring-1 ring-[#C6F135]/60 sm:text-[10px]"
               >
-                {active.frameLabel}
+                {/* Annotation label rides the box corner, so the box
+                    reads as a callout on real content, not a glitch. */}
+                <span
+                  key={active.frameLabel}
+                  className="rise absolute -top-3 left-3 whitespace-nowrap rounded-full bg-[#C6F135] px-2.5 py-1 text-[9px] font-bold leading-none tracking-[0.18em] text-[#0B0C0A] sm:text-[10px]"
+                >
+                  {active.frameLabel}
+                </span>
               </span>
             </div>
             <figcaption className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t hairline bg-[#0B0C0A] px-4 py-3">
@@ -1712,9 +1719,9 @@ export function Contact() {
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <Heading
-            eyebrow="CLOSING LOOP / 06"
+            eyebrow="CLOSING LOOP / 10"
             title={mode === "client" ? "Have a project? Let's build it." : "Contact."}
-            accent="build it."
+            accent={mode === "client" ? "build it." : "Contact"}
           />
           <p data-reveal className="mt-6 max-w-xl leading-relaxed text-silver-300">
             {mode === "client"
@@ -2184,7 +2191,7 @@ function CredentialCard({ c, i }: { c: (typeof credentials)[number]; i: number }
 export function Credentials() {
   return (
     <section id="credentials" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="CREDENTIALS / RECRUITER" title="Credentials." accent="Verified," />
+      <Heading eyebrow="CREDENTIALS / 08" title="Credentials." accent="Credentials" />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Exact titles and IDs as issued. No public verification link exists for these, so none is shown.
       </p>
@@ -2311,7 +2318,7 @@ export function BackendEvidence() {
 
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="BACKEND & AI / RECRUITER" title="Backend & AI." accent="hood." />
+      <Heading eyebrow="BACKEND & AI / 06" title="Backend & AI." accent="& AI" />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         How ANVIX and SkillGrid are built.
       </p>
