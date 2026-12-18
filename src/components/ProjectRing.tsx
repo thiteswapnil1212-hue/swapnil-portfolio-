@@ -308,9 +308,10 @@ export default function ProjectRing() {
     if (!visible || !pendingFlip.current) return;
     const { rects, scroll, focus } = pendingFlip.current;
     pendingFlip.current = null;
-    // Centre the ring itself (not the heading) so the flying cards land
-    // in the middle of the viewport where the morph is unmissable.
-    if (scroll) ringRef.current?.scrollIntoView({ behavior: "auto", block: "center" });
+    // Land on the section top (scroll-mt clears the fixed header) so
+    // the heading is readable and the flying cards settle below it —
+    // centring the ring pushed the heading under the header (Lane A).
+    if (scroll) sectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
     if (focus)
       sectionRef.current
         ?.querySelector<HTMLElement>('[data-work-view-option="ring"]')
@@ -414,7 +415,7 @@ export default function ProjectRing() {
       id="work"
       data-work-view={visible ? "ring" : "grid"}
       aria-hidden={!visible}
-      className={`relative scroll-mt-14 overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
+      className={`relative scroll-mt-20 overflow-hidden px-5 py-20 md:px-14 md:py-24 ${visible ? "" : "hidden"}`}
     >
       <div data-reveal>
         <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
