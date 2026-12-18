@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { PORTRAIT_WEBP } from "@/lib/portrait";
 
 /**
- * Useful loading intro — ~3.1s premium, never blocking.
+ * Useful loading intro — ~2.05s premium, never blocking (Lane G timing).
  *
  * Contract (locked with Swapnil, 2026-12-15):
  * - Chrome ring draws while SWAPNIL THITE assembles letter by letter.
@@ -53,21 +53,29 @@ const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 /** Hero portrait both modes paint first (PortraitSlot). */
 const PORTRAIT_SRC = PORTRAIT_WEBP;
 
-/* Timeline: assets may settle sooner, but the name/chips need their moment;
-   assets may settle later, but the veil never overstays. Exit starts at
-   max(asset-settled, FLOOR) capped at EXIT_START_CAP, then EXIT_MS of fade:
-   fully gone by 3000 + 450 = 3450ms from mount, worst case. User asked
-   2026-12-16 for a longer, richer opening; skip/interaction still instant. */
-const FLOOR_MS = 2400;
-const EXIT_START_CAP_MS = 2550;
-const EXIT_MS = 600;
+/* Timeline (Lane G — overlap, not cut): beats are compressed, never
+   dropped, and the hero is released INTO the curtain's last 300ms so
+   headline rise and curtain lift are one motion. Exit starts at
+   max(asset-settled, FLOOR) capped at EXIT_START_CAP, then EXIT_MS of
+   curtain: gone by 1600+450=2050ms typical, 1750+450=2200ms worst case
+   from mount. Hero release = exit start + (EXIT_MS-300) = 1750ms
+   typical / 1900ms worst; with hero delays rescaled below (x0.22) and
+   globals' compressed hero/proof delays, headline is readable <=2.6s
+   and hero settled <=3.2s. Replays every refresh (user choice, kept);
+   skip/interaction still instant. */
+const FLOOR_MS = 1600;
+const EXIT_START_CAP_MS = 1750;
+const EXIT_MS = 450;
+/* Hero animations unpause this far into the curtain, leaving exactly
+   the curtain's last 300ms for the headline rise to overlap. */
+const HERO_RELEASE_MS = EXIT_MS - 300;
 
 /* Real-progress weights. Each segment settles only on its load event. */
 const WEIGHT_PORTRAIT = 0.55;
 const WEIGHT_DISPLAY_FONT = 0.25;
 const WEIGHT_FONTS_READY = 0.2;
 
-/* Staged beats so the ~3.1s feels earned: ring -> letters -> cycling
+/* Staged beats so the ~2s feels earned: ring -> letters -> cycling
    craft words -> proof chips -> curtain. Mode-appropriate, honest. */
 const BEAT_WORDS: Record<Mode, string[]> = {
   recruiter: ["NEXT.JS", "AI PRODUCTS", "SUPABASE"],
@@ -130,6 +138,12 @@ function readModeSync(): Mode {
 function decideInitial(): { show: boolean; mode: Mode } {
   if (typeof window === "undefined") return { show: false, mode: "client" };
   const mode = readModeSync();
+  /* Layout failsafe already revealed the hero (intro chunk arrived
+     after its 3.2s deadline, or the user interacted first): never
+     re-cover a page the reader is already looking at. */
+  if ((window as unknown as { __introFailsafe?: boolean }).__introFailsafe) {
+    return { show: false, mode };
+  }
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return { show: false, mode };
@@ -156,7 +170,7 @@ function Letters({
         <span
           key={i}
           className={`intro-letter ${className}`}
-          style={{ animationDelay: `${delay + i * 65}ms` }}
+          style={{ animationDelay: `${delay + i * 45}ms` }}
         >
           {ch}
         </span>
@@ -218,6 +232,28 @@ export default function Intro() {
     };
     const startedAt = performance.now();
 
+    /* Lane G: hero letter/word delays are authored inline in
+       Experiences.tsx (up to 1350ms, outside this lane) and were
+       stacked AFTER the curtain — the 4.3-5.4s settle. Rescale them
+       x0.22 in place while the animations are still paused behind
+       the curtain (html.intro-armed), preserving the relative
+       stagger: max delay 1350->297ms, opacity full at +385ms of the
+       700ms rise = readable <=2.6s even at the exit cap, settled
+       ~1.0s after release. Idempotent (dataset flag) and re-run at exit,
+       because hydrateMode may remount the hero after Intro mounts. */
+    const rescaleHeroDelays = () => {
+      document
+        .querySelectorAll<HTMLElement>("#hero .letter-rise")
+        .forEach((el) => {
+          if (el.dataset.laneGRescaled) return;
+          const ms = parseFloat(el.style.animationDelay);
+          if (!Number.isFinite(ms)) return;
+          el.dataset.laneGRescaled = "1";
+          el.style.animationDelay = `${Math.round(ms * 0.22)}ms`;
+        });
+    };
+    rescaleHeroDelays();
+
     const beginExit = () => {
       if (cancelled || phaseRef.current !== "showing") return;
       /* FLIP measure BEFORE any exit transform applies: intro ring rect
@@ -258,20 +294,25 @@ export default function Intro() {
       } catch {
         /* measurement failed — hairline fallback, exit proceeds */
       }
-      /* Release hero text animations as the curtain lifts. */
-      document.documentElement.classList.add("intro-done");
+      /* Release hero text animations into the curtain's last 300ms:
+         headline rises as the lip passes it — overlap, not a cut
+         followed by a second entrance. */
+      rescaleHeroDelays();
+      later(() => {
+        document.documentElement.classList.add("intro-done");
+      }, HERO_RELEASE_MS);
       setPhase("exiting");
       later(() => {
         if (!cancelled) setPhase("done");
       }, EXIT_MS);
     };
 
-    /* Hard cap: gone by ~3.45s even if an asset never settles. The arc is
+    /* Hard cap: gone by ~2.2s even if an asset never settles. The arc is
        left wherever real progress put it — no fake completion. */
     later(beginExit, EXIT_START_CAP_MS);
     /* Craft-word beats land after the name assembles. */
-    later(() => setBeat(1), 1500);
-    later(() => setBeat(2), 2050);
+    later(() => setBeat(1), 800);
+    later(() => setBeat(2), 1200);
 
     /* --- Real progress: settle weighted segments on load events only. --- */
     let settledWeight = 0;
@@ -316,6 +357,7 @@ export default function Intro() {
     /* --- Any interaction finishes instantly; nothing is intercepted. --- */
     const finishInstantly = () => {
       if (phaseRef.current === "showing" || phaseRef.current === "exiting") {
+        rescaleHeroDelays();
         document.documentElement.classList.add("intro-done");
         setPhase("done");
       }
@@ -372,7 +414,7 @@ export default function Intro() {
         transform: exiting ? "translateY(-101%)" : "translateY(0)",
         borderBottomLeftRadius: exiting ? "50% 4.5rem" : "0",
         borderBottomRightRadius: exiting ? "50% 4.5rem" : "0",
-        transition: "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 600ms cubic-bezier(0.76, 0, 0.24, 1)",
+        transition: "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 450ms cubic-bezier(0.76, 0, 0.24, 1)",
       }}
     >
       {/* Self-contained keyframes (single-file lane; no globals.css edit).
@@ -384,9 +426,9 @@ export default function Intro() {
           to { stroke-dashoffset: 0; opacity: 1; }
         }
         @keyframes intro-letter {
-          0% { opacity: 0; transform: translateY(0.85em) rotate(3deg); filter: blur(6px); }
-          60% { opacity: 1; filter: blur(0); }
-          100% { opacity: 1; transform: translateY(0) rotate(0deg); filter: blur(0); }
+          0% { opacity: 0; transform: translateY(0.7em) rotate(2.5deg); }
+          55% { opacity: 1; }
+          100% { opacity: 1; transform: translateY(0) rotate(0deg); }
         }
         @keyframes intro-chrome-sweep {
           from { background-position: 120% 50%; }
@@ -399,11 +441,11 @@ export default function Intro() {
         .intro-chrome-ring {
           stroke-dasharray: 502.7;
           filter: drop-shadow(0 0 6px rgba(233,235,239,0.35));
-          animation: intro-ring-draw 1.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: intro-ring-draw 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .intro-letter {
           display: inline-block;
-          animation: intro-letter 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards, intro-chrome-sweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: intro-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards, intro-chrome-sweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
           will-change: transform, opacity;
         }
         .intro-chrome-text {
@@ -418,7 +460,7 @@ export default function Intro() {
           color: transparent;
           -webkit-text-stroke: 1px rgba(232, 234, 238, 0.55);
         }
-        .intro-rise { animation: intro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .intro-rise { animation: intro-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         @keyframes intro-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes intro-orbit-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
         @keyframes intro-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
@@ -427,7 +469,7 @@ export default function Intro() {
         .intro-orbit { animation: intro-orbit 7s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-orbit-rev { animation: intro-orbit-rev 11s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-breathe { animation: intro-breathe 3.2s ease-in-out infinite; }
-        .intro-shine { animation: intro-shine 1.6s cubic-bezier(0.22,1,0.36,1) 1.15s both; }
+        .intro-shine { animation: intro-shine 1.2s cubic-bezier(0.22,1,0.36,1) 0.8s both; }
         .intro-tick { animation: intro-tick 0.5s cubic-bezier(0.22,1,0.36,1) backwards; transform-origin: center; }
         @keyframes intro-ghost { from { opacity: 0; transform: translate(-50%,-50%) scale(0.94); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
         @keyframes intro-frame { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
@@ -436,9 +478,9 @@ export default function Intro() {
         .intro-ghost {
           color: transparent;
           -webkit-text-stroke: 1px rgba(232,234,238,0.09);
-          animation: intro-ghost 1.8s cubic-bezier(0.22,1,0.36,1) both;
+          animation: intro-ghost 1.2s cubic-bezier(0.22,1,0.36,1) both;
         }
-        .intro-frame { animation: intro-frame 1.1s cubic-bezier(0.22,1,0.36,1) both; }
+        .intro-frame { animation: intro-frame 0.8s cubic-bezier(0.22,1,0.36,1) both; }
         .intro-spin-slow { animation: intro-spin-slow 26s linear infinite; }
         .intro-dial { animation: intro-spin-slow 40s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
         .intro-pulse-dot { animation: intro-pulse-dot 1.4s ease-in-out infinite; }
@@ -447,14 +489,14 @@ export default function Intro() {
           18% { opacity: 1; }
           100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
         }
-        .intro-spark { animation: intro-spark 1.5s cubic-bezier(0.22,1,0.36,1) backwards; }
+        .intro-spark { animation: intro-spark 1.1s cubic-bezier(0.22,1,0.36,1) backwards; }
         @keyframes intro-word {
-          0% { opacity: 0; transform: translateY(10px); filter: blur(5px); letter-spacing: 0.55em; }
-          100% { opacity: 1; transform: translateY(0); filter: blur(0); letter-spacing: 0.34em; }
+          0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.55em; }
+          100% { opacity: 1; transform: translateY(0); letter-spacing: 0.34em; }
         }
         .intro-word { animation: intro-word 0.5s cubic-bezier(0.22,1,0.36,1) both; }
         @keyframes intro-scan { from { transform: translateX(-40vw); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(40vw); opacity: 0; } }
-        .intro-scan { animation: intro-scan 1.9s cubic-bezier(0.76,0,0.24,1) 0.35s both; }
+        .intro-scan { animation: intro-scan 1.2s cubic-bezier(0.76,0,0.24,1) 0.2s both; }
         /* SKIP contract: fully visible by 400ms from first frame — no
            staged delay. Hairlines flank it and draw in on the same
            400ms beat, so the exit affordance reads from the start. */
@@ -508,7 +550,7 @@ export default function Intro() {
         <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#C6F135]" />
         <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#C6F135]" />
       </div>
-      <p aria-hidden="true" className="intro-rise absolute left-9 top-9 hidden text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] sm:block" style={{ animationDelay: "500ms", opacity: exiting ? 0 : undefined }}>
+      <p aria-hidden="true" className="intro-rise absolute left-9 top-9 hidden text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] sm:block" style={{ animationDelay: "350ms", opacity: exiting ? 0 : undefined }}>
         EST. PUNE <span className="text-[#C6F135]">·</span> INDIA
       </p>
       <p aria-hidden="true" className="absolute left-10 top-1/2 hidden -translate-y-1/2 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
@@ -523,7 +565,7 @@ export default function Intro() {
         style={{
           opacity: exiting ? 0 : 1,
           transform: exiting ? "translateY(-56px) scale(0.985)" : "none",
-          transition: "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), opacity 420ms ease-out",
+          transition: "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), opacity 300ms ease-out",
         }}
       >
         {/* Chrome ring draws; lime arc inside it = real asset progress. */}
@@ -532,7 +574,7 @@ export default function Intro() {
             const a = (i / 14) * Math.PI * 2;
             const d = 58 + (i % 3) * 16;
             return (
-              <span key={i} aria-hidden="true" className="intro-spark pointer-events-none absolute left-1/2 top-1/2 z-10 h-1 w-1 rounded-full bg-[#C6F135]" style={{ ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`, ["--dy" as string]: `${Math.round(Math.sin(a) * d)}px`, animationDelay: `${650 + i * 70}ms`, boxShadow: "0 0 8px rgba(198,241,53,0.9)" }} />
+              <span key={i} aria-hidden="true" className="intro-spark pointer-events-none absolute left-1/2 top-1/2 z-10 h-1 w-1 rounded-full bg-[#C6F135]" style={{ ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`, ["--dy" as string]: `${Math.round(Math.sin(a) * d)}px`, animationDelay: `${450 + i * 45}ms`, boxShadow: "0 0 8px rgba(198,241,53,0.9)" }} />
             );
           })}
           <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
@@ -592,12 +634,12 @@ export default function Intro() {
               style={{
                 opacity: progress > 0 ? 1 : 0,
                 transition:
-                  "stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
+                  "stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
                 filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))",
               }}
             />
             {progress > 0 && (
-              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 650ms cubic-bezier(0.22,1,0.36,1), cy 650ms cubic-bezier(0.22,1,0.36,1)" }} />
+              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 450ms cubic-bezier(0.22,1,0.36,1), cy 450ms cubic-bezier(0.22,1,0.36,1)" }} />
             )}
             <g className="intro-orbit">
               <ellipse cx="100" cy="100" rx="94" ry="37" fill="none" stroke="rgba(198,241,53,0.38)" strokeWidth="1" transform="rotate(-24 100 100)" />
@@ -622,16 +664,16 @@ export default function Intro() {
         {/* Name assembles; final text is in the DOM from the first frame. */}
         <p className="display relative mt-4 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.88] tracking-tight sm:mt-7">
           <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
-            <Letters text="SWAPNIL" className="intro-chrome-text" delay={200} />
+            <Letters text="SWAPNIL" className="intro-chrome-text" delay={120} />
           </span>{" "}
           <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
-            <Letters text="THITE" className="intro-outline-text" delay={720} />
+            <Letters text="THITE" className="intro-outline-text" delay={420} />
           </span>
           <span aria-hidden="true" className="intro-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.16)] to-transparent" />
         </p>
 
         {/* Correct audience from the first frame (synchronous mode read). */}
-        <div className="intro-rise mt-3 flex max-w-full items-center gap-2.5 px-1 sm:mt-5 sm:gap-4 sm:px-0" style={{ animationDelay: "1300ms" }}>
+        <div className="intro-rise mt-3 flex max-w-full items-center gap-2.5 px-1 sm:mt-5 sm:gap-4 sm:px-0" style={{ animationDelay: "850ms" }}>
           <span aria-hidden="true" className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
           <p className="min-w-0 text-center text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:text-[13px] sm:tracking-[0.3em]">
             {ROLE_LINE[mode]}
@@ -640,7 +682,7 @@ export default function Intro() {
         </div>
 
         {/* Cycling craft word + beat dots: the middle beat. */}
-        <div className="intro-rise mt-3 flex h-6 items-center gap-3 sm:mt-4" style={{ animationDelay: "950ms" }}>
+        <div className="intro-rise mt-3 flex h-6 items-center gap-3 sm:mt-4" style={{ animationDelay: "650ms" }}>
           <span key={beat} className="intro-word text-[11px] font-semibold uppercase text-[#e9ebef] sm:text-xs">
             {BEAT_WORDS[mode][beat]}
           </span>
@@ -657,7 +699,7 @@ export default function Intro() {
             <span
               key={label}
               className="intro-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] shadow-[0_10px_36px_rgba(0,0,0,0.45)] min-[400px]:gap-2 min-[400px]:px-3 min-[400px]:tracking-[0.12em] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
-              style={{ animationDelay: `${1480 + i * 150}ms` }}
+              style={{ animationDelay: `${950 + i * 80}ms` }}
             >
               <span aria-hidden="true" className="intro-pulse-dot hidden h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135] min-[400px]:block" />
               <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
@@ -669,7 +711,7 @@ export default function Intro() {
           {Array.from({ length: 36 }).map((_, i) => {
             const centre = 1 - Math.abs(i - 17.5) / 18;
             return (
-              <span key={i} className="intro-tick block w-[2px] rounded" style={{ height: `${5 + Math.round(centre * 15)}px`, backgroundColor: i % 9 === 4 ? "#C6F135" : "rgba(198,241,53,0.45)", animationDelay: `${1780 + i * 26}ms` }} />
+              <span key={i} className="intro-tick block w-[2px] rounded" style={{ height: `${5 + Math.round(centre * 15)}px`, backgroundColor: i % 9 === 4 ? "#C6F135" : "rgba(198,241,53,0.45)", animationDelay: `${1150 + i * 12}ms` }} />
             );
           })}
         </div>
@@ -679,12 +721,12 @@ export default function Intro() {
           the continuity fallback when no FLIP morph runs (hero ring
           off-viewport): it draws outward from centre as the curtain
           lifts, handing the eye to the hero's lime accents. */}
-      <div aria-hidden="true" data-intro-hairline className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transform: exiting ? "scaleX(1)" : "scaleX(0.2)", transition: "opacity 200ms ease-out, transform 600ms cubic-bezier(0.76, 0, 0.24, 1)", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
+      <div aria-hidden="true" data-intro-hairline className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transform: exiting ? "scaleX(1)" : "scaleX(0.2)", transition: "opacity 200ms ease-out, transform 450ms cubic-bezier(0.76, 0, 0.24, 1)", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
 
       {/* Non-blocking affordance, stated plainly. */}
       <p
         className="intro-rise absolute bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.25rem))] inset-x-0 z-10 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] transition-opacity duration-[450ms]"
-        style={{ animationDelay: "2050ms", opacity: exiting ? 0 : undefined }}
+        style={{ animationDelay: "1350ms", opacity: exiting ? 0 : undefined }}
       >
         TAP · SCROLL · ANY KEY TO ENTER
       </p>
@@ -703,7 +745,7 @@ export default function Intro() {
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => { document.documentElement.classList.add("intro-done"); setPhase("done"); }}
+          onClick={() => { document.querySelectorAll<HTMLElement>("#hero .letter-rise").forEach((el) => { if (!el.dataset.laneGRescaled) { const ms = parseFloat(el.style.animationDelay); if (Number.isFinite(ms)) { el.dataset.laneGRescaled = "1"; el.style.animationDelay = `${Math.round(ms * 0.22)}ms`; } } }); document.documentElement.classList.add("intro-done"); setPhase("done"); }}
           className="intro-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
           style={{ pointerEvents: exiting ? "none" : "auto" }}
         >
@@ -718,7 +760,7 @@ export default function Intro() {
     {/* FLIP clone: chrome + lime ring only (ST/dial fade with the
         content), travelling from the intro ring rect to the hero
         orbit ellipse as the curtain lifts, fading into the real
-        hero ring over the last ~180ms. Sibling of the curtain, not a
+        hero ring over the last ~150ms. Sibling of the curtain, not a
         child: fixed inside its transform + overflow-hidden would
         be clipped and carried up with it. */}
     {exiting && ringFlip && (
@@ -734,7 +776,7 @@ export default function Intro() {
             ? `translate(${ringFlip.toX}px, ${ringFlip.toY}px) rotate(-14deg) scale(${ringFlip.scaleX}, ${ringFlip.scaleY})`
             : `translate(${ringFlip.fromX}px, ${ringFlip.fromY}px) rotate(0deg) scale(1, 1)`,
           transition:
-            "transform 600ms cubic-bezier(0.76, 0, 0.24, 1), opacity 180ms ease-out 420ms",
+            "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), opacity 150ms ease-out 300ms",
         }}
       >
         <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
