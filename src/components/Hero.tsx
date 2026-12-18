@@ -95,6 +95,7 @@ export default function Hero() {
           waist. Desktop anchors to the section edge (full slot), where
           the mask only softens the last few percent into the band. */}
       <PortraitSlot
+        variant="hero"
         label={"SWAPNIL\nTHITE"}
         sub="Pune, India"
         className="absolute bottom-[168px] left-1/2 z-10 aspect-[900/1224] h-[46svh] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_82%,transparent_99%)] [-webkit-mask-image:linear-gradient(to_bottom,black_82%,transparent_99%)] sm:bottom-[150px] md:bottom-0 md:h-[68svh] md:[mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)]"
