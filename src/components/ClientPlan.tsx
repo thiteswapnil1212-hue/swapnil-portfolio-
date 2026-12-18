@@ -460,7 +460,7 @@ export function ClientPlan() {
         }
       `}</style>
       <div data-reveal>
-        <SectionLabel>THE PLAN</SectionLabel>
+        <SectionLabel>THE PLAN / 06</SectionLabel>
         <h2
           data-words
           className="display mt-4 max-w-4xl text-5xl font-semibold uppercase leading-[0.95] md:text-7xl"
