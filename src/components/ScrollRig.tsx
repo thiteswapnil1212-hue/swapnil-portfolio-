@@ -46,7 +46,14 @@ const smoothstep = (x: number, a: number, b: number) => {
 export default function ScrollRig() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    /* Lane G: Lenis 0.85s on desktop only. Touch-primary devices keep
+       native momentum (no Lenis at all — syncTouch off is not enough,
+       its rAF still fights the finger). Anchors stay native-instant
+       (site convention; Lenis' anchors option neither preventDefaults
+       nor respects it, so it would fight proof-node focus/flash) and
+       reveal v2 below lands them instantly. */
+    if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
+    const lenis = new Lenis({ duration: 0.85, smoothWheel: true, syncTouch: false });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -81,6 +88,87 @@ export default function ScrollRig() {
     let lastY = window.scrollY;
     let lastT = performance.now();
     let raf = 0;
+    /* Lane G reveal/scrub state, shared between measure() and the
+       reveal IO below: raw (unsmoothed) scroll velocity and the
+       anchor-jump window during which reveals land instantly. */
+    let rawVelocity = 0;
+    let instantUntil = 0;
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    /* Section scrub exits (Lane G): as a section's bottom travels
+       from 55%vh to 15%vh (40%vh of scroll), its direct content
+       children scrub to y:-24 / opacity .35 — transform/opacity
+       only, scroll-linked so it reverses on the way back up, and
+       never below .35, so transit is never blank. Bottom-based on
+       purpose: a top-based trigger would dim tall sections (plan,
+       services) while most of their content is still unread.
+       Targets are direct children only, excluding anything that
+       carries or contains sticky/fixed positioning (plan rail,
+       case-study frame, pricing bar — a transformed ancestor breaks
+       both), absolute background layers, parallax hosts, and .rise
+       hosts (their fill-forwards animation would override the
+       scrub). The section element itself is never transformed. */
+    const scrubTargets = new WeakMap<
+      HTMLElement,
+      { count: number; targets: HTMLElement[] }
+    >();
+    const targetsFor = (section: HTMLElement): HTMLElement[] => {
+      const cached = scrubTargets.get(section);
+      if (cached && cached.count === section.children.length) {
+        return cached.targets;
+      }
+      const targets = Array.from(section.children).filter(
+        (el): el is HTMLElement => {
+          if (!(el instanceof HTMLElement)) return false;
+          if (el.tagName === "STYLE" || el.tagName === "SCRIPT") return false;
+          if (el.getAttribute("aria-hidden") === "true") return false;
+          if (el.hasAttribute("data-parallax")) return false;
+          if (el.classList.contains("rise")) return false;
+          const cls = typeof el.className === "string" ? el.className : "";
+          if (/(^|\s)(absolute|fixed|sticky)(\s|$)/.test(cls)) return false;
+          if (el.querySelector('[class*="sticky"], [class*="fixed"]')) {
+            return false;
+          }
+          return true;
+        },
+      );
+      scrubTargets.set(section, { count: section.children.length, targets });
+      return targets;
+    };
+    const applyScrub = (section: HTMLElement, rect: DOMRect, vh: number) => {
+      const targets = targetsFor(section);
+      if (!targets.length) return;
+      const progress = reducedMq.matches
+        ? 0
+        : Math.min(1, Math.max(0, (vh * 0.55 - rect.bottom) / (vh * 0.4)));
+      const key = progress.toFixed(3);
+      for (const el of targets) {
+        if (el.dataset.laneGScrub === key) continue;
+        /* A reveal tween owns transform/opacity right now; the next
+           measure after it settles applies the scrub. */
+        if (gsap.isTweening(el)) continue;
+        el.dataset.laneGScrub = key;
+        if (progress <= 0) {
+          el.style.transform = "";
+          el.style.opacity = "";
+          el.style.willChange = "";
+        } else {
+          el.style.transform = `translateY(${(-24 * progress).toFixed(1)}px)`;
+          el.style.opacity = (1 - 0.65 * progress).toFixed(3);
+          el.style.willChange = "transform, opacity";
+        }
+      }
+    };
+    const clearScrub = () => {
+      for (const section of sections) {
+        for (const el of targetsFor(section)) {
+          delete el.dataset.laneGScrub;
+          el.style.transform = "";
+          el.style.opacity = "";
+          el.style.willChange = "";
+        }
+      }
+    };
 
     const measure = () => {
       raf = 0;
@@ -91,8 +179,14 @@ export default function ScrollRig() {
 
       const now = performance.now();
       const dt = Math.max(now - lastT, 1);
-      const v = ((window.scrollY - lastY) / dt) * 1000;
+      const deltaY = window.scrollY - lastY;
+      const v = (deltaY / dt) * 1000;
+      rawVelocity = v;
       guide.scrollVelocity = (guide.scrollVelocity ?? 0) * 0.7 + v * 0.3;
+      /* Teleport (anchor landing, scrollbar jump, mode restore):
+         reveals in the landing viewport must be instant, never a
+         0.7s fade over near-black transit. */
+      if (Math.abs(deltaY) > vh * 0.85) instantUntil = now + 900;
       lastY = window.scrollY;
       lastT = now;
 
@@ -107,25 +201,30 @@ export default function ScrollRig() {
       if (sections.length && !sections[0].isConnected) collect();
       const line = vh * 0.45;
       let best: HTMLElement | null = null;
+      let bestRect: DOMRect | null = null;
       let bestDist = Infinity;
       for (const el of sections) {
         const r = el.getBoundingClientRect();
+        applyScrub(el, r, vh);
+        if (bestDist === 0) continue;
         if (r.top <= line && r.bottom >= line) {
           best = el;
-          break;
+          bestRect = r;
+          bestDist = 0;
+          continue;
         }
         const dist = r.bottom < line ? line - r.bottom : r.top - line;
         if (dist < bestDist) {
           bestDist = dist;
           best = el;
+          bestRect = r;
         }
       }
-      if (best) {
-        const r = best.getBoundingClientRect();
+      if (best && bestRect) {
         guide.guideId = best.id;
-        guide.guideT = Math.min(1, Math.max(0, (line - r.top) / Math.max(r.height, 1)));
-        guide.guideTop = r.top;
-        guide.guideBottom = r.bottom;
+        guide.guideT = Math.min(1, Math.max(0, (line - bestRect.top) / Math.max(bestRect.height, 1)));
+        guide.guideTop = bestRect.top;
+        guide.guideBottom = bestRect.bottom;
       }
       if (marqueeEl && !marqueeEl.isConnected) collect();
       if (marqueeEl) {
@@ -140,6 +239,20 @@ export default function ScrollRig() {
     };
 
     measure();
+    /* Anchor intent: the landing viewport's reveals go instant.
+       Capture + passive only — Lenis (desktop) or the browser
+       (touch/reduced) still owns the actual jump. */
+    const onAnchorClick = (e: MouseEvent) => {
+      const a =
+        e.target instanceof HTMLElement
+          ? e.target.closest<HTMLAnchorElement>('a[href^="#"]')
+          : null;
+      if (a && a.hash.length > 1) instantUntil = performance.now() + 1500;
+    };
+    document.addEventListener("click", onAnchorClick, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     // Mode switch swaps the whole section set without a scroll event.
@@ -174,23 +287,32 @@ export default function ScrollRig() {
       const perParent = new Map<Element, number>();
       const show = (el: HTMLElement, instant: boolean) => {
         revealIO?.unobserve(el);
-        if (instant) {
+        /* Lane G velocity/anchor rule: fast scroll (>2500px/s) or an
+           anchor landing reveals instantly — content is never caught
+           mid-fade/blur over near-black transit. */
+        const fast =
+          Math.abs(rawVelocity) > 2500 || performance.now() < instantUntil;
+        if (instant || fast) {
+          gsap.killTweensOf(el);
           gsap.set(el, { clearProps: "opacity,filter,scale,transform" });
+          delete el.dataset.laneGScrub;
           return;
         }
-        // clearProps includes transform: a leftover inline transform on a
-        // heading wrapper can shear/clip glyph paint against the section's
-        // overflow-hidden once the reveal settles.
+        // Reveal v2: 0.7s, y32, transform/opacity only (blur + scale
+        // removed), stagger 60ms capped at 360ms. clearProps includes
+        // transform: a leftover inline transform on a heading wrapper
+        // can shear/clip glyph paint against the section's
+        // overflow-hidden once the reveal settles, and the scrub exit
+        // needs a clean slate to write to.
         gsap.to(el, {
           opacity: 1,
           y: 0,
-          scale: 1,
-          filter: "blur(0px)",
-          duration: 1.15,
-          delay: Math.min((siblingIndex.get(el) ?? 0) * 0.09, 0.36),
+          duration: 0.7,
+          delay: Math.min((siblingIndex.get(el) ?? 0) * 0.06, 0.36),
           ease: "power4.out",
           clearProps: "opacity,filter,scale,transform",
           overwrite: "auto",
+          onComplete: () => delete el.dataset.laneGScrub,
         });
       };
       revealIO = new IntersectionObserver(
@@ -203,9 +325,8 @@ export default function ScrollRig() {
             else if (entry.boundingClientRect.bottom < 0) show(el, true);
           }
         },
-        // Fire when the element's top crosses ~88% viewport height,
-        // matching the old ScrollTrigger start.
-        { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+        // Reveal v2 trigger: element top crosses 82% viewport height.
+        { rootMargin: "0px 0px -18% 0px", threshold: 0 },
       );
       const register = (root: ParentNode) => {
         root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
@@ -217,9 +338,13 @@ export default function ScrollRig() {
           perParent.set(parent, i + 1);
           const r = el.getBoundingClientRect();
           if (r.bottom < 0) return; // already past: leave visible
-          // Hidden (display:none) sections — the ring before it opens —
-          // report a zero rect; IO fires correctly once they show.
-          gsap.set(el, { opacity: 0, y: 64, scale: 0.985, filter: "blur(8px)" });
+          /* Already inside the 82% line at registration (mode switch
+             mid-page, ring/grid toggle, tall viewport): leave visible
+             — hiding it now would blank the landing viewport for a
+             reveal the reader never asked to replay. Zero rects
+             (display:none ring) fall through and IO fires on show. */
+          if (r.height > 0 && r.top < window.innerHeight * 0.82) return;
+          gsap.set(el, { opacity: 0, y: 32 });
           revealIO?.observe(el);
         });
       };
@@ -245,6 +370,8 @@ export default function ScrollRig() {
     return () => {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
+      document.removeEventListener("click", onAnchorClick, { capture: true });
+      clearScrub();
       mo.disconnect();
       revealIO?.disconnect();
       revealMO?.disconnect();
