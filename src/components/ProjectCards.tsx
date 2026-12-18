@@ -40,7 +40,7 @@ const WHATSAPP_URL =
 /** Client copy never shows test counts or early user counts (recruiter
  *  detail, not a client result) — and ANVIX gets a real result line,
  *  not a bare "Live" once its test count is stripped. */
-const clientResult = (p: CardProject) =>
+export const clientResult = (p: CardProject) =>
   p.id === "anvix"
     ? "Live AI assistant — suggestions and assistants adapt to each user."
     : p.result
@@ -184,13 +184,13 @@ export function WorkViewToggle({
   onChange: (view: WorkView) => void;
 }) {
   const options: { id: WorkView; label: string; Icon: typeof LayoutGrid }[] = [
-    { id: "grid", label: "GRID", Icon: LayoutGrid },
     { id: "ring", label: "RING", Icon: Orbit },
+    { id: "grid", label: "GRID", Icon: LayoutGrid },
   ];
   return (
     <div
       role="group"
-      aria-label="Project view: grid or ring"
+      aria-label="Project view: ring or grid"
       data-work-view-toggle
       className="inline-flex shrink-0 items-center gap-1 rounded-full border hairline bg-[#0B0C0A]/70 p-1"
     >
@@ -1520,8 +1520,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
      until RING is chosen here (or #work is linked). Switching captures
      the outgoing cards' rects and hands them over WORK_VIEW_EVENT so
      the incoming view FLIPs each card from its twin's position. */
-  const [view, setView] = useState<WorkView>("grid");
-  const viewRef = useRef<WorkView>("grid");
+  const [view, setView] = useState<WorkView>("ring");
+  const viewRef = useRef<WorkView>("ring");
   viewRef.current = view;
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingViewFlip = useRef<{ rects: Record<string, FlipRect>; scroll: boolean } | null>(null);
@@ -1545,7 +1545,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
        start. Stage 2 then scrolls to the ring and FLIPs the same cards
        along an arc into place. Previously this switched instantly with
        scroll:false and a 560ms FLIP below the fold — invisible. */
-    const rects = captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id");
+    const rects = captureFlipRects(rootRef.current, "[data-flip-id]", "data-flip-id");
     setMorphing(true);
     /* Auto morph only: if the user scrolls/touches during stage 1, they
        have taken over — cancel the morph instead of yanking the page
@@ -1556,7 +1556,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         window.clearTimeout(morphTimer.current);
         morphTimer.current = 0;
         setMorphing(false);
-        gridRef.current
+        rootRef.current
           ?.querySelectorAll<HTMLElement>("[data-flip-id]")
           .forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
         cleanup();
@@ -1574,7 +1574,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       window.addEventListener("pointerdown", cancelAutoMorph, { once: true });
       window.setTimeout(cleanup, 1400);
     }
-    gridRef.current
+    rootRef.current
       ?.querySelectorAll<HTMLElement>("[data-flip-id]")
       .forEach((el, i) => {
         el.animate(
@@ -1613,7 +1613,6 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   useEffect(() => () => window.clearTimeout(morphTimer.current), []);
   // Ring's own toggle (and its #cards anchor) switches back to grid.
   useEffect(() => {
-    if (variant !== "recruiter") return;
     const onView = (e: Event) => {
       const detail = (e as CustomEvent<WorkViewDetail>).detail;
       if (!detail || detail.source !== "ring") return;
@@ -1641,75 +1640,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     document.addEventListener("click", onAnchor);
     // Deep link / refresh on #work opens straight in ring view (the ring
     // section shows + scrolls itself; no FLIP, nothing was on screen).
-    if (window.location.hash === "#work") setView("ring");
+    if (window.location.hash === "#cards") setView("grid");
     return () => {
       window.removeEventListener(WORK_VIEW_EVENT, onView);
       document.removeEventListener("click", onAnchor);
-    };
-  }, [variant, switchView]);
-  /* Auto grid -> ring, once: recruiter lands on GRID (all 10 readable),
-     and after the section has been in view ~4s the cards FLIP into
-     the RING in front of them — showing the ring exists without hiding
-     projects behind it first. Once per session, never under reduced
-     motion. Lane A hijack fix: the 4s countdown only runs while the
-     user is NOT scrolling — any wheel/touch scroll resets it, so the
-     morph can never fire mid-scroll or yank the page (scroll:false
-     via switchView auto); interacting with the section cancels it
-     outright. No focus steal, toggle stays fully manual. */
-  useEffect(() => {
-    if (variant !== "recruiter" || prefersReducedMotion()) return;
-    try { if (sessionStorage.getItem("ring-auto-shown")) return; } catch { return; }
-    const root = rootRef.current;
-    if (!root || viewRef.current !== "grid") return;
-    let timer = 0; let done = false; let armed = false;
-    const cancel = () => { window.clearTimeout(timer); done = true; };
-    const schedule = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (done || viewRef.current !== "grid") return;
-        const r = root.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
-        // Payoff-on-screen gate (Lane D): auto-morph ONLY while the
-        // cards section top sits in the viewport band under the header.
-        // Deeper in the grid (row 3+) collapsing would shift content up
-        // under the reader and the ring FLIP would land below the fold
-        // (collapsed header + black gap). With the section top in view,
-        // the compact ring stage (globals :has collapse + tighter ring
-        // header) puts the front card inside the same viewport — no
-        // page scroll, no yank. Manual toggle/replay scroll smoothly.
-        const sectionTop =
-          document.getElementById("cards")?.getBoundingClientRect().top ?? r.top;
-        if (sectionTop < -140 || sectionTop > window.innerHeight * 0.32) return;
-        try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
-        switchView("ring", true);
-      }, 4000);
-    };
-    // Scrolling = reading/driving: push the morph back, never fire
-    // under a moving page. (Arming a plain cancel on wheel would kill
-    // the auto morph entirely — everyone scrolls into the section.)
-    const onScroll = () => { if (armed && !done) schedule(); };
-    const io = new IntersectionObserver((entries) => {
-      if (done || !entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      armed = true;
-      schedule();
-    }, { threshold: 0, rootMargin: "0px 0px -30% 0px" }); // tall section: ratio threshold would never fire
-    io.observe(root);
-    window.addEventListener("wheel", onScroll, { passive: true });
-    window.addEventListener("touchmove", onScroll, { passive: true });
-    window.addEventListener("keydown", cancel, { once: true });
-    // Window-level once armed: scrollbar drag / interaction cancels.
-    // (Before arming, clicks elsewhere — intro skip, nav — must not
-    // kill the auto morph before the grid is even seen.)
-    const onPointer = () => { if (armed) cancel(); };
-    window.addEventListener("pointerdown", onPointer);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(timer);
-      window.removeEventListener("wheel", onScroll);
-      window.removeEventListener("touchmove", onScroll);
-      window.removeEventListener("keydown", cancel);
-      window.removeEventListener("pointerdown", onPointer);
     };
   }, [variant, switchView]);
   // Arriving back in grid view: bring the toggle into view and FLIP each
@@ -1763,16 +1697,30 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     return (
       // No scroll-reveal wrapper here on purpose: the cards must never sit
       // behind a GSAP opacity gate. They render visible, full stop.
-      <div data-project-cards>
-        <p className="flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300 sm:text-[11px] sm:tracking-[0.22em]">
+      <div ref={rootRef} data-project-cards data-work-view={view} className="scroll-mt-24">
+        <div className="flex flex-wrap items-center gap-3">
+          <WorkViewToggle view={view} onChange={switchView} />
+          <span aria-live="polite" className={`text-[10px] font-semibold tracking-[0.22em] ${morphing ? "animate-pulse text-[#C6F135] motion-reduce:animate-none" : "text-silver-500"}`}>
+            {morphing ? "WATCH — THE GRID IS BECOMING THE RING" : view === "ring" ? "RING — DRAG THROUGH ALL 10 BUILDS" : "GRID — FEATURED FIRST"}
+          </span>
+        </div>
+        {view === "ring" ? (
+          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
+            <span className="hidden sm:inline">Drag through all 10 builds below — or switch to grid.</span>
+            <button type="button" onClick={() => switchView("grid")} className="inline-flex min-h-11 items-center rounded-full border hairline px-5 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] focus-visible:border-[#C6F135] focus-visible:text-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100">SEE GRID</button>
+          </p>
+        ) : (<>
+        <p className="mt-6 flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.18em] text-silver-300 sm:text-[11px] sm:tracking-[0.22em]">
           <ShowingEyebrow shown={moreOpen ? clientTotal : clientFeatured.length} total={clientTotal} noun="BUILDS" />
         </p>
         <div
+          ref={gridRef}
           data-cards-grid
           data-cards-count={clientFeatured.length}
           className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-6"
         >
           {clientFeatured.map((p, i) => (
+            <div key={p.id} data-flip-id={p.id} className={`h-full will-change-transform ${featuredSpans[i] ?? ""}`}>
             <Card
               key={p.id}
               p={p}
@@ -1780,9 +1728,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
               number={numberById.get(p.id) ?? i + 1}
               total={clientTotal}
               featured
-              className={featuredSpans[i] ?? ""}
+              className="h-full"
               onOpen={openCard}
             />
+            </div>
           ))}
         </div>
         <button
@@ -1816,7 +1765,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             {clientMore.map((p, i) => (
               // Staggered rise on expand (.rise is reduced-motion safe).
               // lastRowClass centres the final row (Smart Cinema ends it).
-              <div key={p.id} className={`rise h-full ${lastRowClass(i, clientMore.length)}`} style={{ animationDelay: `${i * 45}ms` }}>
+              <div key={p.id} data-flip-id={p.id} className={`rise h-full will-change-transform ${lastRowClass(i, clientMore.length)}`} style={{ animationDelay: `${i * 45}ms` }}>
                 <Card
                   p={p}
                   variant={variant}
@@ -1830,6 +1779,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           </div>
           </div>
         )}
+        </>)}
         {detail}
       </div>
     );
@@ -1855,12 +1805,12 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             ? "WATCH — THE GRID IS BECOMING THE RING"
             : view === "ring"
               ? ""
-              : "GRID — ALL 10 AT ONCE · RING — DRAG THROUGH THEM"}
+              : "GRID — ALL 10 AT ONCE"}
         </span>
       </div>
       {view === "ring" ? (
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-silver-300">
-          <span className="hidden sm:inline">Ring view is on — drag through all 10 projects below.</span>
+          <span className="hidden sm:inline">Drag through all 10 projects below — or switch to grid.</span>
           <button
             type="button"
             onClick={() => switchView("grid")}
