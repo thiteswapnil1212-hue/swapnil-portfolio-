@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useLayoutEffect } from "react";
 import ProjectRing from "@/components/ProjectRing";
 import { BackendEvidence, Contact, Credentials, Direction, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
@@ -13,7 +14,7 @@ import {
   WorkCards,
 } from "@/components/Experiences";
 import { ClientPlan } from "@/components/ClientPlan";
-import { usePortfolioStore } from "@/lib/store";
+import { hydrateMode, usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
 const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
@@ -32,8 +33,19 @@ const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
  *   (No ProjectRing in client mode — recruiter only.)
  */
+/* Layout effect on the client: mode swap lands before first paint
+   (no client-hero flash for reduced-motion users, whose intro cover
+   is hidden). useEffect on the server avoids the SSR warning. */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function Home() {
   const mode = usePortfolioStore((s) => s.mode);
+  // First render is always client (matches SSR — no hydration error on
+  // ?mode=recruiter). Apply URL/persisted mode right after mount, while
+  // the intro cover is still opaque. See src/lib/store.ts.
+  useIsoLayoutEffect(() => {
+    hydrateMode();
+  }, []);
   return (
     <>
     {/* StickyCta lives OUTSIDE this keyed .mode-fade wrapper (and portals
