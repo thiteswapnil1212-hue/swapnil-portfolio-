@@ -51,10 +51,11 @@ body {
 }
 .intro-ring { stroke-dasharray: 320; animation: ring-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(26px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.rise { animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Lane G card entry token: 560ms (was 900ms stacked on reveals). */
+.rise { animation: rise-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @keyframes cube-float {
   0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(-3deg); }
@@ -135,8 +136,11 @@ body::after {
 
 /* Directional, readable-early: Nav sets --morph-dir on toggle; no
    full-page blur (jank + retained containing block), backwards fill. */
-@keyframes modeFade { from { opacity: 0.35; transform: translate(calc(var(--morph-dir, 0) * 16px), 10px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
-.mode-fade { animation: modeFade 1.15s cubic-bezier(0.22,1,0.36,1) backwards; }
+/* Lane G morph: incoming page rise is one 700ms beat inside Nav's
+   1.4s morph (450ms on 2nd+/mid-page 0.9s morphs, via --mode-fade-ms
+   set by Nav before the swap); readable from the first frame. */
+@keyframes modeFade { from { opacity: 0.55; transform: translate(calc(var(--morph-dir, 0) * 8px), 8px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+.mode-fade { animation: modeFade var(--mode-fade-ms, 700ms) cubic-bezier(0.22,1,0.36,1) backwards; }
 /* After first mode switch, intro entrance choreography must not replay
    on every toggle — hero WAAPI in Nav owns toggle motion. */
 html.mode-switched.intro-armed #hero p, html.mode-switched.intro-armed #hero dl, html.mode-switched.intro-armed #hero a,
@@ -156,40 +160,45 @@ html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s eas
    thing that ever pre-hides a word. Reduced motion: all off. */
 
 /* Hero letters/words rise on load (stagger via inline animation-delay). */
+/* Lane G: transform/opacity only — blur entrances removed (jank +
+   unreadable mid-entry). Opacity full by 55% so the headline reads
+   while it is still settling. */
 @keyframes letter-rise {
-  from { opacity: 0; transform: translateY(0.7em) rotate(2.5deg); filter: blur(8px); }
-  60% { opacity: 1; filter: blur(0); }
-  to { opacity: 1; transform: translateY(0) rotate(0deg); filter: blur(0); }
+  from { opacity: 0; transform: translateY(0.7em) rotate(2.5deg); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
 }
-/* Entry sync (2026-12-16): hero text animations must play AFTER the
-   intro curtain lifts, not behind it. layout.tsx arms html.intro-armed
-   pre-paint; Intro adds .intro-done the moment exit begins (skip /
-   interaction / failsafe too), releasing every paused hero animation
-   in stagger as the curtain reveals the page. No JS / reduced motion:
-   never armed, text simply visible. */
+/* Entry sync (Lane G overlap): hero text animations are paused behind
+   the intro curtain, then Intro adds .intro-done 150ms into the 450ms
+   curtain lift — the headline rises during the curtain's last 300ms
+   instead of starting a second entrance after it. Skip / interaction /
+   failsafe release instantly. No JS / reduced motion: never armed,
+   text simply visible. */
 html.intro-armed:not(.intro-done) .letter-rise,
 html.intro-armed:not(.intro-done) #hero p,
 html.intro-armed:not(.intro-done) #hero dl,
 html.intro-armed:not(.intro-done) #hero a { animation-play-state: paused; }
 @keyframes hero-text-in {
-  from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
-html.intro-armed #hero p { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.55s; }
-html.intro-armed #hero dl { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.8s; }
-html.intro-armed #hero a { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.95s; }
+/* Compressed stagger: everything settled <=1.12s after hero release
+   (release <=1.9s worst case => hero settled <=3.2s). */
+html.intro-armed #hero p { animation: hero-text-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.18s; }
+html.intro-armed #hero dl { animation: hero-text-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.3s; }
+html.intro-armed #hero a { animation: hero-text-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.42s; }
 @media (prefers-reduced-motion: reduce) {
   html.intro-armed #hero p, html.intro-armed #hero dl, html.intro-armed #hero a { animation: none; }
 }
 .letter-rise {
   display: inline-block;
-  animation: letter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: letter-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   will-change: transform, opacity;
 }
 /* Metallic letters keep the chrome sheen running after the rise. */
 .letter-rise.metallic-text {
   animation:
-    letter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    letter-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards,
     chrome-sheen 6.5s ease-in-out infinite alternate;
 }
 
@@ -215,7 +224,7 @@ html.intro-armed #hero a { animation: hero-text-in 0.85s cubic-bezier(0.22, 1, 0
   to { opacity: 1; transform: translateY(0); }
 }
 .words-in .word-rise {
-  animation: word-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: word-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: var(--word-delay, 0ms);
 }
 
@@ -611,3 +620,29 @@ main > section:last-of-type { padding-bottom: max(6.5rem, calc(4.5rem + env(safe
 #cards:has([data-work-view="ring"]) > p,
 #cards:has([data-work-view="ring"]) > h2 { display: none; }
 #cards:has([data-work-view="ring"]) > div { margin-top: 0; }
+
+/* ==== Lane G timing: hero proof/CTA compression ====
+   Experiences.tsx (outside this lane) authors proof-node delays at
+   1750-2200ms and mobile CTA/pitch at 1450/1650ms, all stacked after
+   the curtain. Remap them onto the overlap timeline here: proof nodes
+   stagger 90ms from release+150ms (curtain+150 per audit), connectors
+   draw after their node, CTA/pitch land with the headline. !important
+   because the authored rules live in a later <style> in the body.
+   --proof-delay is the authored 1750+i*150ms custom property. */
+html.intro-armed body #hero a.proof-node {
+  animation-duration: 0.56s !important;
+  animation-delay: calc((var(--proof-delay, 1750ms) - 1750ms) * 0.6 + 150ms) !important;
+}
+html.intro-armed body #hero .proof-connector {
+  animation-duration: 0.4s !important;
+  animation-delay: calc((var(--proof-delay, 1750ms) - 1750ms) * 0.6 + 270ms) !important;
+}
+html.intro-armed body #hero a.client-hero-cta { animation-delay: 0.3s !important; }
+html.intro-armed body #hero p.client-hero-pitch { animation-delay: 0.22s !important; }
+/* TextFx pitch words must not play behind the curtain either: pause
+   with the rest of the hero until .intro-done releases them. */
+html.intro-armed:not(.intro-done) .fx-words-in .fx-word { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  html.intro-armed body #hero a.proof-node,
+  html.intro-armed body #hero .proof-connector { animation: none !important; }
+}
