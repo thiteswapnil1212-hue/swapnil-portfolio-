@@ -1536,6 +1536,30 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
        scroll:false and a 560ms FLIP below the fold — invisible. */
     const rects = captureFlipRects(gridRef.current, "[data-flip-id]", "data-flip-id");
     setMorphing(true);
+    /* Auto morph only: if the user scrolls/touches during stage 1, they
+       have taken over — cancel the morph instead of yanking the page
+       (Lane A scroll-hijack bug). Manual toggles/replay always finish. */
+    let cancelAutoMorph: (() => void) | null = null;
+    if (auto) {
+      cancelAutoMorph = () => {
+        window.clearTimeout(morphTimer.current);
+        morphTimer.current = 0;
+        setMorphing(false);
+        gridRef.current
+          ?.querySelectorAll<HTMLElement>("[data-flip-id]")
+          .forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+        cleanup();
+      };
+      const cleanup = () => {
+        window.removeEventListener("wheel", cancelAutoMorph as () => void);
+        window.removeEventListener("touchmove", cancelAutoMorph as () => void);
+        window.removeEventListener("keydown", cancelAutoMorph as () => void);
+      };
+      window.addEventListener("wheel", cancelAutoMorph, { passive: true, once: true });
+      window.addEventListener("touchmove", cancelAutoMorph, { passive: true, once: true });
+      window.addEventListener("keydown", cancelAutoMorph, { once: true });
+      window.setTimeout(cleanup, 1400);
+    }
     gridRef.current
       ?.querySelectorAll<HTMLElement>("[data-flip-id]")
       .forEach((el, i) => {
@@ -1562,7 +1586,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       window.history.replaceState(null, "", "#work");
       window.dispatchEvent(
         new CustomEvent<WorkViewDetail>(WORK_VIEW_EVENT, {
-          detail: { view: "ring", rects, source: "cards", scroll: true },
+          // Auto morph never scrolls the page (Lane A hijack bug): the
+          // ring replaces the collapsed grid where the user already is.
+          // Manual toggle / #work / replay scroll the ring into place.
+          detail: { view: "ring", rects, source: "cards", scroll: !auto },
         }),
       );
     }, 1250);
@@ -1578,8 +1605,10 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
         pendingViewFlip.current = { rects: detail.rects, scroll: detail.scroll !== false };
         setView("grid");
         if (detail.replay) {
-          // Replay: let the grid settle in view, then run the staged morph.
-          window.setTimeout(() => switchView("ring", true), 1500);
+          // Replay is a manual action: let the grid settle in view, then
+          // run the staged morph (scrolls the ring into place, not
+          // cancellable by scroll — the user asked for it).
+          window.setTimeout(() => switchView("ring"), 1500);
         }
       }
     };
@@ -1603,33 +1632,54 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     };
   }, [variant, switchView]);
   /* Auto grid -> ring, once: recruiter lands on GRID (all 10 readable),
-     and after the section has been in view ~1.6s the cards FLIP into
+     and after the section has been in view ~4s the cards FLIP into
      the RING in front of them — showing the ring exists without hiding
      projects behind it first. Once per session, never under reduced
-     motion, cancelled by any interaction with the section, no scroll
-     hijack / focus steal (scroll:false), toggle stays fully manual. */
+     motion. Lane A hijack fix: the 4s countdown only runs while the
+     user is NOT scrolling — any wheel/touch scroll resets it, so the
+     morph can never fire mid-scroll or yank the page (scroll:false
+     via switchView auto); interacting with the section cancels it
+     outright. No focus steal, toggle stays fully manual. */
   useEffect(() => {
     if (variant !== "recruiter" || prefersReducedMotion()) return;
     try { if (sessionStorage.getItem("ring-auto-shown")) return; } catch { return; }
     const root = rootRef.current;
     if (!root || viewRef.current !== "grid") return;
-    let timer = 0; let done = false;
+    let timer = 0; let done = false; let armed = false;
     const cancel = () => { window.clearTimeout(timer); done = true; };
-    const io = new IntersectionObserver((entries) => {
-      if (done || !entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
+    const schedule = () => {
+      window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (done || viewRef.current !== "grid") return;
         const r = root.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
         try { sessionStorage.setItem("ring-auto-shown", "1"); } catch { /* private mode */ }
         switchView("ring", true);
-      }, 2400);
+      }, 4000);
+    };
+    // Scrolling = reading/driving: push the morph back, never fire
+    // under a moving page. (Arming a plain cancel on wheel would kill
+    // the auto morph entirely — everyone scrolls into the section.)
+    const onScroll = () => { if (armed && !done) schedule(); };
+    const io = new IntersectionObserver((entries) => {
+      if (done || !entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      armed = true;
+      schedule();
     }, { threshold: 0, rootMargin: "0px 0px -30% 0px" }); // tall section: ratio threshold would never fire
     io.observe(root);
+    window.addEventListener("wheel", onScroll, { passive: true });
+    window.addEventListener("touchmove", onScroll, { passive: true });
+    window.addEventListener("keydown", cancel, { once: true });
     root.addEventListener("pointerdown", cancel, { once: true });
-    root.addEventListener("keydown", cancel, { once: true });
-    return () => { io.disconnect(); window.clearTimeout(timer); root.removeEventListener("pointerdown", cancel); root.removeEventListener("keydown", cancel); };
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", onScroll);
+      window.removeEventListener("touchmove", onScroll);
+      window.removeEventListener("keydown", cancel);
+      root.removeEventListener("pointerdown", cancel);
+    };
   }, [variant, switchView]);
   // Arriving back in grid view: bring the toggle into view and FLIP each
   // card in from where its ring twin sat.
