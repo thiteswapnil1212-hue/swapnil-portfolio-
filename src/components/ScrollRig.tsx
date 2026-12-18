@@ -156,42 +156,98 @@ export default function ScrollRig() {
     // Reduced motion: no reveal animation — content is visible by
     // default in markup, so simply never hide it. (Guide + progress bar
     // above still update; the stage itself renders a static poster.)
+    //
+    // Reveals run on IntersectionObserver, NOT ScrollTrigger (Lane A
+    // bug): ScrollTrigger positions were measured once at mount, so when
+    // the recruiter grid collapsed into the ring (or the mode toggle
+    // swapped the whole section set) every trigger below sat at a stale
+    // offset and Identity/Toolbox/etc. stayed at opacity 0 — black
+    // empty sections. IO is layout-proof: it re-evaluates against the
+    // live layout, a MutationObserver registers reveals mounted later
+    // (mode switch, ring), and anything already scrolled past reveals
+    // instantly instead of waiting for a trigger that will never fire.
+    let revealIO: IntersectionObserver | null = null;
+    let revealMO: MutationObserver | null = null;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const reveals = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-      // Stagger siblings sharing a parent so groups cascade visibly.
+      const seen = new WeakSet<HTMLElement>();
       const siblingIndex = new Map<HTMLElement, number>();
       const perParent = new Map<Element, number>();
-      reveals.forEach((el) => {
-        const parent = el.parentElement ?? document.body;
-        const i = perParent.get(parent) ?? 0;
-        siblingIndex.set(el, i);
-        perParent.set(parent, i + 1);
-      });
-      reveals.forEach((el) => {
+      const show = (el: HTMLElement, instant: boolean) => {
+        revealIO?.unobserve(el);
+        if (instant) {
+          gsap.set(el, { clearProps: "opacity,filter,scale,transform" });
+          return;
+        }
         // clearProps includes transform: a leftover inline transform on a
         // heading wrapper can shear/clip glyph paint against the section's
         // overflow-hidden once the reveal settles.
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 64, scale: 0.985, filter: "blur(8px)" },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 1.15,
-            delay: Math.min((siblingIndex.get(el) ?? 0) * 0.09, 0.36),
-            ease: "power4.out",
-            clearProps: "filter,scale,transform",
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          },
-        );
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 1.15,
+          delay: Math.min((siblingIndex.get(el) ?? 0) * 0.09, 0.36),
+          ease: "power4.out",
+          clearProps: "opacity,filter,scale,transform",
+          overwrite: "auto",
+        });
+      };
+      revealIO = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) show(el, false);
+            // Layout collapsed above it (grid -> ring) and it is already
+            // above the viewport: never leave it hidden waiting.
+            else if (entry.boundingClientRect.bottom < 0) show(el, true);
+          }
+        },
+        // Fire when the element's top crosses ~88% viewport height,
+        // matching the old ScrollTrigger start.
+        { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+      );
+      const register = (root: ParentNode) => {
+        root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+          if (seen.has(el)) return;
+          seen.add(el);
+          const parent = el.parentElement ?? document.body;
+          const i = perParent.get(parent) ?? 0;
+          siblingIndex.set(el, i);
+          perParent.set(parent, i + 1);
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0) return; // already past: leave visible
+          // Hidden (display:none) sections — the ring before it opens —
+          // report a zero rect; IO fires correctly once they show.
+          gsap.set(el, { opacity: 0, y: 64, scale: 0.985, filter: "blur(8px)" });
+          revealIO?.observe(el);
+        });
+      };
+      register(document);
+      revealMO = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          m.addedNodes.forEach((node) => {
+            if (!(node instanceof HTMLElement)) return;
+            if (node.matches("[data-reveal]")) register(node.parentElement ?? document);
+            else register(node);
+          });
+        }
+        // Layout may have collapsed (grid -> ring, mode switch): any
+        // still-hidden reveal now above the viewport must show now.
+        document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+          if (el.style.opacity === "0" && el.getBoundingClientRect().bottom < 0) {
+            show(el, true);
+          }
+        });
       });
+      revealMO.observe(document.body, { childList: true, subtree: true });
     }
     return () => {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       mo.disconnect();
+      revealIO?.disconnect();
+      revealMO?.disconnect();
       window.clearTimeout(moTimer);
       if (raf) window.cancelAnimationFrame(raf);
     };
