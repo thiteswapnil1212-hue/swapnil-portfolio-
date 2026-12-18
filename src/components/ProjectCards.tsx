@@ -1207,6 +1207,29 @@ export function DetailSheet({
               </ul>
             </div>
 
+            {/* Client version of the recruiter STACK + ROLE below: plain
+                "Built with" chips (the same 2–3 stack names, no stackWhy
+                jargon) and one short role line, in the same spot. */}
+            {isClient && (
+            <div className="mt-8">
+              <SectionTitle>BUILT WITH</SectionTitle>
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} built with`}>
+                {p.stack.map((s) => (
+                  <li
+                    key={s}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#C6F135]/30 px-3 py-1.5 text-[10px] font-medium tracking-[0.14em] text-silver-300"
+                  >
+                    <TechLogo name={s} className="h-4 w-4" /> {s.toUpperCase()}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm leading-relaxed text-silver-300">
+                <span className="font-semibold text-silver-100">My role: </span>
+                {p.role}
+              </p>
+            </div>
+            )}
+
             {!isClient && (
             <>
             <div className="mt-8">
