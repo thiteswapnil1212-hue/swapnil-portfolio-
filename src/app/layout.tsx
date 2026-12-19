@@ -117,7 +117,7 @@ const INTRO_COVER_FAILSAFE = `(function(){try{if(!window.matchMedia("(prefers-re
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={inter.variable}>
+    <html lang="en-IN" className={inter.variable} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: INTRO_COVER_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
