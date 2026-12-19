@@ -398,7 +398,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     // column (was 0.56-0.64 = centre-right, across headings/cards).
     // The rim still reaches into frame and travels with scroll.
     let parkNdc = pose.park ? Math.max(pose.park, 1.0) : dense ? 0.94 : 0.88;
-    if (isMobile) parkNdc = pose.park ? Math.max(pose.park, 1.02) : 1.0;
+    if (isMobile) parkNdc = pose.park ? Math.max(pose.park, 1.22) : dense ? 1.32 : 1.0;
     parkNdc += mW * 0.1;
     let centreNdc = parkNdc; // always centre/right background
     if (false && wW > 0.001) {
@@ -427,14 +427,14 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        the dimmest; direction is behind an opaque light panel. */
     const guideScale =
       pose.scale *
-      (isMobile ? 0.72 : dense ? 1.35 : 1.55) *
+      (isMobile ? (dense ? 0.6 : 0.72) : dense ? 1.35 : 1.55) *
       (cred || hire ? 0.85 : contact ? 0.62 : 1) *
       (1 + 0.12 * wW) *
       (1 - 0.15 * mW);
     const guideZ = pose.z - (isMobile ? 1.0 : dense ? 0.6 : 0) - (cred ? 0.4 : 0);
     const guideDim =
       Math.min(0.62, pose.dim * 0.95) *
-      (isMobile ? (dense ? 0.85 : 0.95) : dense ? 0.92 : 1.0) *
+      (isMobile ? (dense ? 0.7 : 0.95) : dense ? 0.92 : 1.0) *
       (cred ? 0.6 : hire ? 0.7 : contact ? 0.5 : direction ? 0.5 : 1) *
       (1 + 0.15 * wW) *
       (1 - 0.65 * mW);
@@ -478,7 +478,9 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         const mTarget = contact
           ? { left: 0.05, mid: 0.1, right: 0.2 }
           : dense
-            ? { left: 0.06, mid: 0.16, right: 0.32 }
+            ? isMobile
+              ? { left: 0.03, mid: 0.07, right: 0.14 }
+              : { left: 0.06, mid: 0.16, right: 0.32 }
             : { left: 0.08, mid: 0.2, right: 0.35 };
         const mk = 1 - Math.exp(-3 * dt);
         ma.left += (mTarget.left - ma.left) * mk;
