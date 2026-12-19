@@ -126,7 +126,7 @@ function RingCard({
       onClick={onSelect}
       data-ring-card={project.id}
       data-ring-index={number - 1}
-      className={`group absolute left-1/2 top-[60px] flex h-[452px] md:top-[92px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
+      className={`group absolute left-1/2 top-[20px] flex h-[452px] md:top-[24px] w-[min(80vw,330px)] cursor-pointer select-none flex-col rounded-xl border bg-[#141613] p-5 [transform-style:preserve-3d] ${
         dragging || swaying
           ? ""
           : "transition-[transform,opacity,filter,border-color,box-shadow] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -465,7 +465,7 @@ export default function ProjectRing() {
       aria-hidden={!visible}
       // No scroll-mt: html scroll-padding-top (80px) already clears the
       // fixed header; stacking both left a dead gap above the heading.
-      className={`relative overflow-hidden px-5 pb-24 pt-5 md:px-14 md:pb-28 md:pt-6 ${visible ? "" : "hidden"}`}
+      className={`relative overflow-hidden px-5 pb-24 pt-2 md:px-14 md:pb-28 md:pt-2 ${visible ? "" : "hidden"}`}
     >
       {/* No heading/toggle here — one chapter header above (Lane F).
           ACTIVE line only: order + how to drive the ring. */}
@@ -480,7 +480,7 @@ export default function ProjectRing() {
         ref={ringRef}
         data-reveal
         data-cursor="drag"
-        className="relative mx-auto mt-0 h-[528px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:mt-2 md:h-[584px]"
+        className="relative mx-auto mt-0 h-[488px] max-w-6xl cursor-grab touch-pan-y select-none [-webkit-touch-callout:none] [-webkit-user-select:none] md:[mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_9%,black_91%,transparent_100%)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C6F135]/60 active:cursor-grabbing [perspective:1400px] md:mt-2 md:h-[516px]"
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
         role="group"
