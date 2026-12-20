@@ -8,8 +8,8 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: "https://swapnil-portfolio-silk.vercel.app",
-      lastModified: new Date("2026-12-18"),
+      url: "https://swapnil-thite.vercel.app",
+      lastModified: new Date("2026-12-20"),
       changeFrequency: "weekly",
       priority: 1,
     },
