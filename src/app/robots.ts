@@ -27,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: "/" },
       ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: "/" })),
     ],
-    sitemap: "https://swapnil-portfolio-silk.vercel.app/sitemap.xml",
-    host: "https://swapnil-portfolio-silk.vercel.app",
+    sitemap: "https://swapnil-thite.vercel.app/sitemap.xml",
+    host: "https://swapnil-thite.vercel.app",
   };
 }
