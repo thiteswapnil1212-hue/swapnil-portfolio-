@@ -170,7 +170,7 @@ const notIncluded = [
 function SectionLabel({ children }: { children: string }) {
   const slash = children.lastIndexOf(" / ");
   return (
-    <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
+    <p className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
       <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
       {slash >= 0 ? (
         <span>
@@ -779,7 +779,7 @@ export function ClientPlan() {
             className="plan-pay-tip pointer-events-none absolute left-0 top-1/2 z-10 h-3 w-3 rounded-full bg-[#D8FF5C] shadow-[0_0_14px_4px_rgba(198,241,53,0.65)]"
           />
         </div>
-        <div aria-hidden className="mt-3 flex text-[10px] font-semibold tracking-[0.22em] text-[#C6F135]">
+        <div aria-hidden className="mt-3 flex lockup-label font-semibold text-[#C6F135]">
           <span
             ref={(el) => {
               payLabelRefs.current[0] = el;
