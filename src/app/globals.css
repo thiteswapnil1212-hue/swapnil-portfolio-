@@ -31,7 +31,9 @@ body {
 }
 ::selection { background: var(--color-accent); color: var(--color-ink); }
 
-.display { font-family: var(--font-display); }
+.display { font-family: var(--font-display); letter-spacing: -0.02em; word-spacing: 0.06em; }
+.lockup-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.lockup-desc { font-size: 15px; line-height: 1.6; }
 .outline-text {
   color: transparent;
   -webkit-text-stroke: 1px rgba(232, 234, 238, 0.55);
