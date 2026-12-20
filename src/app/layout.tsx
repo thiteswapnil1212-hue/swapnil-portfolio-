@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   verification: {
     google: "LcyAJt9BmZijUliyiotG_GuaVDetCm_KdFAMkJ9P2hA",
   },
-  metadataBase: new URL("https://swapnil-portfolio-silk.vercel.app"),
+  metadataBase: new URL("https://swapnil-thite.vercel.app"),
   alternates: {
-    canonical: "https://swapnil-portfolio-silk.vercel.app",
+    canonical: "https://swapnil-thite.vercel.app",
   },
   title: "Swapnil Thite — Premium Websites & AI Products",
   description:
-    "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.",
+    "Swapnil Thite — freelance web developer in Pimpri-Chinchwad, Pune. Premium websites from ₹9,999, AI chatbots and web apps. Builder of ANVIX, SkillGrid and Mauli Interior.",
   keywords: [
     "Swapnil Thite",
     "Swapnil Thite portfolio",
@@ -35,6 +35,10 @@ export const metadata: Metadata = {
     "Software Engineering Intern",
     "AI Product Intern",
     "Freelance Web Developer Pune",
+    "website developer Pimpri Chinchwad",
+    "web developer Moshi Bhosari",
+    "AI chatbot developer Pune",
+    "Swapnil Thite DY Patil",
     "Next.js developer",
     "TypeScript",
     "Python",
@@ -44,7 +48,7 @@ export const metadata: Metadata = {
     "SkillGrid",
     "Mauli Interior",
   ],
-  authors: [{ name: "Swapnil Thite", url: "https://swapnil-portfolio-silk.vercel.app/#swapnil-thite" }],
+  authors: [{ name: "Swapnil Thite", url: "https://swapnil-thite.vercel.app/#swapnil-thite" }],
   creator: "Swapnil Thite",
   publisher: "Swapnil Thite",
   applicationName: "Swapnil Thite Portfolio",
@@ -65,7 +69,7 @@ export const metadata: Metadata = {
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
     type: "website",
-    url: "https://swapnil-portfolio-silk.vercel.app",
+    url: "https://swapnil-thite.vercel.app",
     siteName: "Swapnil Thite Portfolio",
     locale: "en_IN",
     images: [
