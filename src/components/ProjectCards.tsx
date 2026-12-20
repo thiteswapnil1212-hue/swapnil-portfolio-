@@ -285,7 +285,7 @@ function FeaturedArchitectureFill({ p }: { p: CardProject }) {
   return (
     <div className="mt-4 hidden flex-1 flex-col rounded-xl border hairline bg-[#0B0C0A]/60 px-4 py-3 [transform:translateZ(28px)] xl:flex">
       <p className="flex items-baseline justify-between gap-3">
-        <span className="text-[10px] font-semibold tracking-[0.22em] text-[#C6F135]">
+        <span className="lockup-label font-semibold text-[#C6F135]">
           HOW IT WORKS
         </span>
         {p.liveLabel && (
@@ -634,7 +634,7 @@ function ArchitectureDiagram({ p }: { p: CardProject }) {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.28em] text-[#C6F135]">
+    <h4 className="flex items-center gap-2 lockup-label font-semibold text-[#C6F135]">
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
       {children}
     </h4>
