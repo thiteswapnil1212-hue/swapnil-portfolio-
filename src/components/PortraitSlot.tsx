@@ -303,7 +303,7 @@ export default function PortraitSlot({
           <img
             ref={imgRef}
             src="/swapnil-cutout.png"
-            alt="Swapnil Thite"
+            alt="Swapnil Thite, freelance web developer in Pune"
             width={900}
             height={1224}
             decoding="async"
