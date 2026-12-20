@@ -306,7 +306,7 @@ export function RecruiterTimeline() {
 
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
-      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />TRACK RECORD <span className="text-[#C6F135]">/ 07</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />TRACK RECORD <span className="text-[#C6F135]">/ 07</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Track <span className="accent-word text-[#C6F135]">record.</span></h2>
       <ol ref={listRef} data-reveal className="relative mt-10 pl-8 md:ml-40 md:pl-14">
         {/* Track + scroll-drawn progress line */}
@@ -807,7 +807,7 @@ export function ClientServices() {
           }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />SERVICES + PRICING <span className="text-[#C6F135]">/ 02</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />SERVICES + PRICING <span className="text-[#C6F135]">/ 02</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your <span className="accent-word text-[#C6F135]">build.</span></h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Starting prices. Your exact quote is fixed after the scope discussion.
@@ -854,7 +854,7 @@ export function ClientServices() {
             <span aria-hidden className={`absolute inset-0 -z-10 rounded-2xl border ${i === 1 ? "border-[#C6F135]/40 bg-[#9DBE2E]" : "border-white/10 bg-[#1B1E19]"} [transform:translateZ(-22px)] ${dimCls}`} />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
             <div className={`flex items-center justify-between [transform:translateZ(55px)] ${i === 1 ? "mt-2" : ""} ${dimCls}`}>
-              <p className={`text-[10px] font-semibold tracking-[0.28em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
+              <p className={`lockup-label font-semibold ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
                 0{i + 1}{i === 1 ? " · MOST BUSINESSES START HERE" : ""}
               </p>
               <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-[#0B0C0A]/25 bg-[#0B0C0A] text-[#C6F135]" : "border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]"}`}>
@@ -898,7 +898,7 @@ export function ClientServices() {
             <PricingBars weeks={durationWeeks[i]} delivery={s.delivery} lime={i === 1} className={`[transform:translateZ(34px)] ${dimCls}`} />
             <a
               data-service-cta
-              href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${s.name} (from ${s.price}).`)}`}
+              href={`${WA}?text=${encodeURIComponent(`Hi Swapnil, I want a quote for package 0${i + 1}: ${s.name} (from ${s.price}).`)}`}
               target="_blank" rel="noreferrer"
               className={`btn-shine group mt-5 inline-flex min-h-11 scroll-mb-40 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] motion-reduce:transition-none ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613] focus-visible:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
@@ -1030,7 +1030,7 @@ export function ClientTrust() {
           }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />WHY WORK WITH ME <span className="text-[#C6F135]">/ 07</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />WHY WORK WITH ME <span className="text-[#C6F135]">/ 07</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why <span className="accent-word text-[#C6F135]">me.</span></h2>
       <div ref={whyRef} data-reveal data-why-seen={whySeen || undefined} className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b], i) => (
@@ -1043,10 +1043,10 @@ export function ClientTrust() {
       </div>
       <div id="about" data-reveal className="mt-5 grid gap-8 rounded-2xl border hairline bg-[#141613] p-6 md:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">ABOUT SWAPNIL / PUNE–PCMC</p>
+          <p className="lockup-label font-semibold text-[#C6F135]">ABOUT SWAPNIL / PUNE–PCMC</p>
           <h3 className="display mt-3 text-2xl font-semibold uppercase md:text-3xl">Swapnil Thite. Your builder.</h3>
           <p className="mt-3 max-w-xl leading-relaxed text-silver-300">I&apos;m Swapnil Thite, a Pune-based web developer and AI builder. I build premium websites, AI chatbots and web apps for local businesses — one person, start to launch. Second-year B.E. (AI &amp; DS) at DY Patil, Pimpri.</p>
-          <p className="mt-5 text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">EXPERTISE</p>
+          <p className="mt-5 lockup-label font-semibold text-[#C6F135]">EXPERTISE</p>
           <ul aria-label="Technologies Swapnil builds with" className="mt-3 flex flex-wrap gap-2">
             {["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "AI APIs", "Three.js", "GSAP", "Vercel"].map((t) => (
               <li key={t} className="rounded-full border hairline px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]">{t}</li>
@@ -1054,7 +1054,7 @@ export function ClientTrust() {
           </ul>
         </div>
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#C6F135]">SERVICE AREA</p>
+          <p className="lockup-label font-semibold text-[#C6F135]">SERVICE AREA</p>
           <p className="mt-3 leading-relaxed text-silver-300">Website development in Pune &amp; Pimpri-Chinchwad — in person across Pune–PCMC, remote across India.</p>
           <ul aria-label="Areas served in person" className="mt-4 flex flex-wrap gap-2">
             {["Pimpri", "Chinchwad", "Akurdi", "Nigdi", "Bhosari", "Moshi", "Wakad", "Hinjawadi", "Baner", "Aundh"].map((a) => (
@@ -1103,7 +1103,7 @@ export function ClientFaq() {
           .faq-panel, .faq-panel[data-open="true"] { transition: none; }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />FAQ <span className="text-[#C6F135]">/ 08</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />FAQ <span className="text-[#C6F135]">/ 08</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight <span className="accent-word text-[#C6F135]">answers.</span></h2>
       <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => {
@@ -1145,7 +1145,7 @@ export function ClientFaq() {
 export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 pb-6 pt-16 md:px-14 md:pb-6 md:pt-20">
-      <p data-reveal className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.3em] text-silver-300">
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
         <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
         {variant === "recruiter" ? (
           <>ALL PROJECTS <span className="text-[#C6F135]">/ 02</span></>
