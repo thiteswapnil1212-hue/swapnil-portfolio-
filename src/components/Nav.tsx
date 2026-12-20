@@ -471,10 +471,6 @@ export default function Nav() {
             >
               ST<span aria-hidden className="text-[#C6F135]">.</span>
             </a>
-            {/* Absolute: subtitle must never push nav/buttons sideways. */}
-            <span aria-hidden={mode !== "recruiter"} className={`pointer-events-none absolute left-full ml-4 hidden whitespace-nowrap text-[10px] font-semibold tracking-[0.18em] text-silver-300 transition-opacity duration-500 min-[1700px]:block ${mode === "recruiter" ? "opacity-100" : "opacity-0"}`}>
-              SOFTWARE ENGINEERING / AI PRODUCT INTERN
-            </span>
           </span>
           <nav className="hidden w-[340px] shrink-0 items-center justify-between gap-4 text-[11px] font-medium tracking-[0.12em] text-silver-300 lg:flex xl:w-[440px] xl:gap-7 xl:text-xs xl:tracking-[0.18em]" aria-label="Sections">
             {mode === "recruiter" ? (
