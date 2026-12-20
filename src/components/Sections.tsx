@@ -914,7 +914,7 @@ export function SystemMap() {
             </span>
             <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full border border-[#C6F135]/25" />
             <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 -z-10 h-40 w-40 rounded-full border border-dashed border-silver-100/15" />
-            <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
+            <p className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
               <span>
                 NODE <span className="text-[#C6F135]">0{active + 1}</span> / 04
