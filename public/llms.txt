@@ -10,18 +10,18 @@ Key facts:
 - Add-ons: Monthly Care Plan ₹999/month; Copywriting from ₹2,999
 
 ## Services
-- [Landing Page](https://swapnil-portfolio-silk.vercel.app/#services): one page with WhatsApp call to action, from ₹9,999, 5–7 days
-- [Business Website](https://swapnil-portfolio-silk.vercel.app/#services): multi-page business site, from ₹19,999, 2–3 weeks
-- [AI Chatbot & Automation](https://swapnil-portfolio-silk.vercel.app/#services): WhatsApp/website assistant with lead capture, from ₹14,999, 1–2 weeks
-- [Web App / MVP](https://swapnil-portfolio-silk.vercel.app/#services): auth, database and dashboard product, from ₹49,999, 4–8 weeks by scope
-- [Process and terms](https://swapnil-portfolio-silk.vercel.app/#plan): stages, payment milestones, cancellation and ownership
-- [FAQ](https://swapnil-portfolio-silk.vercel.app/#faq): timelines, pricing, revisions, student status
+- [Landing Page](https://swapnil-thite.vercel.app/#services): one page with WhatsApp call to action, from ₹9,999, 5–7 days
+- [Business Website](https://swapnil-thite.vercel.app/#services): multi-page business site, from ₹19,999, 2–3 weeks
+- [AI Chatbot & Automation](https://swapnil-thite.vercel.app/#services): WhatsApp/website assistant with lead capture, from ₹14,999, 1–2 weeks
+- [Web App / MVP](https://swapnil-thite.vercel.app/#services): auth, database and dashboard product, from ₹49,999, 4–8 weeks by scope
+- [Process and terms](https://swapnil-thite.vercel.app/#plan): stages, payment milestones, cancellation and ownership
+- [FAQ](https://swapnil-thite.vercel.app/#faq): timelines, pricing, revisions, student status
 
 ## Work
 - [ANVIX](https://anvix-ai.vercel.app): adaptive AI assistant, live
 - [SkillGrid](https://skill-grid-weld.vercel.app): placement-prep app, live
 - [Mauli Interior](https://mauliinterior-stores-web.vercel.app): family furnishing business website, live
-- [Portfolio](https://swapnil-portfolio-silk.vercel.app): all 10 builds with honest Live/Demo/Concept labels
+- [Portfolio](https://swapnil-thite.vercel.app): all 10 builds with honest Live/Demo/Concept labels
 
 ## Profiles
 - [LinkedIn](https://www.linkedin.com/in/swapnil-thite): Swapnil Thite
@@ -35,6 +35,6 @@ Key facts:
 - [Guru](https://www.guru.com/freelancers/swapnil-thite): Swapnil Thite
 
 ## Optional
-- [llms-full.txt](https://swapnil-portfolio-silk.vercel.app/llms-full.txt): full facts, services, Q&A for AI citation
-- [Resume](https://swapnil-portfolio-silk.vercel.app/Swapnil_Thite_Resume.pdf): one-page PDF resume
-- [Sitemap](https://swapnil-portfolio-silk.vercel.app/sitemap.xml): sitemap
+- [llms-full.txt](https://swapnil-thite.vercel.app/llms-full.txt): full facts, services, Q&A for AI citation
+- [Resume](https://swapnil-thite.vercel.app/Swapnil_Thite_Resume.pdf): one-page PDF resume
+- [Sitemap](https://swapnil-thite.vercel.app/sitemap.xml): sitemap
