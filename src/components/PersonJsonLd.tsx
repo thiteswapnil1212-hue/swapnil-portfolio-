@@ -8,9 +8,9 @@
  */
 import { faqs } from "@/content/faqs";
 
-const SITE = "https://swapnil-portfolio-silk.vercel.app";
+const SITE = "https://swapnil-thite.vercel.app";
 const PERSON_ID = `${SITE}/#swapnil-thite`;
-const LAST_MODIFIED = "2026-12-18"; // bump with sitemap.ts on real content change only
+const LAST_MODIFIED = "2026-12-20"; // bump with sitemap.ts on real content change only
 const DESCRIPTION = "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.";
 
 const services = [
