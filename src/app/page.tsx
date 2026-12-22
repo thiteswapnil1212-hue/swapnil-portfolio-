@@ -41,8 +41,10 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 export default function Home() {
   const mode = usePortfolioStore((s) => s.mode);
   // First render is always client (matches SSR — no hydration error on
-  // ?mode=recruiter). Apply URL/persisted mode right after mount, while
-  // the intro cover is still opaque. See src/lib/store.ts.
+  // ?mode=recruiter or on the /recruiter route, which renders this same
+  // component with recruiter metadata). Apply route/URL/persisted mode
+  // right after mount, while the intro cover is still opaque. See
+  // src/lib/store.ts.
   useIsoLayoutEffect(() => {
     hydrateMode();
   }, []);
