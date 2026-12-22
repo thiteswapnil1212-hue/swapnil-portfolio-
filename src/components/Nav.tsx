@@ -150,6 +150,11 @@ export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
+  /* Mobile chapter pill stand-down (Lane B): it is an orientation cue,
+     not a permanent overlay — it shows briefly when the chapter
+     changes, then retreats so it never sits over card tops while
+     reading. Kept mounted (opacity/visibility) for the scrollspy. */
+  const [chapterPillVisible, setChapterPillVisible] = useState(false);
   const [morph, setMorph] = useState<{
     id: number;
     reduced: boolean;
@@ -428,6 +433,18 @@ export default function Nav() {
     return () => io.disconnect();
   }, [mode]);
 
+  /* Chapter pill: flash on chapter change, retreat after 1.8s. Hero
+     never shows it (the hero carries its own eyebrow). */
+  useEffect(() => {
+    if (active === "hero") {
+      setChapterPillVisible(false);
+      return;
+    }
+    setChapterPillVisible(true);
+    const t = window.setTimeout(() => setChapterPillVisible(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [active, mode]);
+
   return (
     <>
       {/* Scroll progress bar lives in Effects' <ScrollProgress /> (page.tsx) —
@@ -610,6 +627,7 @@ export default function Nav() {
                 PROJECT / recruiter VIEW RESUME. Previously recruiter had
                 no CTA, so toggle+socials jumped sideways on every switch. */}
             <a
+              data-header-cta={mode}
               href={mode === "client" ? "#contact" : "/Swapnil_Thite_Resume.pdf"}
               {...(mode === "recruiter" ? { target: "_blank", rel: "noreferrer" } : {})}
               className="group relative hidden min-h-10 w-[176px] shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex"
@@ -626,13 +644,21 @@ export default function Nav() {
       {/* Current-section label for widths without the chapter rail: sits
           just under the header/progress bar, appears once past the hero,
           and hides during the mode morph so it never collides with the
-          orientation label. Pointer-events-none — pure orientation. */}
+          orientation label. Lane B stand-down: flashes for 1.8s on a
+          chapter change, then retreats (invisible, still mounted) so it
+          never permanently covers card tops. z-30 keeps it under the
+          header and the plan sticky rail. Pointer-events-none. */}
       {!morph?.active && active !== "hero" && (
         <span
           key={activeChapter.id}
           data-scroll-section-label-mobile={activeChapter.id}
+          data-chapter-pill-visible={chapterPillVisible || undefined}
           aria-hidden
-          className="rise pointer-events-none fixed right-3 top-[4.25rem] z-40 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 truncate rounded-full border hairline bg-[#0B0C0A]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-silver-100 backdrop-blur-md lg:hidden"
+          className={`rise pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] top-[calc(4.25rem+env(safe-area-inset-top,0px))] z-30 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 truncate rounded-full border hairline bg-[#0B0C0A]/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-silver-100 backdrop-blur-md transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none lg:hidden ${
+            chapterPillVisible
+              ? "visible translate-y-0 opacity-100"
+              : "invisible -translate-y-1 opacity-0"
+          }`}
         >
           <span className="font-bold text-[#C6F135]">
             {String(activeIndex + 1).padStart(2, "0")}
@@ -647,7 +673,7 @@ export default function Nav() {
           can slide out to the left of the rail instead of clipping. */}
       <div
         data-side-rail="labels"
-        className="fixed right-3 top-1/2 z-40 hidden h-[min(560px,calc(100dvh-6rem))] -translate-y-1/2 flex-col items-center justify-between gap-1 rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex"
+        className="fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] top-1/2 z-30 hidden h-[min(560px,calc(100dvh-6rem))] -translate-y-1/2 flex-col items-center justify-between gap-1 rounded-full border hairline bg-[#0B0C0A]/55 px-1 py-3 backdrop-blur-md lg:flex"
       >
         <span
           key={activeChapter.id}
