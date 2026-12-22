@@ -42,13 +42,25 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  /* Shareable short routes. Temporary (307) redirects, not permanent:
-     the canonical URL stays "/" (see metadata.alternates in layout),
-     so /recruiter and /services never become duplicate indexable
-     pages — they just land visitors in the right mode/section. */
   async redirects() {
     return [
-      { source: "/recruiter", destination: "/?mode=recruiter", permanent: false },
+      /* Old production host -> canonical host, permanent (308). First in
+         the list so every old-host path (including /recruiter and
+         /services) lands on the new host in one hop instead of being
+         rewritten on the old host first. Preview/localhost hosts do not
+         match the `has` host condition and are unaffected. */
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "swapnil-portfolio-silk.vercel.app" }],
+        destination: "https://swapnil-thite.vercel.app/:path*",
+        permanent: true,
+      },
+      /* Shareable short route. Temporary (307), not permanent: the
+         canonical URL stays "/" (see metadata.alternates in layout), so
+         /services never becomes a duplicate indexable page — it just
+         lands visitors in the right section. /recruiter is NOT here: it
+         is a real route (src/app/recruiter/page.tsx) with its own
+         recruiter metadata and canonical. */
       { source: "/services", destination: "/#services", permanent: false },
     ];
   },
