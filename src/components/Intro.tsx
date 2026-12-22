@@ -111,6 +111,8 @@ const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
  */
 function readModeSync(): Mode {
   try {
+    const path = window.location.pathname;
+    if (path === "/recruiter" || path === "/recruiter/") return "recruiter";
     const fromUrl = new URLSearchParams(window.location.search).get("mode");
     if (fromUrl === "recruiter" || fromUrl === "client") return fromUrl;
   } catch {
