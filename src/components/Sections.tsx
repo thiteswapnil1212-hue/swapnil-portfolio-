@@ -1054,7 +1054,7 @@ function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) 
           </span>
         )}
       </h3>
-      <div className="min-w-0">
+      <div className="min-w-0" data-pricing-features>
         <p className="flex items-start gap-2 text-silver-300">
           {/* Check draws itself on view, sequenced row by row. */}
           <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden data-pricing-check={item.name}>
@@ -1109,7 +1109,7 @@ function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) 
           </p>
         </div>
       </div>
-      <div className="min-w-0 md:text-right">
+      <div className="min-w-0 md:text-right" data-pricing-price>
         {/* Price is static text — never counted up. Wraps as its own
             line on phones: name, badge and price never overlap. */}
         <p className={`display font-semibold leading-none sm:whitespace-nowrap ${item.popular ? "text-[2rem] text-[#C6F135] md:text-4xl" : "text-[1.7rem] text-silver-100 md:text-3xl"}`}>
@@ -1136,8 +1136,52 @@ function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) 
 }
 
 export function Pricing() {
+  /* Lane B stand-down: the mobile sticky bar retreats while any
+     pricing feature list / price / add-on card sits in the bottom
+     band it would cover, and only while it is actually stuck (in
+     its natural flow position it never hides, so no blank hole).
+     Same pattern as the Experiences.tsx decision bar. */
+  const sectionRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barRetreated, setBarRetreated] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const section = sectionRef.current;
+      const bar = barRef.current;
+      if (!section || !bar) return;
+      const vh = window.innerHeight;
+      const barRect = bar.getBoundingClientRect();
+      const stuck = barRect.bottom > vh - 32 && barRect.top < vh;
+      if (!stuck) {
+        setBarRetreated(false);
+        return;
+      }
+      const hit = Array.from(
+        section.querySelectorAll(
+          "[data-pricing-features],[data-pricing-price],[data-pricing-addon]",
+        ),
+      ).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > vh - 104 && r.top < vh;
+      });
+      setBarRetreated(hit);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
   return (
-    <section id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-14 md:px-14 md:py-20">
+    <section ref={sectionRef} id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-28 pt-14 md:px-14 md:pb-20 md:pt-20">
       <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Final quote after a scope discussion.
@@ -1147,27 +1191,35 @@ export function Pricing() {
           <PricingRow key={item.name} item={item} i={i} />
         ))}
       </div>
-      {/* Mobile sticky decision bar: recommended package stays readable
-          while scrolling prices — name wraps, price keeps its own
-          column, RECOMMENDED + CTA on their own row. No truncation. */}
-      <div data-pricing-sticky-bar className="sticky bottom-3 z-20 mt-6 rounded-2xl border-2 border-[#C6F135] bg-[#0B0C0A]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md md:hidden">
-        <div className="flex items-start justify-between gap-4">
-          <p className="display min-w-0 text-xl font-semibold uppercase leading-[1.1] [overflow-wrap:break-word]">Business Website</p>
-          <p className="display shrink-0 text-right text-2xl font-semibold leading-none text-[#C6F135]">
-            <span className="mb-1 block text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
-            ₹19,999
-          </p>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C6F135] px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-[#0B0C0A]">
-            <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
+      {/* Mobile sticky decision bar (Lane B): compact single row so it
+          covers ~72px instead of ~150px, safe-area bottom offset, and
+          it retreats (barRetreated above) while feature lists/prices/
+          add-ons are in its band. Same copy, no truncation of price. */}
+      <div
+        ref={barRef}
+        data-pricing-sticky-bar
+        data-pricing-bar-retreated={barRetreated || undefined}
+        className={`sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-20 mt-6 flex items-center gap-3 rounded-2xl border-2 border-[#C6F135] bg-[#0B0C0A]/95 p-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
+          barRetreated
+            ? "invisible pointer-events-none translate-y-4 opacity-0"
+            : "visible translate-y-0 opacity-100"
+        }`}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="display text-sm font-semibold uppercase leading-[1.1] [overflow-wrap:break-word]">Business Website</p>
+          <span className="mt-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#C6F135] px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-[#0B0C0A]">
+            <BadgeCheck className="h-3 w-3" aria-hidden /> RECOMMENDED
           </span>
-          <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%3A%20Business%20Website." target="_blank" rel="noreferrer" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#C6F135] active:scale-[.97]">
-            <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
-          </a>
         </div>
+        <p className="display shrink-0 text-right text-xl font-semibold leading-none text-[#C6F135]">
+          <span className="mb-1 block text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
+          ₹19,999
+        </p>
+        <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%3A%20Business%20Website." target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#C6F135] px-3.5 text-[11px] font-semibold tracking-wider text-[#C6F135] active:scale-[.97]">
+          <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
+        </a>
       </div>
-      <div data-reveal className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
+      <div data-reveal data-pricing-addon className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
         <article className="rounded-2xl border hairline bg-[#141613] p-7">
           <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
             OPTIONAL ADD-ON · AFTER LAUNCH
@@ -1279,7 +1331,7 @@ export function MauliCaseStudy() {
   return (
     /* overflow-x-clip (not hidden): hidden creates a scroll container
        that silently breaks the sticky proof frame below. */
-    <section id="case-study" className="relative overflow-x-clip px-5 py-14 md:px-14 md:py-20">
+    <section id="case-study" data-sticky-standdown="case-study" className="relative overflow-x-clip px-5 pb-24 pt-14 md:px-14 md:pb-20 md:pt-20">
       <Heading eyebrow="CASE STUDY / 05" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         My family&apos;s business, moved online.
@@ -1381,7 +1433,7 @@ export function MauliCaseStudy() {
                   data-mauli-step-active={isActive || undefined}
                   onClick={() => setActiveStep(i)}
                   onMouseEnter={() => setActiveStep(i)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-7 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-none md:p-8 ${
+                  className={`group relative scroll-mb-24 cursor-pointer overflow-hidden rounded-2xl border p-7 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-none md:p-8 ${
                     isActive
                       ? "-translate-y-1 border-[#C6F135] bg-[#0B0C0A] shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35),0_18px_50px_rgba(198,241,53,0.14)]"
                       : "hairline bg-[#141613] hover:-translate-y-0.5 hover:border-[#C6F135]/60"
@@ -1473,7 +1525,7 @@ const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: 
 
 export function HireMeOn() {
   return (
-    <section id="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 py-12 md:py-20" aria-label="Hire me on freelance platforms">
+    <section id="hire-me" data-sticky-standdown="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 pb-24 pt-12 md:pb-20 md:pt-20" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
         Hire through a platform, or WhatsApp me directly.
@@ -1486,7 +1538,7 @@ export function HireMeOn() {
             target="_blank"
             rel="noopener noreferrer"
             data-reveal
-            className="group flex flex-col items-start gap-2.5 rounded-2xl border border-white/10 bg-[#111310]/90 p-4 sm:p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
+            className="group flex scroll-mb-24 flex-col items-start gap-2.5 rounded-2xl border border-white/10 bg-[#111310]/90 p-4 sm:p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
           >
             {p.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -2126,7 +2178,7 @@ function CredentialCard({ c, i }: { c: (typeof credentials)[number]; i: number }
       ref={cardRef}
       data-credential={c.org}
       data-credential-seen={seen || undefined}
-      className="group relative isolate overflow-hidden bg-[#141613] p-7 transition hover:bg-[#0B0C0A]"
+      className="group relative isolate scroll-mb-24 overflow-hidden bg-[#141613] p-7 transition hover:bg-[#0B0C0A]"
     >
       {/* Lime verification sweep behind the text — IDs stay fully
           readable throughout; nothing flips or masks. */}
@@ -2190,7 +2242,7 @@ function CredentialCard({ c, i }: { c: (typeof credentials)[number]; i: number }
 
 export function Credentials() {
   return (
-    <section id="credentials" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
+    <section id="credentials" data-sticky-standdown="credentials" className="relative overflow-hidden px-5 pb-24 pt-14 md:px-14 md:pb-20 md:pt-20">
       <Heading eyebrow="CREDENTIALS / 08" title="Credentials." accent="Credentials" />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Exact titles and IDs as issued. No public verification link exists for these, so none is shown.
