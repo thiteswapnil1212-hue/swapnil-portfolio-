@@ -372,7 +372,11 @@ export function ClientPlan() {
        that silently breaks the sticky plan rail below. */
     <section
       id="plan"
-      className="relative overflow-x-clip px-5 py-16 md:px-14 md:py-24"
+      /* Lane B: stand-down zone for the fixed WhatsApp pill
+         (Experiences.tsx StickyCta) + bottom reserve so the last
+         cards/CTA scroll clear of it in the meantime. */
+      data-sticky-standdown="plan"
+      className="relative overflow-x-clip px-5 pb-28 pt-16 md:px-14 md:pb-24 md:pt-24"
     >
       {/* Active-spine states. Literal CSS only — never interpolate inside
           styled-jsx (build hang). Reduced motion: no lift, no pop, no
@@ -513,7 +517,9 @@ export function ClientPlan() {
         <aside
           data-plan-sticky-rail={activeStage}
           aria-label="Plan stages"
-          className="sticky top-[4.75rem] z-30 w-full self-start rounded-2xl border hairline bg-[#0B0C0A]/85 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md lg:top-28 lg:p-6"
+          /* Lane B: compact on phones (less stage-card top covered
+             while it sticks), safe-area-aware top offset. */
+          className="sticky top-[calc(4.75rem+env(safe-area-inset-top,0px))] z-30 w-full self-start rounded-2xl border hairline bg-[#0B0C0A]/85 p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-md lg:top-28 lg:p-6"
         >
           <p className="flex items-center justify-between gap-3 text-[10px] font-semibold tracking-[0.28em] text-silver-300">
             <span className="flex items-center gap-2">
@@ -536,21 +542,21 @@ export function ClientPlan() {
               : String(Math.min(activeStage + 1, stages.length)).padStart(2, "0")}
             <span className="text-[#C6F135]">.</span>
           </p>
-          <p key={railTitle} className="rise display mt-2 text-xl font-semibold uppercase leading-tight text-silver-100 lg:mt-3 lg:text-2xl">
+          <p key={railTitle} className="rise display mt-1.5 text-lg font-semibold uppercase leading-tight text-silver-100 lg:mt-3 lg:text-2xl">
             {railTitle}
           </p>
           <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.2em] text-silver-300">
             <Clock3 className="h-3.5 w-3.5 text-[#C6F135]" aria-hidden />
             {railMeta.toUpperCase()}
           </p>
-          <div aria-hidden className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
+          <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-white/10 lg:mt-4">
             <div
               className="h-full rounded-full bg-[#C6F135] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               style={{ width: `${railProgress * 100}%` }}
             />
           </div>
           {/* Phone: tappable stage ticks. Desktop: full index below. */}
-          <div className="mt-4 flex gap-1.5 lg:hidden">
+          <div className="mt-2 flex gap-1.5 lg:hidden">
             {stages.map((stage, i) => (
               <button
                 key={stage.title}
@@ -640,7 +646,7 @@ export function ClientPlan() {
             aria-current={isActive ? "step" : undefined}
             /* scroll-mt clears the fixed nav + sticky rail on phones, so
                an anchored/focused stage never lands underneath them. */
-            className="relative min-w-0 scroll-mt-72 pb-6 pl-[72px] last:pb-0 md:pl-28 lg:scroll-mt-32"
+            className="relative min-w-0 scroll-mb-24 scroll-mt-72 pb-6 pl-[72px] last:pb-0 md:pl-28 lg:scroll-mt-32"
           >
             <span
               aria-hidden
