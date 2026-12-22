@@ -19,10 +19,27 @@ function modeFromUrl(): AudienceMode | null {
   return m === "recruiter" || m === "client" ? m : null;
 }
 
+/** /recruiter is a real route (src/app/recruiter/page.tsx) rendering the
+ *  same Home experience with its own recruiter metadata. The route is
+ *  authoritative: it forces recruiter mode over ?mode= and the persisted
+ *  choice, so a shared /recruiter link can never land a recruiter in the
+ *  client (pricing) experience. Read ONLY after mount, like ?mode=. */
+function modeFromPathname(): AudienceMode | null {
+  if (typeof window === "undefined") return null;
+  const p = window.location.pathname;
+  return p === "/recruiter" || p === "/recruiter/" ? "recruiter" : null;
+}
+
+/** Forced mode for this load: /recruiter route wins, then ?mode=. */
+function forcedMode(): AudienceMode | null {
+  return modeFromPathname() ?? modeFromUrl();
+}
+
 /** Genuinely shared state only. Fresh visitors land in CLIENT mode (the
  *  paying audience; pricing + WhatsApp first). A returning visitor's
- *  persisted choice is respected, and a ?mode= deep link overrides both.
- *  Per-frame values live in refs.
+ *  persisted choice is respected, a ?mode= deep link overrides both, and
+ *  the /recruiter route overrides everything. Per-frame values live in
+ *  refs.
  *
  *  HYDRATION (Lane A bug): the first render is ALWAYS "client", on the
  *  server and on the client, so SSR HTML and the hydration render match
@@ -31,8 +48,10 @@ function modeFromUrl(): AudienceMode | null {
  *  recruiters) hydrated recruiter markup over client SSR HTML — React
  *  threw a hydration error and regenerated the whole tree. Now
  *  `skipHydration` defers the persisted read and hydrateMode() applies
- *  URL > persisted > client in an effect right after mount, while the
- *  intro cover is still opaque — no visible swap, no mismatch.
+ *  /recruiter route > ?mode= > persisted > client in an effect right
+ *  after mount, while the intro cover is still opaque — no visible
+ *  swap, no mismatch. This holds on /recruiter too: its SSR HTML is the
+ *  same client-first markup as "/", only the metadata differs.
  *
  *  Storage key bumped to `-v2` (version 2) for the client-first launch:
  *  a mode saved under the old `swapnil-portfolio-mode` key is simply
@@ -51,14 +70,15 @@ export const usePortfolioStore = create<PortfolioState>()(
       version: 2,
       skipHydration: true,
       partialize: (s) => ({ mode: s.mode }) as PortfolioState,
-      // URL wins over the stored choice; stored value only counts if
-      // valid. Runs inside hydrateMode's rehydrate(), after mount.
+      // /recruiter route, then ?mode=, win over the stored choice;
+      // stored value only counts if valid. Runs inside hydrateMode's
+      // rehydrate(), after mount.
       merge: (persisted, current) => {
         const stored = (persisted as Partial<PortfolioState> | undefined)?.mode;
         return {
           ...current,
           mode:
-            modeFromUrl() ??
+            forcedMode() ??
             (stored === "recruiter" || stored === "client" ? stored : current.mode),
         };
       },
@@ -68,15 +88,26 @@ export const usePortfolioStore = create<PortfolioState>()(
 
 let modeHydrated = false;
 /** Apply the real mode once, after mount: rehydrate the persisted
- *  choice (merge lets ?mode= override it), then re-apply a deep-link
- *  choice so it is persisted for later visits without the param.
- *  Called from the page effect; safe to call more than once. */
+ *  choice (merge lets /recruiter and ?mode= override it), then re-apply
+ *  a forced choice so it is persisted for later visits without the
+ *  route/param. Called from the page effect; safe to call more than
+ *  once. On a later mount (soft navigation, e.g. "/" -> "/recruiter"
+ *  without a reload) the persisted read is already done, but a forced
+ *  mode for the new route/URL still applies. A manual Nav toggle does
+ *  not remount the page, so toggling to client while on /recruiter
+ *  sticks until the next load/navigation re-applies the route. */
 export function hydrateMode() {
-  if (modeHydrated || typeof window === "undefined") return;
+  if (typeof window === "undefined") return;
+  const forced = forcedMode();
+  if (modeHydrated) {
+    if (forced && usePortfolioStore.getState().mode !== forced) {
+      usePortfolioStore.setState({ mode: forced });
+    }
+    return;
+  }
   modeHydrated = true;
   void usePortfolioStore.persist.rehydrate();
-  const urlMode = modeFromUrl();
-  if (urlMode) usePortfolioStore.setState({ mode: urlMode });
+  if (forced) usePortfolioStore.setState({ mode: forced });
 }
 
 /** Mutable scroll/pointer shared with the 3D stage without React re-renders. */
