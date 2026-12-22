@@ -97,11 +97,14 @@ export const metadata: Metadata = {
    so without this the tab would first paint the client title and only
    flip after Nav hydrates. This parser-blocking inline script runs in
    <head> before first paint and mirrors the store's mode resolution
-   exactly (src/lib/store.ts): ?mode= wins, then the persisted
+   exactly (src/lib/store.ts): the /recruiter route wins outright (its
+   page metadata already carries the recruiter title; this keeps the
+   script, store and metadata in agreement even with a persisted client
+   choice or ?mode=client), then ?mode=, then the persisted
    `swapnil-portfolio-mode-v2` choice, then the client default. Keep the
    recruiter string in sync with TITLES in src/components/Nav.tsx, which
    re-asserts the title on hydration and on every toggle. */
-const TITLE_SCRIPT = `(function(){try{var m=new URLSearchParams(location.search).get("mode");if(m!=="recruiter"&&m!=="client"){var s=JSON.parse(localStorage.getItem("swapnil-portfolio-mode-v2")||"null");m=s&&s.state&&s.state.mode;}if(m==="recruiter")document.title="Swapnil Thite — Software Engineering / AI Product Intern";}catch(e){}})();`;
+const TITLE_SCRIPT = `(function(){try{var p=location.pathname;var m=(p==="/recruiter"||p==="/recruiter/")?"recruiter":new URLSearchParams(location.search).get("mode");if(m!=="recruiter"&&m!=="client"){var s=JSON.parse(localStorage.getItem("swapnil-portfolio-mode-v2")||"null");m=s&&s.state&&s.state.mode;}if(m==="recruiter")document.title="Swapnil Thite — Software Engineering / AI Product Intern";}catch(e){}})();`;
 
 /* Pre-intro cover (FOUC fix, 2026-12-16): the Intro is a dynamic
    ssr:false chunk, so on cold load the SSR page painted for a moment
