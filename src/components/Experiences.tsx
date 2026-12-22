@@ -169,73 +169,73 @@ export function RecruiterHero() {
     <section id="hero" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-3 px-5 pb-8 pt-[4.75rem] sm:grid sm:items-center sm:gap-10 sm:pb-16 sm:pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-6 pt-16 sm:grid sm:items-center sm:gap-10 sm:pb-16 sm:pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents sm:block">
-          <p className="order-1 flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-[#C6F135] sm:order-none">
+          <p className="order-1 flex items-center gap-3 text-[10px] font-semibold tracking-[0.16em] text-[#C6F135] sm:order-none sm:text-[11px] sm:tracking-[0.32em]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
             <span>FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
           </p>
-          <h1 aria-label="Swapnil Thite" className="display order-2 mt-3 font-semibold uppercase leading-[0.88] tracking-tight sm:order-none sm:mt-6">
-            <span className="block text-[13vw] sm:text-7xl lg:text-8xl xl:text-9xl">
+          <h1 aria-label="Swapnil Thite" className="display order-2 mt-2 font-semibold uppercase leading-[0.88] tracking-tight sm:order-none sm:mt-6">
+            <span className="block text-[11vw] sm:text-7xl lg:text-8xl xl:text-9xl">
               <Letters text="Swapnil" className="metallic-text" />
             </span>
-            <span className="outline-text block text-[13vw] sm:text-7xl lg:text-8xl xl:text-9xl">
+            <span className="outline-text block text-[11vw] sm:text-7xl lg:text-8xl xl:text-9xl">
               <Letters text="Thite" delay={580} />
             </span>
           </h1>
-          <p className="order-3 mt-3 text-sm font-semibold uppercase tracking-[0.22em] text-silver-100 sm:order-none sm:mt-6">
+          <p className="order-3 mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-silver-100 sm:order-none sm:mt-6 sm:text-sm sm:tracking-[0.22em]">
             Software Engineering / AI Product Intern
           </p>
-          <p className="order-4 mt-2 text-sm tracking-wide text-silver-300 sm:order-none">
+          <p className="order-4 mt-1 text-xs tracking-wide text-silver-300 sm:order-none sm:mt-2 sm:text-sm">
             Next.js · TypeScript · Python · Supabase/PostgreSQL
           </p>
-          <p data-words className="order-5 mt-4 max-w-xl text-base leading-relaxed text-silver-300 sm:order-none sm:mt-7 sm:text-lg">
+          <p data-words className="order-5 mt-2 max-w-xl text-sm leading-snug text-silver-300 sm:order-none sm:mt-7 sm:text-lg sm:leading-relaxed">
             Second-year B.E. (AI &amp; DS), DY Patil Pune. ANVIX, SkillGrid and eight more builds below — live, demo and concept, labelled honestly.
           </p>
-          <ul aria-label="Key stats — tap a stat to jump to its proof" className="order-7 mt-5 grid sm:order-none sm:mt-9 max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
+          <ul aria-label="Key stats — tap a stat to jump to its proof" className="order-8 mt-3 grid sm:order-none sm:mt-9 max-w-xl grid-cols-4 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map((s) => (
               <li key={s.label} className="bg-[#141613]">
                 <a
                   href={s.href}
                   onClick={(e) => handleProofClick(e, s.href)}
                   aria-label={s.aria}
-                  className="group block h-full px-4 py-4 transition-colors hover:bg-[#1B1E19] focus-visible:bg-[#1B1E19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135] motion-reduce:transition-none"
+                  className="group block h-full px-2 py-2.5 sm:px-4 sm:py-4 transition-colors hover:bg-[#1B1E19] focus-visible:bg-[#1B1E19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135] motion-reduce:transition-none"
                 >
-                  <span className="block text-[10px] font-semibold tracking-[0.22em] text-silver-300">{s.label}</span>
+                  <span className="block text-[8px] font-semibold tracking-[0.1em] text-silver-300 sm:text-[10px] sm:tracking-[0.22em]">{s.label}</span>
                   <span className="mt-1 flex items-center justify-between gap-2">
-                    <span className="display text-3xl font-semibold text-[#C6F135] transition-colors group-hover:text-[#D8FF5C] group-focus-visible:text-[#D8FF5C] motion-reduce:transition-none">{s.value}</span>
-                    <ArrowDown className="h-4 w-4 shrink-0 text-[#C6F135]/50 transition duration-300 group-hover:translate-y-0.5 group-hover:text-[#C6F135] group-focus-visible:text-[#C6F135] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" aria-hidden />
+                    <span className="display text-xl font-semibold text-[#C6F135] sm:text-3xl transition-colors group-hover:text-[#D8FF5C] group-focus-visible:text-[#D8FF5C] motion-reduce:transition-none">{s.value}</span>
+                    <ArrowDown className="hidden h-4 w-4 shrink-0 text-[#C6F135]/50 min-[400px]:block transition duration-300 group-hover:translate-y-0.5 group-hover:text-[#C6F135] group-focus-visible:text-[#C6F135] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" aria-hidden />
                   </span>
                 </a>
               </li>
             ))}
           </ul>
-          <div className="order-8 mt-5 flex flex-wrap gap-3 sm:order-none sm:mt-9">
-            <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
+          <div className="order-7 mt-3 flex flex-nowrap gap-2 sm:order-none sm:mt-9 sm:flex-wrap sm:gap-3">
+            <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-3 text-[11px] font-semibold tracking-wide text-[#0B0C0A] sm:min-h-12 sm:flex-none sm:px-7 sm:text-xs sm:tracking-wider transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
               <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            {/* No second VIEW RESUME here: the fixed nav carries RESUME
-                (sm+), the sticky pill carries it past the hero, and
-                Contact carries it at the close — this slot earns its
-                place as the credentials jump instead of a third copy
-                of the same action in one viewport. */}
-            <a data-magnetic href="#credentials" className="btn-shine group inline-flex min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
+            {/* Mobile only: nav RESUME is sm+, so the first fold
+                carries Resume beside Projects; sm+ keeps the
+                credentials jump instead (nav/pill/Contact carry
+                Resume there, no third copy in one viewport). */}
+            <ResumeButton label="RESUME" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-silver-100 px-3 text-[11px] font-semibold tracking-wide transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97] motion-reduce:transition-none sm:hidden" />
+            <a data-magnetic href="#credentials" className="btn-shine group hidden min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 sm:inline-flex text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
               <RollLabel text="SEE CREDENTIALS" /> <Award className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </div>
-          <p className="order-9 mt-3 text-xs tracking-wide text-silver-300 sm:order-none sm:mt-5">
+          <p className="order-9 mt-2 text-[11px] tracking-wide text-silver-300 sm:order-none sm:mt-5 sm:text-xs">
             Remote · part-time · can start immediately · Pune, India
           </p>
         </div>
-        <div data-parallax="0.05" className="relative order-6 mx-auto mt-2 w-full max-w-[200px] sm:order-none sm:mt-0 sm:max-w-[330px] lg:max-w-[420px]">
+        <div data-parallax="0.05" className="relative order-6 mx-auto mt-0 w-full max-w-[148px] sm:order-none sm:mt-0 sm:max-w-[330px] lg:max-w-[420px]">
           {/* data-hero-ring-target: intro ring FLIP-morphs to this slot's orbit ring on exit. */}
           <div data-hero-ring-target className="relative">
             <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
           </div>
-          <div className="relative left-1/2 mt-2 grid w-[min(320px,calc(100vw-2.5rem))] -translate-x-1/2 grid-cols-3 gap-2 text-center sm:left-auto sm:w-auto sm:translate-x-0 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
-            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
-            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
-            <span className="rounded-lg border hairline bg-[#141613]/80 px-2 py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">CLASS OF 2029</span>
+          <div className="relative left-1/2 mt-1.5 grid w-[min(320px,calc(100vw-2.5rem))] -translate-x-1/2 grid-cols-3 gap-1.5 text-center sm:left-auto sm:mt-2 sm:w-auto sm:translate-x-0 sm:gap-2 text-[9px] font-semibold tracking-[0.1em] sm:text-[10px] sm:tracking-[0.18em] text-silver-300">
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-1 py-1.5 sm:px-2 sm:py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">DY PATIL · PUNE</span>
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-1 py-1.5 sm:px-2 sm:py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
+            <span className="rounded-lg border hairline bg-[#141613]/80 px-1 py-1.5 sm:px-2 sm:py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">CLASS OF 2029</span>
           </div>
         </div>
       </div>
@@ -429,60 +429,63 @@ export function ClientHero() {
       `}</style>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-3 px-5 pb-8 pt-[4.75rem] sm:gap-4 sm:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-6 pt-16 sm:gap-4 sm:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents lg:block">
-          <p className="order-1 flex items-center gap-3 text-[10px] font-semibold leading-relaxed tracking-[0.24em] text-[#C6F135] sm:text-[11px] sm:tracking-[0.32em]">
+          <p className="order-1 flex items-center gap-3 text-[9px] font-semibold leading-relaxed tracking-[0.16em] text-[#C6F135] sm:text-[11px] sm:tracking-[0.32em]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
             <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
           </p>
           <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display order-2 mt-2 lg:mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
-            <span className="block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+            <span className="block text-[9.2vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="A premium" />{" "}
               <Words text="website" className="metallic-text" delay={300} />
             </span>
-            <span className="block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+            <span className="block text-[9.2vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="that builds" delay={450} />{" "}
               <Words text="trust" className="text-[#C6F135]" delay={750} />
             </span>
-            <span className="outline-text block text-[10vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
+            <span className="outline-text block text-[9.2vw] sm:text-6xl lg:text-[3.4rem] xl:text-6xl">
               <Words text="and makes enquiries easy." delay={900} />
             </span>
           </h1>
-          <p data-words className="client-hero-pitch order-6 mt-0 lg:order-none lg:mt-7 max-w-xl text-base leading-relaxed text-silver-300 sm:text-lg">
+          <p data-words className="client-hero-pitch order-6 mt-0 lg:order-none lg:mt-7 max-w-xl text-sm leading-snug text-silver-300 sm:text-lg sm:leading-relaxed">
             I build websites and AI tools for businesses — design first, enquiry-ready,
             launched on your own domain.
           </p>
-          <div className="order-3 mt-1 flex flex-wrap gap-2.5 lg:mt-9 lg:gap-3">
-            <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine client-hero-cta group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 py-3 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] sm:w-auto lg:min-h-13 lg:px-8 lg:py-3.5">
+          <div className="order-3 mt-0.5 flex flex-wrap gap-2 sm:gap-2.5 lg:mt-9 lg:gap-3">
+            <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine client-hero-cta group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 py-2.5 sm:min-h-11 sm:py-3 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] sm:w-auto lg:min-h-13 lg:px-8 lg:py-3.5">
               <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            <a data-magnetic href="#services" className="btn-shine client-hero-cta group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border hairline px-6 py-3 text-xs font-semibold tracking-wider transition hover:border-silver-100 active:scale-[.97] sm:w-auto lg:px-8 lg:py-3.5">
+            <a href="#services" onClick={(e) => handleProofClick(e, "#services")} aria-label="From ₹9,999, fixed quote in writing, 50 percent advance — jump to services and pricing" className="flex min-h-6 w-full items-center justify-center gap-1.5 py-0.5 text-center text-xs tracking-wide text-silver-300 transition hover:text-silver-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none sm:hidden">
+              From <strong className="font-semibold text-[#C6F135]">₹9,999</strong> · fixed quote in writing · 50% advance <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#C6F135]" aria-hidden />
+            </a>
+            <a data-magnetic href="#services" className="btn-shine client-hero-cta group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border hairline px-6 py-2.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 sm:min-h-11 sm:py-3 active:scale-[.97] sm:w-auto lg:px-8 lg:py-3.5">
               SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </div>
-          <p className="order-7 mt-0 text-xs lg:order-none lg:mt-5 tracking-wide text-silver-300">
+          <p className="order-7 mt-0 text-[11px] lg:order-none lg:mt-5 sm:text-xs tracking-wide text-silver-300">
             One person, start to launch · scope and price fixed before work starts
           </p>
         </div>
         <div className="relative order-5 mx-auto w-full max-w-[540px] lg:order-none">
-          <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[190px] min-[400px]:max-w-[215px] sm:max-w-[330px]">
+          <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[148px] min-[400px]:max-w-[162px] sm:max-w-[330px]">
             <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
           </div>
           {/* Name plate: the client headline never names the builder,
               so the portrait composition carries it, below the photo
               where no proof node can collide with it. */}
-          <p className="mx-auto mt-3 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
+          <p className="mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
             SWAPNIL THITE <span className="text-[#C6F135]">· YOUR BUILDER</span>
           </p>
           {/* Proof nodes orbit the portrait on sm+ (glass chips over the
               ring/shoulder zone, never the face); on phones they settle
               into a 2x2 grid under it so nothing overlaps the photo or
               the copy. Each is an anchor to its proof section. */}
-          <ul aria-label="Proof points — tap to jump to the proof" className="mt-4 grid grid-cols-2 gap-2 sm:absolute sm:inset-x-0 sm:bottom-12 sm:top-0 sm:mt-0 sm:block">
+          <ul aria-label="Proof points — tap to jump to the proof" className="mt-2.5 grid grid-cols-2 gap-1.5 sm:absolute sm:gap-2 sm:inset-x-0 sm:bottom-12 sm:top-0 sm:mt-0 sm:block">
             {proofNodes.map((n, i) => (
               <li
                 key={n.title}
-                className={`relative sm:absolute sm:z-30 ${n.pos}`}
+                className={`relative sm:absolute sm:z-30 ${n.pos} ${i === 0 ? "col-span-2 sm:col-span-1" : ""} ${i === 1 ? "hidden sm:block" : ""}`}
                 style={{ ["--proof-delay" as string]: `${1750 + i * 150}ms` }}
               >
                 {/* Connector hairline to the portrait ring (sm+) /
@@ -515,11 +518,11 @@ export function ClientHero() {
                   onClick={(e) => handleProofClick(e, n.href)}
                   aria-label={n.aria}
                   data-proof-node
-                  className="proof-node group relative z-10 flex h-full items-start gap-2.5 rounded-xl border hairline bg-[#141613]/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-sm transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:w-[168px]"
+                  className="proof-node group relative z-10 flex h-full items-start gap-2 rounded-xl border hairline bg-[#141613]/90 px-2.5 py-2 sm:gap-2.5 sm:px-3.5 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-sm transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:w-[168px]"
                 >
-                  <n.icon className="mt-0.5 h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
-                  <span className="text-[11px] leading-snug text-silver-300">
-                    <strong className="block text-xs font-semibold tracking-wide text-silver-100 transition-colors group-hover:text-[#D8FF5C] motion-reduce:transition-none">{n.title}</strong>
+                  <n.icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C6F135] sm:h-4 sm:w-4" aria-hidden />
+                  <span className="text-[10px] leading-snug text-silver-300 sm:text-[11px]">
+                    <strong className="block text-[11px] font-semibold tracking-wide text-silver-100 sm:text-xs transition-colors group-hover:text-[#D8FF5C] motion-reduce:transition-none">{n.title}</strong>
                     {n.sub}
                   </span>
                 </a>
