@@ -734,9 +734,9 @@ export function ClientServices() {
     const check = () => {
       raf = 0;
       const vh = window.innerHeight;
-      const hit = Array.from(sectionRef.current?.querySelectorAll("[data-service-price],[data-pricing-split],[data-service-cta]") ?? []).some((el) => {
+      const hit = Array.from(sectionRef.current?.querySelectorAll("[data-service-price],[data-pricing-split],[data-service-cta],[data-service-features]") ?? []).some((el) => {
         const r = el.getBoundingClientRect();
-        return r.bottom > vh - 140 && r.top < vh;
+        return r.bottom > vh - 152 && r.top < vh;
       });
       setPriceOccluded(hit);
     };
@@ -872,7 +872,7 @@ export function ClientServices() {
               <span className={`mr-2 align-middle text-[10px] font-medium tracking-[0.25em] ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>FROM</span>
               {s.price}
             </p>
-            <ul id={`service-points-${i}`} className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
+            <ul data-service-features id={`service-points-${i}`} className={`mt-5 space-y-2 text-sm [transform:translateZ(26px)] ${i === 1 ? "text-[#0B0C0A]/75" : "text-silver-300"} ${dimCls}`}>
               {s.points.map((pt, ptIdx) => (
                 <li key={pt} className={`${ptIdx >= 3 && !openPoints.includes(i) ? "hidden sm:flex" : "flex"} gap-2`} style={{ ["--check-delay" as string]: `${ptIdx * 80}ms` }}>
                   <DrawShieldCheck className={`service-check mt-0.5 h-4 w-4 shrink-0 ${i === 1 ? "text-[#0B0C0A]" : "text-[#C6F135]"}`} />
@@ -1204,6 +1204,10 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // ring LIVE SITE button and grid card text; ring/grid carry their
   // own actions there. Returns for the next chapter.
   const [workInView, setWorkInView] = useState(false);
+  // Lane B: stand down over sections marked data-sticky-standdown
+  // (Mauli case study, plan, hire-me, credentials) — the pill covered
+  // card text there; those sections carry their own actions.
+  const [standdownInView, setStanddownInView] = useState(false);
   useEffect(() => {
     const sync = () => setPricingBar(pricingBarVisible);
     pricingBarListeners.add(sync);
@@ -1259,17 +1263,34 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
       );
       workEls.forEach((el) => workIo?.observe(el));
     }
+    const standdownEls = Array.from(document.querySelectorAll<HTMLElement>("[data-sticky-standdown]"));
+    let standdownIo: IntersectionObserver | undefined;
+    if (standdownEls.length && typeof IntersectionObserver !== "undefined") {
+      const seen = new Set<Element>();
+      standdownIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) seen.add(e.target);
+            else seen.delete(e.target);
+          });
+          setStanddownInView(seen.size > 0);
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+      );
+      standdownEls.forEach((el) => standdownIo?.observe(el));
+    }
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       io?.disconnect();
       workIo?.disconnect();
+      standdownIo?.disconnect();
     };
   }, [variant]);
   if (!mounted) return null;
 
-  const hidden = contactInView || workInView || !pastHero || (variant === "client" && pricingBar);
+  const hidden = contactInView || workInView || standdownInView || !pastHero || (variant === "client" && pricingBar);
   // Smaller on mobile (40px tall, tighter padding, 11px label, softer
   // shadow) so it covers less text/photo while scrolling; md: restores
   // the exact previous desktop size. The charcoal ring keeps the lime
@@ -1289,7 +1310,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className={`fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
+      className={`${variant === "recruiter" ? "sm:hidden " : ""}fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
         hidden
           ? "invisible pointer-events-none translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100"
