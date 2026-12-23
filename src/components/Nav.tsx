@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { usePortfolioStore, type AudienceMode } from "@/lib/store";
 
 /* Button label roll (.btn-roll in globals): duplicate aria-hidden
@@ -147,6 +148,8 @@ const MORPH_FAST_MS = 900;
 const MORPH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Nav() {
+  const pathname = usePathname();
+  const isApps = pathname === "/apps" || pathname.startsWith("/apps/");
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
@@ -403,6 +406,7 @@ export default function Nav() {
   // This layout effect is the pre-paint-after-hydration backstop, and
   // switchMode sets the title synchronously on toggle.
   useIsoLayoutEffect(() => {
+    if (isApps) return; // /apps carries its own metadata title
     const want = TITLES[mode];
     if (document.title !== want) document.title = want;
     // Next metadata can re-assert static client title late; observer is deterministic.
@@ -414,7 +418,7 @@ export default function Nav() {
     obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
     const timer = window.setTimeout(() => obs.disconnect(), 5000);
     return () => { obs.disconnect(); window.clearTimeout(timer); };
-  }, [mode]);
+  }, [mode, isApps]);
 
   // Scrollspy: chapter dot follows the section crossing viewport centre.
   useEffect(() => {
@@ -444,6 +448,9 @@ export default function Nav() {
     const t = window.setTimeout(() => setChapterPillVisible(false), 1800);
     return () => window.clearTimeout(t);
   }, [active, mode]);
+
+  // /apps is a light store page with its own header — no portfolio nav.
+  if (isApps) return null;
 
   return (
     <>
