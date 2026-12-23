@@ -4,7 +4,6 @@ import "./fonts.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
-import PersonJsonLd from "@/components/PersonJsonLd";
 import ScrollRig from "@/components/ScrollRig";
 import Stage from "@/three/StageMount";
 
@@ -128,7 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: INTRO_COVER_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
-        <PersonJsonLd />
+        {/* JSON-LD is route-aware: rendered by page.tsx / recruiter/page.tsx */}
       </head>
       <body>
         {/* Skip link (Lane E a11y): first tab stop, jumps past nav/intro
