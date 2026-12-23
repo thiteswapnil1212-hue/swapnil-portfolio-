@@ -14,6 +14,7 @@ import {
   WorkCards,
 } from "@/components/Experiences";
 import { ClientPlan } from "@/components/ClientPlan";
+import { AppsEntry } from "@/components/AppsStore";
 import PersonJsonLd from "@/components/PersonJsonLd";
 import { hydrateMode, usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
@@ -88,6 +89,8 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           {/* 3 — work: ring primary (all 10), grid secondary toggle */}
           <WorkCards variant="client" />
           <ProjectRing />
+          {/* Apps store entry — installable products, Play Store-style /apps */}
+          <AppsEntry />
           {/* 4 */} <SystemMap />
           {/* 5 — Mauli Interior case study */}
           <MauliCaseStudy />
