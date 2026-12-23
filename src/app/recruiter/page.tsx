@@ -66,5 +66,5 @@ export const metadata: Metadata = {
 };
 
 export default function RecruiterPage() {
-  return <Home />;
+  return <Home structuredData="recruiter" />;
 }
