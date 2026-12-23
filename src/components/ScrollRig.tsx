@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -44,7 +45,10 @@ const smoothstep = (x: number, a: number, b: number) => {
 
 /** One scroll authority: GSAP ticker drives Lenis; ScrollTrigger reads Lenis. */
 export default function ScrollRig() {
+  const pathname = usePathname();
+  const isApps = pathname === "/apps" || pathname.startsWith("/apps/");
   useEffect(() => {
+    if (isApps) return; // native scroll on the light /apps store
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     /* Lane G: Lenis 0.85s on desktop only. Touch-primary devices keep
        native momentum (no Lenis at all — syncTouch off is not enough,
