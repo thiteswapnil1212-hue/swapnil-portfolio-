@@ -1073,7 +1073,9 @@ export function ClientTrust() {
 /* FAQ copy: src/content/faqs.ts — shared with the JSON-LD schema. */
 
 export function ClientFaq() {
-  const [open, setOpen] = useState(-1);
+  /* Lane C: cost (1) + timeline (2) answers open by default — the two
+     questions every client asks first should not need a tap. Multi-open. */
+  const [open, setOpen] = useState<number[]>([1, 2]);
   return (
     <section id="faq" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 py-16 md:px-14 md:py-20">
       {/* anim10: FAQ height animates BOTH ways via grid-template-rows
@@ -1110,12 +1112,12 @@ export function ClientFaq() {
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight <span className="accent-word text-[#C6F135]">answers.</span></h2>
       <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => {
-          const isOpen = open === i;
+          const isOpen = open.includes(i);
           return (
           <div key={q}>
             <button
               id={`faq-button-${i}`}
-              onClick={() => setOpen(isOpen ? -1 : i)}
+              onClick={() => setOpen(isOpen ? open.filter((n) => n !== i) : [...open, i])}
               aria-expanded={isOpen}
               aria-controls={`faq-panel-${i}`}
               className="group flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135]"
