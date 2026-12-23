@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
 /**
  * Perf gate for the three.js chunk (Stage).
@@ -63,9 +64,12 @@ function stageBlocked(): boolean {
 }
 
 export default function StageMount() {
+  const pathname = usePathname();
+  const isApps = pathname === "/apps" || pathname.startsWith("/apps/");
   const [load, setLoad] = useState(false);
 
   useEffect(() => {
+    if (isApps) return; // /apps stays light: no 3D chunk, no poster
     if (stageBlocked()) return; // static poster is the final state
 
     let done = false;
@@ -129,7 +133,8 @@ export default function StageMount() {
     }, 3200);
 
     return cleanup;
-  }, []);
+  }, [isApps]);
 
+  if (isApps) return null;
   return load ? <Stage /> : <StaticPoster />;
 }
