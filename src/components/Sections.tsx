@@ -689,7 +689,9 @@ const nodes = [
 export function SystemMap() {
   const mode = usePortfolioStore((s) => s.mode);
   const client = mode === "client";
-  const [active, setActive] = useState(0);
+  /* Lane C: default node = Business Websites (Mauli proof), not ANVIX —
+     clients decide on the website offer first. */
+  const [active, setActive] = useState(2);
   /* Mobile: the ring + proof panel start collapsed behind a toggle —
      Services + Work already say this; the map is a guided extra, not
      a full screen before the case study. Desktop always shows it. */
@@ -1021,234 +1023,6 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-/* ---------------------------------- Pricing ----------------------------------- */
-
-/* Durations match ClientPlan/Experiences package timelines.
-   durationWeeks is the upper bound, only for relative bar length. */
-const pricing = [
-  { name: "Landing Page", price: "9,999", note: "One page, one offer", popular: false, duration: "5–7 days", durationWeeks: 1 },
-  { name: "Business Website", price: "19,999", note: "Multi-page business site", popular: true, duration: "2–3 weeks", durationWeeks: 3 },
-  { name: "AI Chatbot & Automation", price: "14,999", note: "WhatsApp/website assistant + follow-up flows", popular: false, duration: "1–2 weeks", durationWeeks: 2 },
-  { name: "Web App / MVP", price: "49,999", note: "Auth, database, dashboard — a working product", popular: false, duration: "4–8 weeks", durationWeeks: 8 },
-];
-
-function PricingRow({ item, i }: { item: (typeof pricing)[number]; i: number }) {
-  const [rowRef, seen] = useSeenOnce<HTMLDivElement>(0.35);
-  return (
-    <div
-      ref={rowRef}
-      data-pricing-row={item.name}
-      data-pricing-seen={seen || undefined}
-      className={`grid gap-2 px-3 py-6 transition-colors duration-300 md:grid-cols-[70px_minmax(0,4fr)_minmax(0,4fr)_auto] md:items-start md:gap-8 md:px-5 ${
-        item.popular
-          ? "relative z-10 my-2 rounded-2xl border-2 border-[#C6F135] bg-[#C6F135]/[0.09] shadow-[0_18px_50px_rgba(198,241,53,0.18)]"
-          : "border-b hairline hover:bg-white/[0.03]"
-      }`}
-    >
-      <p className="display text-lg font-semibold text-[#C6F135]">0{i + 1}</p>
-      <h3 className="display flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-[1.65rem] font-semibold uppercase leading-[1.08] [overflow-wrap:break-word] sm:text-3xl md:text-4xl">
-        <span className="min-w-0">{item.name}</span>
-        {item.popular && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C6F135] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#0B0C0A] shadow-[0_8px_24px_rgba(198,241,53,0.4)] ring-1 ring-[#D8FF5C]">
-            <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> RECOMMENDED
-          </span>
-        )}
-      </h3>
-      <div className="min-w-0" data-pricing-features>
-        <p className="flex items-start gap-2 text-silver-300">
-          {/* Check draws itself on view, sequenced row by row. */}
-          <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden data-pricing-check={item.name}>
-            <path
-              d="M2.5 8.5 L6 12 L13.5 4"
-              stroke="#C6F135"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pathLength={1}
-              strokeDasharray={1}
-              className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ strokeDashoffset: seen ? 0 : 1, transitionDelay: seen ? `${i * 220}ms` : "0ms" }}
-            />
-          </svg>
-          {item.note}
-        </p>
-        {/* Duration bar: length is relative to the longest package
-            (8 weeks); the label carries the real timeline. */}
-        <div className="mt-4" data-pricing-duration={item.duration}>
-          <p className="flex items-baseline justify-between gap-3 text-[10px] font-semibold tracking-[0.22em] text-silver-300">
-            {/* Label-roll: each label rolls up into its slot on view. */}
-            <span className="inline-block overflow-hidden pb-px">
-              <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 120}ms` : "0ms" }}>DURATION</span>
-            </span>
-            <span className="inline-block overflow-hidden pb-px">
-              <span className="inline-block text-[#C6F135] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 240}ms` : "0ms" }}>{item.duration.toUpperCase()}</span>
-            </span>
-          </p>
-          <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-[#C6F135] transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ width: seen ? `${(item.durationWeeks / 8) * 100}%` : "0%" }}
-            />
-          </div>
-        </div>
-        {/* 50/50 split: both halves grow from the centre seam on view. */}
-        <div className="mt-3" data-pricing-split="50/50">
-          <div aria-hidden className="flex h-1.5 gap-1 overflow-hidden">
-            <div
-              className="h-full w-1/2 origin-right rounded-l-full bg-[#C6F135] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
-            />
-            <div
-              className="h-full w-1/2 origin-left rounded-r-full bg-silver-100/70 transition-transform delay-150 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ transform: seen ? "scaleX(1)" : "scaleX(0)" }}
-            />
-          </div>
-          <p className="mt-1.5 flex justify-between gap-3 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
-            <span className="inline-block overflow-hidden pb-px"><span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 360}ms` : "0ms" }}><span className="text-[#C6F135]">50%</span> ADVANCE</span></span>
-            <span className="inline-block overflow-hidden pb-px"><span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: seen ? "translateY(0)" : "translateY(110%)", transitionDelay: seen ? `${i * 220 + 480}ms` : "0ms" }}><span className="text-silver-100">50%</span> ON LAUNCH</span></span>
-          </p>
-        </div>
-      </div>
-      <div className="min-w-0 md:text-right" data-pricing-price>
-        {/* Price is static text — never counted up. Wraps as its own
-            line on phones: name, badge and price never overlap. */}
-        <p className={`display font-semibold leading-none sm:whitespace-nowrap ${item.popular ? "text-[2rem] text-[#C6F135] md:text-4xl" : "text-[1.7rem] text-silver-100 md:text-3xl"}`}>
-          <span className="mr-2 align-middle text-[11px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
-          <span className="text-[#C6F135]">₹</span>
-          <span>{item.price}</span>
-        </p>
-        <a
-          href={`https://wa.me/918208811046?text=${encodeURIComponent(`Hi Swapnil, I want a quote for: ${item.name}.`)}`}
-          target="_blank"
-          rel="noreferrer"
-          data-magnetic
-          className={`btn-shine group mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition active:scale-[.97] ${
-            item.popular
-              ? "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
-              : "border hairline text-silver-100 hover:border-[#C6F135] hover:bg-[#C6F135] hover:text-[#0B0C0A]"
-          }`}
-        >
-          <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-        </a>
-      </div>
-    </div>
-  );
-}
-
-export function Pricing() {
-  /* Lane B stand-down: the mobile sticky bar retreats while any
-     pricing feature list / price / add-on card sits in the bottom
-     band it would cover, and only while it is actually stuck (in
-     its natural flow position it never hides, so no blank hole).
-     Same pattern as the Experiences.tsx decision bar. */
-  const sectionRef = useRef<HTMLElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const [barRetreated, setBarRetreated] = useState(false);
-  useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const section = sectionRef.current;
-      const bar = barRef.current;
-      if (!section || !bar) return;
-      const vh = window.innerHeight;
-      const barRect = bar.getBoundingClientRect();
-      const stuck = barRect.bottom > vh - 32 && barRect.top < vh;
-      if (!stuck) {
-        setBarRetreated(false);
-        return;
-      }
-      const hit = Array.from(
-        section.querySelectorAll(
-          "[data-pricing-features],[data-pricing-price],[data-pricing-addon]",
-        ),
-      ).some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.bottom > vh - 104 && r.top < vh;
-      });
-      setBarRetreated(hit);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <section ref={sectionRef} id="pricing" className="relative overflow-hidden bg-[#0B0C0A]/55 px-5 pb-28 pt-14 md:px-14 md:pb-20 md:pt-20">
-      <Heading eyebrow="FREELANCE PRICING" title="Starting prices." accent="prices." />
-      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Final quote after a scope discussion.
-      </p>
-      <div data-reveal className="relative z-10 mt-8 border-t hairline bg-[#141613] px-2 py-2 md:px-3">
-        {pricing.map((item, i) => (
-          <PricingRow key={item.name} item={item} i={i} />
-        ))}
-      </div>
-      {/* Mobile sticky decision bar (Lane B): compact single row so it
-          covers ~72px instead of ~150px, safe-area bottom offset, and
-          it retreats (barRetreated above) while feature lists/prices/
-          add-ons are in its band. Same copy, no truncation of price. */}
-      <div
-        ref={barRef}
-        data-pricing-sticky-bar
-        data-pricing-bar-retreated={barRetreated || undefined}
-        className={`sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-20 mt-6 flex items-center gap-3 rounded-2xl border-2 border-[#C6F135] bg-[#0B0C0A]/95 p-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:hidden ${
-          barRetreated
-            ? "invisible pointer-events-none translate-y-4 opacity-0"
-            : "visible translate-y-0 opacity-100"
-        }`}
-      >
-        <div className="min-w-0 flex-1">
-          <p className="display text-sm font-semibold uppercase leading-[1.1] [overflow-wrap:break-word]">Business Website</p>
-          <span className="mt-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#C6F135] px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-[#0B0C0A]">
-            <BadgeCheck className="h-3 w-3" aria-hidden /> RECOMMENDED
-          </span>
-        </div>
-        <p className="display shrink-0 text-right text-xl font-semibold leading-none text-[#C6F135]">
-          <span className="mb-1 block text-[9px] font-medium tracking-[0.25em] text-silver-300">FROM</span>
-          ₹19,999
-        </p>
-        <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%3A%20Business%20Website." target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#C6F135] px-3.5 text-[11px] font-semibold tracking-wider text-[#C6F135] active:scale-[.97]">
-          <WhatsAppIcon className="h-3.5 w-3.5" /> GET QUOTE
-        </a>
-      </div>
-      <div data-reveal data-pricing-addon className="relative z-10 mt-8 grid gap-5 md:grid-cols-2">
-        <article className="rounded-2xl border hairline bg-[#141613] p-7">
-          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
-            OPTIONAL ADD-ON · AFTER LAUNCH
-          </p>
-          <h3 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold uppercase leading-tight">
-            Monthly Care Plan
-            <span className="text-[#C6F135]">₹999<span className="text-base text-silver-300">/month</span></span>
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-silver-300">
-            Updates, backups, small fixes, monthly uptime check. Cancel any month.
-          </p>
-        </article>
-        <article className="rounded-2xl border hairline bg-[#141613] p-7">
-          <p className="text-[10px] font-semibold tracking-[0.28em] text-silver-300">
-            OPTIONAL ADD-ON · CONTENT
-          </p>
-          <h3 className="display mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold uppercase leading-tight">
-            Copywriting
-            <span className="text-[#C6F135]">from ₹2,999</span>
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-silver-300">
-            Headline, services and about copy in clear English, from a short conversation.
-          </p>
-        </article>
-      </div>
-    </section>
-  );
-}
-
 /* ----------------------- Client-only: Mauli case study ----------------------- */
 /* Coordinator: mount in client mode (e.g. after SystemMap, before ClientPlan).
    Honest facts only — no invented enquiry or sales numbers. */
@@ -1303,35 +1077,44 @@ const mauliZoom = [
 export function MauliCaseStudy() {
   const [activeStep, setActiveStep] = useState(0);
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  /* Lane D auto-stepping proof: while the section is on screen the
+     story advances Problem -> Built -> Result every 3.2s so the proof
+     frame re-aims without scrolling. Any click/focus/dot tap pins the
+     step (auto stops); hover pauses; reduced motion = manual only.
+     Same pattern as BackendEvidence. */
+  const [pinned, setPinned] = useState<number | null>(null);
+  const [hovering, setHovering] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [sectionRef, sectionInView] = useInView<HTMLElement>(0.25);
 
-  /* Scroll drives the story: whichever step crosses the viewport's
-     centre band becomes active and re-aims the proof frame. Hover,
-     click and keyboard focus select a step directly; the next scroll
-     crossing takes over again. */
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const i = stepRefs.current.indexOf(entry.target as HTMLElement);
-            if (i >= 0) setActiveStep(i);
-          }
-        }
-      },
-      { rootMargin: "-38% 0px -48% 0px", threshold: 0 },
-    );
-    stepRefs.current.forEach((el) => {
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    if (!sectionInView || pinned !== null || hovering || reducedMotion) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setActiveStep((v) => (v + 1) % mauliCaseStudy.length);
+      }
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [sectionInView, pinned, hovering, reducedMotion]);
+
+  const selectStep = (i: number) => {
+    setActiveStep(i);
+    setPinned(i);
+  };
 
   const active = mauliCaseStudy[activeStep];
   return (
     /* overflow-x-clip (not hidden): hidden creates a scroll container
        that silently breaks the sticky proof frame below. */
-    <section id="case-study" data-sticky-standdown="case-study" className="relative overflow-x-clip px-5 pb-24 pt-14 md:px-14 md:pb-20 md:pt-20">
+    <section ref={sectionRef} id="case-study" data-sticky-standdown="case-study" data-mauli-auto={reducedMotion ? "manual" : pinned !== null ? "pinned" : sectionInView && !hovering ? "running" : "paused"} onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)} className="relative overflow-x-clip px-5 pb-24 pt-14 md:px-14 md:pb-20 md:pt-20">
       <Heading eyebrow="CASE STUDY / 05" title="Mauli Interior, online." accent="online." />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         My family&apos;s business, moved online.
@@ -1394,11 +1177,11 @@ export function MauliCaseStudy() {
                   <button
                     key={item.step}
                     type="button"
-                    onClick={() => setActiveStep(i)}
+                    onClick={() => selectStep(i)}
                     aria-pressed={activeStep === i}
                     aria-label={`Show step ${i + 1}: ${item.step}`}
                     data-mauli-dot={i + 1}
-                    className={`flex min-h-8 min-w-8 items-center justify-center rounded-full text-[10px] font-bold tracking-widest transition active:scale-[.94] motion-reduce:transition-none ${
+                    className={`flex min-h-11 min-w-11 items-center justify-center rounded-full text-[11px] font-bold tracking-widest transition active:scale-[.94] motion-reduce:transition-none ${
                       activeStep === i
                         ? "bg-[#C6F135] text-[#0B0C0A]"
                         : "border border-silver-100/30 text-silver-300 hover:border-[#C6F135] hover:text-[#C6F135]"
@@ -1431,8 +1214,8 @@ export function MauliCaseStudy() {
                   }}
                   data-mauli-step={i + 1}
                   data-mauli-step-active={isActive || undefined}
-                  onClick={() => setActiveStep(i)}
-                  onMouseEnter={() => setActiveStep(i)}
+                  onClick={() => selectStep(i)}
+                  onMouseEnter={() => { if (pinned === null) setActiveStep(i); }}
                   className={`group relative scroll-mb-24 cursor-pointer overflow-hidden rounded-2xl border p-7 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-none md:p-8 ${
                     isActive
                       ? "-translate-y-1 border-[#C6F135] bg-[#0B0C0A] shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_0_1px_rgba(198,241,53,0.35),0_18px_50px_rgba(198,241,53,0.14)]"
@@ -1459,8 +1242,8 @@ export function MauliCaseStudy() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setActiveStep(i)}
-                      onFocus={() => setActiveStep(i)}
+                      onClick={() => selectStep(i)}
+                      onFocus={() => selectStep(i)}
                       aria-pressed={isActive}
                       className="min-h-11 text-left"
                     >
@@ -1525,12 +1308,12 @@ const HIRE_PLATFORMS: Array<{ name: string; href: string; logo?: string; mono?: 
 
 export function HireMeOn() {
   return (
-    <section id="hire-me" data-sticky-standdown="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 pb-24 pt-12 md:pb-20 md:pt-20" aria-label="Hire me on freelance platforms">
+    <section id="hire-me" data-sticky-standdown="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 pb-16 pt-12 md:pb-16 md:pt-16" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-        Hire through a platform, or WhatsApp me directly.
+        Prefer platform escrow and reviews? Hire me there. Fastest reply: WhatsApp me directly below.
       </p>
-      <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {HIRE_PLATFORMS.map((p) => (
           <a
             key={p.name}
@@ -1538,19 +1321,21 @@ export function HireMeOn() {
             target="_blank"
             rel="noopener noreferrer"
             data-reveal
-            className="group flex scroll-mb-24 flex-col items-start gap-2.5 rounded-2xl border border-white/10 bg-[#111310]/90 p-4 sm:p-5 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
+            className="group flex min-h-11 scroll-mb-24 items-center gap-3 rounded-2xl border border-white/10 bg-[#111310]/90 p-3 backdrop-blur-sm transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#C6F135] hover:bg-[#141613] hover:shadow-[0_28px_60px_rgba(0,0,0,0.6),0_16px_44px_rgba(198,241,53,0.16)] focus-visible:-translate-y-1.5 focus-visible:border-[#C6F135] active:scale-[0.97] motion-reduce:translate-y-0 motion-reduce:transition-none"
           >
             {p.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl sm:h-11 sm:w-11 border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)_55%,rgba(0,0,0,0.35))] shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:border-[#C6F135]/70 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_28px_rgba(198,241,53,0.35)] group-focus-visible:-translate-y-1 motion-reduce:translate-y-0 motion-reduce:transition-none"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain transition duration-500 group-hover:scale-110 motion-reduce:transition-none" loading="lazy" /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)_55%,rgba(0,0,0,0.35))] shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:border-[#C6F135]/70 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_28px_rgba(198,241,53,0.35)] group-focus-visible:-translate-y-1 motion-reduce:translate-y-0 motion-reduce:transition-none"><img src={p.logo} alt={`${p.name} logo`} className="h-6 w-6 object-contain transition duration-500 group-hover:scale-110 motion-reduce:transition-none" loading="lazy" /></span>
             ) : (
               <span aria-hidden className="flex h-7 items-center rounded-md border border-white/15 px-1.5 text-[10px] font-bold tracking-widest text-zinc-300">{p.mono}</span>
             )}
+            <span className="min-w-0">
             <span className="flex items-center gap-1 text-sm font-semibold text-zinc-100">
               {p.name}
               <ArrowUpRight className="h-3.5 w-3.5 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </span>
-            <span className="text-xs leading-relaxed text-zinc-500">{p.note}</span>
+            <span className="block truncate text-xs leading-relaxed text-zinc-500">{p.note}</span>
+            </span>
           </a>
         ))}
       </div>
@@ -2031,7 +1816,7 @@ export function Contact() {
               className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-xs font-semibold tracking-wider transition-all duration-500 active:scale-[.97] motion-reduce:transition-none sm:min-w-[248px] ${
                 enquiryValid
                   ? "btn-shine bg-[#C6F135] text-[#0B0C0A] shadow-[0_14px_40px_rgba(198,241,53,0.35)] hover:bg-[#D8FF5C]"
-                  : "border border-silver-100/35 text-silver-300 hover:border-[#C6F135]/60 hover:text-silver-100"
+                  : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C]"
               }`}
             >
               {opening === "whatsapp" ? (
