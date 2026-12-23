@@ -86,6 +86,7 @@ function RingCard({
   offset,
   dragging,
   swaying,
+  settled,
   onSelect,
 }: {
   project: CardProject;
@@ -98,6 +99,9 @@ function RingCard({
   /** Idle sway drives the transform per-frame (anim 8): the 650ms
    *  settle transition must be off or it smears the sway flat. */
   swaying: boolean;
+  /** Lane D settle state: ring at rest on an integer step — front card
+   *  gets a slight scale lift + stronger lime edge (read signal). */
+  settled: boolean;
   onSelect: () => void;
 }) {
   const active = Math.abs(offset) < 0.5;
@@ -105,7 +109,7 @@ function RingCard({
   const sin = Math.sin(theta);
   const cos = Math.cos(theta);
   const depth = (cos + 1) / 2; // 1 at the front, 0 at the back
-  const scale = 0.64 + depth * 0.4; // front ≈1.04, back ≈0.64
+  const scale = 0.64 + depth * 0.4 + (settled && Math.abs(offset) < 0.5 ? 0.02 : 0); // front ≈1.04 (1.06 settled), back ≈0.64
   const lift = ((1 - cos) / 2) * -142; // back of the ring rides higher
   // Side/back cards fade out with ring distance so the ones clipped by
   // the section edge dissolve instead of ending in a hard cut, and so
@@ -132,7 +136,9 @@ function RingCard({
           : "transition-[transform,opacity,filter,border-color,box-shadow] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
       } ${
         active
-          ? "border-[#C6F135] shadow-[0_30px_70px_rgba(0,0,0,0.6),0_0_0_1px_rgba(198,241,53,0.35)]"
+          ? settled
+            ? "border-[#C6F135] shadow-[0_30px_70px_rgba(0,0,0,0.6),0_0_0_2px_rgba(198,241,53,0.55),0_18px_50px_rgba(198,241,53,0.18)]"
+            : "border-[#C6F135] shadow-[0_30px_70px_rgba(0,0,0,0.6),0_0_0_1px_rgba(198,241,53,0.35)]"
           : "border-chrome-line hover:border-[#C6F135]/60"
       }`}
       style={{
@@ -234,6 +240,8 @@ function RingCard({
   );
 }
 
+let deepLinkConsumed = false;
+
 export default function ProjectRing() {
   const mode = usePortfolioStore((s) => s.mode);
   // Canonical order/numbering — identical to grid badge + sheet counter.
@@ -251,6 +259,9 @@ export default function ProjectRing() {
   const [swayActive, setSwayActive] = useState(false);
   const swayRef = useRef(0);
   const interactedRef = useRef(false);
+  /* Lane D: hover/focus pauses idle sway (read signal) without the
+     permanent stopSway — sway eases to 0 and resumes on leave/blur. */
+  const swayPausedRef = useRef(false);
   const stopSway = useCallback(() => {
     if (interactedRef.current) return;
     interactedRef.current = true;
@@ -261,7 +272,7 @@ export default function ProjectRing() {
   }, []);
   /* Detail sheet opened from the front card — same {project, from-rect}
      shape the grid passes, so the sheet expands out of the ring card. */
-  const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect } | null>(null);
+  const [selected, setSelected] = useState<{ p: CardProject; from: DOMRect | null } | null>(null);
   const dragStart = useRef<{ x: number; pos: number } | null>(null);
   const velocity = useRef(0); // px per ms, smoothed — flicks register at any refresh rate
   const lastX = useRef(0);
@@ -388,12 +399,27 @@ export default function ProjectRing() {
         : null;
     if (io && sectionRef.current) io.observe(sectionRef.current);
     else inView = true;
+    let pausedTotal = 0;
+    let pauseStart = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (interactedRef.current || document.hidden || !inView || now < startAt) return;
       if (now - last < 33) return;
       last = now;
-      const t = (now - startAt) / 1000;
+      if (swayPausedRef.current) {
+        if (!pauseStart) pauseStart = now;
+        /* Ease sway to centre so cards rest readable, transition back on. */
+        const eased = swayRef.current * 0.82;
+        swayRef.current = Math.abs(eased) < 0.001 ? 0 : eased;
+        setSway(swayRef.current);
+        if (!swayRef.current) setSwayActive(false);
+        return;
+      }
+      if (pauseStart) {
+        pausedTotal += now - pauseStart;
+        pauseStart = 0;
+      }
+      const t = (now - startAt - pausedTotal) / 1000;
       const ramp = Math.min(1, t / 1.2);
       const next = Math.sin((t / 5.6) * Math.PI * 2) * 0.05 * ramp;
       swayRef.current = next;
@@ -417,6 +443,43 @@ export default function ProjectRing() {
 
   const index = ((Math.round(pos) % count) + count) % count;
   const active = ordered[index];
+
+  /* Lane D deep link: ?project=<id> (e.g. /recruiter?project=skillgrid)
+     rotates that project to the front and opens its detail sheet once,
+     after the intro cover lifts (modal z-80 sits under intro z-200).
+     Consume-once across the mode-hydration remount via a module flag;
+     the param is cleared so close/refresh never reopens it. */
+  useEffect(() => {
+    if (deepLinkConsumed) return;
+    const id = new URLSearchParams(window.location.search).get("project");
+    if (!id) return;
+    const i = ordered.findIndex((p) => p.id === id);
+    if (i < 0) return;
+    let cancelled = false;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const introDone =
+        document.documentElement.classList.contains("intro-done") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!introDone && tries < 60) return;
+      window.clearInterval(timer);
+      if (cancelled || deepLinkConsumed) return;
+      deepLinkConsumed = true;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("project");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      stopSway();
+      setPos(i);
+      setSelected({ p: ordered[i], from: null });
+    }, 100);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+    // ordered identity changes on mode hydration remount — re-arm there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   /** Rotate to project i by the shortest way round the ring. */
   const goTo = (i: number) => {
@@ -486,11 +549,15 @@ export default function ProjectRing() {
         role="group"
         aria-label={`Project ring with all ${count} projects, showing ${active.name}. Drag or swipe to rotate, tap the front card or press Enter for details, or use the numbered buttons below.`}
         onDragStart={(e) => e.preventDefault()}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") swayPausedRef.current = true; }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") swayPausedRef.current = false; }}
+        onFocus={() => { swayPausedRef.current = true; }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) swayPausedRef.current = false; }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") move(1);
-          if (e.key === "ArrowLeft") move(-1);
-          if (e.key === "Home") goTo(0);
-          if (e.key === "End") goTo(count - 1);
+          if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+          if (e.key === "Home") { e.preventDefault(); goTo(0); }
+          if (e.key === "End") { e.preventDefault(); goTo(count - 1); }
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             stopSway();
@@ -583,6 +650,7 @@ export default function ProjectRing() {
             offset={offsetOf(i)}
             dragging={dragging}
             swaying={swayActive}
+            settled={!dragging && !swayActive && Number.isInteger(pos)}
             onSelect={() => {
               // Fallback for clicks that reach the card directly (the
               // pointer path above normally resolves taps first, since
@@ -631,8 +699,8 @@ export default function ProjectRing() {
           </a>
         )}
         {mode === "client" && (
-          <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20saw%20your%20portfolio%20and%20want%20a%20website%20like%20this." target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/60 px-7 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none">
-            <MessageCircle className="h-4 w-4" aria-hidden /> WHATSAPP QUOTE
+          <a href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20saw%20your%20portfolio%20and%20want%20a%20website%20like%20this%20(package%2002%20Business)." target="_blank" rel="noreferrer" data-ring-client-strip className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/60 px-6 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135] hover:text-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none">
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden /> LIKE THIS — BUSINESS FROM ₹19,999 → WHATSAPP
           </a>
         )}
         {!active.liveUrl && (mode === "client" || !active.githubUrl) && (
@@ -655,7 +723,7 @@ export default function ProjectRing() {
             aria-selected={i === index}
             aria-label={`Show project ${i + 1} of ${count}: ${p.name}`}
             onClick={() => selectFromChip(i)}
-            className={`relative min-h-11 rounded-full border px-3.5 py-2 text-[10px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+            className={`relative min-h-11 rounded-full border px-3.5 py-2 text-[11px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
               i === index
                 ? "border-[#C6F135] text-[#0B0C0A]"
                 : "hairline text-silver-500 hover:-translate-y-px hover:border-[#C6F135]/70 hover:text-[#C6F135] motion-reduce:hover:translate-y-0"
