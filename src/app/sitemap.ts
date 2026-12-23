@@ -20,5 +20,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: "https://swapnil-thite.vercel.app/apps",
+      lastModified: new Date("2026-12-23"),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...["skillgrid", "anvix", "skillpath", "stocksense", "codequest"].map(
+      (slug) => ({
+        url: `https://swapnil-thite.vercel.app/apps/${slug}`,
+        lastModified: new Date("2026-12-23"),
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      }),
+    ),
   ];
 }
