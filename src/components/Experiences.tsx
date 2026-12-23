@@ -16,6 +16,7 @@ import {
   Building2,
   Bot,
   LayoutDashboard,
+  Smartphone,
 } from "lucide-react";
 import PortraitSlot from "@/components/PortraitSlot";
 import ProjectCards from "@/components/ProjectCards";
@@ -72,6 +73,26 @@ function RollLabel({ text }: { text: string }) {
       <span>{text}</span>
       <span aria-hidden>{text}</span>
     </span>
+  );
+}
+
+/* Hero entry to the Play Store-style /apps store. The deep entry
+   card after the project ring was too far down — Swapnil himself
+   could not find it (2026-12-23) — so both heroes carry this
+   secondary outline button in the first screen. It never competes
+   with the primary CTA: chrome border, lime phone + arrow only. */
+function GetAppsButton({ className = "" }: { className?: string }) {
+  return (
+    <a
+      data-magnetic
+      href="/apps"
+      aria-label="Get my apps on your mobile — open the apps store"
+      className={`btn-shine group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border hairline text-[11px] font-semibold tracking-wide transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:px-7 sm:text-xs sm:tracking-wider ${className}`}
+    >
+      <Smartphone className="h-4 w-4 shrink-0 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+      <RollLabel text="GET MY APPS" />
+      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+    </a>
   );
 }
 
@@ -210,7 +231,7 @@ export function RecruiterHero() {
               </li>
             ))}
           </ul>
-          <div className="order-7 mt-3 flex flex-nowrap gap-2 sm:order-none sm:mt-9 sm:flex-wrap sm:gap-3">
+          <div className="order-7 mt-3 flex flex-wrap gap-2 sm:order-none sm:mt-9 sm:gap-3">
             <a data-magnetic href="#cards" className="btn-shine group inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-3 text-[11px] font-semibold tracking-wide text-[#0B0C0A] sm:min-h-12 sm:flex-none sm:px-7 sm:text-xs sm:tracking-wider transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97]">
               <RollLabel text="SEE ALL 10 PROJECTS" /> <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
@@ -222,6 +243,9 @@ export function RecruiterHero() {
             <a data-magnetic href="#credentials" className="btn-shine group hidden min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 sm:inline-flex text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
               <RollLabel text="SEE CREDENTIALS" /> <Award className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
+            {/* Proof entry: installable live products, no pricing.
+                Full-width second row on phones, inline on sm+. */}
+            <GetAppsButton className="w-full px-5 sm:min-h-12 sm:w-auto" />
           </div>
           <p className="order-9 mt-2 text-[11px] tracking-wide text-silver-300 sm:order-none sm:mt-5 sm:text-xs">
             Remote · part-time · can start immediately · Pune, India
@@ -459,9 +483,17 @@ export function ClientHero() {
             <a href="#services" onClick={(e) => handleProofClick(e, "#services")} aria-label="From ₹9,999, fixed quote in writing, 50 percent advance — jump to services and pricing" className="flex min-h-6 w-full items-center justify-center gap-1.5 py-0.5 text-center text-xs tracking-wide text-silver-300 transition hover:text-silver-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none sm:hidden">
               From <strong className="font-semibold text-[#C6F135]">₹9,999</strong> · fixed quote in writing · 50% advance <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#C6F135]" aria-hidden />
             </a>
-            <a data-magnetic href="#services" className="btn-shine client-hero-cta group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border hairline px-6 py-2.5 text-xs font-semibold tracking-wider transition hover:border-silver-100 sm:min-h-11 sm:py-3 active:scale-[.97] sm:w-auto lg:px-8 lg:py-3.5">
-              SEE SERVICES + PRICES <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
-            </a>
+            {/* Secondary row: services + apps store share one row on
+                phones so the hero fold does not grow; both stay
+                outline so WhatsApp remains the primary action. */}
+            <span className="flex w-full gap-2 sm:w-auto sm:gap-2.5 lg:gap-3">
+              <a data-magnetic href="#services" className="btn-shine client-hero-cta group inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border hairline px-3 py-2.5 text-[11px] font-semibold tracking-wide transition hover:border-silver-100 sm:flex-none sm:gap-2 sm:px-6 sm:py-3 sm:text-xs sm:tracking-wider active:scale-[.97] lg:px-8 lg:py-3.5">
+                <span className="sm:hidden">SERVICES + PRICES</span>
+                <span className="hidden sm:inline">SEE SERVICES + PRICES</span>
+                <ArrowDown className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+              </a>
+              <GetAppsButton className="client-hero-cta flex-1 whitespace-nowrap px-3 sm:flex-none sm:px-7 lg:px-8 lg:py-3.5" />
+            </span>
           </div>
           <p className="order-7 mt-0 text-[11px] lg:order-none lg:mt-5 sm:text-xs tracking-wide text-silver-300">
             One person, start to launch · scope and price fixed before work starts
