@@ -14,6 +14,7 @@ import {
   WorkCards,
 } from "@/components/Experiences";
 import { ClientPlan } from "@/components/ClientPlan";
+import PersonJsonLd from "@/components/PersonJsonLd";
 import { hydrateMode, usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
@@ -38,7 +39,7 @@ const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
    is hidden). useEffect on the server avoids the SSR warning. */
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export default function Home() {
+export default function Home({ structuredData = "client" }: { structuredData?: "client" | "recruiter" } = {}) {
   const mode = usePortfolioStore((s) => s.mode);
   // First render is always client (matches SSR — no hydration error on
   // ?mode=recruiter or on the /recruiter route, which renders this same
@@ -50,6 +51,7 @@ export default function Home() {
   }, []);
   return (
     <>
+    <PersonJsonLd variant={structuredData} />
     {/* StickyCta lives OUTSIDE this keyed .mode-fade wrapper (and portals
         to document.body): the retained `both` fill of the modeFade
         transform animation makes this div the containing block for any
