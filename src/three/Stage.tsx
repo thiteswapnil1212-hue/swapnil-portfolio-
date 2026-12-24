@@ -4,7 +4,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNo
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { stageState, usePortfolioStore } from "@/lib/store";
+import { stageState, usePortfolioStore, usePortfolioStoreHandle } from "@/lib/store";
 
 /**
  * GROUP C — background 3D as SECTION GUIDE (one persistent canvas).
@@ -251,6 +251,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const parkOut = useRef(new THREE.Vector3());
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
+  const storeHandle = usePortfolioStoreHandle();
   const network = useNodeNetwork(lite);
 
   useEffect(() => {
@@ -304,7 +305,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     prevGuideId.current = guideIdNow;
 
     // --- Audience-mode crossing spring (see modeP ref) --------------------
-    const modeTarget = usePortfolioStore.getState().mode === "client" ? 1 : -1;
+    const modeTarget = storeHandle.getState().mode === "client" ? 1 : -1;
     if (!placed.current) {
       modeP.current = modeTarget; // load: already parked, no crossing
       modeV.current = 0;
@@ -786,6 +787,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
 }
 
 function CameraRig() {
+  const storeHandle = usePortfolioStoreHandle();
   // Camera leans AWAY from the guide's park side and dollies gently with
   // overall progress — travelling past it, never chasing it into text.
   useFrame((state, delta) => {
@@ -795,7 +797,7 @@ function CameraRig() {
     /* Hero: camera leans away from the mode park side, so a toggle
        reads as sculpture + camera counter-moving (parallax crossing);
        the damp makes it interruptible like everything else. */
-    const modeSide = usePortfolioStore.getState().mode === "client" ? 1 : -1;
+    const modeSide = storeHandle.getState().mode === "client" ? 1 : -1;
     const tx =
       -side * 0.26 * (1 - presence) - modeSide * 0.22 * presence + stageState.pointerX * 0.18;
     const ty = Math.cos(sp * Math.PI * 5) * 0.16 * (1 - presence) + stageState.pointerY * 0.12;
