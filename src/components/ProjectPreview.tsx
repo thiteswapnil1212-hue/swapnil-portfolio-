@@ -107,7 +107,7 @@ function NirmanPreview() {
             </p>
           </div>
           <span className="inline-flex min-w-0 shrink items-center gap-1.5 truncate whitespace-nowrap rounded-full border hairline px-[2cqw] py-[0.9cqw] font-semibold tracking-[0.1em] text-silver-300 [font-size:max(6px,1.85cqw)]">
-            <Activity aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">LIVE SYNC</span>
+            <Activity aria-hidden className="h-[max(9px,2.8cqw)] w-[max(9px,2.8cqw)] text-[#C6F135]" /> <span className="min-w-0 truncate">PROJECT SYNC</span>
           </span>
         </div>
 
@@ -474,7 +474,7 @@ export function ProjectPreview({
       data-preview-mock={id}
       {...(decorative
         ? { "aria-hidden": true }
-        : { role: "img" as const, "aria-label": `${name} concept preview illustration — not a screenshot` })}
+        : { role: "img" as const, "aria-label": `${name} concept preview illustration` })}
       className="@container relative h-full w-full select-none overflow-hidden bg-[radial-gradient(ellipse_75%_85%_at_50%_38%,#1e2218_0%,#0B0C0A_78%)] text-silver-100"
     >
       {/* Blueprint grid layer (masked on its own so content stays crisp) */}
@@ -493,7 +493,7 @@ export function ProjectPreview({
           the bottom) are ~22px tall at a ~12px offset, so mock text
           is kept out of the top ~34-46px and bottom ~34-42px bands
           entirely — badges land on the gradient scrims below, never
-          on screenshot/mock text (Nirman sidebar + LIVE SYNC header,
+          on screenshot/mock text (Nirman sidebar + PROJECT SYNC header,
           Doctor browser chrome + nav). */}
       <span
         aria-hidden
