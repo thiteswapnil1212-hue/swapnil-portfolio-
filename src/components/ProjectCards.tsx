@@ -18,7 +18,7 @@ import { usePortfolioStore } from "@/lib/store";
  * Recruiter: every project as a proper card, all 10 visible by default.
  * Client: 4 featured builds (Mauli Interior first and biggest, then ANVIX,
  * Doctor Portfolio, SkillGrid), the rest under an expandable "More builds" grid —
- * all 10 shown, Doctor Portfolio included, labelled PRIVATE · CONCEPT.
+ * all 10 shown, Doctor Portfolio included with its PRIVATE · CONCEPT badge.
  * Tap a card -> detail sheet (bottom-sheet on mobile, modal on desktop).
  * The RESULT proof bar is always visible on every card (never hover-only).
  * PROBLEM over the screenshot: hover/focus on desktop, but ALWAYS visible
@@ -51,7 +51,7 @@ export const clientResult = (p: CardProject) =>
         .replace(/\s*·\s*~[\d,]+ external users/i, "");
 /** Same rule for the detail sheet's Built line in client mode. */
 const clientBuilt = (built: string) =>
-  built.replace(/\s*~[\d,]+ external users so far; retention not claimed\./i, "");
+  built.replace(/\s*~[\d,]+ external users so far\./i, "");
 
 /**
  * Canonical project order + numbering per audience — the ONE numbering
@@ -420,7 +420,7 @@ function Card({
         )}
       </div>
       {/* max-w reserves room for the status badge opposite: Smart Cinema's
-          "COLLEGE · PATENT APPLICATION IN PROCESS" is ~330px at this size,
+          "COLLEGE CEPL" is ~330px at this size,
           wider than the card, so it used to run under the CONCEPT badge
           and read as cut off. Capped, it wraps to two lines instead. */}
       <span className="absolute left-6 top-6 z-20 max-w-[calc(100%-9.25rem)] rounded-full border border-[#C6F135]/70 bg-[#0B0C0A]/85 px-3 py-1 text-[10px] font-semibold leading-snug tracking-[0.18em] text-[#C6F135] shadow-[0_10px_24px_rgba(0,0,0,0.5)] [transform:translateZ(68px)]">
@@ -1266,10 +1266,6 @@ export function DetailSheet({
               <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.role}</p>
             </div>
 
-            <div className="mt-8">
-              <SectionTitle>BUILD NOTE</SectionTitle>
-              <p className="mt-2 text-sm leading-relaxed text-silver-300">{p.aiNote}</p>
-            </div>
             </>
             )}
 
