@@ -60,7 +60,7 @@ const FALLBACKS: Record<string, LucideIcon> = {
   "market data": LineChart,
   "decision tools": Scale,
   "college project": GraduationCap,
-  "patent filed": Award,
+  "patent application": Award,
 };
 
 export default function TechLogo({
