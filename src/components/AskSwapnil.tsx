@@ -163,7 +163,9 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
                 Ask <span className="text-[#C6F135]">Swapnil</span>
               </p>
               <p className="mt-1 text-[11px] leading-snug text-silver-300">
-                Prices, timelines, past work — ask anything.
+                {mode === "client"
+                  ? "Prices, timelines, past work — ask anything."
+                  : "Projects, stack, availability — ask anything."}
               </p>
             </div>
             <button
