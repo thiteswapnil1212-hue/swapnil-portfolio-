@@ -150,5 +150,16 @@ for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
   check(txt.includes("https://swapnil-thite.vercel.app/recruiter"), `${f}: /recruiter link present`);
 }
 
+
+/* --- P0 recruiter lane 2026-12-24 --- */
+const expSrc = read("src/components/Experiences.tsx");
+const pageSrc = read("src/app/page.tsx");
+check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("8 <span"), "p0: recruiter proof strip with 8 PRs");
+check(!expSrc.includes("SEE CREDENTIALS"), "p0: hero credentials CTA replaced");
+check(pageSrc.includes("<RecruiterProofStrip />"), "p0: proof strip mounted recruiter");
+check(!pageSrc.includes("<RecruiterTimeline />") && !pageSrc.includes("<Direction />"), "p0: track record + current focus cut from recruiter");
+check(proofSrc.includes("8 pull requests open") && askSrc.includes("8 open-source pull requests"), "p0: PR count 8 consistent client + chat");
+check(read("src/components/Sections.tsx").includes("CredentialRow"), "p0: credentials compact rows");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
