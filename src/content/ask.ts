@@ -55,7 +55,7 @@ export const askChunks: AskChunk[] = [
     id: "website-price",
     modes: ["client"],
     title: "Website price",
-    keywords: "price cost charge fees rate budget website landing business page package quote how much",
+    keywords: "price cost charge fees rate budget website landing business page package quote how much kitne ki kitna paisa daam rate kya hai",
     answer:
       "Landing page from ₹9,999. Business website (up to 6 pages) from ₹19,999. Web app / MVP from ₹49,999. The exact quote is fixed in writing after a short scope discussion — 50% advance after design approval, 50% on launch.",
     actions: [{ label: "See pricing", href: "#services" }, WA_QUOTE],
@@ -64,7 +64,7 @@ export const askChunks: AskChunk[] = [
     id: "chatbot-price",
     modes: ["client"],
     title: "AI chatbot service",
-    keywords: "chatbot ai bot automation whatsapp bot assistant price cost service enquiry replies",
+    keywords: "chatbot ai bot automation whatsapp bot assistant price cost service enquiry replies bana sakte ho banega ban jayega chahiye",
     answer:
       "AI chatbot & automation from ₹14,999, live in 1–2 weeks. It is trained on your business info, works on your website and WhatsApp, captures leads, and a human approves messages before they send. This chat on Swapnil's own site is the demo — a fixed-knowledge version with honest fallbacks.",
     actions: [{ label: "See pricing", href: "#services" }, WA_QUOTE],
@@ -73,7 +73,7 @@ export const askChunks: AskChunk[] = [
     id: "timeline",
     modes: ["client"],
     title: "How long it takes",
-    keywords: "timeline time long duration days weeks delivery fast deadline when ready launch",
+    keywords: "timeline time long duration days weeks delivery fast deadline when ready launch kitna time lagega kitne din me banega kab ready hoga",
     answer:
       "Landing page 5–7 days. AI chatbot 1–2 weeks. Business website 2–3 weeks. Web app 4–8 weeks by scope. Your launch date is fixed at design approval, and risks are flagged early.",
     actions: [{ label: "See the plan", href: "#plan" }, WA_QUOTE],
@@ -82,16 +82,25 @@ export const askChunks: AskChunk[] = [
     id: "free-mockup",
     modes: ["client"],
     title: "Free homepage mockup",
-    keywords: "free mockup homepage design preview sample trial demo before paying",
+    keywords: "free mockup kya hai homepage design preview sample trial demo before paying kaise milega",
     answer:
       "Yes — a free homepage mockup before you pay anything. Send your business name on WhatsApp, get the mockup in 2 days, and only if you like it do we build the full site.",
+    actions: [WA_MOCKUP, { label: "See pricing", href: "#services" }],
+  },
+  {
+    id: "discount",
+    modes: ["client"],
+    title: "Discounts and offers",
+    keywords: "discount offer hai kya kam price sasta deal offer milega kuch kam karo",
+    answer:
+      "No fake discount games — the quote is fixed in writing after scope discussion, so there is no inflated price to cut. The real offer is the free homepage mockup: see the design in 2 days before paying anything, then 50% advance after design approval and 50% on launch.",
     actions: [WA_MOCKUP, { label: "See pricing", href: "#services" }],
   },
   {
     id: "how-to-start",
     modes: ["client"],
     title: "How to start",
-    keywords: "start begin hire process steps first next book order engage work with you",
+    keywords: "start begin hire process steps first next book order engage work with you kaam kaise shuru karu shuru karna hai pehle kya karu",
     answer:
       "Start with a free WhatsApp chat — no payment. You get a fixed quote, timeline and included/excluded list. Design is approved before build starts, you watch a live preview link while it is built, then launch on your own domain with 7–30 days of support by package.",
     actions: [WA_QUOTE, { label: "See the plan", href: "#plan" }],
@@ -293,7 +302,7 @@ export const askChips: Record<AskMode, string[]> = {
 /* ------------------------- BM25 retrieval ------------------------- */
 
 const STOP = new Set(
-  "a an the is are am i you he she it we they me my your his her its our their this that these those what when where who whom why how which can could do does did will would should shall may might to of in on at for with by from as and or but if then so than too very just please tell give show get got have has had be been being was were there here any some no not yes ok okay hi hello hey".split(" "),
+  "a an the is are am i you he she it we they me my your his her its our their this that these those what when where who whom why how which can could do does did will would should shall may might to of in on at for with by from as and or but if then so than too very just please tell give show get got have has had be been being was were there here any some no not yes ok okay hi hello hey hai hain kya ki ka ke ko me mein ho hoga hogi sakte sakta sakti chahiye bata batao mujhe muze ap aap tum mera meri mere liye bhi aur ya toh to phir kab kaise kaisa kaisi karu karna karo kar de do dunga milega wala wali".split(" "),
 );
 
 /** Query-term synonyms so natural phrasing hits the curated keywords.
@@ -334,8 +343,19 @@ const SYNONYM_ENTRIES: Record<string, string[]> = {
   technologies: ["stack"],
   certificates: ["credentials"],
   courses: ["credentials"],
-  discount: ["price"],
-  offer: ["mockup"],
+  discount: ["discount"],
+  offer: ["discount", "mockup"],
+  kitne: ["price"],
+  kitna: ["price", "timeline"],
+  kitni: ["price"],
+  paisa: ["price"],
+  daam: ["price"],
+  sasta: ["discount"],
+  lagega: ["timeline"],
+  din: ["timeline"],
+  banega: ["chatbot", "timeline"],
+  shuru: ["start"],
+  kaam: ["start", "projects"],
   trial: ["mockup"],
   sample: ["mockup"],
   advance: ["payment"],
