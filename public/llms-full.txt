@@ -64,7 +64,8 @@ Live: ANVIX (adaptive AI assistant, https://anvix-ai.vercel.app, 1,389 tests), S
 Demo: CodeQuest AI, SkillPath, Nirman Drushti (hackathon builds).
 In build, demo data: StockSense AI.
 Concept, not live: Doctor Portfolio (private), VisionSwipe AI, Smart Cinema (college project; patent application in process, no patent granted or number claimed).
-Recruiter view: https://swapnil-thite.vercel.app/?mode=recruiter
+Recruiter view: https://swapnil-thite.vercel.app/recruiter (also ?mode=recruiter on the home page)
+Apps page: https://swapnil-thite.vercel.app/apps — SkillGrid direct Android APK download (1.1 MB), ANVIX installable, SkillPath/StockSense/CodeQuest open in browser; no fake ratings or download counts
 
 ## Credentials
 Virtual experience programs, not employment: JPMorgan Quantitative Research Job Simulation (ID FYjX368nh6AJkgBiP), Goldman Sachs Credit Risk, Deloitte Technology (ID 698a02ac22bd8ef07d9885ce), Anthropic AI Fluency + Claude 101, HP LIFE Data Science + AI for Beginners.
