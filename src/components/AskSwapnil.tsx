@@ -40,6 +40,9 @@ const GREETING: Record<AskMode, string> = {
 export default function AskSwapnil({ mode }: { mode: AskMode }) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  /* Attention pulse runs only until the chat is opened once — its job
+     is discoverability, not decoration. */
+  const [hasOpened, setHasOpened] = useState(false);
   const [contactCompact, setContactCompact] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([{ from: "bot", text: GREETING[mode] }]);
   const [draft, setDraft] = useState("");
@@ -127,11 +130,13 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
       <style>{`
         @keyframes ask-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes ask-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-3px); opacity: 1; } }
+        @keyframes ask-pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 70% { transform: scale(1.45); opacity: 0; } 100% { transform: scale(1.45); opacity: 0; } }
         @media (prefers-reduced-motion: no-preference) {
           .ask-panel { animation: ask-sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
           .ask-dot { animation: ask-dot 1s ease-in-out infinite; }
           .ask-dot-2 { animation-delay: 0.15s; }
           .ask-dot-3 { animation-delay: 0.3s; }
+          .ask-pulse-ring { animation: ask-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
         }
       `}</style>
 
@@ -264,25 +269,52 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
         </div>
       )}
 
-      {/* Launcher — bottom-left, opposite the sticky CTA pill. */}
+      {/* Launcher — bottom-left, opposite the sticky CTA pill.
+          Big lime circle + black chat icon so it reads as "chat" at a
+          glance on a phone (Swapnil, 2026-12-24: icon dikhna chahiye);
+          label pill tucks behind the circle. Pulse ring until first
+          open, reduced-motion off. */}
       <button
         ref={buttonRef}
         type="button"
         data-ask-button
         aria-expanded={open}
         aria-label={open ? "Close Ask Swapnil chat" : "Open Ask Swapnil chat"}
-        onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-12 items-center gap-2 rounded-full border border-[#C6F135]/60 bg-[#101210]/95 px-4 text-[11px] font-semibold tracking-wider text-silver-100 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md transition-[opacity,transform,visibility,padding] duration-500 ease-out hover:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 md:px-5 md:text-xs visible translate-y-0 opacity-100 ${
-          contactCompact && !open ? "max-sm:px-3" : ""
-        } ${open ? "max-sm:invisible max-sm:pointer-events-none" : ""}`}
+        onClick={() => {
+          setHasOpened(true);
+          setOpen((v) => !v);
+        }}
+        className={`group fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible translate-y-0 opacity-100 ${
+          open ? "max-sm:invisible max-sm:pointer-events-none" : ""
+        }`}
       >
-        {open ? (
-          <X className="h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
-        ) : (
-          <MessageCircle className="h-4 w-4 shrink-0 text-[#C6F135]" aria-hidden />
-        )}
-        <span className={contactCompact && !open ? "max-sm:sr-only" : undefined}>
-          ASK SWAPNIL
+        <span className="relative z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-[#C6F135] text-[#0B0C0A] transition group-hover:bg-[#D8FF5C] motion-reduce:transition-none">
+          {!open && !hasOpened && (
+            <span
+              aria-hidden
+              data-ask-pulse
+              className="ask-pulse-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#C6F135]"
+            />
+          )}
+          {open ? (
+            <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+          ) : (
+            <MessageCircle className="h-[26px] w-[26px]" strokeWidth={2.4} aria-hidden />
+          )}
+          {/* Online-style dot: signals "someone answers here". */}
+          {!open && (
+            <span
+              aria-hidden
+              className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-[#0B0C0A] bg-white"
+            />
+          )}
+        </span>
+        <span
+          className={`-ml-4 flex h-11 items-center rounded-full border border-white/15 bg-[#101210]/95 pl-7 pr-4 text-xs font-bold tracking-[0.14em] text-silver-100 backdrop-blur-md transition group-hover:border-[#C6F135]/70 motion-reduce:transition-none md:text-[13px] ${
+            contactCompact && !open ? "max-sm:sr-only" : ""
+          }`}
+        >
+          ASK&nbsp;<span className="text-[#C6F135]">SWAPNIL</span>
         </span>
       </button>
     </>,
