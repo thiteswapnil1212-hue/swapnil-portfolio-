@@ -1953,90 +1953,53 @@ const credentials: { org: string; title: string; kind: string; id?: string }[] =
   { org: "Patent application in process", title: "Smart Cinema — application returned for corrections, awaiting guide review. No patent number claimed.", kind: "College CEPL team project" },
 ];
 
-function CredentialCard({ c, i }: { c: (typeof credentials)[number]; i: number }) {
-  const [cardRef, seen] = useSeenOnce<HTMLElement>(0.3);
-  /* Column stagger (3-col grid) so the sweep travels row by row,
-     left to right, as each row enters. */
-  const delay = `${(i % 3) * 160}ms`;
+/* P0 (2026-12-24 audit): 9 big cards were 17% of the recruiter page.
+   Compact accordion rows now — exact titles, kinds and IDs preserved
+   in the DOM (SSR-visible), one tap to expand each ID. */
+function CredentialRow({ c }: { c: (typeof credentials)[number] }) {
   return (
-    <article
-      ref={cardRef}
-      data-credential={c.org}
-      data-credential-seen={seen || undefined}
-      className="group relative isolate scroll-mb-24 overflow-hidden bg-[#141613] p-7 transition hover:bg-[#0B0C0A]"
-    >
-      {/* Lime verification sweep behind the text — IDs stay fully
-          readable throughout; nothing flips or masks. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
-        style={{
-          transform: seen ? "translateX(101%)" : "translateX(-101%)",
-          transitionDelay: delay,
-          background:
-            "linear-gradient(100deg, transparent 20%, rgba(198,241,53,0.16) 50%, transparent 80%)",
-        }}
-      />
-      <div className="flex items-center justify-between gap-3">
-        <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke="#C6F135"
-            strokeWidth="1.8"
-            pathLength={1}
-            strokeDasharray={1}
-            className="transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{ strokeDashoffset: seen ? 0 : 1, transitionDelay: delay }}
-          />
-          <path
-            d="M8.2 12.4 L10.8 15 L15.8 9.4"
-            stroke="#C6F135"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pathLength={1}
-            strokeDasharray={1}
-            className="transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{
-              strokeDashoffset: seen ? 0 : 1,
-              transitionDelay: seen ? `calc(${delay} + 450ms)` : delay,
-            }}
-          />
-        </svg>
-        <span className="rounded-full border border-[#C6F135]/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#C6F135]">
-          {c.kind.toUpperCase()}
+    <details data-credential={c.org} className="group bg-[#141613] transition hover:bg-[#1B1E19] motion-reduce:transition-none">
+      <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F135] [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="display block text-base font-semibold uppercase text-silver-100">{c.org}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-silver-300">{c.title} <span className="text-[10px] font-semibold tracking-[0.14em] text-[#C6F135] min-[480px]:hidden">· {c.kind.toUpperCase()}</span></span>
         </span>
-      </div>
-      <h3 className="display mt-4 pb-[0.06em] text-2xl font-semibold uppercase leading-[1.12] [overflow-wrap:break-word]">{c.org}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-silver-300">{c.title}</p>
-      {c.id ? (
-        <p className="mt-4 break-all border-t hairline pt-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
-          <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
-          {c.id}
-        </p>
-      ) : (
-        <p className="mt-4 border-t hairline pt-3 text-[11px] font-medium tracking-[0.14em] text-silver-300">
-          NO CREDENTIAL ID LISTED
-        </p>
-      )}
-    </article>
+        <span className="flex items-center gap-2">
+          <span className="hidden rounded-full border border-[#C6F135]/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.18em] text-[#C6F135] min-[480px]:inline-block">
+            {c.kind.toUpperCase()}
+          </span>
+          <span aria-hidden className="text-lg leading-none text-[#C6F135] transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none">+</span>
+        </span>
+      </summary>
+      <p className="break-all border-t hairline px-4 py-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
+        {c.id ? (
+          <>
+            <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
+            {c.id}
+          </>
+        ) : (
+          <span className="font-sans font-medium tracking-[0.14em]">NO CREDENTIAL ID LISTED</span>
+        )}
+      </p>
+    </details>
   );
 }
 
 export function Credentials() {
   return (
-    <section id="credentials" data-sticky-standdown="credentials" className="relative overflow-hidden px-5 pb-24 pt-14 md:px-14 md:pb-20 md:pt-20">
-      <Heading eyebrow="CREDENTIALS / 08" title="Credentials." accent="Credentials" />
-      <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
-        Exact titles and IDs as issued. No public verification link exists for these, so none is shown.
+    <section id="credentials" data-sticky-standdown="credentials" className="relative overflow-hidden px-5 pb-16 pt-12 md:px-14 md:pb-16 md:pt-16">
+      <Heading eyebrow="CREDENTIALS / 09" title="Credentials." accent="Credentials" />
+      <p data-reveal className="mt-4 max-w-xl leading-relaxed text-silver-300">
+        Virtual programs and credentials — exact titles and IDs as issued. Tap a row for its ID. No public verification link exists for these, so none is shown.
       </p>
-      <div data-reveal className="mt-8 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {credentials.map((c, i) => (
-          <CredentialCard key={`${c.org}-${c.title}`} c={c} i={i} />
+      <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10">
+        {credentials.map((c) => (
+          <CredentialRow key={`${c.org}-${c.title}`} c={c} />
         ))}
       </div>
+      <p data-reveal className="mt-4 text-[11px] font-semibold tracking-[0.18em] text-silver-300">
+        B.E. AI &amp; DS · DY PATIL PUNE · CLASS OF 2029 · CGPA 8.93
+      </p>
     </section>
   );
 }
