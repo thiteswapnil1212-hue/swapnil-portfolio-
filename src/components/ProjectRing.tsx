@@ -189,7 +189,7 @@ function RingCard({
             aria-hidden
             className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#C6F135] px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#0B0C0A]"
           >
-            <MousePointerClick className="h-3 w-3" aria-hidden /> TAP FOR DETAILS
+            <MousePointerClick className="h-3 w-3" aria-hidden /> DETAILS
           </span>
         )}
       </div>
@@ -533,10 +533,9 @@ export default function ProjectRing() {
       {/* No heading/toggle here — one chapter header above (Lane F).
           ACTIVE line only: order + how to drive the ring. */}
       <p data-reveal className="text-xs font-semibold tracking-[0.22em] text-silver-500">
-        ACTIVE{" "}
-        <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>/
+        <span className="text-[#C6F135]">{String(index + 1).padStart(2, "0")}</span>
+        {" / "}
         {String(count).padStart(2, "0")} — {active.name.toUpperCase()}
-        <span className="hidden sm:inline"> · DRAG / SWIPE / TAP A NUMBER · TAP FRONT CARD FOR DETAILS</span>
       </p>
 
       <div
@@ -547,7 +546,7 @@ export default function ProjectRing() {
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
         role="group"
-        aria-label={`Project ring with all ${count} projects, showing ${active.name}. Drag or swipe to rotate, tap the front card or press Enter for details, or use the numbered buttons below.`}
+        aria-label={`${count} projects. ${active.name} selected. Use the arrow keys or project buttons; press Enter for details.`}
         onDragStart={(e) => e.preventDefault()}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") swayPausedRef.current = true; }}
         onPointerLeave={(e) => { if (e.pointerType === "mouse") swayPausedRef.current = false; }}
@@ -705,7 +704,7 @@ export default function ProjectRing() {
         )}
         {!active.liveUrl && (mode === "client" || !active.githubUrl) && (
           <p className="inline-flex min-h-12 items-center rounded-full border hairline px-7 text-xs font-semibold tracking-wider text-silver-500">
-            {(active.note ?? active.groupLabel).toUpperCase()} — NO PUBLIC LINK
+            {(active.note ?? active.groupLabel).toUpperCase()}
           </p>
         )}
       </div>
@@ -721,7 +720,7 @@ export default function ProjectRing() {
             key={p.id}
             role="tab"
             aria-selected={i === index}
-            aria-label={`Show project ${i + 1} of ${count}: ${p.name}`}
+            aria-label={`${p.name}, project ${i + 1} of ${count}`}
             onClick={() => selectFromChip(i)}
             className={`relative min-h-11 rounded-full border px-3.5 py-2 text-[11px] font-semibold tracking-wider transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
               i === index
