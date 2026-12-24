@@ -49,7 +49,7 @@ const stages: Stage[] = [
     title: "Discovery call / WhatsApp",
     duration: "Day 0–1",
     happens:
-      "Short call/WhatsApp chat: business, goal, budget, exact scope. No payment yet.",
+      "Short call/WhatsApp chat: business, goal, budget and exact scope — then a fixed quote.",
     youProvide: [
       "Business, audience, goal",
       "Rough budget (reference sites optional)",
@@ -90,7 +90,7 @@ const stages: Stage[] = [
     ],
     youReceive: [
       "Live preview link, updated as work progresses",
-      "A working build — not screenshots of one",
+      "A working build you can open and test",
     ],
   },
   {
@@ -472,12 +472,13 @@ export function ClientPlan() {
           How your project <span className="accent-word text-[#C6F135]">runs.</span>
         </h2>
         <p className="mt-5 max-w-2xl leading-relaxed text-silver-300">
-          Six stages: what happens, what you provide, what you receive. Delayed
-          feedback or content moves the launch date; the new date is confirmed upfront.
+          Six stages: what happens, what you provide, what you receive. Your
+          launch date is confirmed upfront and updated together as content
+          and feedback come in.
         </p>
       </div>
 
-      {/* ------------- Student / exam honesty — explicit, not the lead ------------- */}
+      {/* ------------- Student / exam disclosure ------------- */}
       <div
         data-reveal
         className="mt-10 rounded-2xl border hairline bg-[#141613] p-6 md:p-7"
@@ -499,7 +500,7 @@ export function ClientPlan() {
                 Exam dates are shared before we start; timelines are planned around them.
               </p>
               <p>
-                Small, defined scopes only — sized to finish properly.
+                You deal with me directly, start to launch.
               </p>
             </div>
           </div>
@@ -920,7 +921,7 @@ export function ClientPlan() {
           <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-300">
             {[
               "Updates — keeping the site current and secure",
-              "Backups — a safe copy, so nothing is ever lost",
+              "Backups — a regular safe copy of your site",
               "Small fixes — text, photo and price changes, broken links",
               "Uptime check — I verify your site is live and loading",
             ].map((item) => (
@@ -946,7 +947,7 @@ export function ClientPlan() {
             {[
               "Headline and hero text that says what you do, clearly",
               "Services and about sections in simple, correct English",
-              "Based on a short conversation about your business — your facts, no invented claims",
+              "Written from a short conversation about your business and your facts",
               "You review and approve every line before launch",
             ].map((item) => (
               <li key={item} className="flex gap-2">
@@ -987,8 +988,8 @@ export function ClientPlan() {
       </div>
       </MobileDetails>
 
-      {/* --------------------- What I don't guarantee --------------------- */}
-      <MobileDetails id="plan-guarantee-details" label="WHAT I DON'T GUARANTEE">
+      {/* --------------------- Results, clearly --------------------- */}
+      <MobileDetails id="plan-guarantee-details" label="RESULTS, CLEARLY">
       <div
         data-reveal
         className="mt-6 rounded-2xl border border-[#C6F135]/50 bg-[#141613] p-7 md:mt-16 md:p-9"
@@ -999,10 +1000,10 @@ export function ClientPlan() {
           </span>
           <div className="min-w-0 flex-1">
             <h4 className="display text-2xl font-semibold uppercase leading-tight md:text-3xl">
-              No sales or customer guarantees.
+              Clear on results.
             </h4>
             <p className="mt-3 max-w-3xl leading-relaxed text-silver-300">
-              No guarantee of sales, customers, enquiries or Google rankings. Results also depend on your offer, pricing, traffic and follow-up. What I control: design approval before build, fixed quote, no surprise charges, support included.
+              Your site is built to earn enquiries. Sales, customers and Google rankings also depend on your offer, pricing, traffic and follow-up, so I don't guarantee them. Included in my quote: design approval before build, fixed price, clear charges, support.
             </p>
           </div>
         </div>
@@ -1017,9 +1018,9 @@ export function ClientPlan() {
         className="mt-12 flex scroll-mb-28 flex-wrap items-center gap-x-8 gap-y-5 border-t border-[#C6F135]/30 pt-8"
       >
         <p className="display min-w-0 text-2xl font-semibold uppercase leading-tight md:text-3xl">
-          Stage one costs <span className="accent-word text-[#C6F135]">nothing.</span>
+          Start with a discovery <span className="accent-word text-[#C6F135]">chat.</span>
           <span className="block text-silver-500">
-            Start with the discovery chat — usually same-day replies.
+            Tell me about your project — usually same-day replies.
           </span>
         </p>
         <a
