@@ -351,14 +351,14 @@ export default function PortraitSlot({
             </span>{" "}
             — {PROOFS[proof].line}
           </p>
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Proof projects">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Featured projects">
             {PROOFS.map((p, i) => (
               <button
                 key={p.name}
                 type="button"
                 role="tab"
                 aria-selected={i === proof}
-                aria-label={`Show proof: ${p.name}`}
+                aria-label={`Show ${p.name}`}
                 // Stop the ring drag from starting on a chip tap.
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => goProof(i)}
@@ -372,9 +372,6 @@ export default function PortraitSlot({
               </button>
             ))}
           </div>
-          <span aria-hidden className="text-[9px] font-semibold tracking-[0.28em] text-silver-500">
-            DRAG THE RING
-          </span>
         </div>
       )}
     </div>
