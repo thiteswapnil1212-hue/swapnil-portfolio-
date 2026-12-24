@@ -93,14 +93,14 @@ const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   recruiter: [
     ["8.93", "CGPA"],
     ["2029", "CLASS OF"],
-    ["3+", "LIVE PRODUCTS"],
-    ["10", "TOTAL BUILDS"],
+    ["3", "LIVE PRODUCTS"],
+    ["10", "PRODUCTS"],
   ],
   client: [
     ["₹9,999", "FROM"],
     ["50%", "ADVANCE"],
-    ["10", "BUILDS SHOWN"],
-    ["LIVE", "PREVIEW"],
+    ["10", "PRODUCTS"],
+    ["DESIGN", "FIRST"],
   ],
 };
 
@@ -553,13 +553,13 @@ export default function Intro() {
         <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#C6F135]" />
       </div>
       <p aria-hidden="true" className="intro-rise absolute left-9 top-9 hidden text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] sm:block" style={{ animationDelay: "350ms", opacity: exiting ? 0 : undefined }}>
-        EST. PUNE <span className="text-[#C6F135]">·</span> INDIA
+        PUNE <span className="text-[#C6F135]">·</span> INDIA
       </p>
       <p aria-hidden="true" className="absolute left-10 top-1/2 hidden -translate-y-1/2 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
         PORTFOLIO — DESIGN · BUILD · SHIP
       </p>
       <p aria-hidden="true" className="absolute right-10 top-1/2 hidden -translate-y-1/2 rotate-180 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
-        {mode === "recruiter" ? "RECRUITER EDITION" : "CLIENT EDITION"}
+        {mode === "recruiter" ? "AI & DS · CLASS OF 2029" : "WEBSITES · AI TOOLS"}
       </p>
 
       <div
@@ -724,14 +724,6 @@ export default function Intro() {
           off-viewport): it draws outward from centre as the curtain
           lifts, handing the eye to the hero's lime accents. */}
       <div aria-hidden="true" data-intro-hairline className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transform: exiting ? "scaleX(1)" : "scaleX(0.2)", transition: "opacity 200ms ease-out, transform 450ms cubic-bezier(0.76, 0, 0.24, 1)", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
-
-      {/* Non-blocking affordance, stated plainly. */}
-      <p
-        className="intro-rise absolute bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.25rem))] inset-x-0 z-10 whitespace-nowrap text-center text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] transition-opacity duration-[450ms]"
-        style={{ animationDelay: "1350ms", opacity: exiting ? 0 : undefined }}
-      >
-        TAP · SCROLL · ANY KEY TO ENTER
-      </p>
 
       {/* SKIP: small, bottom-centre, clearly tappable (44px), visible
           by 400ms, flanked by hairlines that draw in with it. */}
