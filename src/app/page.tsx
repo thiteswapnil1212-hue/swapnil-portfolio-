@@ -15,11 +15,14 @@ import {
 } from "@/components/Experiences";
 import { ClientPlan } from "@/components/ClientPlan";
 import { AppsEntry } from "@/components/AppsStore";
+import { ProofMockup } from "@/components/ProofMockup";
 import PersonJsonLd from "@/components/PersonJsonLd";
 import { hydrateMode, usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
 const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
+/* Lane 3: "Ask Swapnil" chat — lazy chunk, out of first load. */
+const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false });
 
 /**
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
@@ -91,6 +94,9 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           <ProjectRing />
           {/* Apps store entry — installable products, Play Store-style /apps */}
           <AppsEntry />
+          {/* Lane 2: proof (checkable only) + free homepage mockup —
+              converts right after the visitor has seen the work/apps */}
+          <ProofMockup />
           {/* 4 */} <SystemMap />
           {/* 5 — Mauli Interior case study */}
           <MauliCaseStudy />
@@ -108,6 +114,10 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
         height + offset, and the safe-area inset pushes it higher). */}
     <div aria-hidden className="h-[calc(1.5rem+env(safe-area-inset-bottom,0px))]" />
     <StickyCta variant={mode} />
+    {/* Lane 3 chat: bottom-left, opposite the sticky pill; stands
+        down with it over hero / pricing / contact. Mode-aware —
+        recruiter answers never carry pricing. */}
+    <AskSwapnil mode={mode} />
     </>
   );
 }
