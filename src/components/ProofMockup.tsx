@@ -15,9 +15,10 @@ import { ArrowUpRight, BadgeCheck, Download, Github, Layers } from "lucide-react
  *    are live").
  *  - SkillGrid APK direct download 1.1 MB: src/content/apps.ts +
  *    public/downloads/skillgrid.apk.
- *  - 6 open-source PRs open, none merged: GitHub search
- *    author:thiteswapnil1212-hue is:pr is:open on 2026-12-24 —
- *    Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden (2 further
+ *  - 8 open-source PRs open, none merged: GitHub search
+ *    author:thiteswapnil1212-hue is:pr is:open re-verified 2026-12-24 —
+ *    Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden,
+ *    Langfuse, AFFiNE (2 further
  *    open PRs are on his own skillGrid repo and are not counted).
  *    This count drifts as PRs merge/close — re-check before push.
  *  - Credentials exist on the recruiter side: #credentials section.
@@ -59,7 +60,7 @@ const proof = [
   {
     icon: Github,
     title: "Open-source PRs, in the open",
-    body: "6 pull requests open for review — Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden. Honest status: open, none merged yet. Credentials sit on the recruiter side.",
+    body: "8 pull requests open for review — Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE. Honest status: open, none merged yet. Credentials sit on the recruiter side.",
     href: "https://github.com/thiteswapnil1212-hue",
     cta: "GitHub profile",
     external: true,
