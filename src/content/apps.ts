@@ -22,6 +22,10 @@ export interface StoreApp {
   monogram: string;
   url: string;
   installable: boolean;
+  /** Direct Android APK download (signed TWA). Present only where a
+   *  real APK is hosted in public/downloads/. sizeLabel is the true
+   *  file size, updated on every APK rebuild. */
+  apk?: { href: string; sizeLabel: string; version: string };
   about: string;
   features: string[];
   result: string;
@@ -33,11 +37,17 @@ export interface StoreApp {
 
 const META: Record<
   string,
-  { category: string; installable: boolean; qr: { size: number; data: string } }
+  {
+    category: string;
+    installable: boolean;
+    apk?: { href: string; sizeLabel: string; version: string };
+    qr: { size: number; data: string };
+  }
 > = {
   skillgrid: {
     category: "Education · Placement prep",
     installable: true,
+    apk: { href: "/downloads/skillgrid.apk", sizeLabel: "1.1 MB", version: "1.0.0" },
     qr: { size: 33, data: "/mC9v8EI1lBuvuOLt10kpduufJrsFVCxB/qqqv4BEXwAvkxTvm6ufJv8w/KizhSPDcd3OPTA4ekvHVu+K+yJSkzUIolr2ObHX7vWl8sW0BiB0++0M13GxS55Jj0hQhVisXj2kzzT/YBWaEV/lXDq0F39MduoGO/d12kKZuufMNEErkwc/udD0QA=" },
   },
   anvix: {
@@ -78,6 +88,7 @@ export const storeApps: StoreApp[] = ORDER.map((slug) => {
     monogram: p.monogram,
     url: p.liveUrl!,
     installable: meta.installable,
+    apk: meta.apk,
     about: projectDetails[slug].built,
     features: p.features,
     result: p.result,
