@@ -48,7 +48,7 @@ const WA_PLAIN: AskAction = {
 };
 
 export const ASK_FALLBACK =
-  "I don't know that yet — ask Swapnil on WhatsApp. He replies within a day.";
+  "That one's for Swapnil directly — ask him on WhatsApp. He replies within a day.";
 
 export const askChunks: AskChunk[] = [
   {
@@ -66,7 +66,7 @@ export const askChunks: AskChunk[] = [
     title: "AI chatbot service",
     keywords: "chatbot ai bot automation whatsapp bot assistant price cost service enquiry replies bana sakte ho banega ban jayega chahiye",
     answer:
-      "AI chatbot & automation from ₹14,999, live in 1–2 weeks. It is trained on your business info, works on your website and WhatsApp, captures leads, and a human approves messages before they send. This chat on Swapnil's own site is the demo — a fixed-knowledge version with honest fallbacks.",
+      "AI chatbot & automation from ₹14,999, live in 1–2 weeks. It answers from your services, prices and policies, works on your website and WhatsApp, captures leads, and every message is approved by you before it sends. This chat is a live example — ask it anything.",
     actions: [{ label: "See pricing", href: "#services" }, WA_QUOTE],
   },
   {
@@ -84,7 +84,7 @@ export const askChunks: AskChunk[] = [
     title: "Free homepage mockup",
     keywords: "free mockup kya hai homepage design preview sample trial demo before paying kaise milega",
     answer:
-      "Yes — a free homepage mockup before you pay anything. Send your business name on WhatsApp, get the mockup in 2 days, and only if you like it do we build the full site.",
+      "Yes — a free homepage mockup. Send your business name on WhatsApp, get the mockup in 2 days, and if you like it, we build the full site.",
     actions: [WA_MOCKUP, { label: "See pricing", href: "#services" }],
   },
   {
@@ -93,7 +93,7 @@ export const askChunks: AskChunk[] = [
     title: "Discounts and offers",
     keywords: "discount offer hai kya kam price sasta deal offer milega kuch kam karo",
     answer:
-      "No fake discount games — the quote is fixed in writing after scope discussion, so there is no inflated price to cut. The real offer is the free homepage mockup: see the design in 2 days before paying anything, then 50% advance after design approval and 50% on launch.",
+      "Your quote is fixed in writing after a scope discussion — one price, agreed up front. Start with the free homepage mockup: see the design in 2 days, then 50% advance after design approval and 50% on launch.",
     actions: [WA_MOCKUP, { label: "See pricing", href: "#services" }],
   },
   {
@@ -102,7 +102,7 @@ export const askChunks: AskChunk[] = [
     title: "How to start",
     keywords: "start begin hire process steps first next book order engage work with you kaam kaise shuru karu shuru karna hai pehle kya karu",
     answer:
-      "Start with a free WhatsApp chat — no payment. You get a fixed quote, timeline and included/excluded list. Design is approved before build starts, you watch a live preview link while it is built, then launch on your own domain with 7–30 days of support by package.",
+      "Start with a WhatsApp chat. You get a fixed quote, timeline and included/excluded list. Design is approved before build starts, you watch a live preview link while it is built, then launch on your own domain with 7–30 days of support by package.",
     actions: [WA_QUOTE, { label: "See the plan", href: "#plan" }],
   },
   {
@@ -129,7 +129,7 @@ export const askChunks: AskChunk[] = [
     title: "Guarantees",
     keywords: "guarantee sales customers enquiries leads google ranking seo results promise",
     answer:
-      "Honest answer: no guarantee of sales, customers, enquiries or Google rankings — nobody can promise those. What you get is a fast premium site built for enquiries: WhatsApp, click-to-call and forms where visitors decide, with SEO basics done per page.",
+      "Sales, customers, enquiries and Google rankings come from your market and offer, so no website can guarantee them. What you get is a fast premium site built for enquiries: WhatsApp, click-to-call and forms where visitors decide, with SEO basics done per page.",
     actions: [{ label: "See past work", href: "#cards" }, WA_QUOTE],
   },
   {
@@ -147,7 +147,7 @@ export const askChunks: AskChunk[] = [
     title: "Student and exams",
     keywords: "student college exams young experience trust reliable age",
     answer:
-      "Yes — second-year B.E. (AI & DS) at DY Patil, Pimpri, and he states it openly. You deal with him directly, exam dates are shared before the project starts, and your timeline is planned around them. Scope is locked in writing before build.",
+      "Yes — second-year B.E. (AI & DS) at DY Patil, Pimpri. You deal with him directly, exam dates are shared before the project starts, and your timeline is planned around them. Scope is locked in writing before build.",
     actions: [{ label: "See past work", href: "#cards" }, WA_QUOTE],
   },
   {
@@ -165,7 +165,7 @@ export const askChunks: AskChunk[] = [
     title: "Availability for projects",
     keywords: "available availability free slot capacity booking take project now",
     answer:
-      "Freelance projects are open now. Send your business name and what you need on WhatsApp — replies within a day. A free homepage mockup is the zero-risk first step.",
+      "Freelance projects are open now. Send your business name and what you need on WhatsApp — replies within a day. A free homepage mockup is the first step.",
     actions: [WA_MOCKUP, WA_QUOTE],
   },
   {
@@ -174,7 +174,7 @@ export const askChunks: AskChunk[] = [
     title: "Past work and projects",
     keywords: "projects past work portfolio builds apps examples made built proof live anvix skillgrid mauli",
     answer:
-      "10 builds, honestly labelled Live / Demo / Concept. Three are live: ANVIX (adaptive AI assistant), SkillGrid (placement-prep app) and the Mauli Interior business website. The rest are hackathon demos, an in-build product and concepts — tap any card for problem, build and links.",
+      "10 builds — Live, Demo and Concept. Three live products: ANVIX (adaptive AI assistant), SkillGrid (placement-prep app) and the Mauli Interior business website, plus seven more builds. Tap any card for problem, build and links.",
     actions: [
       { label: "See projects", href: "#cards" },
       { label: "Get the apps", href: "/apps" },
@@ -186,7 +186,7 @@ export const askChunks: AskChunk[] = [
     title: "Apps and SkillGrid APK",
     keywords: "app apps download apk android install mobile phone skillgrid anvix store",
     answer:
-      "SkillGrid downloads direct as an Android APK (1.1 MB) from the apps page — tap Download, install, done. ANVIX installs from its site. SkillPath, StockSense and CodeQuest open in the browser. No fake ratings or download counts anywhere.",
+      "SkillGrid downloads direct as an Android APK (1.1 MB) from the apps page — tap Download, install, done. ANVIX installs from its site. SkillPath, StockSense and CodeQuest open in the browser.",
     actions: [{ label: "Open apps page", href: "/apps" }],
   },
   {
@@ -195,7 +195,7 @@ export const askChunks: AskChunk[] = [
     title: "GitHub and open source",
     keywords: "github open source pr pull request contributions code profile repos",
     answer:
-      "GitHub: github.com/thiteswapnil1212-hue. He has 8 open-source pull requests open for review — Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse and AFFiNE. Honest status: open, none merged yet.",
+      "GitHub: github.com/thiteswapnil1212-hue. 8 pull requests in review across Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse and AFFiNE.",
     actions: [
       { label: "GitHub profile", href: "https://github.com/thiteswapnil1212-hue", external: true },
       { label: "See projects", href: "#cards" },
@@ -234,7 +234,7 @@ export const askChunks: AskChunk[] = [
     title: "Stack and how he builds",
     keywords: "stack skills technologies tools nextjs react typescript supabase python coding ai agents manual",
     answer:
-      "Next.js, React, TypeScript, Tailwind CSS, Three.js, Supabase, PostgreSQL, Python and Vercel. He builds with AI coding agents and states this openly — his role is idea, flow, design, testing and live verification. Clients and teams deal with him directly.",
+      "Next.js, React, TypeScript, Tailwind CSS, Three.js, Supabase, PostgreSQL, Python and Vercel. He builds with AI coding agents — his role is idea, flow, design, testing and live verification. Clients and teams deal with him directly.",
     actions: [{ label: "See projects", href: "#cards" }],
   },
   {
@@ -264,7 +264,7 @@ export const askChunks: AskChunk[] = [
     title: "Credentials",
     keywords: "credentials certificates jpmorgan goldman deloitte anthropic hp virtual programs courses",
     answer:
-      "Virtual experience programs — not employment, and labelled that way: JPMorgan Quantitative Research Job Simulation, Goldman Sachs Credit Risk, Deloitte Technology, Anthropic AI Fluency + Claude 101, and HP LIFE Data Science + AI for Beginners.",
+      "Virtual experience programs: JPMorgan Quantitative Research Job Simulation, Goldman Sachs Credit Risk, Deloitte Technology, Anthropic AI Fluency + Claude 101, and HP LIFE Data Science + AI for Beginners.",
     actions: [{ label: "See credentials", href: "#credentials" }],
   },
   {
