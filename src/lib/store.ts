@@ -1,4 +1,18 @@
-import { create } from "zustand";
+"use client";
+
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+import { useStore } from "zustand";
+import { createStore, type StoreApi } from "zustand/vanilla";
 import { persist } from "zustand/middleware";
 
 export type AudienceMode = "recruiter" | "client";
@@ -11,103 +25,133 @@ interface PortfolioState {
 }
 
 /** Deep link: ?mode=recruiter | ?mode=client. Invalid values ignored.
- *  Read ONLY after mount (see hydrateMode) — never during the first
- *  render. */
+ *  Read ONLY after mount (see provider effect) — never during the
+ *  first render, so root SSR (client) and hydration always match. */
 function modeFromUrl(): AudienceMode | null {
   if (typeof window === "undefined") return null;
   const m = new URLSearchParams(window.location.search).get("mode");
   return m === "recruiter" || m === "client" ? m : null;
 }
 
-/** /recruiter is a real route (src/app/recruiter/page.tsx) rendering the
- *  same Home experience with its own recruiter metadata. The route is
- *  authoritative: it forces recruiter mode over ?mode= and the persisted
- *  choice, so a shared /recruiter link can never land a recruiter in the
- *  client (pricing) experience. Read ONLY after mount, like ?mode=. */
-function modeFromPathname(): AudienceMode | null {
-  if (typeof window === "undefined") return null;
-  const p = window.location.pathname;
-  return p === "/recruiter" || p === "/recruiter/" ? "recruiter" : null;
+/** /recruiter is a real route (src/app/recruiter/page.tsx). The route
+ *  is authoritative: it forces recruiter mode over ?mode= and the
+ *  persisted choice, so a shared /recruiter link can never land a
+ *  recruiter in the client (pricing) experience. */
+function modeFromPathname(pathname: string | null): AudienceMode | null {
+  return pathname === "/recruiter" || pathname === "/recruiter/" ? "recruiter" : null;
 }
 
 /** Forced mode for this load: /recruiter route wins, then ?mode=. */
 function forcedMode(): AudienceMode | null {
-  return modeFromPathname() ?? modeFromUrl();
+  if (typeof window === "undefined") return null;
+  return modeFromPathname(window.location.pathname) ?? modeFromUrl();
 }
 
-/** Genuinely shared state only. Fresh visitors land in CLIENT mode (the
- *  paying audience; pricing + WhatsApp first). A returning visitor's
- *  persisted choice is respected, a ?mode= deep link overrides both, and
- *  the /recruiter route overrides everything. Per-frame values live in
- *  refs.
- *
- *  HYDRATION (Lane A bug): the first render is ALWAYS "client", on the
- *  server and on the client, so SSR HTML and the hydration render match
- *  exactly. Previously the URL/persisted mode was read synchronously at
- *  store creation, so a ?mode=recruiter load (the link actually sent to
- *  recruiters) hydrated recruiter markup over client SSR HTML — React
- *  threw a hydration error and regenerated the whole tree. Now
- *  `skipHydration` defers the persisted read and hydrateMode() applies
- *  /recruiter route > ?mode= > persisted > client in an effect right
- *  after mount, while the intro cover is still opaque — no visible
- *  swap, no mismatch. This holds on /recruiter too: its SSR HTML is the
- *  same client-first markup as "/", only the metadata differs.
- *
- *  Storage key bumped to `-v2` (version 2) for the client-first launch:
- *  a mode saved under the old `swapnil-portfolio-mode` key is simply
- *  never read again, so anyone previously saved as "recruiter" resets
- *  ONCE to the client default. */
-export const usePortfolioStore = create<PortfolioState>()(
-  persist(
-    (set) => ({
-      mode: "client",
-      setMode: (mode) => set({ mode }),
-      sceneReady: false,
-      setSceneReady: (sceneReady) => set({ sceneReady }),
-    }),
-    {
-      name: "swapnil-portfolio-mode-v2",
-      version: 2,
-      skipHydration: true,
-      partialize: (s) => ({ mode: s.mode }) as PortfolioState,
-      // /recruiter route, then ?mode=, win over the stored choice;
-      // stored value only counts if valid. Runs inside hydrateMode's
-      // rehydrate(), after mount.
-      merge: (persisted, current) => {
-        const stored = (persisted as Partial<PortfolioState> | undefined)?.mode;
-        return {
-          ...current,
-          mode:
-            forcedMode() ??
-            (stored === "recruiter" || stored === "client" ? stored : current.mode),
-        };
-      },
-    },
-  ),
-);
+type PortfolioStore = StoreApi<PortfolioState> & {
+  persist: {
+    rehydrate: () => Promise<void> | void;
+  };
+};
 
-let modeHydrated = false;
-/** Apply the real mode once, after mount: rehydrate the persisted
- *  choice (merge lets /recruiter and ?mode= override it), then re-apply
- *  a forced choice so it is persisted for later visits without the
- *  route/param. Called from the page effect; safe to call more than
- *  once. On a later mount (soft navigation, e.g. "/" -> "/recruiter"
- *  without a reload) the persisted read is already done, but a forced
- *  mode for the new route/URL still applies. A manual Nav toggle does
- *  not remount the page, so toggling to client while on /recruiter
- *  sticks until the next load/navigation re-applies the route. */
-export function hydrateMode() {
-  if (typeof window === "undefined") return;
-  const forced = forcedMode();
-  if (modeHydrated) {
-    if (forced && usePortfolioStore.getState().mode !== forced) {
-      usePortfolioStore.setState({ mode: forced });
+/**
+ * One store instance per request / page load, created by
+ * PortfolioProvider with the ROUTE's initial mode.
+ *
+ * SSR (2026-12-24 fix): the old module-level store always started in
+ * client mode, so /recruiter server HTML carried client pricing copy
+ * (₹ in the no-JS/crawler text) and only swapped to recruiter after
+ * hydration. Now the provider reads usePathname() — available during
+ * SSR and identical on hydration — and seeds the store with recruiter
+ * mode for /recruiter, client everywhere else. Every consumer (Nav,
+ * heroes, ring, sections, chatbot) therefore server-renders the
+ * correct audience, and hydration matches exactly.
+ *
+ * Root "/" still server-renders client (fresh-visitor default); a
+ * ?mode= deep link or persisted choice is applied in the provider's
+ * layout effect right after mount, while the intro cover is opaque.
+ *
+ * Storage key `-v2` (version 2) from the client-first launch: a mode
+ * saved under the old `swapnil-portfolio-mode` key is never read.
+ */
+function createPortfolioStore(initialMode: AudienceMode): PortfolioStore {
+  return createStore<PortfolioState>()(
+    persist(
+      (set) => ({
+        mode: initialMode,
+        setMode: (mode) => set({ mode }),
+        sceneReady: false,
+        setSceneReady: (sceneReady) => set({ sceneReady }),
+      }),
+      {
+        name: "swapnil-portfolio-mode-v2",
+        version: 2,
+        skipHydration: true,
+        partialize: (s) => ({ mode: s.mode }) as PortfolioState,
+        // /recruiter route, then ?mode=, win over the stored choice;
+        // stored value only counts if valid. Runs on rehydrate, after
+        // mount.
+        merge: (persisted, current) => {
+          const stored = (persisted as Partial<PortfolioState> | undefined)?.mode;
+          return {
+            ...current,
+            mode:
+              forcedMode() ??
+              (stored === "recruiter" || stored === "client" ? stored : current.mode),
+          };
+        },
+      },
+    ),
+  ) as PortfolioStore;
+}
+
+const PortfolioStoreContext = createContext<PortfolioStore | null>(null);
+
+/* Layout effect on the client: mode swap lands before first paint
+   (no client-hero flash for reduced-motion users, whose intro cover
+   is hidden). useEffect on the server avoids the SSR warning. */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+export function PortfolioProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [store] = useState(() =>
+    createPortfolioStore(modeFromPathname(pathname) ?? "client"),
+  );
+  const hydrated = useRef(false);
+
+  useIsoLayoutEffect(() => {
+    const forced = forcedMode();
+    if (!hydrated.current) {
+      hydrated.current = true;
+      void store.persist.rehydrate();
+      if (forced) store.setState({ mode: forced });
+      return;
     }
-    return;
-  }
-  modeHydrated = true;
-  void usePortfolioStore.persist.rehydrate();
-  if (forced) usePortfolioStore.setState({ mode: forced });
+    /* Soft navigation (e.g. "/" -> "/recruiter" without a reload):
+       a forced mode for the new route/URL still applies. A manual
+       Nav toggle does not change the pathname, so toggling to client
+       while on /recruiter sticks until the next load/navigation. */
+    if (forced && store.getState().mode !== forced) {
+      store.setState({ mode: forced });
+    }
+  }, [pathname, store]);
+
+  return createElement(PortfolioStoreContext.Provider, { value: store }, children);
+}
+
+function usePortfolioStoreApi(): PortfolioStore {
+  const store = useContext(PortfolioStoreContext);
+  if (!store) throw new Error("usePortfolioStore must be used inside <PortfolioProvider>");
+  return store;
+}
+
+/** Selector hook, same call shape as the old module-level store. */
+export function usePortfolioStore<T>(selector: (s: PortfolioState) => T): T {
+  return useStore(usePortfolioStoreApi(), selector);
+}
+
+/** Imperative access for render loops (Stage useFrame). */
+export function usePortfolioStoreHandle(): PortfolioStore {
+  return usePortfolioStoreApi();
 }
 
 /** Mutable scroll/pointer shared with the 3D stage without React re-renders. */
