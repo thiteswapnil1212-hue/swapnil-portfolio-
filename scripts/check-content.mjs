@@ -101,8 +101,8 @@ check(
   "proof: no fake ratings/testimonials in rendered copy",
 );
 check(
-  proofSrc.includes("8 pull requests in review"),
-  "proof: open-source PRs in review, count 8",
+  proofSrc.includes("10 pull requests in review"),
+  "proof: open-source PRs in review, count 10",
 );
 
 /* --- Lane 3: Ask Swapnil knowledge base --- */
@@ -154,12 +154,14 @@ for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
 /* --- P0 recruiter lane 2026-12-24 --- */
 const expSrc = read("src/components/Experiences.tsx");
 const pageSrc = read("src/app/page.tsx");
-check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("8 <span"), "p0: recruiter proof strip with 8 PRs");
+check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("10 <span"), "p0: recruiter proof strip with 10 PRs");
 check(!expSrc.includes("SEE CREDENTIALS"), "p0: hero credentials CTA replaced");
 check(pageSrc.includes("<RecruiterProofStrip />"), "p0: proof strip mounted recruiter");
 check(!pageSrc.includes("<RecruiterTimeline />") && !pageSrc.includes("<Direction />"), "p0: track record + current focus cut from recruiter");
-check(proofSrc.includes("8 pull requests in review") && askSrc.includes("8 pull requests in review"), "p0: PR count 8 consistent client + chat");
+check(proofSrc.includes("10 pull requests in review") && askSrc.includes("10 pull requests in review"), "p0: PR count 10 consistent client + chat");
 check(read("src/components/Sections.tsx").includes("CredentialRow"), "p0: credentials compact rows");
+check(askWidgetSrc.includes("Projects, stack, availability"), "smallfix: recruiter chat header has no Prices");
+check(!proofSrc.includes("8 pull requests") && !askSrc.includes("8 pull requests"), "smallfix: no stale 8 PR count");
 
 
 /* --- Meta-text lane 2026-12-24: banned defensive phrases stay out --- */
