@@ -20,26 +20,26 @@ function RollLabel({ text }: { text: string }) {
 // Chapter dots follow the page.tsx section order exactly, per mode.
 const chaptersByMode = {
   recruiter: [
-    { id: "hero", label: "Intern Profile" },
-    { id: "proof-strip", label: "Proof" },
-    { id: "cards", label: "All Projects" },
-    { id: "work", label: "Flagships" },
-    { id: "identity", label: "Identity" },
+    { id: "hero", label: "Profile" },
+    { id: "proof-strip", label: "Highlights" },
+    { id: "cards", label: "Projects" },
+    { id: "work", label: "Selected Work" },
+    { id: "identity", label: "About" },
     { id: "toolbox", label: "Skills" },
     { id: "backend-evidence", label: "Backend & AI" },
     { id: "credentials", label: "Credentials" },
     { id: "contact", label: "Contact" },
   ],
   client: [
-    { id: "hero", label: "Studio" },
+    { id: "hero", label: "Overview" },
     { id: "services", label: "Services" },
     { id: "cards", label: "Work" },
-    { id: "map", label: "Services Map" },
+    { id: "map", label: "What I Build" },
     { id: "case-study", label: "Case Study" },
     { id: "plan", label: "Plan" },
-    { id: "why", label: "Why Me" },
+    { id: "why", label: "Why Swapnil" },
     { id: "faq", label: "FAQ" },
-    { id: "hire-me", label: "Hire Me" },
+    { id: "hire-me", label: "Platforms" },
     { id: "contact", label: "Contact" },
   ],
 };
@@ -537,7 +537,7 @@ export default function Nav() {
                   morph?.active ? "border-[#C6F135]/60" : ""
                 }`}
                 role="tablist"
-                aria-label="Audience mode"
+                aria-label="Portfolio view"
                 data-mode-morphing={morph?.active ? "true" : undefined}
               >
                 {/* Orientation dial: ring + marker dot rotate to point at
@@ -569,7 +569,7 @@ export default function Nav() {
                     key={m}
                     role="tab"
                     aria-selected={mode === m}
-                    aria-label={m === "recruiter" ? "Recruiter mode — internships" : "Client mode"}
+                    aria-label={m === "recruiter" ? "Recruiter view — internships" : "Client view — websites and AI products"}
                     onClick={() => switchMode(m)}
                     className={`relative inline-flex min-h-10 w-[86px] sm:w-[108px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
                       mode === m
@@ -624,8 +624,8 @@ export default function Nav() {
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
                 {mode === "client"
-                  ? "Client view"
-                  : "Recruiter view · projects + proof"}
+                  ? "Websites & AI products"
+                  : "Projects & credentials"}
               </motion.span>
             </div>
             {/* Fixed CTA slot BOTH modes, same width: client START A
