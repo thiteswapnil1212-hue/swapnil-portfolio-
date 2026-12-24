@@ -128,5 +128,27 @@ check(
   "ask: chat lazy-loaded via dynamic import",
 );
 
+/* --- 2026-12-24 fixes: Hinglish ask, always-visible launcher, llms links --- */
+for (const phrase of [
+  "discount offer",
+  "kitne ki",
+  "bana sakte ho",
+  "kitna time lagega",
+  "free mockup kya hai",
+  "kaam kaise shuru",
+]) {
+  check(askSrc.includes(phrase), `ask hinglish: "${phrase}" covered`);
+}
+const askWidgetSrc = read("src/components/AskSwapnil.tsx");
+check(
+  !askWidgetSrc.includes("standDown") && !askWidgetSrc.includes("buttonHidden"),
+  "ask launcher: no stand-down hiding (always visible after intro)",
+);
+for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
+  const txt = read(f);
+  check(txt.includes("https://swapnil-thite.vercel.app/apps"), `${f}: /apps link present`);
+  check(txt.includes("https://swapnil-thite.vercel.app/recruiter"), `${f}: /recruiter link present`);
+}
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
