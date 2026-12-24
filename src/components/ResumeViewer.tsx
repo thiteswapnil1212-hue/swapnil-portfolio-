@@ -341,9 +341,10 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        {/* Footer: always-visible fallback if the embed misbehaves */}
+        {/* Footer fallback: only when the embed fails or times out */}
+        {(embedFailed || (loadTimedOut && !loaded)) && (
         <div className="flex items-center justify-between gap-3 border-t hairline px-4 py-2.5 text-xs text-silver-500 sm:px-5">
-          <span className="truncate">Preview not loading?</span>
+          <span className="truncate">Open or download the PDF</span>
           <span className="flex shrink-0 items-center gap-4">
             <a
               href={RESUME_PDF_URL}
@@ -362,6 +363,7 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
             </a>
           </span>
         </div>
+        )}
       </div>
     </div>
   );
