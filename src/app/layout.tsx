@@ -4,6 +4,7 @@ import "./fonts.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
+import { PortfolioProvider } from "@/lib/store";
 import ScrollRig from "@/components/ScrollRig";
 import Stage from "@/three/StageMount";
 
@@ -150,12 +151,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{`#intro-cover{display:none}`}</style>
         </noscript>
         <script dangerouslySetInnerHTML={{ __html: INTRO_COVER_FAILSAFE }} />
-        <Stage />
-        <ScrollRig />
-        <Nav />
-        <main id="main" tabIndex={-1} className="relative z-10 outline-none">
-          {children}
-        </main>
+        {/* Route-aware store: /recruiter server-renders recruiter
+            mode (zero pricing in SSR HTML), root client. See
+            src/lib/store.ts. */}
+        <PortfolioProvider>
+          <Stage />
+          <ScrollRig />
+          <Nav />
+          <main id="main" tabIndex={-1} className="relative z-10 outline-none">
+            {children}
+          </main>
+        </PortfolioProvider>
         {/* Vercel Analytics (Lane E). No-ops until Analytics is enabled
             for the project in the Vercel dashboard. */}
         <Analytics />
