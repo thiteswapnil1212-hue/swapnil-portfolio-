@@ -22,6 +22,8 @@ Key facts:
 - [SkillGrid](https://skill-grid-weld.vercel.app): placement-prep app, live
 - [Mauli Interior](https://mauliinterior-stores-web.vercel.app): family furnishing business website, live
 - [Portfolio](https://swapnil-thite.vercel.app): all 10 builds with honest Live/Demo/Concept labels
+- [Apps](https://swapnil-thite.vercel.app/apps): Play Store-style page for Swapnil's apps — SkillGrid direct Android APK download, ANVIX install, SkillPath/StockSense/CodeQuest open in browser; no fake ratings or download counts
+- [Recruiter view](https://swapnil-thite.vercel.app/recruiter): internship dossier — projects, CGPA, credentials, resume; no freelance pricing
 
 ## Profiles
 - [LinkedIn](https://www.linkedin.com/in/swapnil-thite): Swapnil Thite
