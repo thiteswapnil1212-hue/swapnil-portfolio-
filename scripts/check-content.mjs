@@ -86,5 +86,47 @@ for (const img of images) {
   check(existsSync(join(root, "public", img)), `images: public${img} exists`);
 }
 
+/* --- Lane 2: proof + free mockup (true proof only) --- */
+const proofSrc = read("src/components/ProofMockup.tsx");
+check(
+  proofSrc.includes(
+    "https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20free%20homepage%20mockup%20for%20my%20business%3A%20",
+  ),
+  "proof: free-mockup WhatsApp link prefilled + encoded",
+);
+check(
+  !/★|⭐|\b\d(\.\d)?\s*\/\s*5\b|testimonial|reviews?\b.*\b\d/i.test(
+    proofSrc.replace(/\/\*[\s\S]*?\*\//g, ""),
+  ),
+  "proof: no fake ratings/testimonials in rendered copy",
+);
+check(
+  proofSrc.includes("none merged yet"),
+  "proof: open-source PRs labelled open, not merged",
+);
+
+/* --- Lane 3: Ask Swapnil knowledge base --- */
+const askSrc = read("src/content/ask.ts");
+check(
+  askSrc.includes("I don't know that yet — ask Swapnil on WhatsApp"),
+  "ask: honest fallback present",
+);
+check(askSrc.includes("8.93"), "ask: CGPA 8.93 present");
+// Hard mode rule: any chunk visible to recruiters must carry no price.
+const chunkBlocks = askSrc
+  .split(/\n  \{\n/)
+  .slice(1)
+  .map((b) => b.split(/\n  \},\n/)[0]);
+const recruiterChunks = chunkBlocks.filter((b) => /modes: \[[^\]]*"recruiter"/.test(b));
+check(recruiterChunks.length >= 5, `ask: ${recruiterChunks.length} recruiter-visible chunks`);
+for (const block of recruiterChunks) {
+  const id = block.match(/id: "([^"]+)"/)?.[1] ?? "?";
+  check(!block.includes("₹"), `ask: recruiter chunk "${id}" has no price`);
+}
+check(
+  read("src/app/page.tsx").includes('dynamic(() => import("@/components/AskSwapnil")'),
+  "ask: chat lazy-loaded via dynamic import",
+);
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
