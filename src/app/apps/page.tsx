@@ -4,7 +4,7 @@ import { storeApps } from "@/content/apps";
 
 const TITLE = "Apps by Swapnil Thite — Get them on your mobile";
 const DESCRIPTION =
-  "SkillGrid, ANVIX, SkillPath, StockSense AI and CodeQuest AI — free web apps by Swapnil Thite, Pune. Installable apps go straight to your home screen, no Play Store needed.";
+  "SkillGrid, ANVIX, SkillPath, StockSense AI and CodeQuest AI — free apps by Swapnil Thite, Pune. SkillGrid downloads direct to Android; ANVIX adds to your home screen.";
 
 export const metadata: Metadata = {
   title: TITLE,
