@@ -21,14 +21,13 @@ function RollLabel({ text }: { text: string }) {
 const chaptersByMode = {
   recruiter: [
     { id: "hero", label: "Intern Profile" },
+    { id: "proof-strip", label: "Proof" },
     { id: "cards", label: "All Projects" },
     { id: "work", label: "Flagships" },
     { id: "identity", label: "Identity" },
     { id: "toolbox", label: "Skills" },
     { id: "backend-evidence", label: "Backend & AI" },
-    { id: "timeline", label: "Track Record" },
     { id: "credentials", label: "Credentials" },
-    { id: "direction", label: "Direction" },
     { id: "contact", label: "Contact" },
   ],
   client: [
@@ -71,9 +70,8 @@ const equivalentSection: Record<AudienceMode, Record<string, string>> = {
     identity: "why",
     toolbox: "services",
     "backend-evidence": "services",
-    timeline: "case-study",
+    "proof-strip": "cards",
     credentials: "why",
-    direction: "plan",
     contact: "contact",
   },
   client: {
@@ -81,10 +79,10 @@ const equivalentSection: Record<AudienceMode, Record<string, string>> = {
     services: "toolbox",
     cards: "cards",
     map: "toolbox",
-    "case-study": "timeline",
-    plan: "direction",
+    "case-study": "cards",
+    plan: "credentials",
     why: "identity",
-    faq: "direction",
+    faq: "credentials",
     "hire-me": "contact",
     contact: "contact",
   },
@@ -501,7 +499,7 @@ export default function Nav() {
               <>
                 <a {...navLink("cards")} href="#cards">ALL PROJECTS</a>
                 <a {...navLink("toolbox")} href="#toolbox">SKILLS</a>
-                <a {...navLink("timeline")} href="#timeline">TRACK RECORD</a>
+                <a {...navLink("proof-strip")} href="#proof-strip">PROOF</a>
               </>
             ) : (
               <>
