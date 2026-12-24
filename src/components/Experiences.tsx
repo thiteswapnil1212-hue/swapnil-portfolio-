@@ -240,18 +240,18 @@ export function RecruiterHero() {
                 credentials jump instead (nav/pill/Contact carry
                 Resume there, no third copy in one viewport). */}
             <ResumeButton label="RESUME" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-silver-100 px-3 text-[11px] font-semibold tracking-wide transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97] motion-reduce:transition-none sm:hidden" />
-            <a data-magnetic href="#credentials" className="btn-shine group hidden min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 sm:inline-flex text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
-              <RollLabel text="SEE CREDENTIALS" /> <Award className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+            {/* P0 (2026-12-24 audit): credentials are the weakest proof,
+                so the second CTA goes to GitHub; live proof sits in the
+                strip directly under the hero. GET MY APPS is client-only. */}
+            <a data-magnetic href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="btn-shine group hidden min-h-12 items-center gap-2 rounded-full border border-silver-100 px-7 sm:inline-flex text-xs font-semibold tracking-wider transition hover:bg-silver-100 hover:text-ink focus-visible:bg-silver-100 focus-visible:text-ink active:scale-[.97]">
+              <RollLabel text="GITHUB" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
-            {/* Proof entry: installable live products, no pricing.
-                Full-width second row on phones, inline on sm+. */}
-            <GetAppsButton className="w-full px-5 sm:min-h-12 sm:w-auto" />
           </div>
           <p className="order-9 mt-2 text-[11px] tracking-wide text-silver-300 sm:order-none sm:mt-5 sm:text-xs">
             Remote · part-time · can start immediately · Pune, India
           </p>
         </div>
-        <div data-parallax="0.05" className="relative order-6 mx-auto mt-0 w-full max-w-[148px] sm:order-none sm:mt-0 sm:max-w-[330px] lg:max-w-[420px]">
+        <div data-parallax="0.05" className="relative order-6 mx-auto mt-0 w-full max-w-[118px] sm:order-none sm:mt-0 sm:max-w-[330px] lg:max-w-[420px]">
           {/* data-hero-ring-target: intro ring FLIP-morphs to this slot's orbit ring on exit. */}
           <div data-hero-ring-target className="relative">
             <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune, India" className="aspect-[900/1100] w-full" />
@@ -261,6 +261,66 @@ export function RecruiterHero() {
             <span className="rounded-lg border hairline bg-[#141613]/80 px-1 py-1.5 sm:px-2 sm:py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">AI &amp; DS</span>
             <span className="rounded-lg border hairline bg-[#141613]/80 px-1 py-1.5 sm:px-2 sm:py-2.5 transition hover:border-[#C6F135] hover:text-[#C6F135]">CLASS OF 2029</span>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+/* P0 proof strip (2026-12-24 recruiter audit): the strongest proof was
+   buried in cards or only on the client side. Directly under the hero:
+   3 live builds with live links, open-source PRs, test count, APK.
+   Facts verified 2026-12-24: 8 external PRs open (Plane, Hoppscotch,
+   Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE), none
+   merged externally; ANVIX 1,389 tests; SkillGrid APK 1.1 MB. */
+const proofLive = [
+  { name: "ANVIX", href: "https://anvix-ai.vercel.app" },
+  { name: "SkillGrid", href: "https://skill-grid-weld.vercel.app" },
+  { name: "Mauli Interior", href: "https://mauliinterior-stores-web.vercel.app" },
+];
+
+export function RecruiterProofStrip() {
+  const cell = "bg-[#141613] p-5 transition hover:bg-[#1B1E19] motion-reduce:transition-none md:p-6";
+  const label = "text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]";
+  return (
+    <section id="proof-strip" aria-label="Proof — live builds, open source, tests, APK" className="relative px-5 pb-4 pt-2 md:px-14">
+      <div data-reveal className="grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={cell}>
+          <p className={label}>LIVE NOW — OPEN THEM</p>
+          <ul className="mt-2">
+            {proofLive.map((p) => (
+              <li key={p.name}>
+                <a href={p.href} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 font-semibold text-silver-100 transition hover:text-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
+                  {p.name}
+                  <ArrowUpRight className="h-4 w-4 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={cell}>
+          <p className={label}>OPEN SOURCE</p>
+          <p className="display mt-2 text-4xl font-semibold text-silver-100">8 <span className="text-lg text-silver-300">PRs open</span></p>
+          <p className="mt-1 text-sm leading-relaxed text-silver-300">
+            Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE — open for review, none merged yet.
+          </p>
+          <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
+            GITHUB PROFILE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
+        </div>
+        <div className={cell}>
+          <p className={label}>TESTS PASSING</p>
+          <p className="display mt-2 text-4xl font-semibold text-silver-100">1,389</p>
+          <p className="mt-1 text-sm leading-relaxed text-silver-300">ANVIX tests passing. SkillGrid: 159 tests, 4,772 company-DSA + 1,152 aptitude questions.</p>
+        </div>
+        <div className={cell}>
+          <p className={label}>SHIPPED APP</p>
+          <p className="display mt-2 text-4xl font-semibold text-silver-100">APK</p>
+          <p className="mt-1 text-sm leading-relaxed text-silver-300">SkillGrid installs as a signed Android app, 1.1 MB, direct from this site.</p>
+          <a href="/downloads/skillgrid.apk" download className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
+            DOWNLOAD APK <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
         </div>
       </div>
     </section>
@@ -1226,7 +1286,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // the fixed bottom-right pill sat over the recruiter hero's portrait
   // chips (DY PATIL / AI & DS / CLASS OF 2029) on desktop and over the
   // portrait/caption on mobile, and it duplicated the hero's own CTA
-  // (SEE CREDENTIALS / WhatsApp) already in the same viewport. The hero CTA
+  // (projects/GitHub / WhatsApp) already in the same viewport. The hero CTA
   // carries the action there; the pill slides in once the hero has
   // scrolled almost fully past, and hides again if the visitor scrolls
   // back up into it.
