@@ -70,10 +70,10 @@ export default function Hero() {
 
       {/* Editorial side rails — orient the visitor, fill the frame edges */}
       <div aria-hidden className="vertical-label absolute left-5 top-1/2 z-20 hidden -translate-y-1/2 rotate-180 text-[10px] font-medium tracking-[0.42em] text-silver-500 lg:block">
-        {recruiter ? "PUNE, INDIA — FOR RECRUITERS" : "PUNE, INDIA — FOR CLIENTS"}
+        {recruiter ? "PUNE, INDIA — AI & DS" : "PUNE, INDIA — WEBSITES & AI"}
       </div>
       <div aria-hidden className="vertical-label absolute right-14 top-1/2 z-20 hidden -translate-y-1/2 text-[10px] font-medium tracking-[0.42em] text-silver-500 lg:block">
-        {recruiter ? "AI & DS · CLASS OF 2029 · OPEN TO INTERNSHIPS" : "PREMIUM WEBSITES · AI TOOLS · DM FOR QUOTE"}
+        {recruiter ? "AI & DS · CLASS OF 2029 · OPEN TO INTERNSHIPS" : "PREMIUM WEBSITES · AI TOOLS · PUNE / REMOTE"}
       </div>
 
       {/* Huge metallic name BEHIND the portrait — portrait breaks the type */}
@@ -124,7 +124,7 @@ export default function Hero() {
               <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
               {recruiter
                 ? "Open to remote internships (part-time) — can start immediately"
-                : "Open for freelance projects — DM on WhatsApp for a quote"}
+                : "Open for freelance projects — message on WhatsApp for a quote"}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {recruiter ? (
@@ -139,7 +139,7 @@ export default function Hero() {
               ) : (
                 <>
                   <a data-magnetic href="https://wa.me/918208811046?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business." target="_blank" rel="noreferrer" className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C6F135] px-7 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]">
-                    <RollLabel text="WHATSAPP DM" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    <RollLabel text="WHATSAPP" /> <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </a>
                   <a href="#pricing" className="inline-flex min-h-12 items-center gap-2 rounded-full border hairline bg-ink/60 px-7 text-xs font-semibold tracking-wider backdrop-blur-sm transition hover:border-silver-100">
                     SEE PRICING <ArrowDown className="h-4 w-4" aria-hidden />
@@ -151,7 +151,7 @@ export default function Hero() {
           <div className="hidden items-center gap-10 text-[11px] font-medium tracking-[0.22em] text-silver-500 md:flex">
             <span>
               {recruiter ? (
-                <><span className="font-semibold text-[#C6F135]">10</span> BUILDS · <span className="font-semibold text-[#C6F135]">3</span> LIVE PRODUCTS · PATENT FILED</>
+                <><span className="font-semibold text-[#C6F135]">10</span> PRODUCTS · <span className="font-semibold text-[#C6F135]">3</span> LIVE</>
               ) : (
                 <>FROM <span className="font-semibold text-[#C6F135]">₹9,999</span> · 50% ADVANCE · DESIGN FIRST</>
               )}
