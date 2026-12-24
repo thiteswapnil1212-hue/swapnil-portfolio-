@@ -9,12 +9,11 @@ import Home from "../page";
  * studio page. Keywords are overridden too — without this they would be
  * inherited from layout.tsx, freelance terms included.
  *
- * Rendering/hydration: Home is a client component whose first render is
- * ALWAYS client mode, matching SSR on both routes (see src/lib/store.ts).
- * hydrateMode() then applies recruiter mode in a layout effect right
- * after mount — the /recruiter pathname is authoritative there, over
- * ?mode= and the persisted choice — while the intro cover is still
- * opaque, so there is no hydration mismatch and no visible swap. */
+ * Rendering/hydration: PortfolioProvider seeds the store from the
+ * pathname (src/lib/store.ts), so /recruiter server-renders the
+ * recruiter experience itself — zero pricing/client copy in the
+ * no-JS HTML — and hydration matches exactly. The route stays
+ * authoritative over ?mode= and the persisted choice. */
 const TITLE = "Swapnil Thite — Software Engineering / AI Product Intern";
 const DESCRIPTION =
   "Swapnil Thite — AI & DS student at DY Patil Institute of Technology, Pune, building ANVIX, SkillGrid and StockSense AI. Open to remote part-time Software Engineering / AI Product internships.";
