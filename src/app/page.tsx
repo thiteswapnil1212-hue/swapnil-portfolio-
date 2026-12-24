@@ -1,14 +1,14 @@
 "use client";
 
 import ProjectRing from "@/components/ProjectRing";
-import { BackendEvidence, Contact, Credentials, Direction, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
+import { BackendEvidence, Contact, Credentials, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
   ClientFaq,
   ClientHero,
   ClientServices,
   ClientTrust,
   RecruiterHero,
-  RecruiterTimeline,
+  RecruiterProofStrip,
   StickyCta,
   WorkCards,
 } from "@/components/Experiences";
@@ -27,9 +27,11 @@ const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
  *
  * Recruiter = technical dossier, proof first, no pricing:
- *   1 Hero -> 2 StackMarquee -> 3 WorkCards (all 10, first after hero)
- *   -> 4 ProjectRing (flagships) -> 5 Identity -> 6 Toolbox
- *   -> 7 Timeline -> 8 Credentials -> 9 Direction -> 10 Contact
+ *   1 Hero -> 2 ProofStrip -> 3 StackMarquee -> 4 WorkCards (all 10)
+ *   -> 5 ProjectRing (flagships) -> 6 Identity -> 7 Toolbox
+ *   -> 8 BackendEvidence -> 9 Credentials (compact) -> 10 Contact
+ *   (Track Record + Current Focus cut 2026-12-24 P0 audit: repeat /
+ *   weakness sections; components kept in source, unmounted.)
  *
  * Client = agency studio, outcome + price first, no academics:
  *   1 Hero -> 2 ClientServices (services + prices) -> 3 WorkCards
@@ -60,17 +62,18 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
       {mode === "recruiter" ? (
         <>
           {/* 1 */} <RecruiterHero />
-          {/* 2 */} <StackMarquee />
+          {/* 2 — proof first: live links, PRs, tests, APK */}
+          <RecruiterProofStrip />
+          {/* 3 */} <StackMarquee />
           {/* 3 — all 10 projects, first thing after the hero */}
           <WorkCards variant="recruiter" />
           {/* 4 — flagship ring */}
           <ProjectRing />
           {/* 5 */} <Identity />
           {/* 6 */} <Toolbox />
-          {/* 7 */} <BackendEvidence />
-          {/* 8 */} <RecruiterTimeline />
-          {/* 8 */} <Credentials />
-          {/* 9 */} <Direction />
+          {/* 8 */} <BackendEvidence />
+          {/* 9 — compact strip, exact titles + IDs */}
+          <Credentials />
           {/* 10 */} <Contact />
         </>
       ) : (
