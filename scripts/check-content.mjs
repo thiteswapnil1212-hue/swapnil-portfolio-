@@ -101,15 +101,15 @@ check(
   "proof: no fake ratings/testimonials in rendered copy",
 );
 check(
-  proofSrc.includes("none merged yet"),
-  "proof: open-source PRs labelled open, not merged",
+  proofSrc.includes("8 pull requests in review"),
+  "proof: open-source PRs in review, count 8",
 );
 
 /* --- Lane 3: Ask Swapnil knowledge base --- */
 const askSrc = read("src/content/ask.ts");
 check(
-  askSrc.includes("I don't know that yet — ask Swapnil on WhatsApp"),
-  "ask: honest fallback present",
+  askSrc.includes("That one's for Swapnil directly — ask him on WhatsApp"),
+  "ask: WhatsApp fallback present",
 );
 check(askSrc.includes("8.93"), "ask: CGPA 8.93 present");
 // Hard mode rule: any chunk visible to recruiters must carry no price.
@@ -158,8 +158,37 @@ check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("8 <span"), "p0:
 check(!expSrc.includes("SEE CREDENTIALS"), "p0: hero credentials CTA replaced");
 check(pageSrc.includes("<RecruiterProofStrip />"), "p0: proof strip mounted recruiter");
 check(!pageSrc.includes("<RecruiterTimeline />") && !pageSrc.includes("<Direction />"), "p0: track record + current focus cut from recruiter");
-check(proofSrc.includes("8 pull requests open") && askSrc.includes("8 open-source pull requests"), "p0: PR count 8 consistent client + chat");
+check(proofSrc.includes("8 pull requests in review") && askSrc.includes("8 pull requests in review"), "p0: PR count 8 consistent client + chat");
 check(read("src/components/Sections.tsx").includes("CredentialRow"), "p0: credentials compact rows");
+
+
+/* --- Meta-text lane 2026-12-24: banned defensive phrases stay out --- */
+import { readdirSync, statSync } from "node:fs";
+const bannedMeta = [
+  "no AI guessing", "fixed-knowledge", "PATENT FILED", "patent filed",
+  "No Play Store needed", "Nothing is submitted", "none merged yet",
+  "honestly labelled", "honest status", "Proof, not promises",
+  "MOST BUSINESSES START HERE", "CLIENT EDITION", "RECRUITER EDITION",
+  "DRAG THE RING", "states this openly", "trained on your business",
+  "No fake", "no LLM", "not claimed", "honest fallbacks",
+];
+const walk = (dir) => readdirSync(join(root, dir)).flatMap((name) => {
+  const rel = join(dir, name);
+  return statSync(join(root, rel)).isDirectory() ? walk(rel) : [rel];
+});
+const copyFiles = [...walk("src"), "public/llms.txt", "public/llms-full.txt"]
+  .filter((f) => /\.(tsx|ts|txt)$/.test(f));
+for (const phrase of bannedMeta) {
+  const hits = copyFiles.filter((f) => read(f).includes(phrase));
+  check(hits.length === 0, `meta-text banned: "${phrase}" absent${hits.length ? " in " + hits.join(",") : ""}`);
+}
+// Genuine honesty stays.
+const sectionsSrc = read("src/components/Sections.tsx");
+const clientPlanSrc = read("src/components/ClientPlan.tsx");
+check(/don't guarantee|no website can guarantee|not guarantee/.test(clientPlanSrc + askSrc), "keep: no sales guarantee substance");
+check(clientPlanSrc.toLowerCase().includes("cancellation"), "keep: cancellation terms");
+check(sectionsSrc.includes("Virtual program"), "keep: virtual program chips");
+check(projectsSrc.includes("patent application in process"), "keep: patent in process, not filed");
 
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
