@@ -211,7 +211,7 @@ export function RecruiterHero() {
             Next.js · TypeScript · Python · Supabase/PostgreSQL
           </p>
           <p data-words className="order-5 mt-2 max-w-xl text-sm leading-snug text-silver-300 sm:order-none sm:mt-7 sm:text-lg sm:leading-relaxed">
-            Second-year B.E. (AI &amp; DS), DY Patil Pune. ANVIX, SkillGrid and eight more builds below — live, demo and concept, labelled honestly.
+            Second-year B.E. (AI &amp; DS), DY Patil Pune. Three live products — ANVIX, SkillGrid, Mauli Interior — and seven more builds below.
           </p>
           <ul aria-label="Key stats — tap a stat to jump to its proof" className="order-8 mt-3 grid sm:order-none sm:mt-9 max-w-xl grid-cols-4 gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-4">
             {dossierStats.map((s) => (
@@ -301,9 +301,9 @@ export function RecruiterProofStrip() {
         </div>
         <div className={cell}>
           <p className={label}>OPEN SOURCE</p>
-          <p className="display mt-2 text-4xl font-semibold text-silver-100">8 <span className="text-lg text-silver-300">PRs open</span></p>
+          <p className="display mt-2 text-4xl font-semibold text-silver-100">8 <span className="text-lg text-silver-300">PRs in review</span></p>
           <p className="mt-1 text-sm leading-relaxed text-silver-300">
-            Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE — open for review, none merged yet.
+            Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse and AFFiNE.
           </p>
           <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
             GITHUB PROFILE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -464,10 +464,10 @@ export function ClientHero() {
      phones the top row stems up to the nameplate instead (bottom
      row would cross the row above, so it stays clean). */
   const proofNodes = [
-    { icon: BadgeCheck, title: "10 builds", sub: "Live, demo, concept — labelled", href: "#cards", pos: "sm:left-0 sm:top-6", side: "left", topRow: true, aria: "10 builds, labelled honestly — jump to featured work" },
+    { icon: BadgeCheck, title: "10 builds", sub: "Live, demo and concept", href: "#cards", pos: "sm:left-0 sm:top-6", side: "left", topRow: true, aria: "10 builds — jump to featured work" },
     { icon: ReceiptText, title: "From ₹9,999", sub: "Fixed quote in writing", href: "#services", pos: "sm:right-0 sm:top-28", side: "right", topRow: true, aria: "Fixed quote from ₹9,999 — jump to services and pricing" },
-    { icon: ShieldCheck, title: "Live preview first", sub: "See the build before final pay", href: "#work", pos: "sm:left-0 sm:bottom-36", side: "left", topRow: false, aria: "Live preview first — jump to featured work" },
-    { icon: BadgeCheck, title: "50% advance", sub: "Balance only on launch", href: "#services", pos: "sm:right-0 sm:bottom-16", side: "right", topRow: false, aria: "50 percent advance, balance on launch — jump to services and pricing" },
+    { icon: ShieldCheck, title: "Live preview first", sub: "Live preview as it builds", href: "#work", pos: "sm:left-0 sm:bottom-36", side: "left", topRow: false, aria: "Live preview first — jump to featured work" },
+    { icon: BadgeCheck, title: "50% advance", sub: "Balance on launch", href: "#services", pos: "sm:right-0 sm:bottom-16", side: "right", topRow: false, aria: "50 percent advance, balance on launch — jump to services and pricing" },
   ];
   return (
     <section id="hero" className="relative overflow-hidden">
@@ -538,7 +538,7 @@ export function ClientHero() {
           </p>
           <div className="order-3 mt-0.5 flex flex-wrap gap-2 sm:gap-2.5 lg:mt-9 lg:gap-3">
             <a data-magnetic href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20website%20for%20my%20business.`} target="_blank" rel="noreferrer" className="btn-shine client-hero-cta group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 py-2.5 sm:min-h-11 sm:py-3 text-xs font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] sm:w-auto lg:min-h-13 lg:px-8 lg:py-3.5">
-              <RollLabel text="WHATSAPP DM — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+              <RollLabel text="WHATSAPP — GET A QUOTE" /> <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
             <a href="#services" onClick={(e) => handleProofClick(e, "#services")} aria-label="From ₹9,999, fixed quote in writing, 50 percent advance — jump to services and pricing" className="flex min-h-6 w-full items-center justify-center gap-1.5 py-0.5 text-center text-xs tracking-wide text-silver-300 transition hover:text-silver-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none sm:hidden">
               From <strong className="font-semibold text-[#C6F135]">₹9,999</strong> · fixed quote in writing · 50% advance <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#C6F135]" aria-hidden />
@@ -631,7 +631,7 @@ const services = [
   {
     name: "Landing Page", icon: Rocket, price: "₹9,999", delivery: "5–7 days",
     note: "One page: hero, proof, WhatsApp call to action.",
-    points: ["1 page, custom design (no template look)", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
+    points: ["1 page, custom design", "Mobile responsive, fast loading", "WhatsApp + click-to-call buttons", "Contact / enquiry form", "Basic SEO setup (title, description, Google-ready)", "Deployment on your domain", "2 design revision rounds", "7 days of post-launch support"],
   },
   {
     name: "Business Website", icon: Building2, price: "₹19,999", delivery: "2–3 weeks",
@@ -641,7 +641,7 @@ const services = [
   {
     name: "AI Chatbot & Automation", icon: Bot, price: "₹14,999", delivery: "1–2 weeks",
     note: "WhatsApp/website assistant + follow-up flows.",
-    points: ["Chatbot trained on your business information", "WhatsApp or website chat integration", "Lead capture to Google Sheet / CRM", "Follow-up message flows", "Human approval before any message sends", "Setup + testing with your real questions", "2 revision rounds on answers and flow", "14 days of post-launch support"],
+    points: ["Answers from your services, prices and policies", "WhatsApp or website chat integration", "Lead capture to Google Sheet / CRM", "Follow-up message flows", "Every message approved by you before it sends", "Setup + testing with your questions", "2 revision rounds on answers and flow", "14 days of post-launch support"],
   },
   {
     name: "Web App / MVP", icon: LayoutDashboard, price: "₹49,999", delivery: "4–8 weeks, by scope",
@@ -950,7 +950,7 @@ export function ClientServices() {
             <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-2xl [transform:translateZ(85px)]" style={{ opacity: "var(--shine-opacity, 0)", background: i === 1 ? "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgba(0,0,0,0.10), transparent 62%)" : "radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), var(--shine-tint, rgba(198,241,53,0.18)), transparent 62%), linear-gradient(115deg, transparent 30%, rgba(216,255,92,0.10) 48%, transparent 66%)" }} />
             <div className={`flex items-center justify-between [transform:translateZ(55px)] ${i === 1 ? "mt-2" : ""} ${dimCls}`}>
               <p className={`lockup-label font-semibold ${i === 1 ? "text-[#0B0C0A]/60" : "text-silver-300"}`}>
-                0{i + 1}{i === 1 ? " · MOST BUSINESSES START HERE" : ""}
+                0{i + 1}
               </p>
               <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${i === 1 ? "border-[#0B0C0A]/25 bg-[#0B0C0A] text-[#C6F135]" : "border-[#C6F135]/40 bg-[#C6F135]/10 text-[#C6F135]"}`}>
                 <s.icon className="h-5 w-5" aria-hidden />
@@ -997,7 +997,7 @@ export function ClientServices() {
               target="_blank" rel="noreferrer"
               className={`btn-shine group mt-5 inline-flex min-h-11 scroll-mb-40 items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold tracking-wider transition [transform:translateZ(48px)] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] motion-reduce:transition-none ${i === 1 ? "bg-[#0B0C0A] text-[#C6F135] hover:bg-[#141613] focus-visible:bg-[#141613]" : "bg-[#C6F135] text-[#0B0C0A] hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C]"}`}
             >
-              <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="DM FOR THIS" /> <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+              <TechLogo name="WhatsApp" color={i === 1 ? "c6f135" : "0b0c0a"} className="h-4 w-4" /> <RollLabel text="GET THIS PACKAGE" /> <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </a>
           </article>
           );
@@ -1080,7 +1080,7 @@ export function ClientServices() {
                 className="btn-shine group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#C6F135] px-4 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none sm:px-5 sm:text-xs"
               >
                 <TechLogo name="WhatsApp" color="0b0c0a" className="h-4 w-4" />
-                <span className="hidden sm:inline"><RollLabel text="DM FOR THIS" /></span>
+                <span className="hidden sm:inline"><RollLabel text="GET THIS PACKAGE" /></span>
                 <span className="sm:hidden">WHATSAPP</span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
               </a>
@@ -1094,10 +1094,10 @@ export function ClientServices() {
 }
 
 const trust = [
-  ["One person, start to launch", "Whoever quotes it designs, builds and supports it — no handoff where details get lost."],
+  ["One person, start to launch", "Whoever quotes it designs, builds and supports it, start to launch."],
   ["Scope locked before build", "Design approved first; anything extra is priced and approved before it is built."],
   ["Built for enquiries", "WhatsApp, click-to-call and forms where visitors decide."],
-  ["Real business proof", "Mauli Interior runs on the same systems."],
+  ["Mauli Interior, live", "The family business runs on the same website and enquiry systems."],
 ];
 
 export function ClientTrust() {
