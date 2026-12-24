@@ -271,8 +271,9 @@ export function RecruiterHero() {
 /* P0 proof strip (2026-12-24 recruiter audit): the strongest proof was
    buried in cards or only on the client side. Directly under the hero:
    3 live builds with live links, open-source PRs, test count, APK.
-   Facts verified 2026-12-24: 8 external PRs open (Plane, Hoppscotch,
-   Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE), none
+   Facts verified 2026-12-24: 10 external PRs open (Plane, Hoppscotch,
+   Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE,
+   Supabase, Planka), none
    merged externally; ANVIX 1,389 tests; SkillGrid APK 1.1 MB. */
 const proofLive = [
   { name: "ANVIX", href: "https://anvix-ai.vercel.app" },
@@ -301,9 +302,9 @@ export function RecruiterProofStrip() {
         </div>
         <div className={cell}>
           <p className={label}>OPEN SOURCE</p>
-          <p className="display mt-2 text-4xl font-semibold text-silver-100">8 <span className="text-lg text-silver-300">PRs in review</span></p>
+          <p className="display mt-2 text-4xl font-semibold text-silver-100">10 <span className="text-lg text-silver-300">PRs in review</span></p>
           <p className="mt-1 text-sm leading-relaxed text-silver-300">
-            Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse and AFFiNE.
+            Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE, Supabase and Planka.
           </p>
           <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
             GITHUB PROFILE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -560,7 +561,7 @@ export function ClientHero() {
           </p>
         </div>
         <div className="relative order-5 mx-auto w-full max-w-[540px] lg:order-none">
-          <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[148px] min-[400px]:max-w-[162px] sm:max-w-[330px]">
+          <div data-parallax="0.05" data-hero-ring-target className="relative mx-auto w-full max-w-[112px] min-[400px]:max-w-[124px] sm:max-w-[330px]">
             <PortraitSlot variant="hero" label={"SWAPNIL\nTHITE"} sub="Pune / Remote" className="aspect-[900/1100] w-full" />
           </div>
           {/* Name plate: the client headline never names the builder,
