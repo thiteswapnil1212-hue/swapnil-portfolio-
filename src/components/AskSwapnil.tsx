@@ -32,7 +32,7 @@ interface Msg {
 
 const GREETING: Record<AskMode, string> = {
   client:
-    "Hi, I'm Swapnil's site assistant. Ask about prices, timelines or past work — or tap a question below. Anything I don't know goes to Swapnil on WhatsApp.",
+    "Hi, I'm Swapnil's site assistant. Ask about prices, timelines or past work — or tap a question below. For anything specific to your business, Swapnil is on WhatsApp.",
   recruiter:
     "Hi, I'm Swapnil's site assistant. Ask about internships, projects, CGPA or credentials — or tap a question below.",
 };
@@ -163,7 +163,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
                 Ask <span className="text-[#C6F135]">Swapnil</span>
               </p>
               <p className="mt-1 text-[11px] leading-snug text-silver-300">
-                Fixed answers from this site — no AI guessing.
+                Prices, timelines, past work — ask anything.
               </p>
             </div>
             <button
