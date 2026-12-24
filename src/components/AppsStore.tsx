@@ -167,13 +167,14 @@ function InstallButton({
   className?: string;
   compact?: boolean;
 }) {
-  const label = app.installable ? "Install" : "Open";
+  const label = app.apk ? "Download" : app.installable ? "Install" : "Open";
   return (
     <a
-      href={installUrl(app)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${app.installable ? "Install" : "Open"} ${app.name}`}
+      href={app.apk ? app.apk.href : installUrl(app)}
+      {...(app.apk
+        ? { download: "skillgrid.apk" }
+        : { target: "_blank", rel: "noopener noreferrer" })}
+      aria-label={`${label} ${app.name}${app.apk ? " Android APK" : ""}`}
       className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-semibold ${
         compact ? "min-h-11 px-4 text-sm" : "min-h-[48px] px-7 text-[15px]"
       } ${
@@ -182,7 +183,7 @@ function InstallButton({
           : "border hairline text-silver-100 transition hover:border-[#C6F135]/60 hover:text-[#C6F135]"
       } ${className}`}
     >
-      {app.installable ? (
+      {app.apk || app.installable ? (
         <Download size={compact ? 16 : 18} aria-hidden />
       ) : (
         <ArrowUpRight size={compact ? 16 : 18} aria-hidden className="cta-arrow cta-arrow--diag" />
@@ -217,7 +218,11 @@ function AppRow({ app, index = 0 }: { app: StoreApp; index?: number }) {
             {app.category}
           </span>
           <span className="mt-0.5 block text-[12px] font-medium leading-snug text-[#C6F135]">
-            {app.installable ? "Free · Installable" : `Free · ${app.badge}`}
+            {app.apk
+              ? `Free · Android APK · ${app.apk.sizeLabel}`
+              : app.installable
+                ? "Free · Installable"
+                : `Free · ${app.badge}`}
           </span>
         </span>
         <ChevronRight
@@ -269,8 +274,8 @@ export function AppsList() {
             </span>
           </h1>
           <p className="apps-rise relative mt-4 max-w-md text-[15px] leading-relaxed text-zinc-400" style={rise(3)}>
-            Free web apps by Swapnil Thite. Installable ones go straight to
-            your home screen — no Play Store needed.
+            Free apps by Swapnil Thite. SkillGrid downloads direct as an
+            Android app — tap Download, install, done.
           </p>
           <div className="apps-rise relative mt-5 flex items-center gap-3" style={rise(4)}>
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C6F135]/50 bg-[radial-gradient(circle_at_50%_35%,#3a3e35,#141613_75%)]">
@@ -313,6 +318,20 @@ export function AppsList() {
             </div>
             <InstallButton app={featured} className="px-5" />
           </div>
+          {featured.apk && (
+            <p className="border-t border-white/[.06] px-4 py-2.5 text-[12px] text-zinc-500">
+              Android APK · v{featured.apk.version} · {featured.apk.sizeLabel} · one-time allow
+              install from browser ·{" "}
+              <a
+                href={installUrl(featured)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-zinc-300 underline decoration-[#C6F135]/60 underline-offset-4 transition hover:text-[#C6F135]"
+              >
+                web install instead
+              </a>
+            </p>
+          )}
         </section>
 
         <div className="apps-rise mt-10" style={rise(6)}>
@@ -326,8 +345,8 @@ export function AppsList() {
           ))}
         </div>
         <p className="mt-8 text-[13px] leading-relaxed text-zinc-500">
-          Built by Swapnil Thite, Pune. Installable apps open with an install
-          prompt on Android; on iPhone use Share → Add to Home Screen.
+          Built by Swapnil Thite, Pune. SkillGrid APK: one-time allow
+          install from your browser. On iPhone use Share → Add to Home Screen.
         </p>
         <Link
           href="/"
@@ -374,17 +393,34 @@ export function AppDetail({ app }: { app: StoreApp }) {
         <div className="apps-rise mt-6 hidden items-center gap-5 md:flex" style={rise(1)}>
           <InstallButton app={app} />
           <p className="text-[13px] leading-relaxed text-zinc-400">
-            {app.installable
-              ? "Free web app · No Play Store needed. Scan to install on your phone:"
-              : "Free web app. Scan to open on your phone:"}
+            {app.apk
+              ? `Android APK · v${app.apk.version} · ${app.apk.sizeLabel}. Scan to download on your phone:`
+              : app.installable
+                ? "Free web app · No Play Store needed. Scan to install on your phone:"
+                : "Free web app. Scan to open on your phone:"}
           </p>
           <QrCode app={app} />
         </div>
         <p className="apps-rise mt-4 text-[13px] font-medium text-zinc-400 md:hidden" style={rise(1)}>
-          {app.installable
-            ? "Free web app · No Play Store needed. Tap Install below — the app opens, then confirm Install in the popup."
-            : "Free web app"}
+          {app.apk
+            ? `Android APK · v${app.apk.version} · ${app.apk.sizeLabel}. Tap Download below — the file downloads, open it and install.`
+            : app.installable
+              ? "Free web app · No Play Store needed. Tap Install below — the app opens, then confirm Install in the popup."
+              : "Free web app"}
         </p>
+        {app.apk && (
+          <p className="apps-rise mt-2 text-[13px] text-zinc-500" style={rise(1)}>
+            Prefer no download?{" "}
+            <a
+              href={installUrl(app)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-zinc-300 underline decoration-[#C6F135]/60 underline-offset-4 transition hover:text-[#C6F135]"
+            >
+              Install the web app instead
+            </a>
+          </p>
+        )}
 
         <div className="apps-rise" style={rise(2)}>
           <AppsStrip
@@ -427,10 +463,23 @@ export function AppDetail({ app }: { app: StoreApp }) {
               How install works
             </h2>
             <ol className="relative mt-3 space-y-2.5 text-[15px] leading-relaxed text-zinc-300">
-              <li className="flex gap-2.5">
-                <Smartphone size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
-                Android: tap Install — the app opens with an install prompt. One tap, it is on your home screen.
-              </li>
+              {app.apk ? (
+                <>
+                  <li className="flex gap-2.5">
+                    <Download size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
+                    Android: tap Download — the {app.name} APK file downloads to your phone.
+                  </li>
+                  <li className="flex gap-2.5">
+                    <Smartphone size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
+                    Open the file, allow install from your browser one time, tap Install — {app.name} lands on your home screen like a normal app.
+                  </li>
+                </>
+              ) : (
+                <li className="flex gap-2.5">
+                  <Smartphone size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
+                  Android: tap Install — the app opens with an install prompt. One tap, it is on your home screen.
+                </li>
+              )}
               <li className="flex gap-2.5">
                 <Share size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
                 iPhone: open the app, tap Share, then Add to Home Screen.
