@@ -221,7 +221,7 @@ function AppRow({ app, index = 0 }: { app: StoreApp; index?: number }) {
             {app.apk
               ? `Free · Android APK · ${app.apk.sizeLabel}`
               : app.installable
-                ? "Free · Installable"
+                ? "Free · Adds to your home screen"
                 : `Free · ${app.badge}`}
           </span>
         </span>
@@ -274,8 +274,8 @@ export function AppsList() {
             </span>
           </h1>
           <p className="apps-rise relative mt-4 max-w-md text-[15px] leading-relaxed text-zinc-400" style={rise(3)}>
-            Free apps by Swapnil Thite. SkillGrid downloads direct as an
-            Android app — tap Download, install, done.
+            Free apps by Swapnil Thite — SkillGrid as a direct Android
+            download, ANVIX for your home screen, and more in the browser.
           </p>
           <div className="apps-rise relative mt-5 flex items-center gap-3" style={rise(4)}>
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C6F135]/50 bg-[radial-gradient(circle_at_50%_35%,#3a3e35,#141613_75%)]">
@@ -320,15 +320,14 @@ export function AppsList() {
           </div>
           {featured.apk && (
             <p className="border-t border-white/[.06] px-4 py-2.5 text-[12px] text-zinc-500">
-              Android APK · v{featured.apk.version} · {featured.apk.sizeLabel} · one-time allow
-              install from browser ·{" "}
+              Android APK · v{featured.apk.version} · {featured.apk.sizeLabel} ·{" "}
               <a
                 href={installUrl(featured)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-zinc-300 underline decoration-[#C6F135]/60 underline-offset-4 transition hover:text-[#C6F135]"
               >
-                web install instead
+                Add the web app to your home screen
               </a>
             </p>
           )}
@@ -345,8 +344,7 @@ export function AppsList() {
           ))}
         </div>
         <p className="mt-8 text-[13px] leading-relaxed text-zinc-500">
-          Built by Swapnil Thite, Pune. SkillGrid APK: one-time allow
-          install from your browser. On iPhone use Share → Add to Home Screen.
+          Built by Swapnil Thite · Pune, India.
         </p>
         <Link
           href="/"
@@ -396,28 +394,28 @@ export function AppDetail({ app }: { app: StoreApp }) {
             {app.apk
               ? `Android APK · v${app.apk.version} · ${app.apk.sizeLabel}. Scan to download on your phone:`
               : app.installable
-                ? "Free web app · No Play Store needed. Scan to install on your phone:"
-                : "Free web app. Scan to open on your phone:"}
+                ? "Free · Adds to your home screen. Scan to open on your phone:"
+                : "Free · Opens in your browser. Scan to open on your phone:"}
           </p>
           <QrCode app={app} />
         </div>
         <p className="apps-rise mt-4 text-[13px] font-medium text-zinc-400 md:hidden" style={rise(1)}>
           {app.apk
-            ? `Android APK · v${app.apk.version} · ${app.apk.sizeLabel}. Tap Download below — the file downloads, open it and install.`
+            ? `Free · Android APK · v${app.apk.version} · ${app.apk.sizeLabel}`
             : app.installable
-              ? "Free web app · No Play Store needed. Tap Install below — the app opens, then confirm Install in the popup."
-              : "Free web app"}
+              ? "Free · Adds to your home screen"
+              : "Free · Opens in your browser"}
         </p>
         {app.apk && (
           <p className="apps-rise mt-2 text-[13px] text-zinc-500" style={rise(1)}>
-            Prefer no download?{" "}
+            Web version:{" "}
             <a
               href={installUrl(app)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-zinc-300 underline decoration-[#C6F135]/60 underline-offset-4 transition hover:text-[#C6F135]"
             >
-              Install the web app instead
+              Add to home screen
             </a>
           </p>
         )}
@@ -454,30 +452,30 @@ export function AppDetail({ app }: { app: StoreApp }) {
 
         {app.installable && (
           <section
-            aria-label="How to install"
+            aria-label={`Get ${app.name}`}
             className="apps-rise relative mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#141613] p-4"
             style={rise(5)}
           >
             <RingMotif className="-bottom-24 -right-16 h-44 w-44 opacity-40" />
             <h2 className="display relative text-lg font-semibold uppercase text-zinc-50">
-              How install works
+              Get {app.name}
             </h2>
             <ol className="relative mt-3 space-y-2.5 text-[15px] leading-relaxed text-zinc-300">
               {app.apk ? (
                 <>
                   <li className="flex gap-2.5">
                     <Download size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
-                    Android: tap Download — the {app.name} APK file downloads to your phone.
+                    Android: download the {app.name} APK ({app.apk.sizeLabel}).
                   </li>
                   <li className="flex gap-2.5">
                     <Smartphone size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
-                    Open the file, allow install from your browser one time, tap Install — {app.name} lands on your home screen like a normal app.
+                    Open the file and allow installs from your browser once — {app.name} joins your home screen.
                   </li>
                 </>
               ) : (
                 <li className="flex gap-2.5">
                   <Smartphone size={18} aria-hidden className="mt-0.5 shrink-0 text-[#C6F135]" />
-                  Android: tap Install — the app opens with an install prompt. One tap, it is on your home screen.
+                  Android: tap Install and confirm — {app.name} joins your home screen.
                 </li>
               )}
               <li className="flex gap-2.5">
@@ -521,7 +519,7 @@ export function AppsEntry() {
         <RingMotif className="-right-14 -top-20 h-52 w-52 opacity-50" />
         <span className="relative block">
           <Eyebrow>
-            MY APPS <span className="text-[#C6F135]">/ ON YOUR MOBILE</span>
+            APPS <span className="text-[#C6F135]">/ BY SWAPNIL</span>
           </Eyebrow>
           <span className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
             <span className="flex -space-x-2.5" aria-hidden>
@@ -536,7 +534,7 @@ export function AppsEntry() {
                 Get my apps on your <span className="accent-word">mobile.</span>
               </span>
               <span className="mt-1 block text-sm leading-snug text-zinc-400">
-                SkillGrid, ANVIX and more — free, install in one tap.
+                SkillGrid, ANVIX and more — free.
               </span>
             </span>
             <span className="cta-shine inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#C6F135] px-6 text-[15px] font-semibold text-[#0B0C0A] transition group-hover:bg-[#D8FF5C]">
