@@ -272,7 +272,10 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
       {/* Launcher — bottom-left, opposite the sticky CTA pill.
           Big lime circle + black chat icon so it reads as "chat" at a
           glance on a phone (Swapnil, 2026-12-24: icon dikhna chahiye);
-          label pill tucks behind the circle. Pulse ring until first
+          label pill tucks behind the circle. Recruiter mobile: icon-only
+          44px circle so it never covers the CGPA/availability lines
+          (2026-12-24 audit); client keeps the big labelled icon.
+          Pulse ring until first
           open, reduced-motion off. */}
       <button
         ref={buttonRef}
@@ -284,11 +287,11 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           setHasOpened(true);
           setOpen((v) => !v);
         }}
-        className={`group fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible translate-y-0 opacity-100 ${
+        className={`group fixed ${mode === "recruiter" ? "max-sm:min-h-11 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"} left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible translate-y-0 opacity-100 ${
           open ? "max-sm:invisible max-sm:pointer-events-none" : ""
         }`}
       >
-        <span className="relative z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-[#C6F135] text-[#0B0C0A] transition group-hover:bg-[#D8FF5C] motion-reduce:transition-none">
+        <span className={`relative z-10 flex shrink-0 items-center justify-center rounded-full bg-[#C6F135] text-[#0B0C0A] transition group-hover:bg-[#D8FF5C] motion-reduce:transition-none ${mode === "recruiter" ? "h-11 w-11 sm:h-[52px] sm:w-[52px]" : "h-[52px] w-[52px]"}`}>
           {!open && !hasOpened && (
             <span
               aria-hidden
@@ -299,7 +302,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           {open ? (
             <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
           ) : (
-            <MessageCircle className="h-[26px] w-[26px]" strokeWidth={2.4} aria-hidden />
+            <MessageCircle className={mode === "recruiter" ? "h-5 w-5 sm:h-[26px] sm:w-[26px]" : "h-[26px] w-[26px]"} strokeWidth={2.4} aria-hidden />
           )}
           {/* Online-style dot: signals "someone answers here". */}
           {!open && (
@@ -311,7 +314,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
         </span>
         <span
           className={`-ml-4 flex h-11 items-center rounded-full border border-white/15 bg-[#101210]/95 pl-7 pr-4 text-xs font-bold tracking-[0.14em] text-silver-100 backdrop-blur-md transition group-hover:border-[#C6F135]/70 motion-reduce:transition-none md:text-[13px] ${
-            contactCompact && !open ? "max-sm:sr-only" : ""
+            (contactCompact || mode === "recruiter") && !open ? "max-sm:sr-only" : ""
           }`}
         >
           ASK&nbsp;<span className="text-[#C6F135]">SWAPNIL</span>
