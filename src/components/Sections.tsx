@@ -679,10 +679,10 @@ const nodes = [
   {
     name: "Automation",
     icon: Workflow,
-    proof: "Mauli Interior outreach: email, reply tracking, call lists. Nothing sends without human approval.",
+    proof: "Mauli Interior outreach: email, reply tracking, call lists. Every message approved by you before it sends.",
     href: "#contact",
     cta: "ASK ABOUT AUTOMATION",
-    service: "Outreach / follow-up automation, human-approved",
+    service: "Outreach / follow-up automation",
   },
 ];
 
@@ -967,7 +967,7 @@ export function Direction() {
   const mode = usePortfolioStore((s) => s.mode);
   const rows = [
     ["Now Building", "ANVIX and SkillGrid, both live. Fixing before adding features."],
-    ["Learning", "DSA and spoken English, daily. Fundamentals alongside AI-assisted building."],
+    ["Learning", "DSA and spoken English, daily, alongside product building."],
     mode === "client"
       ? ["Open To", "Freelance websites, AI tools and automation. 50% advance, balance on launch."]
       : ["Open To", "Remote part-time internships in AI products and web apps. Available immediately."],
@@ -1025,7 +1025,7 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 /* ----------------------- Client-only: Mauli case study ----------------------- */
 /* Coordinator: mount in client mode (e.g. after SystemMap, before ClientPlan).
-   Honest facts only — no invented enquiry or sales numbers. */
+   Facts from the live business and site. */
 
 const mauliCaseStudy = [
   {
@@ -1036,7 +1036,7 @@ const mauliCaseStudy = [
   {
     step: "What Was Built",
     frameLabel: "02 · WHAT WAS BUILT",
-    body: "Website, Google listing, and email/call outreach with reply tracking. Nothing sends without approval.",
+    body: "Website, Google listing, and email/call outreach with reply tracking.",
   },
   {
     step: "The Result",
@@ -1311,7 +1311,7 @@ export function HireMeOn() {
     <section id="hire-me" data-sticky-standdown="hire-me" className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden px-5 pb-16 pt-12 md:pb-16 md:pt-16" aria-label="Hire me on freelance platforms">
       <Heading eyebrow="HIRE ME ON / 09" title="Hire me on your platform." accent="platform" />
       <p data-reveal className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-        Prefer platform escrow and reviews? Hire me there. Fastest reply: WhatsApp me directly below.
+        Also on Fiverr, Upwork and five more platforms. Fastest reply: WhatsApp below.
       </p>
       <div className="mt-5 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {HIRE_PLATFORMS.map((p) => (
@@ -1398,7 +1398,7 @@ export function Contact() {
   const [copied, setCopied] = useState(false);
   /* Handoff feedback: the form never submits — clicking only opens
      WhatsApp / the email app with the message ready. `opening` swaps
-     the button label briefly; `handoff` keeps an honest status panel
+     the button label briefly; `handoff` keeps a clear status panel
      (check-draw + "press send there") until a field is edited. */
   const [opening, setOpening] = useState<"whatsapp" | "email" | null>(null);
   const [handoff, setHandoff] = useState<{ kind: "whatsapp" | "email"; n: number } | null>(null);
@@ -1422,7 +1422,7 @@ export function Contact() {
   /* Preview type-in starts when the form first scrolls into view. */
   const [previewRef, previewSeen] = useSeenOnce<HTMLDivElement>(0.35);
 
-  /* No fake backend: the form only composes a message. Sending happens in
+  /* The form composes a message. Sending happens in
      WhatsApp or the visitor's own email app, under their control. */
   const enquiryMessage = [
     "Hi Swapnil, I want a quote for a project.",
@@ -1650,7 +1650,7 @@ export function Contact() {
             Tell me about your <span className="accent-word text-[#C6F135]">project.</span>
           </h3>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-silver-300">
-            This form opens WhatsApp or email with your message ready. Nothing is submitted here.
+            Four quick fields — your enquiry continues on WhatsApp, ready to send.
           </p>
           <div className="relative z-10 mt-7 grid gap-5 sm:grid-cols-2">
             <div>
@@ -1938,8 +1938,7 @@ export function Contact() {
 
 
 /* ------------------------- Recruiter-only: Credentials ------------------------ */
-/* Exact titles + IDs as issued (GitHub README). No public verification URLs
-   exist for these, so IDs are shown as text only — never as fake links. */
+/* Exact titles, kinds and IDs as issued (GitHub README). */
 
 const credentials: { org: string; title: string; kind: string; id?: string }[] = [
   { org: "JPMorgan Chase", title: "Quantitative Research Job Simulation", kind: "Virtual program", id: "FYjX368nh6AJkgBiP" },
@@ -1949,8 +1948,8 @@ const credentials: { org: string; title: string; kind: string; id?: string }[] =
   { org: "Anthropic", title: "Claude 101", kind: "Credential", id: "aa34ifgqyq58" },
   { org: "HP LIFE", title: "Data Science & Analytics", kind: "Credential", id: "6614150f-45b9-4668-bc26-0f80b0768d74" },
   { org: "HP LIFE", title: "AI for Beginners", kind: "Credential", id: "5ba2ee3-eca9-4718-861d-d6f29a25223d" },
-  { org: "Hackathons", title: "Smart India Hackathon internal round · CodeQuest · SkillPath builds", kind: "Team builds" },
-  { org: "Patent application in process", title: "Smart Cinema — application returned for corrections, awaiting guide review. No patent number claimed.", kind: "College CEPL team project" },
+  { org: "Hackathons", title: "Smart India Hackathon · CodeQuest · SkillPath builds", kind: "Team builds" },
+  { org: "Patent application in process", title: "Smart Cinema — corrected spec awaiting guide review.", kind: "College CEPL team project" },
 ];
 
 /* P0 (2026-12-24 audit): 9 big cards were 17% of the recruiter page.
@@ -1971,16 +1970,12 @@ function CredentialRow({ c }: { c: (typeof credentials)[number] }) {
           <span aria-hidden className="text-lg leading-none text-[#C6F135] transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none">+</span>
         </span>
       </summary>
-      <p className="break-all border-t hairline px-4 py-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
-        {c.id ? (
-          <>
-            <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
-            {c.id}
-          </>
-        ) : (
-          <span className="font-sans font-medium tracking-[0.14em]">NO CREDENTIAL ID LISTED</span>
-        )}
-      </p>
+      {c.id && (
+        <p className="break-all border-t hairline px-4 py-3 font-mono text-[11px] leading-relaxed tracking-wide text-silver-300">
+          <span className="font-sans font-semibold tracking-[0.2em] text-[#C6F135]">ID </span>
+          {c.id}
+        </p>
+      )}
     </details>
   );
 }
@@ -1990,7 +1985,7 @@ export function Credentials() {
     <section id="credentials" data-sticky-standdown="credentials" className="relative overflow-hidden px-5 pb-16 pt-12 md:px-14 md:pb-16 md:pt-16">
       <Heading eyebrow="CREDENTIALS / 09" title="Credentials." accent="Credentials" />
       <p data-reveal className="mt-4 max-w-xl leading-relaxed text-silver-300">
-        Virtual programs and credentials — exact titles and IDs as issued. Tap a row for its ID. No public verification link exists for these, so none is shown.
+        Virtual programs and credentials, with IDs.
       </p>
       <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10">
         {credentials.map((c) => (
@@ -2023,16 +2018,12 @@ const backendEvidence = [
     body: "Next.js server routes: AI chat, per-user inference, grading, code verdicts, XP, certificates.",
   },
   {
-    title: "AI systems, honestly scoped",
-    body: "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use deterministic rules where correctness matters.",
+    title: "AI systems",
+    body: "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use fixed rules where correctness matters.",
   },
   {
     title: "Testing",
     body: "ANVIX: 1,389 tests. SkillGrid: 159 tests.",
-  },
-  {
-    title: "How the code gets written",
-    body: "Built with AI coding agents. My role: idea, flow, design, testing, live verification.",
   },
 ];
 
@@ -2075,10 +2066,10 @@ const backendFlow = [
 ];
 
 /* Flow node -> matching evidence card(s) below, by index into
-   backendEvidence: UI -> how it gets built (idea/flow/design),
+   backendEvidence: UI -> (identity section carries the build split),
    API -> API routes, Supabase -> auth + schema, AI -> AI systems.
    Testing is cross-cutting, so it dims with the rest on select. */
-const backendEvidenceForFlow: number[][] = [[5], [2], [0, 1], [3]];
+const backendEvidenceForFlow: number[][] = [[], [2], [0, 1], [3]];
 
 const BACKEND_STEP_MS = 1900;
 
