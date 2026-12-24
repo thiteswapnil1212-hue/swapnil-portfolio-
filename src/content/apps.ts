@@ -8,7 +8,7 @@ import { allProjects, projectDetails } from "./projects";
  *    (beforeinstallprompt) — installable.
  *  - ANVIX: app/manifest.ts + app/sw.ts + InstallPrompt — installable.
  *  - SkillPath: src/app/manifest.ts but no service worker found —
- *    NOT labelled installable until a SW ships.
+ *    open-only until a SW ships.
  *  - StockSense / CodeQuest: no manifest, no SW — open-only.
  * No ratings, download counts or sizes anywhere: none are known.
  */
@@ -61,12 +61,12 @@ const META: Record<
     qr: { size: 29, data: "/q8r/Bb6kG6zjrt0VpXbqtUuwT8FB/qqr+AERQCfv9y96tGNh9qQ6Pv2tJAkaLCMmAP+Hk/evx7XRY8RgUToi8W67e2Ts7goz+xU/wBSlGP6N2sQXpkTusWf3dRf4G6LZm8EOk7f60PcAA==" },
   },
   stocksense: {
-    category: "Finance · In build",
+    category: "Finance",
     installable: false,
     qr: { size: 37, data: "/jcxo/wV9INQbqpPprt1OvmV26SZtq7BEFdVB/qqqq/gFtCRAIKuP9Z0SjBRrbnzC/aWIycCapCwy4mg7rvsrqk7RxPvdrMOB6+zaZRztEBhVMiNr0tWk6F4dWSQdf8l7gJXiphTeiSIdya7QIY6Skz0gx/I9APrLOqKb085YhIL6exGv/8Ab+3ES/msXaowRRxTE7pIhf+90sUEsK6M/KQbBFx1XZ/ompjUgA==" },
   },
   codequest: {
-    category: "Education · Hackathon demo",
+    category: "Education",
     installable: false,
     qr: { size: 29, data: "/nr7/BGJUG66Qrt1w4XbrMuuwUPlB/qqr+AUoQC+S1PkLAecROxLYPnFQ6CsBQYeLw3F2twDgba0MlLqeGUjB/1h+nJJMxdSKS2V+4BTRH/4X2uQWoUQuoNPpdZlA+6vxP0EyDqv6Z0qAA==" },
   },
