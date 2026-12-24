@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
 import ProjectRing from "@/components/ProjectRing";
 import { BackendEvidence, Contact, Credentials, Direction, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
@@ -17,7 +16,7 @@ import { ClientPlan } from "@/components/ClientPlan";
 import { AppsEntry } from "@/components/AppsStore";
 import { ProofMockup } from "@/components/ProofMockup";
 import PersonJsonLd from "@/components/PersonJsonLd";
-import { hydrateMode, usePortfolioStore } from "@/lib/store";
+import { usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
 const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
@@ -38,21 +37,11 @@ const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
  *   ProjectRing is primary in BOTH modes; grid is the secondary toggle.
  */
-/* Layout effect on the client: mode swap lands before first paint
-   (no client-hero flash for reduced-motion users, whose intro cover
-   is hidden). useEffect on the server avoids the SSR warning. */
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
 export default function Home({ structuredData = "client" }: { structuredData?: "client" | "recruiter" } = {}) {
+  /* Mode comes from the route-seeded store (src/lib/store.ts):
+     /recruiter server-renders recruiter, root client; ?mode= and the
+     persisted choice apply in the provider's layout effect. */
   const mode = usePortfolioStore((s) => s.mode);
-  // First render is always client (matches SSR — no hydration error on
-  // ?mode=recruiter or on the /recruiter route, which renders this same
-  // component with recruiter metadata). Apply route/URL/persisted mode
-  // right after mount, while the intro cover is still opaque. See
-  // src/lib/store.ts.
-  useIsoLayoutEffect(() => {
-    hydrateMode();
-  }, []);
   return (
     <>
     <PersonJsonLd variant={structuredData} />
@@ -114,9 +103,8 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
         height + offset, and the safe-area inset pushes it higher). */}
     <div aria-hidden className="h-[calc(1.5rem+env(safe-area-inset-bottom,0px))]" />
     <StickyCta variant={mode} />
-    {/* Lane 3 chat: bottom-left, opposite the sticky pill; stands
-        down with it over hero / pricing / contact. Mode-aware —
-        recruiter answers never carry pricing. */}
+    {/* Lane 3 chat: bottom-left, always visible after the intro.
+        Mode-aware — recruiter answers never carry pricing. */}
     <AskSwapnil mode={mode} />
     </>
   );
