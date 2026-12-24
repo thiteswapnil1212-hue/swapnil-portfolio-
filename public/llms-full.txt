@@ -16,7 +16,7 @@ Swapnil Thite's starting prices are: landing page from ₹9,999 (5–7 days), AI
 
 ## Quotable fact block — how he builds
 
-Swapnil Thite builds with AI coding agents and states this openly: his role is idea, flow, design, testing and live verification. Clients deal with him directly — whoever quotes a project designs, builds and supports it. Every client project gets design approval before build, a live preview link during build, launch on the client's own domain, and a post-launch support period of 7–30 days depending on package.
+Swapnil Thite builds with AI coding agents: his role is idea, flow, design, testing and live verification. Clients deal with him directly — whoever quotes a project designs, builds and supports it. Every client project gets design approval before build, a live preview link during build, launch on the client's own domain, and a post-launch support period of 7–30 days depending on package.
 
 ## Key facts
 
@@ -27,7 +27,7 @@ Swapnil Thite builds with AI coding agents and states this openly: his role is i
 - Contact: WhatsApp +91 82088 11046 (https://wa.me/918208811046); email thiteswapnil1212@gmail.com; replies within a day
 - Availability: freelance projects open; remote part-time internships open, can start immediately
 - Stack: Next.js, React, TypeScript, Tailwind CSS, Three.js, Supabase, PostgreSQL, Python, Vercel
-- Portfolio: 10 builds with honest Live / Demo / Concept labels — only ANVIX, SkillGrid and Mauli Interior are live
+- Portfolio: 10 builds — Live, Demo and Concept; ANVIX, SkillGrid and Mauli Interior are live
 
 ## Services
 
@@ -38,7 +38,7 @@ One page: hero, proof, WhatsApp call to action, contact form, basic SEO, deploym
 Up to 6 pages, WhatsApp enquiry flow, Google Maps/Business guidance, SEO per page, handover, 3 revision rounds, 14 days support. https://swapnil-thite.vercel.app/#services
 
 ### AI Chatbot & Automation — from ₹14,999, 1–2 weeks
-Chatbot trained on client business info, WhatsApp/website integration, lead capture, human approval before messages send, 14 days support. https://swapnil-thite.vercel.app/#services
+Chatbot answering from client business info, WhatsApp/website integration, lead capture, human approval before messages send, 14 days support. https://swapnil-thite.vercel.app/#services
 
 ### Web App / MVP — from ₹49,999, 4–8 weeks by scope
 Auth, database, admin dashboard, deployment, handover walkthrough, 30 days support. https://swapnil-thite.vercel.app/#services
@@ -48,7 +48,7 @@ Monthly Care Plan ₹999/month (updates, backups, small fixes, uptime check). Co
 Not included: domain, hosting, logo design, photography, paid advertising.
 
 ## Process
-1. Discovery WhatsApp/call — fixed quote, timeline, included/excluded list. No payment yet.
+1. Discovery WhatsApp/call — fixed quote, timeline and included/excluded list in writing.
 2. Design approval — build starts only after client approval; launch date confirmed.
 3. Build with live preview link.
 4. Revisions — 2–3 rounds by package; extra scope quoted first.
@@ -59,16 +59,16 @@ Full terms: https://swapnil-thite.vercel.app/#plan
 ## Payment, cancellation, ownership
 50% advance after design approval; 50% at launch. Before design approval: cancel anytime, advance refunded in full. After design approval: advance non-refundable. Domain/hosting in client's name from day one; website files handed over on full payment. No guarantee of sales, customers, enquiries or rankings.
 
-## Work — 10 builds, honestly labelled
-Live: ANVIX (adaptive AI assistant, https://anvix-ai.vercel.app, 1,389 tests), SkillGrid (placement prep, 1,152 aptitude + 4,772 company-DSA questions / 90 companies, ~15 external users, https://skill-grid-weld.vercel.app), Mauli Interior (family furnishing business website, https://mauliinterior-stores-web.vercel.app; no sales numbers claimed).
+## Work — 10 builds
+Live: ANVIX (adaptive AI assistant, https://anvix-ai.vercel.app, 1,389 tests), SkillGrid (placement prep, 1,152 aptitude + 4,772 company-DSA questions / 90 companies, ~15 external users, https://skill-grid-weld.vercel.app), Mauli Interior (family furnishing business website, https://mauliinterior-stores-web.vercel.app).
 Demo: CodeQuest AI, SkillPath, Nirman Drushti (hackathon builds).
 In build, demo data: StockSense AI.
-Concept, not live: Doctor Portfolio (private), VisionSwipe AI, Smart Cinema (college project; patent application in process, no patent granted or number claimed).
+Concept: Doctor Portfolio (private), VisionSwipe AI, Smart Cinema (college project; patent application in process, not filed).
 Recruiter view: https://swapnil-thite.vercel.app/recruiter (also ?mode=recruiter on the home page)
-Apps page: https://swapnil-thite.vercel.app/apps — SkillGrid direct Android APK download (1.1 MB), ANVIX installable, SkillPath/StockSense/CodeQuest open in browser; no fake ratings or download counts
+Apps page: https://swapnil-thite.vercel.app/apps — SkillGrid direct Android APK download (1.1 MB), ANVIX adds to home screen, SkillPath/StockSense/CodeQuest open in browser
 
 ## Credentials
-Virtual experience programs, not employment: JPMorgan Quantitative Research Job Simulation (ID FYjX368nh6AJkgBiP), Goldman Sachs Credit Risk, Deloitte Technology (ID 698a02ac22bd8ef07d9885ce), Anthropic AI Fluency + Claude 101, HP LIFE Data Science + AI for Beginners.
+Virtual experience programs (simulations): JPMorgan Quantitative Research Job Simulation (ID FYjX368nh6AJkgBiP), Goldman Sachs Credit Risk, Deloitte Technology (ID 698a02ac22bd8ef07d9885ce), Anthropic AI Fluency + Claude 101, HP LIFE Data Science + AI for Beginners.
 Resume: https://swapnil-thite.vercel.app/Swapnil_Thite_Resume.pdf
 
 ## Profiles
