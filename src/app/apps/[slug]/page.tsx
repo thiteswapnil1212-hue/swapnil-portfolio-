@@ -15,8 +15,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const app = storeApps.find((a) => a.slug === slug);
   if (!app) return {};
-  const title = `${app.name} — ${app.installable ? "Install the free app" : "Open the free web app"} · Swapnil Thite`;
-  const description = `${app.tagline} ${app.installable ? "Free web app, installable to your home screen — no Play Store needed." : "Free web app by Swapnil Thite."}`;
+  const title = `${app.name} — ${app.apk ? "Download the free Android app" : app.installable ? "Get the free app" : "Open the free web app"} · Swapnil Thite`;
+  const description = `${app.tagline} ${app.apk ? `Free Android APK download (${app.apk.sizeLabel}), with a web version for iPhone.` : app.installable ? "Free — adds to your home screen." : "Free web app by Swapnil Thite."}`;
   const url = `https://swapnil-thite.vercel.app/apps/${app.slug}`;
   return {
     title,
