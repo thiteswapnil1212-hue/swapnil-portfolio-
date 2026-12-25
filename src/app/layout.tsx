@@ -119,8 +119,8 @@ const TITLE_SCRIPT = `(function(){try{var p=location.pathname;if(p==="/apps"||p.
    failsafe at 3.2s (was 5s) so a slow/failed intro chunk cannot hold
    the hero past the readable budget, and it sets __introFailsafe so
    a late-arriving Intro never re-covers a revealed page. */
-const INTRO_COVER_CSS = `#intro-cover{position:fixed;inset:0;z-index:199;display:flex;align-items:center;justify-content:center;background:#0B0C0A;background-image:radial-gradient(ellipse 85% 70% at 50% 42%,#23261e 0%,#141613 55%,#0B0C0A 88%);pointer-events:none}#intro-cover .ic-ring{width:min(30vh,13.5rem);height:min(30vh,13.5rem);border-radius:9999px;border:2px solid rgba(220,222,228,.55);border-top-color:#C6F135;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#intro-cover .ic-st{display:block;font-size:3rem;font-weight:600;letter-spacing:-.02em;color:#e9ebef;line-height:1}#intro-cover .ic-st b{color:#C6F135;font-weight:600}#intro-cover .ic-sub{display:block;margin-top:.45rem;font-size:9px;font-weight:600;letter-spacing:.38em;color:#a9acb3}@media (prefers-reduced-motion:reduce){#intro-cover{display:none}}.apps-route #intro-cover{display:none}`;
-const INTRO_COVER_FAILSAFE = `(function(){function rm(){window.__introFailsafe=true;var c=document.getElementById("intro-cover");if(c)c.remove();document.documentElement.classList.add("intro-done");}if(location.pathname==="/apps"||location.pathname.indexOf("/apps/")===0){window.__introFailsafe=true;document.documentElement.classList.add("intro-done");return;}try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-armed");}catch(e){}setTimeout(rm,3200);["pointerdown","wheel","touchmove","keydown"].forEach(function(e){window.addEventListener(e,rm,{passive:true,once:true});});})();`;
+const INTRO_COVER_CSS = `#intro-cover{position:fixed;inset:0;z-index:199;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0B0C0A;background-image:radial-gradient(ellipse 85% 70% at 50% 42%,#23261e 0%,#141613 55%,#0B0C0A 88%);pointer-events:none;text-align:center}#intro-cover .ic-name{display:block;width:100%;text-align:center;font-family:"Clash Display",system-ui,sans-serif;font-size:min(15vw,9dvh);font-weight:600;letter-spacing:-.02em;line-height:.88;text-transform:uppercase;color:#e9ebef}#intro-cover .ic-outline{color:transparent;-webkit-text-stroke:1.5px rgba(232,234,238,.6)}#intro-cover .ic-line{display:block;width:10rem;height:3px;margin-top:1.25rem;background:linear-gradient(90deg,#C6F135,transparent)}@media (min-width:640px){#intro-cover .ic-name{font-size:6rem}}@media (min-width:1024px){#intro-cover .ic-name{font-size:8rem}}@media (prefers-reduced-motion:reduce){#intro-cover{display:none}}.apps-route #intro-cover{display:none}.entry-repeat #intro-cover{display:none}`;
+const INTRO_COVER_FAILSAFE = `(function(){function rm(){window.__introFailsafe=true;var c=document.getElementById("intro-cover");if(c)c.remove();document.documentElement.classList.add("intro-done");}if(location.pathname==="/apps"||location.pathname.indexOf("/apps/")===0){window.__introFailsafe=true;document.documentElement.classList.add("intro-done");return;}try{if(sessionStorage.getItem("swapnil-entry-seen-v1")==="1")document.documentElement.classList.add("entry-repeat");}catch(e){}try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-armed");}catch(e){}setTimeout(rm,2400);["pointerdown","wheel","touchmove","keydown"].forEach(function(e){window.addEventListener(e,rm,{passive:true,once:true});});})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -140,12 +140,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <div id="intro-cover" aria-hidden="true">
-          <div className="ic-ring">
-            <span className="ic-st">
-              ST<b>.</b>
-            </span>
-            <span className="ic-sub">PUNE · INDIA</span>
-          </div>
+          <span className="ic-name">Swapnil</span>
+          <span className="ic-name ic-outline">Thite</span>
+          <span className="ic-line" />
         </div>
         <noscript>
           <style>{`#intro-cover{display:none}`}</style>
