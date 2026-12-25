@@ -19,7 +19,7 @@ import PersonJsonLd from "@/components/PersonJsonLd";
 import { usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
-const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
+import Intro from "@/components/Intro"; /* static: entry mounts with hydration, no extra chunk wait; SSR renders null, cover holds first paint */
 /* Lane 3: "Ask Swapnil" chat — lazy chunk, out of first load. */
 const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false });
 
