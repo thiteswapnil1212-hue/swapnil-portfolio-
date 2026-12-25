@@ -204,9 +204,13 @@ check(introSrc.includes("10") && introSrc.includes("PRS IN REVIEW") && introSrc.
 check((expSrc.match(/data-entry-name-target/g) || []).length === 2, "entry: hero lockup targets both modes");
 check(!introSrc.includes("BEAT_WORDS") && !introSrc.includes("intro-orbit"), "entry: old ring/beat show removed");
 check(introSrc.includes("const minHold = decided.repeat ? 350 : decided.mode === \"recruiter\" ? 2300 : 3300"), "entry: readable min-hold, hydration cannot crush beats");
-check(read("src/app/layout.tsx").includes("?1600:6500"), "entry: cover failsafe 6.5s fresh / 1.6s repeat");
+check(read("src/app/layout.tsx").includes("?1600:9000"), "entry: cover failsafe 9s fresh / 1.6s repeat, intro clears it");
 check(introSrc.includes("show: !repeat"), "entry: repeat refresh straight settled hero, no micro-entry");
-check(read("src/app/layout.tsx").includes("ic-skip") && read("src/app/layout.tsx").includes("ic-spacer"), "entry: cover exact layout + SKIP, no blank gap");
+check(read("src/app/layout.tsx").includes("ic-skip") && !read("src/app/layout.tsx").includes("ic-name"), "entry: cover nameless (no double reveal) + tappable SKIP");
+check(introSrc.includes("data-entry-shield") && introSrc.includes("entry-lock") && introSrc.includes("swallowClick"), "entry: click shield + scroll lock, no click-through/bypass");
+check(introSrc.includes("__introMounted") && read("src/app/layout.tsx").includes("__introFailsafeTimer"), "entry: failsafe cannot fire mid-entry");
+check(!read("src/three/StageMount.tsx").includes("webpackPreload") && read("src/three/StageMount.tsx").includes("lowPowerDevice"), "entry: no preload gate contradiction, low-power defers chunk");
+check(read("src/three/Stage.tsx").includes("wasEntry"), "entry: sculpture snap after entry, no late-pop");
 check(introSrc.includes("__entryT") && introSrc.includes("z-[210]"), "entry 3d: progress channel + content above canvas");
 check(read("src/three/Stage.tsx").includes('entryActive ? "205"') && read("src/three/Stage.tsx").includes("entryW"), "entry 3d: sculpture between curtain and name");
 check(read("src/three/StageMount.tsx").includes("intro-armed") && read("src/three/StageMount.tsx").includes("entry-repeat"), "entry 3d: early load full entry only, repeat/low-power 2d");
