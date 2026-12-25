@@ -159,4 +159,8 @@ export const stageState = {
   scrollProgress: 0,
   pointerX: 0,
   pointerY: 0,
+  /** Entry 3D: -1 inactive, 0..1 progress through the entry sequence.
+      Intro publishes it, Stage renders the awakening sculpture from it.
+      Repeat micro-entry never sets it (no heavy 3D). */
+  entryT: -1,
 };
