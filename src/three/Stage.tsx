@@ -456,10 +456,23 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        leaves, so the sculpture retreats behind the content panel
        instead of travelling across the entering section. Quantised
        to whole px and cached — no style write on unchanged frames. */
+    /* Entry 3D (Swapnil 2026-12-25 "3js ka use krke 3d bna"): while
+       Intro publishes entryT, the sculpture awakens centre-stage
+       between the entry curtain (z-200) and the name (z-210) — liquid
+       chrome ring opening, lime arc filling with entry progress,
+       camera dolly in CameraRig. Exit blends back to the hero park.
+       Repeat micro-entry never sets entryT; blocked/low-power never
+       mounts early, so the 2D entry carries alone there. */
+    const entryT = (window as unknown as { __entryT?: number }).__entryT ?? -1;
+    const entryActive = entryT >= 0;
+    const entryW = entryActive
+      ? THREE.MathUtils.smoothstep(entryT, 0, 0.14) *
+        (1 - THREE.MathUtils.smoothstep(entryT, 0.84, 1))
+      : 0;
     const wrap = wrapRef.current;
     if (wrap) {
-      wrap.style.zIndex = presence > 0.5 ? "0" : "15";
-      if (presence >= 0.99) {
+      wrap.style.zIndex = entryActive ? "205" : presence > 0.5 ? "0" : "15";
+      if (entryActive || presence >= 0.99) {
         if (maskKey.current !== "none") {
           maskKey.current = "none";
           wrap.style.setProperty("mask-image", "none");
@@ -525,7 +538,11 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     const fast = THREE.MathUtils.clamp((velS.current - 2500) / 1500, 0, 1);
     const fastFade = 1 - 0.85 * fast * (1 - presence * 0.5);
     const dimTarget =
-      THREE.MathUtils.lerp(guideDim, heroDim, presence) *
+      THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(guideDim, heroDim, presence),
+        1,
+        entryW,
+      ) *
       (1 - 0.45 * exitE) *
       (1 - 0.5 * mW * presence) *
       fastFade;
@@ -535,8 +552,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     const heroX = stageState.pointerX * 0.35 + modeP.current * halfW * (isMobile ? 0.38 : 0.3);
     const heroY = -0.32 + stageState.pointerY * 0.25 + crossE * 0.38;
 
-    const targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
-    const targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
+    let targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
+    let targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
     let targetZ =
       THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence - 0.7 * exitE;
     let targetScale =
@@ -544,6 +561,17 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       (1 - 0.16 * crossE * presence) *
       (1 - 0.18 * exitE) *
       (1 - 0.12 * mW * presence);
+
+    if (entryW > 0) {
+      // Awakening: rise from deep/small to a ring framing the name,
+      // slight orbit drift, then hand back to the hero park on exit.
+      const awaken = THREE.MathUtils.smoothstep(entryT, 0, 0.3);
+      const entryScale = (isMobile ? 0.44 : 0.62) * (0.55 + 0.45 * awaken);
+      targetX = THREE.MathUtils.lerp(targetX, Math.sin(entryT * Math.PI * 1.2) * 0.22, entryW);
+      targetY = THREE.MathUtils.lerp(targetY, 0.55, entryW);
+      targetZ = THREE.MathUtils.lerp(targetZ, -1.7 + awaken * 0.5, entryW);
+      targetScale = THREE.MathUtils.lerp(targetScale, entryScale, entryW);
+    }
 
     if (!placed.current) {
       // First frame: snap — a mid-scroll load / anchor jump must not
@@ -588,7 +616,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     // --- Form hints (damped weights) --------------------------------------
     const f = form.current;
     const fd = 1 - Math.exp(-2.0 * dt);
-    f.ringOpen += (pose.ringOpen * (1 - presence) - f.ringOpen) * fd;
+    f.ringOpen +=
+      (THREE.MathUtils.lerp(pose.ringOpen * (1 - presence), 0.9, entryW) - f.ringOpen) * fd;
     f.nodes += (pose.nodes * (1 - presence) - f.nodes) * fd;
     f.arcTrack += (pose.arcTrack * (1 - presence) - f.arcTrack) * fd;
     f.close += (pose.close * (1 - presence) - f.close) * fd;
@@ -598,7 +627,9 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     const facing = Math.max(f.ringOpen, f.arcTrack, f.close);
     const dSp = sp - prevSp.current;
     prevSp.current = sp;
-    rotY.current += dSp * Math.PI * 6 * (1 - 0.72 * facing) + dt * (0.1 + presence * 0.2) * (1 - 0.6 * facing);
+    rotY.current +=
+      dSp * Math.PI * 6 * (1 - 0.72 * facing) +
+      dt * (0.1 + presence * 0.2 + entryW * 0.55) * (1 - 0.6 * facing);
     /* Mode crossing spin: integral of spring velocity is the side
        change itself, so a full toggle adds ~3.8rad in the crossing
        direction and an interrupted reversal unwinds it naturally. */
@@ -617,7 +648,11 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
         THREE.MathUtils.lerp(Math.PI / 2.6, 0.32, Math.max(f.ringOpen, f.close)) -
         f.arcTrack * 0.55;
       ring.current.rotation.x =
-        tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing) - (gtS - 0.5) * 0.12 * facing * (1 - presence);
+        THREE.MathUtils.lerp(
+          tilt + Math.sin(t * 0.4) * 0.05 * (1 - facing) - (gtS - 0.5) * 0.12 * facing * (1 - presence),
+          0.16 + Math.sin(t * 0.6) * 0.06,
+          entryW,
+        );
       ringZ.current +=
         dt * 0.05 * (1 - facing) +
         dSp * Math.PI * 4 * (1 - 0.8 * facing) +
@@ -649,17 +684,19 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       const dialFrac = 0.06 + 0.88 * gtS;
       const dialW = hasGuideT ? Math.max(0.55, f.arcTrack) * (1 - presence) : 0; // arc always reads section progress = guide, not decoration
       let frac = THREE.MathUtils.lerp(sp, dialFrac, dialW);
+      if (entryActive) frac = THREE.MathUtils.lerp(frac, Math.max(entryT, 0.02), entryW);
       frac = THREE.MathUtils.lerp(frac, 1, f.close * 0.75);
       frac = Math.max(frac, 0.02);
       arcMesh.current.geometry.setDrawRange(0, Math.floor(frac * TUBULAR) * RADIAL * 6);
       const m = arcMesh.current.material as THREE.MeshPhysicalMaterial;
       m.emissiveIntensity =
-        (0.9 + f.arcTrack * (0.45 + 0.45 * gtS) + f.close * 0.5 + crossE * 0.8 * presence) *
+        (0.9 + f.arcTrack * (0.45 + 0.45 * gtS) + f.close * 0.5 + crossE * 0.8 * presence + entryW * 0.9) *
         Math.max(f.dim, 0.16);
     }
     if (blob.current) {
       const morph = 1 + Math.sin(t * 0.9) * 0.06;
-      const shrink = 1 - f.ringOpen * 0.16 - f.close * 0.3 - f.nodes * 0.12;
+      const shrink =
+        (1 - f.ringOpen * 0.16 - f.close * 0.3 - f.nodes * 0.12) * (1 + entryW * 0.15);
       blob.current.scale.set(morph * shrink, (2 - morph) * shrink, morph * shrink);
       blob.current.rotation.y = -t * 0.18 * (1 - 0.5 * facing);
       blob.current.rotation.x = Math.sin(t * 0.5) * 0.25;
@@ -801,7 +838,14 @@ function CameraRig() {
     const tx =
       -side * 0.26 * (1 - presence) - modeSide * 0.22 * presence + stageState.pointerX * 0.18;
     const ty = Math.cos(sp * Math.PI * 5) * 0.16 * (1 - presence) + stageState.pointerY * 0.12;
-    const tz = 6.4 - Math.sin(sp * Math.PI) * 0.45;
+    const entryT = (window as unknown as { __entryT?: number }).__entryT ?? -1;
+    const entryW =
+      entryT >= 0
+        ? THREE.MathUtils.smoothstep(entryT, 0, 0.5) *
+          (1 - THREE.MathUtils.smoothstep(entryT, 0.84, 1))
+        : 0;
+    // Entry dolly: push in as the ring awakens, ease back for hero.
+    const tz = 6.4 - Math.sin(sp * Math.PI) * 0.45 - entryW * 1.15;
     const d = 1 - Math.exp(-2.8 * Math.min(delta, 0.05));
     state.camera.position.x += (tx - state.camera.position.x) * d;
     state.camera.position.y += (ty - state.camera.position.y) * d;
@@ -853,8 +897,10 @@ function AmbientParticles({ lite }: { lite: boolean }) {
                 : 0.12
               : 0.14;
       const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
+      const entryBoost = ((window as unknown as { __entryT?: number }).__entryT ?? -1) >= 0 ? 0.55 : 0;
       const target =
-        THREE.MathUtils.lerp(base, 0.4, presence) * (guide.marquee ? 0.35 : 1);
+        Math.max(THREE.MathUtils.lerp(base, 0.4, presence), entryBoost) *
+        (guide.marquee ? 0.35 : 1);
       matRef.current.opacity += (target - matRef.current.opacity) * (1 - Math.exp(-2.5 * delta));
     }
   });
