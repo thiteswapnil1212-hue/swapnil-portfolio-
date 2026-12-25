@@ -514,7 +514,7 @@ export function ClientHero() {
       `}</style>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-6 pt-16 sm:gap-4 sm:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
+      <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-32 pt-16 sm:gap-4 sm:pb-40 lg:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents lg:block">
           <p className="order-1 flex items-center gap-3 text-[9px] font-semibold leading-relaxed tracking-[0.16em] text-[#C6F135] sm:text-[11px] sm:tracking-[0.32em]">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
@@ -533,7 +533,7 @@ export function ClientHero() {
               <Words text="and makes enquiries easy." delay={900} />
             </span>
           </h1>
-          <p data-words className="client-hero-pitch order-6 mt-0 lg:order-none lg:mt-7 max-w-xl text-sm leading-snug text-silver-300 sm:text-lg sm:leading-relaxed">
+          <p data-words className="client-hero-pitch order-6 mt-0 pl-[4.75rem] sm:pl-0 lg:order-none lg:mt-7 max-w-xl text-sm leading-snug text-silver-300 sm:text-lg sm:leading-relaxed">
             I build websites and AI tools for businesses — design first, enquiry-ready,
             launched on your own domain.
           </p>
@@ -556,7 +556,7 @@ export function ClientHero() {
               <GetAppsButton className="client-hero-cta flex-1 whitespace-nowrap px-3 sm:flex-none sm:px-7 lg:px-8 lg:py-3.5" />
             </span>
           </div>
-          <p className="order-7 mt-0 text-[11px] lg:order-none lg:mt-5 sm:text-xs tracking-wide text-silver-300">
+          <p className="order-7 mt-0 pl-[4.75rem] sm:pl-0 text-[11px] lg:order-none lg:mt-5 sm:text-xs tracking-wide text-silver-300">
             One person, start to launch · scope and price fixed before work starts
           </p>
         </div>
