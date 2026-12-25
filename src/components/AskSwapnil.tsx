@@ -316,7 +316,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
         </span>
         <span
           className={`-ml-4 flex h-11 items-center rounded-full border border-white/15 bg-[#101210]/95 pl-7 pr-4 text-xs font-bold tracking-[0.14em] text-silver-100 backdrop-blur-md transition group-hover:border-[#C6F135]/70 motion-reduce:transition-none md:text-[13px] ${
-            (contactCompact || mode === "recruiter") && !open ? "max-sm:sr-only" : ""
+            !open ? "max-sm:hidden" : ""
           }`}
         >
           ASK&nbsp;<span className="text-[#C6F135]">SWAPNIL</span>
