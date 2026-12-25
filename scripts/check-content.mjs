@@ -195,14 +195,17 @@ check(projectsSrc.includes("patent application in process"), "keep: patent in pr
 
 /* --- Entry lane 2026-12-25: name-mask + proof-first budgets --- */
 const introSrc = read("src/components/Intro.tsx");
-check(introSrc.includes("client: { exitStart: 1350, exit: 450 }"), "entry: client budget 1.8s");
-check(introSrc.includes("recruiter: { exitStart: 750, exit: 450 }"), "entry: recruiter budget 1.2s");
-check(introSrc.includes("repeat: { exitStart: 120, exit: 280 }"), "entry: repeat micro 0.4s");
+check(introSrc.includes("client: { exitStart: 4200, exit: 800 }"), "entry: client budget 5.0s noticeable");
+check(introSrc.includes("recruiter: { exitStart: 3000, exit: 700 }"), "entry: recruiter budget 3.7s noticeable");
+check(introSrc.includes("repeat: { exitStart: 350, exit: 450 }"), "entry: repeat micro 0.8s");
 check(introSrc.includes("swapnil-entry-seen-v1") && introSrc.includes("sessionStorage"), "entry: once-per-session gate");
 check(introSrc.includes('data-entry-skip="always"') && introSrc.includes("prefers-reduced-motion"), "entry: skip always + reduced motion");
 check(introSrc.includes("10") && introSrc.includes("PRS IN REVIEW") && introSrc.includes("FREE MOCKUP"), "entry: proof chips inside entry");
 check((expSrc.match(/data-entry-name-target/g) || []).length === 2, "entry: hero lockup targets both modes");
 check(!introSrc.includes("BEAT_WORDS") && !introSrc.includes("intro-orbit"), "entry: old ring/beat show removed");
+check(introSrc.includes("const minHold = decided.repeat ? 350 : decided.mode === \"recruiter\" ? 2300 : 3300"), "entry: readable min-hold, hydration cannot crush beats");
+check(read("src/app/layout.tsx").includes("setTimeout(rm,6500)"), "entry: cover failsafe 6.5s above client total");
+check(introSrc.includes("entry-chrome-sweep") && introSrc.includes("entry-outline-fill") && introSrc.includes("entry-role-mask") && introSrc.includes("entry-portrait"), "entry: craft beats sweep/fill/role/portrait");
 
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
