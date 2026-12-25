@@ -28,7 +28,7 @@ import { usePathname } from "next/navigation";
  *
  * Keep StaticPoster in sync with PosterFallback in ./Stage.tsx.
  */
-const Stage = dynamic(() => import("./Stage"), {
+const Stage = dynamic(() => import(/* webpackPreload: true */ "./Stage"), {
   ssr: false,
   loading: () => <StaticPoster />,
 });
@@ -121,16 +121,36 @@ export default function StageMount() {
     window.addEventListener("touchstart", go, { passive: true, once: true });
     window.addEventListener("keydown", go, { once: true });
 
+    // 0) Full entry running (armed, not repeat): the 3D sculpture is
+    //    part of the 5s entry, so load on idle right away — the chunk
+    //    lands during the letter beats and the ring awakens behind
+    //    the name. Low-power devices skip this and keep the 2D entry;
+    //    the stage still loads after intro via the triggers below.
+    const lowPower =
+      (navigator.hardwareConcurrency ?? 8) <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    if (
+      !lowPower &&
+      document.documentElement.classList.contains("intro-armed") &&
+      !document.documentElement.classList.contains("entry-repeat")
+    ) {
+      // Start fetch+parse early; download runs parallel to the letter
+      // beats, the ring joins mid-entry instead of after it.
+      timer = window.setTimeout(go, 60);
+    }
+
     // 3) Fallback: ~3.2s (intro length), then idle so parsing the chunk
     //    never steals frames from the intro exit. The idle timeout caps
     //    the wait on a busy main thread.
-    timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        idle = window.requestIdleCallback(go, { timeout: 1500 });
-      } else {
-        go();
-      }
-    }, 3200);
+    if (!timer && !idle) {
+      timer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(go, { timeout: 1500 });
+        } else {
+          go();
+        }
+      }, 3200);
+    }
 
     return cleanup;
   }, [isApps]);
