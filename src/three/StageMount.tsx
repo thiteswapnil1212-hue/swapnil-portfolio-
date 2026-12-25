@@ -28,7 +28,7 @@ import { usePathname } from "next/navigation";
  *
  * Keep StaticPoster in sync with PosterFallback in ./Stage.tsx.
  */
-const Stage = dynamic(() => import(/* webpackPreload: true */ "./Stage"), {
+const Stage = dynamic(() => import("./Stage"), {
   ssr: false,
   loading: () => <StaticPoster />,
 });
@@ -89,8 +89,21 @@ export default function StageMount() {
       window.removeEventListener("keydown", go);
     };
 
+    const lowPowerDevice =
+      (navigator.hardwareConcurrency ?? 8) <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
     function go() {
       if (done) return;
+      /* Low-power: never pull the heavy chunk mid-entry (exit jank) —
+         wait for intro-done; observer/fallback re-trigger then. */
+      if (
+        lowPowerDevice &&
+        document.documentElement.classList.contains("intro-armed") &&
+        !document.documentElement.classList.contains("intro-done")
+      ) {
+        timer = window.setTimeout(go, 600);
+        return;
+      }
       done = true;
       cleanup();
       // Re-check at trigger time: reduced-motion / data-saver may have
@@ -126,11 +139,8 @@ export default function StageMount() {
     //    lands during the letter beats and the ring awakens behind
     //    the name. Low-power devices skip this and keep the 2D entry;
     //    the stage still loads after intro via the triggers below.
-    const lowPower =
-      (navigator.hardwareConcurrency ?? 8) <= 4 ||
-      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
     if (
-      !lowPower &&
+      !lowPowerDevice &&
       document.documentElement.classList.contains("intro-armed") &&
       !document.documentElement.classList.contains("entry-repeat")
     ) {
