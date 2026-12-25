@@ -216,6 +216,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const nodesGroup = useRef<THREE.Group>(null);
   const nodeLines = useRef<THREE.LineSegments>(null);
   const placed = useRef(false);
+  const wasEntry = useRef(false);
   // Smoothed within-section progress + last section id (snap on change
   // so sequential lighting restarts instead of sweeping backwards).
   const guideTS = useRef(0.5);
@@ -469,6 +470,10 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       ? THREE.MathUtils.smoothstep(entryT, 0, 0.14) *
         (1 - THREE.MathUtils.smoothstep(entryT, 0.84, 1))
       : 0;
+    /* Late-pop fix: first frame after entry ends, snap to the hero
+       park instead of damping across the headline at full size. */
+    if (entryActive) wasEntry.current = true;
+    else if (wasEntry.current) { wasEntry.current = false; placed.current = false; }
     const wrap = wrapRef.current;
     if (wrap) {
       wrap.style.zIndex = entryActive ? "205" : presence > 0.5 ? "0" : "15";
@@ -545,7 +550,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       ) *
       (1 - 0.45 * exitE) *
       (1 - 0.5 * mW * presence) *
-      fastFade;
+      fastFade *
+      (entryActive ? 1 - 0.85 * THREE.MathUtils.smoothstep(entryT, 0.8, 0.97) : 1);
     /* Hero park is mode-sided: recruiter left, client right — toggling
        sends the sculpture across the portrait with rotation (below),
        arcing up and sinking back mid-crossing, settling ~2.8s later. */
@@ -566,7 +572,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       // Awakening: rise from deep/small to a ring framing the name,
       // slight orbit drift, then hand back to the hero park on exit.
       const awaken = THREE.MathUtils.smoothstep(entryT, 0, 0.3);
-      const entryScale = (isMobile ? 0.44 : 0.62) * (0.55 + 0.45 * awaken);
+      const entryScale = (isMobile ? 0.44 : 0.5) * (0.55 + 0.45 * awaken);
       targetX = THREE.MathUtils.lerp(targetX, Math.sin(entryT * Math.PI * 1.2) * 0.22, entryW);
       targetY = THREE.MathUtils.lerp(targetY, 0.55, entryW);
       targetZ = THREE.MathUtils.lerp(targetZ, -1.7 + awaken * 0.5, entryW);
