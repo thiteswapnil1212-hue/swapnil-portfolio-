@@ -46,8 +46,8 @@ const TIMING = {
    letters rise first, lime line + role land next, proof chips stagger
    in and hold readable before the travel exit begins. */
 const PACING = {
-  client: { letterDelay: [100, 650], stagger: 85, letterDur: 1050, portrait: 1450, role: 1900, chips: 2450, chipStagger: 220 },
-  recruiter: { letterDelay: [80, 480], stagger: 65, letterDur: 900, portrait: 1050, role: 1400, chips: 1750, chipStagger: 165 },
+  client: { letterDelay: [0, 380], stagger: 70, letterDur: 850, portrait: 950, role: 1450, chips: 1900, chipStagger: 200 },
+  recruiter: { letterDelay: [0, 300], stagger: 55, letterDur: 750, portrait: 720, role: 1080, chips: 1400, chipStagger: 150 },
   repeat: { letterDelay: [0, 80], stagger: 22, letterDur: 480, portrait: 0, role: 0, chips: 0, chipStagger: 0 },
 } as const;
 
@@ -114,7 +114,10 @@ function decideInitial(): { show: boolean; mode: Mode; repeat: boolean } {
   } catch {
     /* storage unavailable — full entry, still capped */
   }
-  return { show: true, mode, repeat };
+  /* Repeat refresh: no micro-entry (audit 2026-12-25: hero flash +
+     clipped letters). Cover holds until mount, then straight to the
+     settled hero with a short fade. */
+  return { show: !repeat, mode, repeat };
 }
 
 /** One masked line: letters rise through the clip, stagger per letter. */
@@ -171,11 +174,21 @@ export default function Intro() {
   useEffect(() => {
     const decided = decideInitial();
     setInitial(decided);
-    document.getElementById("intro-cover")?.remove();
     if (!decided.show) {
       document.documentElement.classList.add("intro-done");
+      const cover = document.getElementById("intro-cover");
+      if (cover) {
+        cover.classList.add("ic-fade");
+        window.setTimeout(() => cover.remove(), 380);
+      }
       return;
     }
+    /* Cover (exact intro layout + SKIP) stays until the intro's first
+       beat has painted — no blank black gap between cover and letters. */
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.getElementById("intro-cover")?.remove()),
+    );
+    document.documentElement.classList.add("entry-3d");
     setPhase("showing");
     phaseRef.current = "showing";
     /* Entry clock runs from navigation, not mount: if hydration was
@@ -232,7 +245,7 @@ export default function Intro() {
             setFlip({
               dx: toCx - (from.left + from.width / 2),
               dy: toCy - (from.top + from.height / 2),
-              scale: Math.min(1, Math.max(0.08, target.width / from.width)),
+              scale: Math.min(1, Math.max(0.08, Math.min(target.width / from.width, target.height / from.height))),
             });
             document.documentElement.classList.add("entry-travelling");
           }
@@ -248,7 +261,7 @@ export default function Intro() {
       setPhase("exiting");
       later(() => {
         if (!cancelled) {
-          document.documentElement.classList.remove("entry-travelling", "entry-settling");
+          document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
           setPhase("done");
         }
       }, budget.exit);
@@ -256,11 +269,28 @@ export default function Intro() {
 
     later(beginExit, exitIn);
 
+    /* 3D entry channel: publish progress for the Stage sculpture
+       (liquid-chrome ring awakening behind the name). Full entry only —
+       repeat micro-entry stays 2D. If the Stage chunk is late, blocked
+       or low-power, nothing reads this and the 2D entry carries alone. */
+    let entryRaf = 0;
+    if (!decided.repeat) {
+      const total = exitIn + budget.exit;
+      const t0 = performance.now();
+      const tick = () => {
+        if (cancelled) return;
+        (window as unknown as { __entryT?: number }).__entryT = Math.min(1, (performance.now() - t0) / total);
+        if (((window as unknown as { __entryT?: number }).__entryT ?? 1) < 1) entryRaf = requestAnimationFrame(tick);
+      };
+      entryRaf = requestAnimationFrame(tick);
+    }
+
     const finishInstantly = () => {
       if (phaseRef.current === "showing" || phaseRef.current === "exiting") {
+        (window as unknown as { __entryT?: number }).__entryT = -1;
         rescaleHeroDelays();
         document.documentElement.classList.add("intro-done");
-        document.documentElement.classList.remove("entry-travelling", "entry-settling");
+        document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
         setPhase("done");
       }
     };
@@ -270,17 +300,21 @@ export default function Intro() {
     };
     const passive = { passive: true } as const;
     window.addEventListener("pointerdown", finishInstantly, passive);
-    window.addEventListener("wheel", finishInstantly, passive);
-    window.addEventListener("touchmove", finishInstantly, passive);
+    window.addEventListener("wheel", finishInstantly, { passive: true, capture: true });
+    window.addEventListener("touchstart", finishInstantly, passive);
+    window.addEventListener("touchmove", finishInstantly, { passive: true, capture: true });
     window.addEventListener("keydown", finishInstantly, passive);
     window.addEventListener("scroll", onScroll, passive);
 
     const cleanup = () => {
       cancelled = true;
+      cancelAnimationFrame(entryRaf);
+      (window as unknown as { __entryT?: number }).__entryT = -1;
       timers.forEach((t) => window.clearTimeout(t));
       window.removeEventListener("pointerdown", finishInstantly);
-      window.removeEventListener("wheel", finishInstantly);
-      window.removeEventListener("touchmove", finishInstantly);
+      window.removeEventListener("wheel", finishInstantly, { capture: true });
+      window.removeEventListener("touchstart", finishInstantly);
+      window.removeEventListener("touchmove", finishInstantly, { capture: true });
       window.removeEventListener("keydown", finishInstantly);
       window.removeEventListener("scroll", onScroll);
     };
@@ -297,7 +331,12 @@ export default function Intro() {
   const chipDelay = Math.round(pacing.chips * delayScale);
   const roleDelay = Math.round(pacing.role * delayScale);
 
-  return createPortal(
+  /* Two portals: curtain z-200, content z-210. The Stage canvas sits
+     between them (z-205 during entry) so the 3D sculpture awakens
+     behind the name while the hero stays hidden under the curtain. */
+  return (
+    <>
+      {createPortal(
     <div
       aria-hidden="true"
       data-entry-phase={phase}
@@ -311,15 +350,15 @@ export default function Intro() {
         style={{
           backgroundColor: "#0B0C0A",
           backgroundImage:
-            "radial-gradient(ellipse 85% 70% at 50% 42%, #23261e 0%, #141613 55%, #0B0C0A 88%)",
+            "radial-gradient(ellipse 85% 70% at 50% 42%, rgba(35,38,30,0.92) 0%, rgba(20,22,19,0.97) 55%, #0B0C0A 88%)",
           opacity: exiting ? 0 : 1,
-          transition: `opacity ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1)`,
+          transition: `opacity ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1) 180ms`,
         }}
       />
       <style>{`
         @keyframes entry-letter {
-          0% { opacity: 0; transform: translateY(112%); }
-          45% { opacity: 1; }
+          0% { opacity: 0; transform: translateY(58%); }
+          30% { opacity: 1; }
           100% { opacity: 1; transform: translateY(0); }
         }
         .entry-letter {
@@ -384,12 +423,13 @@ export default function Intro() {
            this style unmounts with the overlay and the real lockup is
            simply there — no duplicate name, no jump. */
         html.entry-travelling [data-entry-name-target] { opacity: 0 !important; }
+        html.entry-3d .stage-canvas-wrap { z-index: 205 !important; }
         @keyframes entry-portrait-settle {
-          from { opacity: 0.55; transform: translateY(14px) scale(0.965); }
+          from { opacity: 0; transform: translateY(14px) scale(0.965); }
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
         html.entry-settling [data-hero-ring-target] {
-          animation: entry-portrait-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: entry-portrait-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
         }
       `}</style>
 
@@ -408,6 +448,15 @@ export default function Intro() {
         }}
       />
 
+    </div>,
+        document.body,
+      )}
+      {createPortal(
+        <div
+          aria-hidden="true"
+          data-entry-content=""
+          className="pointer-events-none fixed inset-0 z-[210] flex items-center justify-center overflow-hidden"
+        >
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0">
         {/* Portrait reveal: cut-out in a ring medallion, echoing the hero
             orbit ring. Space reserved from frame one, no shift. */}
@@ -442,7 +491,7 @@ export default function Intro() {
                   ? "translateY(-24px) scale(0.99)"
                   : "none",
             opacity: exiting ? 0 : 1,
-            transition: `transform ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 140ms ease-out ${Math.max(0, timing.exit - 140)}ms`,
+            transition: `transform ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 320ms ease-out ${Math.round(timing.exit * 0.45)}ms`,
           }}
         >
           <span className="block text-[min(15vw,9dvh)] sm:text-8xl lg:text-9xl xl:text-[8.5rem]">
@@ -454,7 +503,7 @@ export default function Intro() {
         </div>
 
         <div
-          className="entry-line mt-5 h-[3px] w-40 bg-gradient-to-r from-[#C6F135] to-transparent sm:mt-7 sm:w-56"
+          className="entry-line mx-auto mt-5 h-[3px] w-40 self-center bg-gradient-to-r from-[#C6F135] to-transparent sm:mt-7 sm:w-56"
           style={{
             animationDelay: `${roleDelay}ms`,
             opacity: exiting ? 0 : 1,
@@ -463,7 +512,7 @@ export default function Intro() {
         />
 
         <p
-          className="entry-role mt-4 max-w-full text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:mt-5 sm:text-[13px] sm:tracking-[0.3em]"
+          className="entry-role mx-auto mt-4 w-full max-w-full self-center text-center text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:mt-5 sm:text-[13px] sm:tracking-[0.3em]"
           style={{
             animationDelay: `${roleDelay}ms`,
             opacity: exiting ? 0 : undefined,
@@ -476,7 +525,7 @@ export default function Intro() {
         {/* Proof-first: chips land inside the entry, final values only. */}
         {!initial.repeat && (
           <div
-            className="mt-5 grid w-full max-w-[21rem] grid-cols-2 gap-2 sm:mt-6 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5"
+            className="mx-auto mt-5 grid w-full max-w-[21rem] grid-cols-2 justify-center gap-2 self-center sm:mt-6 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5"
             style={{ opacity: exiting ? 0 : 1, transition: "opacity 200ms ease-out" }}
           >
             {PROOF_CHIPS[mode].map(([value, label], i) => (
@@ -515,8 +564,9 @@ export default function Intro() {
           type="button"
           tabIndex={-1}
           onClick={() => {
+            (window as unknown as { __entryT?: number }).__entryT = -1;
             document.documentElement.classList.add("intro-done");
-            document.documentElement.classList.remove("entry-travelling", "entry-settling");
+            document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
             setPhase("done");
           }}
           className="entry-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
@@ -525,7 +575,9 @@ export default function Intro() {
           SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
         </button>
       </div>
-    </div>,
-    document.body,
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
