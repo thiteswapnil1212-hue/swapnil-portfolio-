@@ -30,7 +30,7 @@ import { createPortal } from "react-dom";
  */
 
 type Mode = "recruiter" | "client";
-type Phase = "hidden" | "showing" | "exiting" | "done";
+type Phase = "hidden" | "showing" | "exiting" | "shield" | "done";
 
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 const SEEN_KEY = "swapnil-entry-seen-v1";
@@ -159,6 +159,7 @@ export default function Intro() {
   });
   const [delayScale, setDelayScale] = useState(1);
   const [phase, setPhase] = useState<Phase>("hidden");
+  const [fontReady, setFontReady] = useState(false);
   const [flip, setFlip] = useState<NameFlip | null>(null);
   const nameRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef(phase);
@@ -172,9 +173,13 @@ export default function Intro() {
   }, [phase]);
 
   useEffect(() => {
+    (window as unknown as { __introMounted?: boolean }).__introMounted = true;
+    const fsTimer = (window as unknown as { __introFailsafeTimer?: number }).__introFailsafeTimer;
+    if (fsTimer) window.clearTimeout(fsTimer);
     const decided = decideInitial();
     setInitial(decided);
     if (!decided.show) {
+      document.documentElement.classList.remove("entry-lock");
       document.documentElement.classList.add("intro-done");
       const cover = document.getElementById("intro-cover");
       if (cover) {
@@ -183,11 +188,22 @@ export default function Intro() {
       }
       return;
     }
-    /* Cover (exact intro layout + SKIP) stays until the intro's first
-       beat has painted — no blank black gap between cover and letters. */
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.getElementById("intro-cover")?.remove()),
-    );
+    /* Cover carries no name (double-reveal audit fix): dark curtain +
+       lime pulse + tappable SKIP only. Letters render once Clash is
+       loaded (700ms cap) so there is no fallback-font name or jump;
+       cover lifts only after that first beat can paint. */
+    document.documentElement.classList.add("entry-lock");
+    let fontCap = 0;
+    Promise.race([
+      document.fonts?.load('600 100px "Clash Display"').catch(() => undefined) ?? Promise.resolve(),
+      new Promise((r) => { fontCap = window.setTimeout(r, 700); }),
+    ]).then(() => {
+      window.clearTimeout(fontCap);
+      setFontReady(true);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => document.getElementById("intro-cover")?.remove()),
+      );
+    });
     document.documentElement.classList.add("entry-3d");
     setPhase("showing");
     phaseRef.current = "showing";
@@ -228,6 +244,7 @@ export default function Intro() {
     };
     rescaleHeroDelays();
 
+    const startScrollY = window.scrollY;
     const beginExit = () => {
       if (cancelled || phaseRef.current !== "showing") return;
       /* FLIP: intro name block -> hero lockup. Measure before any exit
@@ -261,7 +278,8 @@ export default function Intro() {
       setPhase("exiting");
       later(() => {
         if (!cancelled) {
-          document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
+          document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d", "entry-lock");
+          window.scrollTo(0, startScrollY);
           setPhase("done");
         }
       }, budget.exit);
@@ -285,25 +303,49 @@ export default function Intro() {
       entryRaf = requestAnimationFrame(tick);
     }
 
-    const finishInstantly = () => {
+    const finishInstantly = (ev?: Event) => {
+      /* Swallow the gesture: the tap/wheel that skips entry must never
+         also activate whatever sits underneath (chatbot/WhatsApp). */
+      ev?.preventDefault();
+      ev?.stopPropagation();
       if (phaseRef.current === "showing" || phaseRef.current === "exiting") {
         (window as unknown as { __entryT?: number }).__entryT = -1;
         rescaleHeroDelays();
         document.documentElement.classList.add("intro-done");
         document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
-        setPhase("done");
+        window.scrollTo(0, startScrollY);
+        /* Click shield: overlay unmounting on pointerdown would let the
+           trailing click land on the button below — hold an invisible
+           shield for 400ms, then release scroll + unmount. */
+        phaseRef.current = "shield";
+        setPhase("shield");
+        later(() => {
+          document.documentElement.classList.remove("entry-lock");
+          setPhase("done");
+        }, 400);
       }
     };
-    const startScrollY = window.scrollY;
+    const swallowClick = (ev: Event) => {
+      if (phaseRef.current !== "done" && phaseRef.current !== "hidden") {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Tab" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      finishInstantly(ev);
+    };
     const onScroll = () => {
       if (Math.abs(window.scrollY - startScrollY) > 6) finishInstantly();
     };
     const passive = { passive: true } as const;
-    window.addEventListener("pointerdown", finishInstantly, passive);
-    window.addEventListener("wheel", finishInstantly, { passive: true, capture: true });
-    window.addEventListener("touchstart", finishInstantly, passive);
-    window.addEventListener("touchmove", finishInstantly, { passive: true, capture: true });
-    window.addEventListener("keydown", finishInstantly, passive);
+    const captureBlock = { passive: false, capture: true } as const;
+    window.addEventListener("pointerdown", finishInstantly, captureBlock);
+    window.addEventListener("click", swallowClick, captureBlock);
+    window.addEventListener("wheel", finishInstantly, captureBlock);
+    window.addEventListener("touchstart", finishInstantly, captureBlock);
+    window.addEventListener("touchmove", finishInstantly, captureBlock);
+    window.addEventListener("keydown", onKey, captureBlock);
     window.addEventListener("scroll", onScroll, passive);
 
     const cleanup = () => {
@@ -311,11 +353,13 @@ export default function Intro() {
       cancelAnimationFrame(entryRaf);
       (window as unknown as { __entryT?: number }).__entryT = -1;
       timers.forEach((t) => window.clearTimeout(t));
-      window.removeEventListener("pointerdown", finishInstantly);
+      window.removeEventListener("pointerdown", finishInstantly, { capture: true });
+      window.removeEventListener("click", swallowClick, { capture: true });
       window.removeEventListener("wheel", finishInstantly, { capture: true });
-      window.removeEventListener("touchstart", finishInstantly);
+      window.removeEventListener("touchstart", finishInstantly, { capture: true });
       window.removeEventListener("touchmove", finishInstantly, { capture: true });
-      window.removeEventListener("keydown", finishInstantly);
+      window.removeEventListener("keydown", onKey, { capture: true });
+      document.documentElement.classList.remove("entry-lock");
       window.removeEventListener("scroll", onScroll);
     };
     cleanupRef.current = cleanup;
@@ -324,6 +368,12 @@ export default function Intro() {
   }, []);
 
   if (phase === "hidden" || phase === "done") return null;
+  if (phase === "shield") {
+    return createPortal(
+      <div aria-hidden="true" data-entry-shield="" className="fixed inset-0 z-[215] touch-none" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }} />,
+      document.body,
+    );
+  }
 
   const exiting = phase === "exiting";
   const mode = initial.mode;
@@ -342,7 +392,7 @@ export default function Intro() {
       data-entry-phase={phase}
       data-entry-mode={mode}
       data-entry-repeat={initial.repeat ? "1" : "0"}
-      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-[200] touch-none flex items-center justify-center overflow-hidden"
     >
       {/* Curtain fades on exit; the travelling name stays solid above it. */}
       <div
@@ -455,9 +505,9 @@ export default function Intro() {
         <div
           aria-hidden="true"
           data-entry-content=""
-          className="pointer-events-none fixed inset-0 z-[210] flex items-center justify-center overflow-hidden"
+          className="fixed inset-0 z-[210] touch-none flex items-center justify-center overflow-hidden"
         >
-      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0">
+      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0" style={{ visibility: fontReady || exiting ? "visible" : "hidden" }}>
         {/* Portrait reveal: cut-out in a ring medallion, echoing the hero
             orbit ring. Space reserved from frame one, no shift. */}
         {!initial.repeat && (
@@ -563,12 +613,7 @@ export default function Intro() {
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => {
-            (window as unknown as { __entryT?: number }).__entryT = -1;
-            document.documentElement.classList.add("intro-done");
-            document.documentElement.classList.remove("entry-travelling", "entry-settling", "entry-3d");
-            setPhase("done");
-          }}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           className="entry-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
           style={{ pointerEvents: exiting ? "none" : "auto" }}
         >
