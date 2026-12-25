@@ -196,7 +196,7 @@ export function RecruiterHero() {
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
             <span>FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
           </p>
-          <h1 aria-label="Swapnil Thite" className="display order-2 mt-2 font-semibold uppercase leading-[0.88] tracking-tight sm:order-none sm:mt-6">
+          <h1 data-entry-name-target aria-label="Swapnil Thite" className="display order-2 mt-2 font-semibold uppercase leading-[0.88] tracking-tight sm:order-none sm:mt-6">
             <span className="block text-[11vw] sm:text-7xl lg:text-8xl xl:text-9xl">
               <Letters text="Swapnil" className="metallic-text" />
             </span>
@@ -567,7 +567,7 @@ export function ClientHero() {
           {/* Name plate: the client headline never names the builder,
               so the portrait composition carries it, below the photo
               where no proof node can collide with it. */}
-          <p className="mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
+          <p data-entry-name-target className="mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
             SWAPNIL THITE <span className="text-[#C6F135]">· YOUR BUILDER</span>
           </p>
           {/* Proof nodes orbit the portrait on sm+ (glass chips over the
