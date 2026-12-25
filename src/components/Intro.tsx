@@ -13,9 +13,10 @@ import { createPortal } from "react-dom";
  *   plate, marked data-entry-name-target) while the portrait settles and
  *   the curtain fades. The sculpture stays ambient, never the entry hero.
  * - Budgets (Swapnil 2026-12-25: "ache khase animation laga 5 second
- *   ke ke to ache se dikh paye" + "aur kaam kr uspe"): client 5.0s
- *   full sequence, recruiter 3.7s same language compressed, repeat
- *   visit in the same session = 0.8s micro-entry (sessionStorage).
+ *   ke ke to ache se dikh paye" + "aur kaam kr uspe" + 23:27
+ *   "refresh krne ke baad bhi ana chahiye"): client 5.0s full
+ *   sequence, recruiter 3.7s same language compressed — EVERY load
+ *   and refresh plays the full entry, no once-per-session gate.
  *   Beats: letters rise -> chrome sweep + outline fill -> portrait
  *   ring reveal -> lime line + role mask -> proof chips one by one
  *   -> hold -> FLIP travel, hero cascades in. SKIP prominent always,
@@ -33,13 +34,11 @@ type Mode = "recruiter" | "client";
 type Phase = "hidden" | "showing" | "exiting" | "shield" | "done";
 
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
-const SEEN_KEY = "swapnil-entry-seen-v1";
 
 /* Exit start + exit duration = total budget per audience. */
 const TIMING = {
   client: { exitStart: 4200, exit: 800 },
   recruiter: { exitStart: 3000, exit: 700 },
-  repeat: { exitStart: 350, exit: 450 },
 } as const;
 
 /* Per-beat pacing. Delays are authored against TIMING above: name
@@ -48,7 +47,6 @@ const TIMING = {
 const PACING = {
   client: { letterDelay: [0, 380], stagger: 70, letterDur: 850, portrait: 950, role: 1450, chips: 1900, chipStagger: 200 },
   recruiter: { letterDelay: [0, 300], stagger: 55, letterDur: 750, portrait: 720, role: 1080, chips: 1400, chipStagger: 150 },
-  repeat: { letterDelay: [0, 80], stagger: 22, letterDur: 480, portrait: 0, role: 0, chips: 0, chipStagger: 0 },
 } as const;
 
 const ROLE_LINE: Record<Mode, string> = {
@@ -94,30 +92,23 @@ function readModeSync(): Mode {
   return "client";
 }
 
-function decideInitial(): { show: boolean; mode: Mode; repeat: boolean } {
-  if (typeof window === "undefined") return { show: false, mode: "client", repeat: false };
+function decideInitial(): { show: boolean; mode: Mode } {
+  if (typeof window === "undefined") return { show: false, mode: "client" };
   const mode = readModeSync();
   if ((window as unknown as { __introFailsafe?: boolean }).__introFailsafe) {
-    return { show: false, mode, repeat: false };
+    return { show: false, mode };
   }
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return { show: false, mode, repeat: false };
+      return { show: false, mode };
     }
   } catch {
     /* matchMedia unavailable — treat as no preference */
   }
-  let repeat = false;
-  try {
-    repeat = window.sessionStorage.getItem(SEEN_KEY) === "1";
-    window.sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    /* storage unavailable — full entry, still capped */
-  }
-  /* Repeat refresh: no micro-entry (audit 2026-12-25: hero flash +
-     clipped letters). Cover holds until mount, then straight to the
-     settled hero with a short fade. */
-  return { show: !repeat, mode, repeat };
+  /* Every load/refresh plays the full entry (Swapnil 2026-12-25
+     23:27). Cover holds until the first beat can paint, so refresh
+     has no hero flash, blank gap or clipped letters. */
+  return { show: true, mode };
 }
 
 /** One masked line: letters rise through the clip, stagger per letter. */
@@ -152,10 +143,9 @@ function MaskedLine({
 type NameFlip = { dx: number; dy: number; scale: number };
 
 export default function Intro() {
-  const [initial, setInitial] = useState<{ show: boolean; mode: Mode; repeat: boolean }>({
+  const [initial, setInitial] = useState<{ show: boolean; mode: Mode }>({
     show: false,
     mode: "client",
-    repeat: false,
   });
   const [delayScale, setDelayScale] = useState(1);
   const [phase, setPhase] = useState<Phase>("hidden");
@@ -166,7 +156,7 @@ export default function Intro() {
   phaseRef.current = phase;
   const cleanupRef = useRef<(() => void) | null>(null);
 
-  const timing = initial.repeat ? TIMING.repeat : TIMING[initial.mode];
+  const timing = TIMING[initial.mode];
 
   useEffect(() => {
     if (phase === "done") cleanupRef.current?.();
@@ -209,14 +199,14 @@ export default function Intro() {
     phaseRef.current = "showing";
     /* Entry clock runs from navigation, not mount: if hydration was
        slow, beats compress instead of pushing the total past budget. */
-    const budget = decided.repeat ? TIMING.repeat : TIMING[decided.mode];
+    const budget = TIMING[decided.mode];
     const elapsed = performance.now();
     /* Readable minimum: late hydration may compress the schedule, but
        never below the point where letters/chips can actually be read —
        the total stretches instead of crushing the beats. */
-    const minHold = decided.repeat ? 350 : decided.mode === "recruiter" ? 2300 : 3300;
+    const minHold = decided.mode === "recruiter" ? 2300 : 3300;
     const exitIn = Math.max(minHold, budget.exitStart - elapsed);
-    setDelayScale(Math.min(1, Math.max(decided.repeat ? 0.75 : 0.82, exitIn / budget.exitStart)));
+    setDelayScale(Math.min(1, Math.max(0.82, exitIn / budget.exitStart)));
 
     let cancelled = false;
     const timers: number[] = [];
@@ -288,11 +278,11 @@ export default function Intro() {
     later(beginExit, exitIn);
 
     /* 3D entry channel: publish progress for the Stage sculpture
-       (liquid-chrome ring awakening behind the name). Full entry only —
-       repeat micro-entry stays 2D. If the Stage chunk is late, blocked
-       or low-power, nothing reads this and the 2D entry carries alone. */
+       (liquid-chrome ring awakening behind the name) on every entry.
+       If the Stage chunk is late, blocked or low-power, nothing reads
+       this and the 2D entry carries alone. */
     let entryRaf = 0;
-    if (!decided.repeat) {
+    {
       const total = exitIn + budget.exit;
       const t0 = performance.now();
       const tick = () => {
@@ -377,7 +367,7 @@ export default function Intro() {
 
   const exiting = phase === "exiting";
   const mode = initial.mode;
-  const pacing = initial.repeat ? PACING.repeat : PACING[mode];
+  const pacing = PACING[mode];
   const chipDelay = Math.round(pacing.chips * delayScale);
   const roleDelay = Math.round(pacing.role * delayScale);
 
@@ -391,7 +381,6 @@ export default function Intro() {
       aria-hidden="true"
       data-entry-phase={phase}
       data-entry-mode={mode}
-      data-entry-repeat={initial.repeat ? "1" : "0"}
       className="fixed inset-0 z-[200] touch-none flex items-center justify-center overflow-hidden"
     >
       {/* Curtain fades on exit; the travelling name stays solid above it. */}
@@ -510,7 +499,7 @@ export default function Intro() {
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0" style={{ visibility: fontReady || exiting ? "visible" : "hidden" }}>
         {/* Portrait reveal: cut-out in a ring medallion, echoing the hero
             orbit ring. Space reserved from frame one, no shift. */}
-        {!initial.repeat && (
+        {(
           <div
             className="entry-portrait relative mb-4 h-20 w-20 sm:mb-5 sm:h-24 sm:w-24"
             style={{
@@ -573,7 +562,7 @@ export default function Intro() {
         </p>
 
         {/* Proof-first: chips land inside the entry, final values only. */}
-        {!initial.repeat && (
+        {(
           <div
             className="mx-auto mt-5 grid w-full max-w-[21rem] grid-cols-2 justify-center gap-2 self-center sm:mt-6 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5"
             style={{ opacity: exiting ? 0 : 1, transition: "opacity 200ms ease-out" }}
@@ -604,7 +593,7 @@ export default function Intro() {
       />
 
       {/* SKIP: small, bottom-centre, 44px tap target, visible from the
-          first frames in every variant including repeat micro-entry. */}
+          first frames in every variant, every load. */}
       <div
         data-entry-skip="always"
         className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 transition-opacity duration-200"
