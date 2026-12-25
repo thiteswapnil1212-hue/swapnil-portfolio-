@@ -134,15 +134,14 @@ export default function StageMount() {
     window.addEventListener("touchstart", go, { passive: true, once: true });
     window.addEventListener("keydown", go, { once: true });
 
-    // 0) Full entry running (armed, not repeat): the 3D sculpture is
+    // 0) Full entry running (armed, every load/refresh): the 3D sculpture is
     //    part of the 5s entry, so load on idle right away — the chunk
     //    lands during the letter beats and the ring awakens behind
     //    the name. Low-power devices skip this and keep the 2D entry;
     //    the stage still loads after intro via the triggers below.
     if (
       !lowPowerDevice &&
-      document.documentElement.classList.contains("intro-armed") &&
-      !document.documentElement.classList.contains("entry-repeat")
+      document.documentElement.classList.contains("intro-armed")
     ) {
       // Start fetch+parse early; download runs parallel to the letter
       // beats, the ring joins mid-entry instead of after it.
