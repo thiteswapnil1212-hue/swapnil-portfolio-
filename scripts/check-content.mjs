@@ -192,5 +192,17 @@ check(clientPlanSrc.toLowerCase().includes("cancellation"), "keep: cancellation 
 check(sectionsSrc.includes("Virtual program"), "keep: virtual program chips");
 check(projectsSrc.includes("patent application in process"), "keep: patent in process, not filed");
 
+
+/* --- Entry lane 2026-12-25: name-mask + proof-first budgets --- */
+const introSrc = read("src/components/Intro.tsx");
+check(introSrc.includes("client: { exitStart: 1350, exit: 450 }"), "entry: client budget 1.8s");
+check(introSrc.includes("recruiter: { exitStart: 750, exit: 450 }"), "entry: recruiter budget 1.2s");
+check(introSrc.includes("repeat: { exitStart: 120, exit: 280 }"), "entry: repeat micro 0.4s");
+check(introSrc.includes("swapnil-entry-seen-v1") && introSrc.includes("sessionStorage"), "entry: once-per-session gate");
+check(introSrc.includes('data-entry-skip="always"') && introSrc.includes("prefers-reduced-motion"), "entry: skip always + reduced motion");
+check(introSrc.includes("10") && introSrc.includes("PRS IN REVIEW") && introSrc.includes("FREE MOCKUP"), "entry: proof chips inside entry");
+check((expSrc.match(/data-entry-name-target/g) || []).length === 2, "entry: hero lockup targets both modes");
+check(!introSrc.includes("BEAT_WORDS") && !introSrc.includes("intro-orbit"), "entry: old ring/beat show removed");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
