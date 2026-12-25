@@ -2,113 +2,62 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PORTRAIT_WEBP } from "@/lib/portrait";
 
 /**
- * Useful loading intro — ~2.05s premium, never blocking (Lane G timing).
+ * Entry lane (2026-12-25): Name-mask + Proof-first hybrid.
  *
- * Contract (locked with Swapnil, 2026-12-15):
- * - Chrome ring draws while SWAPNIL THITE assembles letter by letter.
- * - The lime arc is REAL asset progress only: portrait decode + font load
- *   events settle weighted segments of the arc. No timer drives it, no
- *   percentage is ever shown, and if assets are slow the veil still leaves
- *   on schedule with the arc honestly unfinished — it never jumps to full.
- * - The audience (role line + proof chips) is decided SYNCHRONOUSLY in the
- *   state initializer from ?mode= / localStorage, mirroring lib/store.ts,
- *   so the first frame the intro ever paints is already the right audience.
- *   No wrong-audience flash, no scramble, no count-up: chips land on their
- *   final values only (transform/opacity animation, text never changes).
- * - Plays on EVERY page load/refresh (Swapnil, 2026-12-16: "refresh krne
- *   ke baad bhi intro aye") — no once-per-session gate. Only
- *   prefers-reduced-motion = no intro.
- * - Content/SEO is never gated: this is an aria-hidden overlay only, the
- *   page underneath is fully rendered and reachable. The overlay itself is
- *   pointer-events-none (only SKIP takes clicks), so clicks/scroll/keys
- *   reach the page AND finish the intro instantly. Nothing is focus-trapped
- *   or scroll-locked. Visually it is OPAQUE solid charcoal at z-200 from
- *   the first frame (no fade-in), so nav (z-40), sticky pill (z-40),
- *   scroll bar (z-50) and cursor ring (z-70) never show through it; the
- *   only fade is the 450ms exit hand-over to the already-painted hero.
- *
- * Integration (parent applies — this file is the whole lane):
- *   In src/app/page.tsx, OUTSIDE the keyed .mode-fade wrapper (its retained
- *   transform would become the containing block for this fixed overlay):
- *
- *     import dynamic from "next/dynamic";
- *     const Intro = dynamic(() => import("@/components/Intro"), { ssr: false });
- *     // …first child of the returned fragment:
- *     <Intro />
- *
- *   ssr:false keeps the synchronous reduced-motion/mode decision on
- *   the first client frame with no hydration mismatch, and keeps the SSR
- *   HTML purely the real content. A plain import also works (server renders
- *   null) but React will warn about the client-only overlay on hydration.
+ * One memorable moment, then proof — never a second show:
+ * - SWAPNIL THITE rises through a clip mask (chrome + outline), the role
+ *   line and proof chips land inside the same timeline, then the name
+ *   block FLIP-travels into the hero lockup (recruiter h1 / client name
+ *   plate, marked data-entry-name-target) while the portrait settles and
+ *   the curtain fades. The sculpture stays ambient, never the entry hero.
+ * - Budgets: client <=1.8s, recruiter <=1.2s, repeat visit in the same
+ *   session = 0.4s micro-entry (sessionStorage). SKIP always visible,
+ *   tap/scroll/key ends instantly, prefers-reduced-motion = no entry.
+ * - Overlay only (aria-hidden, pointer-events-none except SKIP): hero
+ *   content is server-rendered underneath, SEO/LCP never gated, no
+ *   scroll lock, no layout shift after settle.
+ * - Audience decided synchronously (?mode= / persisted / route), same
+ *   precedence as lib/store.ts, so frame one is the right audience.
+ *   No sound, no fake counter, no mode-door.
  */
 
 type Mode = "recruiter" | "client";
 type Phase = "hidden" | "showing" | "exiting" | "done";
 
-/** Must match the zustand persist key in lib/store.ts. */
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
-/** Hero portrait both modes paint first (PortraitSlot). */
-const PORTRAIT_SRC = PORTRAIT_WEBP;
+const SEEN_KEY = "swapnil-entry-seen-v1";
 
-/* Timeline (Lane G — overlap, not cut): beats are compressed, never
-   dropped, and the hero is released INTO the curtain's last 300ms so
-   headline rise and curtain lift are one motion. Exit starts at
-   max(asset-settled, FLOOR) capped at EXIT_START_CAP, then EXIT_MS of
-   curtain: gone by 1600+450=2050ms typical, 1750+450=2200ms worst case
-   from mount. Hero release = exit start + (EXIT_MS-300) = 1750ms
-   typical / 1900ms worst; with hero delays rescaled below (x0.22) and
-   globals' compressed hero/proof delays, headline is readable <=2.6s
-   and hero settled <=3.2s. Replays every refresh (user choice, kept);
-   skip/interaction still instant. */
-const FLOOR_MS = 1600;
-const EXIT_START_CAP_MS = 1750;
-const EXIT_MS = 450;
-/* Hero animations unpause this far into the curtain, leaving exactly
-   the curtain's last 300ms for the headline rise to overlap. */
-const HERO_RELEASE_MS = EXIT_MS - 300;
-
-/* Real-progress weights. Each segment settles only on its load event. */
-const WEIGHT_PORTRAIT = 0.55;
-const WEIGHT_DISPLAY_FONT = 0.25;
-const WEIGHT_FONTS_READY = 0.2;
-
-/* Staged beats so the ~2s feels earned: ring -> letters -> cycling
-   craft words -> proof chips -> curtain. Mode-appropriate, honest. */
-const BEAT_WORDS: Record<Mode, string[]> = {
-  recruiter: ["NEXT.JS", "AI PRODUCTS", "SUPABASE"],
-  client: ["WEBSITES", "AI PRODUCTS", "AUTOMATION"],
-};
+/* Exit start + exit duration = total budget per audience. */
+const TIMING = {
+  client: { exitStart: 1350, exit: 450 },
+  recruiter: { exitStart: 750, exit: 450 },
+  repeat: { exitStart: 120, exit: 280 },
+} as const;
 
 const ROLE_LINE: Record<Mode, string> = {
   recruiter: "Software Engineering / AI Product Intern",
   client: "Premium Websites & AI Tools · Pune / Remote",
 };
 
-/* Final values only, copied from the heroes (dossierStats / client pricing).
-   Rendered verbatim from the first frame — never counted up to. */
+/* Proof inside the entry, final values only — the same facts the hero
+   and proof strip carry (10 PRs verified 2026-12-24 night). */
 const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   recruiter: [
-    ["8.93", "CGPA"],
-    ["2029", "CLASS OF"],
     ["3", "LIVE PRODUCTS"],
-    ["10", "PRODUCTS"],
+    ["10", "PRS IN REVIEW"],
+    ["1,389", "ANVIX TESTS"],
+    ["APK", "DIRECT DOWNLOAD"],
   ],
   client: [
     ["₹9,999", "FROM"],
-    ["50%", "ADVANCE"],
+    ["3", "LIVE BUILDS"],
+    ["2 DAYS", "FREE MOCKUP"],
     ["10", "PRODUCTS"],
-    ["DESIGN", "FIRST"],
   ],
 };
 
-/**
- * Audience, read synchronously — same precedence as lib/store.ts:
- * ?mode= deep link wins, then the persisted toggle, then the client-first
- * default. Invalid values are ignored, storage failures fall through.
- */
 function readModeSync(): Mode {
   try {
     const path = window.location.pathname;
@@ -130,49 +79,48 @@ function readModeSync(): Mode {
   return "client";
 }
 
-/**
- * The whole show/hide + audience decision, made once in the state
- * initializer so the first client render is already correct: no effect
- * swaps the role line in, no reduced-motion flash. Every load shows it.
- * Server render is always hidden (content paints ungated); integrate with
- * dynamic ssr:false so the client decision is the first frame.
- */
-function decideInitial(): { show: boolean; mode: Mode } {
-  if (typeof window === "undefined") return { show: false, mode: "client" };
+function decideInitial(): { show: boolean; mode: Mode; repeat: boolean } {
+  if (typeof window === "undefined") return { show: false, mode: "client", repeat: false };
   const mode = readModeSync();
-  /* Layout failsafe already revealed the hero (intro chunk arrived
-     after its 3.2s deadline, or the user interacted first): never
-     re-cover a page the reader is already looking at. */
   if ((window as unknown as { __introFailsafe?: boolean }).__introFailsafe) {
-    return { show: false, mode };
+    return { show: false, mode, repeat: false };
   }
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return { show: false, mode };
+      return { show: false, mode, repeat: false };
     }
   } catch {
     /* matchMedia unavailable — treat as no preference */
   }
-  /* No session gate: intro plays on every load/refresh. */
-  return { show: true, mode };
+  let repeat = false;
+  try {
+    repeat = window.sessionStorage.getItem(SEEN_KEY) === "1";
+    window.sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    /* storage unavailable — full entry, still capped */
+  }
+  return { show: true, mode, repeat };
 }
 
-function Letters({
+/** One masked line: letters rise through the clip, stagger per letter. */
+function MaskedLine({
   text,
   className,
   delay,
+  fast,
 }: {
   text: string;
   className: string;
   delay: number;
+  fast: boolean;
 }) {
   return (
-    <span>
+    <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
       {text.split("").map((ch, i) => (
         <span
           key={i}
-          className={`intro-letter ${className}`}
-          style={{ animationDelay: `${delay + i * 45}ms` }}
+          className={`entry-letter ${className}`}
+          style={{ animationDelay: `${delay + i * (fast ? 18 : 38)}ms` }}
         >
           {ch}
         </span>
@@ -181,192 +129,123 @@ function Letters({
   );
 }
 
-/* FLIP morph (anim1): on natural exit the intro chrome ring travels to
-   the hero portrait's orbit ring (Experiences marks the slot wrapper
-   data-hero-ring-target; PortraitSlot's arc is 175% of slot width,
-   scaleY 0.42, tilted -14deg). A fixed clone does the travelling so
-   the curtain/content transforms are untouched. Guarded: if the hero
-   ring centre is off-viewport (mobile client portrait below the fold)
-   or anything measures implausibly, no clone — the lime hairline on
-   the curtain lip carries the continuity instead. Skip/interaction
-   stays instant with no morph. Reduced motion never shows the intro. */
-type RingFlip = {
-  size: number;
-  fromX: number;
-  fromY: number;
-  toX: number;
-  toY: number;
-  scaleX: number;
-  scaleY: number;
-};
+type NameFlip = { dx: number; dy: number; scale: number };
 
 export default function Intro() {
-  const [initial] = useState(decideInitial);
-  const [phase, setPhase] = useState<Phase>(initial.show ? "showing" : "hidden");
-  const [ringFlip, setRingFlip] = useState<RingFlip | null>(null);
-  const [ringFlipActive, setRingFlipActive] = useState(false);
-  const ringRef = useRef<HTMLDivElement>(null);
-  /* 0..1, advanced only by real asset-settled events in the effect below. */
-  const [progress, setProgress] = useState(0);
-  const [beat, setBeat] = useState(0);
+  const [initial, setInitial] = useState<{ show: boolean; mode: Mode; repeat: boolean }>({
+    show: false,
+    mode: "client",
+    repeat: false,
+  });
+  const [delayScale, setDelayScale] = useState(1);
+  const [phase, setPhase] = useState<Phase>("hidden");
+  const [flip, setFlip] = useState<NameFlip | null>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const cleanupRef = useRef<(() => void) | null>(null);
 
-  /* Once done (skip, interaction, or natural exit), detach every listener
-     and timer — the overlay must leave zero footprint on the page. */
+  const timing = initial.repeat ? TIMING.repeat : TIMING[initial.mode];
+
   useEffect(() => {
     if (phase === "done") cleanupRef.current?.();
   }, [phase]);
 
   useEffect(() => {
-    /* Hand over from the SSR pre-intro cover (layout.tsx #intro-cover,
-       z-199) — this overlay is z-200 and already opaque, so removing
-       the cover now is seamless. Also runs when reduced-motion hid the
-       intro, so the cover never traps the page. */
+    const decided = decideInitial();
+    setInitial(decided);
     document.getElementById("intro-cover")?.remove();
-    if (!initial.show) { document.documentElement.classList.add("intro-done"); return; }
+    if (!decided.show) {
+      document.documentElement.classList.add("intro-done");
+      return;
+    }
+    setPhase("showing");
+    phaseRef.current = "showing";
+    /* Entry clock runs from navigation, not mount: if hydration was
+       slow, beats compress instead of pushing the total past budget. */
+    const budget = decided.repeat ? TIMING.repeat : TIMING[decided.mode];
+    const elapsed = performance.now();
+    const minHold = decided.repeat ? 40 : decided.mode === "recruiter" ? 220 : 350;
+    const exitIn = Math.max(minHold, budget.exitStart - elapsed);
+    setDelayScale(Math.min(1, Math.max(0.3, exitIn / budget.exitStart)));
 
     let cancelled = false;
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => {
       timers.push(window.setTimeout(fn, ms));
     };
-    const startedAt = performance.now();
 
-    /* Lane G: hero letter/word delays are authored inline in
-       Experiences.tsx (up to 1350ms, outside this lane) and were
-       stacked AFTER the curtain — the 4.3-5.4s settle. Rescale them
-       x0.22 in place while the animations are still paused behind
-       the curtain (html.intro-armed), preserving the relative
-       stagger: max delay 1350->297ms, opacity full at +385ms of the
-       700ms rise = readable <=2.6s even at the exit cap, settled
-       ~1.0s after release. Idempotent (dataset flag) and re-run at exit,
-       because hydrateMode may remount the hero after Intro mounts. */
+    /* Hero letter/proof delays are authored for a standalone entrance;
+       compress them so proof lands inside the entry budget, not after. */
     const rescaleHeroDelays = () => {
-      document
-        .querySelectorAll<HTMLElement>("#hero .letter-rise")
-        .forEach((el) => {
-          if (el.dataset.laneGRescaled) return;
-          const ms = parseFloat(el.style.animationDelay);
-          if (!Number.isFinite(ms)) return;
-          el.dataset.laneGRescaled = "1";
-          el.style.animationDelay = `${Math.round(ms * 0.22)}ms`;
-        });
+      document.querySelectorAll<HTMLElement>("#hero .letter-rise").forEach((el) => {
+        if (el.dataset.entryRescaled) return;
+        const ms = parseFloat(el.style.animationDelay);
+        if (!Number.isFinite(ms)) return;
+        el.dataset.entryRescaled = "1";
+        el.style.animationDelay = `${Math.round(ms * 0.22)}ms`;
+      });
+      document.querySelectorAll<HTMLElement>("#hero [data-proof-node]").forEach((el, i) => {
+        const li = el.closest("li") as HTMLElement | null;
+        if (li && !li.dataset.entryRescaled) {
+          li.dataset.entryRescaled = "1";
+          li.style.setProperty("--proof-delay", `${i * 90}ms`);
+        }
+      });
     };
     rescaleHeroDelays();
 
     const beginExit = () => {
       if (cancelled || phaseRef.current !== "showing") return;
-      /* FLIP measure BEFORE any exit transform applies: intro ring rect
-         vs hero slot rect. Hero chrome ellipse is ~1.645x slot width
-         wide and ~0.69x tall (arc 175% x r188/400, scaleY 0.42);
-         intro chrome diameter is 0.8x its box (r80/200). Only morph
-         when the destination centre is on-screen — otherwise the
-         curtain-lip hairline is the continuity (see render). */
+      /* FLIP: intro name block -> hero lockup. Measure before any exit
+         transform. Guarded: off-viewport or implausible target = plain
+         curtain fade, the lime hairline carries continuity. */
       try {
-        const from = ringRef.current?.getBoundingClientRect();
+        const from = nameRef.current?.getBoundingClientRect();
         const target = document
-          .querySelector<HTMLElement>("[data-hero-ring-target]")
+          .querySelector<HTMLElement>("[data-entry-name-target]")
           ?.getBoundingClientRect();
-        if (from && target && from.width > 80 && target.width > 80) {
+        if (from && target && from.width > 80 && target.width > 40) {
           const toCx = target.left + target.width / 2;
           const toCy = target.top + target.height / 2;
-          if (
-            toCx > 0 && toCx < window.innerWidth &&
-            toCy > 0 && toCy < window.innerHeight
-          ) {
-            setRingFlip({
-              size: from.width,
-              fromX: from.left + from.width / 2 - from.width / 2,
-              fromY: from.top + from.height / 2 - from.width / 2,
-              toX: toCx - from.width / 2,
-              toY: toCy - from.width / 2,
-              scaleX: (target.width * 1.645) / (from.width * 0.8),
-              scaleY: (target.width * 0.691) / (from.width * 0.8),
+          if (toCx > 0 && toCx < window.innerWidth && toCy > -40 && toCy < window.innerHeight) {
+            setFlip({
+              dx: toCx - (from.left + from.width / 2),
+              dy: toCy - (from.top + from.height / 2),
+              scale: Math.min(1, Math.max(0.08, target.width / from.width)),
             });
-            /* Clone mounts at the intro rect first, then transitions. */
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => {
-                if (!cancelled) setRingFlipActive(true);
-              }),
-            );
+            document.documentElement.classList.add("entry-travelling");
           }
         }
       } catch {
-        /* measurement failed — hairline fallback, exit proceeds */
+        /* measurement failed — fade fallback */
       }
-      /* Release hero text animations into the curtain's last 300ms:
-         headline rises as the lip passes it — overlap, not a cut
-         followed by a second entrance. */
       rescaleHeroDelays();
-      later(() => {
-        document.documentElement.classList.add("intro-done");
-      }, HERO_RELEASE_MS);
+      document.documentElement.classList.add("entry-settling");
+      /* Release hero into the exit so headline/portrait settle in the
+         same timeline as the travelling name — overlap, not a cut. */
+      later(() => document.documentElement.classList.add("intro-done"), 90);
       setPhase("exiting");
       later(() => {
-        if (!cancelled) setPhase("done");
-      }, EXIT_MS);
+        if (!cancelled) {
+          document.documentElement.classList.remove("entry-travelling", "entry-settling");
+          setPhase("done");
+        }
+      }, timing.exit);
     };
 
-    /* Hard cap: gone by ~2.2s even if an asset never settles. The arc is
-       left wherever real progress put it — no fake completion. */
-    later(beginExit, EXIT_START_CAP_MS);
-    /* Craft-word beats land after the name assembles. */
-    later(() => setBeat(1), 800);
-    later(() => setBeat(2), 1200);
+    later(beginExit, exitIn);
 
-    /* --- Real progress: settle weighted segments on load events only. --- */
-    let settledWeight = 0;
-    const settle = (weight: number) => {
-      if (cancelled) return;
-      settledWeight = Math.min(1, settledWeight + weight);
-      setProgress(settledWeight);
-      if (settledWeight >= 0.999) {
-        /* Everything real is in: leave once the assembly has had its floor. */
-        const remaining = FLOOR_MS - (performance.now() - startedAt);
-        later(beginExit, Math.max(0, remaining));
-      }
-    };
-
-    const portrait = new Image();
-    portrait.src = PORTRAIT_SRC;
-    if (typeof portrait.decode === "function") {
-      /* decode() resolves when the hero portrait can actually paint;
-         rejection (missing/broken file) still settles — never hang on it. */
-      portrait.decode().then(
-        () => settle(WEIGHT_PORTRAIT),
-        () => settle(WEIGHT_PORTRAIT),
-      );
-    } else {
-      portrait.onload = () => settle(WEIGHT_PORTRAIT);
-      portrait.onerror = () => settle(WEIGHT_PORTRAIT);
-    }
-
-    if (typeof document !== "undefined" && document.fonts) {
-      document.fonts.load('600 100px "Clash Display"').then(
-        () => settle(WEIGHT_DISPLAY_FONT),
-        () => settle(WEIGHT_DISPLAY_FONT),
-      );
-      document.fonts.ready.then(
-        () => settle(WEIGHT_FONTS_READY),
-        () => settle(WEIGHT_FONTS_READY),
-      );
-    } else {
-      settle(WEIGHT_DISPLAY_FONT + WEIGHT_FONTS_READY);
-    }
-
-    /* --- Any interaction finishes instantly; nothing is intercepted. --- */
     const finishInstantly = () => {
       if (phaseRef.current === "showing" || phaseRef.current === "exiting") {
         rescaleHeroDelays();
         document.documentElement.classList.add("intro-done");
+        document.documentElement.classList.remove("entry-travelling", "entry-settling");
         setPhase("done");
       }
     };
     const startScrollY = window.scrollY;
     const onScroll = () => {
-      /* Delta guard: scroll restoration / Lenis settling must not kill it. */
       if (Math.abs(window.scrollY - startScrollY) > 6) finishInstantly();
     };
     const passive = { passive: true } as const;
@@ -387,7 +266,6 @@ export default function Intro() {
     };
     cleanupRef.current = cleanup;
     return cleanup;
-    // Runs once for the mount that decided to show; initial is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -395,62 +273,41 @@ export default function Intro() {
 
   const exiting = phase === "exiting";
   const mode = initial.mode;
+  const fast = initial.repeat || mode === "recruiter";
+  const chipDelay = Math.round((initial.repeat ? 0 : mode === "recruiter" ? 380 : 680) * delayScale);
+  const roleDelay = Math.round((initial.repeat ? 0 : mode === "recruiter" ? 300 : 560) * delayScale);
 
-  /* Ring geometry: chrome r=80 (C=502.7), lime progress r=68 (C=427.3). */
-  const LIME_C = 427.3;
-  /* Lime end-dot sits exactly where real progress put the arc — no fake %. */
-  const dotAngle = ((progress * 360 - 90) * Math.PI) / 180;
-  const dotX = 100 + 68 * Math.cos(dotAngle);
-  const dotY = 100 + 68 * Math.sin(dotAngle);
-
-  /* Portal to body: <main className="relative z-10"> caps this overlay
-     stacking context at 10, so nav/pill (z-40, outside main) painted
-     over the intro despite z-[200] inside. */
   return createPortal(
-    <>
     <div
       aria-hidden="true"
-      data-intro-phase={phase}
-      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#0B0C0A] will-change-transform"
-      style={{
-        transform: exiting ? "translateY(-101%)" : "translateY(0)",
-        borderBottomLeftRadius: exiting ? "50% 4.5rem" : "0",
-        borderBottomRightRadius: exiting ? "50% 4.5rem" : "0",
-        transition: "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 450ms cubic-bezier(0.76, 0, 0.24, 1)",
-      }}
+      data-entry-phase={phase}
+      data-entry-mode={mode}
+      data-entry-repeat={initial.repeat ? "1" : "0"}
+      className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center overflow-hidden"
     >
-      {/* Self-contained keyframes (single-file lane; no globals.css edit).
-          Backwards fill only: every element's resting state is its final
-          state, so text/values are correct even if animation never runs. */}
+      {/* Curtain fades on exit; the travelling name stays solid above it. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundColor: "#0B0C0A",
+          backgroundImage:
+            "radial-gradient(ellipse 85% 70% at 50% 42%, #23261e 0%, #141613 55%, #0B0C0A 88%)",
+          opacity: exiting ? 0 : 1,
+          transition: `opacity ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1)`,
+        }}
+      />
       <style>{`
-        @keyframes intro-ring-draw {
-          from { stroke-dashoffset: 502.7; opacity: 0.25; }
-          to { stroke-dashoffset: 0; opacity: 1; }
+        @keyframes entry-letter {
+          0% { opacity: 0; transform: translateY(112%); }
+          45% { opacity: 1; }
+          100% { opacity: 1; transform: translateY(0); }
         }
-        @keyframes intro-letter {
-          0% { opacity: 0; transform: translateY(0.7em) rotate(2.5deg); }
-          55% { opacity: 1; }
-          100% { opacity: 1; transform: translateY(0) rotate(0deg); }
-        }
-        @keyframes intro-chrome-sweep {
-          from { background-position: 120% 50%; }
-          to { background-position: -80% 50%; }
-        }
-        @keyframes intro-rise {
-          from { opacity: 0; transform: translateY(14px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .intro-chrome-ring {
-          stroke-dasharray: 502.7;
-          filter: drop-shadow(0 0 6px rgba(233,235,239,0.35));
-          animation: intro-ring-draw 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-        .intro-letter {
+        .entry-letter {
           display: inline-block;
-          animation: intro-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards, intro-chrome-sweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: entry-letter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
           will-change: transform, opacity;
         }
-        .intro-chrome-text {
+        .entry-chrome {
           color: #e9ebef;
           background: linear-gradient(105deg, #6f747d 0%, #9ba0a8 22%, #ffffff 42%, #e8eaee 52%, #8b9099 68%, #dfe2e7 100%);
           background-size: 220% 100%;
@@ -458,67 +315,32 @@ export default function Intro() {
           background-clip: text;
           -webkit-text-fill-color: transparent;
         }
-        .intro-outline-text {
+        .entry-outline {
           color: transparent;
-          -webkit-text-stroke: 1px rgba(232, 234, 238, 0.55);
+          -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.6);
         }
-        .intro-rise { animation: intro-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-        @keyframes intro-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes intro-orbit-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-        @keyframes intro-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-        @keyframes intro-shine { from { transform: translateX(-130%) skewX(-18deg); opacity: 1; } 70% { opacity: 1; } to { transform: translateX(340%) skewX(-18deg); opacity: 0; } }
-        @keyframes intro-tick { from { opacity: 0; transform: scaleY(0.3); } to { opacity: 1; transform: scaleY(1); } }
-        .intro-orbit { animation: intro-orbit 7s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-        .intro-orbit-rev { animation: intro-orbit-rev 11s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-        .intro-breathe { animation: intro-breathe 3.2s ease-in-out infinite; }
-        .intro-shine { animation: intro-shine 1.2s cubic-bezier(0.22,1,0.36,1) 0.8s both; }
-        .intro-tick { animation: intro-tick 0.5s cubic-bezier(0.22,1,0.36,1) backwards; transform-origin: center; }
-        @keyframes intro-ghost { from { opacity: 0; transform: translate(-50%,-50%) scale(0.94); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
-        @keyframes intro-frame { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
-        @keyframes intro-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes intro-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-        .intro-ghost {
-          color: transparent;
-          -webkit-text-stroke: 1px rgba(232,234,238,0.09);
-          animation: intro-ghost 1.2s cubic-bezier(0.22,1,0.36,1) both;
+        @keyframes entry-rise {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
         }
-        .intro-frame { animation: intro-frame 0.8s cubic-bezier(0.22,1,0.36,1) both; }
-        .intro-spin-slow { animation: intro-spin-slow 26s linear infinite; }
-        .intro-dial { animation: intro-spin-slow 40s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-        .intro-pulse-dot { animation: intro-pulse-dot 1.4s ease-in-out infinite; }
-        @keyframes intro-spark {
-          0% { opacity: 0; transform: translate(-50%,-50%) scale(0.4); }
-          18% { opacity: 1; }
-          100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+        .entry-rise { animation: entry-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        @keyframes entry-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .entry-line { transform-origin: left; animation: entry-line 0.7s cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+        @keyframes entry-skip-in { from { opacity: 0; } to { opacity: 1; } }
+        .entry-skip { animation: entry-skip-in 300ms ease-out both; }
+        /* Hero lockup hides while the intro name travels onto it, then
+           this style unmounts with the overlay and the real lockup is
+           simply there — no duplicate name, no jump. */
+        html.entry-travelling [data-entry-name-target] { opacity: 0 !important; }
+        @keyframes entry-portrait-settle {
+          from { opacity: 0.55; transform: translateY(14px) scale(0.965); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .intro-spark { animation: intro-spark 1.1s cubic-bezier(0.22,1,0.36,1) backwards; }
-        @keyframes intro-word {
-          0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.55em; }
-          100% { opacity: 1; transform: translateY(0); letter-spacing: 0.34em; }
+        html.entry-settling [data-hero-ring-target] {
+          animation: entry-portrait-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .intro-word { animation: intro-word 0.5s cubic-bezier(0.22,1,0.36,1) both; }
-        @keyframes intro-scan { from { transform: translateX(-40vw); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(40vw); opacity: 0; } }
-        .intro-scan { animation: intro-scan 1.2s cubic-bezier(0.76,0,0.24,1) 0.2s both; }
-        /* SKIP contract: fully visible by 400ms from first frame — no
-           staged delay. Hairlines flank it and draw in on the same
-           400ms beat, so the exit affordance reads from the start. */
-        @keyframes intro-skip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        .intro-skip { animation: intro-skip-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
-        @keyframes intro-hairline-in { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-        .intro-hairline-l { transform-origin: right; animation: intro-hairline-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
-        .intro-hairline-r { transform-origin: left; animation: intro-hairline-in 400ms cubic-bezier(0.22,1,0.36,1) 0ms both; }
       `}</style>
 
-      {/* Charcoal veil: fully opaque from frame 1 (root is solid #0B0C0A
-          too) — nav/sticky pill stay covered; fades only on exit. */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundColor: "#0B0C0A",
-          backgroundImage:
-            "radial-gradient(ellipse 85% 70% at 50% 42%, #23261e 0%, #141613 55%, #0B0C0A 88%)",
-        }}
-      />
       {/* Faint blueprint grid, same whisper as the hero stage. */}
       <div
         className="absolute inset-0"
@@ -526,269 +348,112 @@ export default function Intro() {
           backgroundImage:
             "linear-gradient(rgba(205,222,178,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(205,222,178,0.04) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
-          maskImage:
-            "radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%)",
+          maskImage: "radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%)",
           WebkitMaskImage:
             "radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 78%)",
+          opacity: exiting ? 0 : 1,
+          transition: `opacity ${timing.exit}ms ease-out`,
         }}
       />
 
-      <div aria-hidden="true" className="intro-scan pointer-events-none absolute left-1/2 top-[44%] h-px w-56 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.55)] to-transparent" />
-      {/* Ghost monogram + concentric stage rings fill the empty field. */}
-      <span
-        aria-hidden="true"
-        className="display intro-ghost pointer-events-none absolute left-1/2 top-1/2 select-none text-[62vw] font-semibold leading-none tracking-tighter sm:text-[30rem] lg:text-[36rem]"
-      >
-        ST
-      </span>
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[44%] h-[min(92vw,44rem)] w-[min(92vw,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(220,222,228,0.07)]" />
-      <div aria-hidden="true" className="intro-spin-slow pointer-events-none absolute left-1/2 top-[44%] h-[min(108vw,54rem)] w-[min(108vw,54rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[rgba(198,241,53,0.10)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[40%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(198,241,53,0.13)_0%,transparent_68%)] sm:h-96 sm:w-96" />
-
-      {/* Editorial frame + corner ticks + side labels (desktop field). */}
-      <div aria-hidden="true" className="intro-frame pointer-events-none absolute inset-3 border border-[rgba(220,222,228,0.10)] transition-opacity duration-[450ms] sm:inset-5" style={{ opacity: exiting ? 0 : 1 }}>
-        <span className="absolute -left-px -top-px h-5 w-5 border-l-2 border-t-2 border-[#C6F135]" />
-        <span className="absolute -right-px -top-px h-5 w-5 border-r-2 border-t-2 border-[#C6F135]" />
-        <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#C6F135]" />
-        <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#C6F135]" />
-      </div>
-      <p aria-hidden="true" className="intro-rise absolute left-9 top-9 hidden text-[10px] font-semibold tracking-[0.32em] text-[#a9acb3] sm:block" style={{ animationDelay: "350ms", opacity: exiting ? 0 : undefined }}>
-        PUNE <span className="text-[#C6F135]">·</span> INDIA
-      </p>
-      <p aria-hidden="true" className="absolute left-10 top-1/2 hidden -translate-y-1/2 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
-        PORTFOLIO — DESIGN · BUILD · SHIP
-      </p>
-      <p aria-hidden="true" className="absolute right-10 top-1/2 hidden -translate-y-1/2 rotate-180 text-[10px] font-semibold tracking-[0.42em] text-[#7d8087] [writing-mode:vertical-rl] lg:block">
-        {mode === "recruiter" ? "AI & DS · CLASS OF 2029" : "WEBSITES · AI TOOLS"}
-      </p>
-
-      <div
-        className="relative z-10 flex max-h-full w-full max-w-5xl flex-col items-center px-4 pb-[7.75rem] pt-5 text-center sm:px-5 sm:pb-0 sm:pt-0"
-        style={{
-          opacity: exiting ? 0 : 1,
-          transform: exiting ? "translateY(-56px) scale(0.985)" : "none",
-          transition: "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), opacity 300ms ease-out",
-        }}
-      >
-        {/* Chrome ring draws; lime arc inside it = real asset progress. */}
-        <div ref={ringRef} data-intro-ring className="intro-breathe relative h-[min(24dvh,10rem)] w-[min(24dvh,10rem)] shrink-0 transition-opacity duration-200 sm:h-60 sm:w-60 lg:h-72 lg:w-72" style={{ opacity: exiting && ringFlip ? 0 : 1 }}>
-          {Array.from({ length: 14 }).map((_, i) => {
-            const a = (i / 14) * Math.PI * 2;
-            const d = 58 + (i % 3) * 16;
-            return (
-              <span key={i} aria-hidden="true" className="intro-spark pointer-events-none absolute left-1/2 top-1/2 z-10 h-1 w-1 rounded-full bg-[#C6F135]" style={{ ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`, ["--dy" as string]: `${Math.round(Math.sin(a) * d)}px`, animationDelay: `${450 + i * 45}ms`, boxShadow: "0 0 8px rgba(198,241,53,0.9)" }} />
-            );
-          })}
-          <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
-            <defs>
-              <linearGradient id="intro-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#f5f6f8" />
-                <stop offset="38%" stopColor="#9ba0a8" />
-                <stop offset="55%" stopColor="#e8eaee" />
-                <stop offset="78%" stopColor="#6f747d" />
-                <stop offset="100%" stopColor="#dfe2e7" />
-              </linearGradient>
-            </defs>
-            {/* Outer dashed dial + tick ring, slowly turning. */}
-            <g className="intro-dial">
-              <circle cx="100" cy="100" r="97" fill="none" stroke="rgba(198,241,53,0.22)" strokeWidth="1" strokeDasharray="2 7" />
-              {Array.from({ length: 60 }).map((_, i) => {
-                const a = (i * 6 * Math.PI) / 180;
-                const long = i % 15 === 0;
-                const r1 = long ? 86 : 89.5;
-                return (
-                  <line
-                    key={i}
-                    x1={100 + r1 * Math.cos(a)}
-                    y1={100 + r1 * Math.sin(a)}
-                    x2={100 + 93 * Math.cos(a)}
-                    y2={100 + 93 * Math.sin(a)}
-                    stroke={long ? "rgba(198,241,53,0.75)" : "rgba(220,222,228,0.28)"}
-                    strokeWidth={long ? 1.6 : 1}
-                  />
-                );
-              })}
-            </g>
-            <circle cx="100" cy="100" r="56" fill="none" stroke="rgba(220,222,228,0.12)" strokeWidth="1" strokeDasharray="1 5" />
-            <circle
-              cx="100"
-              cy="100"
-              r="80"
-              fill="none"
-              stroke="url(#intro-chrome)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              transform="rotate(-90 100 100)"
-              className="intro-chrome-ring"
-            />
-            <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(220,222,228,0.14)" strokeWidth="5" />
-            <circle
-              cx="100"
-              cy="100"
-              r="68"
-              fill="none"
-              stroke="#C6F135"
-              strokeWidth="5"
-              strokeLinecap="round"
-              transform="rotate(-90 100 100)"
-              strokeDasharray={LIME_C}
-              strokeDashoffset={LIME_C * (1 - progress)}
-              style={{
-                opacity: progress > 0 ? 1 : 0,
-                transition:
-                  "stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out",
-                filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))",
-              }}
-            />
-            {progress > 0 && (
-              <circle cx={dotX} cy={dotY} r="4.5" fill="#C6F135" style={{ filter: "drop-shadow(0 0 7px rgba(198,241,53,0.9))", transition: "cx 450ms cubic-bezier(0.22,1,0.36,1), cy 450ms cubic-bezier(0.22,1,0.36,1)" }} />
-            )}
-            <g className="intro-orbit">
-              <ellipse cx="100" cy="100" rx="94" ry="37" fill="none" stroke="rgba(198,241,53,0.38)" strokeWidth="1" transform="rotate(-24 100 100)" />
-              <circle cx="186" cy="62" r="3.6" fill="#C6F135" />
-            </g>
-            <g className="intro-orbit-rev">
-              <ellipse cx="100" cy="100" rx="94" ry="42" fill="none" stroke="rgba(220,222,228,0.24)" strokeWidth="1" transform="rotate(28 100 100)" />
-              <circle cx="183" cy="144" r="2.6" fill="#e9ebef" />
-            </g>
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="display flex items-baseline text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
-              <span className="intro-chrome-text">ST</span>
-              <span className="text-[#C6F135]">.</span>
-            </span>
-            <span className="mt-1.5 text-[9px] font-semibold tracking-[0.38em] text-[#a9acb3] sm:text-[10px]">
-              PUNE · INDIA
-            </span>
-          </div>
+      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0">
+        {/* The name: mask reveal, then FLIP travel into the hero lockup. */}
+        <div
+          ref={nameRef}
+          data-entry-name
+          className="display font-semibold uppercase leading-[0.88] tracking-tight will-change-transform"
+          style={{
+            transform:
+              exiting && flip
+                ? `translate(${flip.dx}px, ${flip.dy}px) scale(${flip.scale})`
+                : exiting
+                  ? "translateY(-24px) scale(0.99)"
+                  : "none",
+            opacity: exiting ? 0 : 1,
+            transition: `transform ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 140ms ease-out ${Math.max(0, timing.exit - 140)}ms`,
+          }}
+        >
+          <span className="block text-[min(15vw,9dvh)] sm:text-8xl lg:text-9xl xl:text-[8.5rem]">
+            <MaskedLine text="SWAPNIL" className="entry-chrome" delay={Math.round((fast ? 30 : 90) * delayScale)} fast={fast} />
+          </span>
+          <span className="block text-[min(15vw,9dvh)] sm:text-8xl lg:text-9xl xl:text-[8.5rem]">
+            <MaskedLine text="THITE" className="entry-outline" delay={Math.round((fast ? 110 : 300) * delayScale)} fast={fast} />
+          </span>
         </div>
 
-        {/* Name assembles; final text is in the DOM from the first frame. */}
-        <p className="display relative mt-4 overflow-hidden px-2 py-1 font-semibold uppercase leading-[0.88] tracking-tight sm:mt-7">
-          <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
-            <Letters text="SWAPNIL" className="intro-chrome-text" delay={120} />
-          </span>{" "}
-          <span className="block text-[min(13.5vw,8.5dvh)] sm:inline sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
-            <Letters text="THITE" className="intro-outline-text" delay={420} />
-          </span>
-          <span aria-hidden="true" className="intro-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[rgba(198,241,53,0.16)] to-transparent" />
+        <div
+          className="entry-line mt-5 h-[3px] w-40 bg-gradient-to-r from-[#C6F135] to-transparent sm:mt-7 sm:w-56"
+          style={{
+            animationDelay: `${roleDelay}ms`,
+            opacity: exiting ? 0 : 1,
+            transition: "opacity 200ms ease-out",
+          }}
+        />
+
+        <p
+          className="entry-rise mt-4 max-w-full text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:mt-5 sm:text-[13px] sm:tracking-[0.3em]"
+          style={{
+            animationDelay: `${roleDelay}ms`,
+            opacity: exiting ? 0 : undefined,
+            transition: "opacity 200ms ease-out",
+          }}
+        >
+          {ROLE_LINE[mode]}
         </p>
 
-        {/* Correct audience from the first frame (synchronous mode read). */}
-        <div className="intro-rise mt-3 flex max-w-full items-center gap-2.5 px-1 sm:mt-5 sm:gap-4 sm:px-0" style={{ animationDelay: "850ms" }}>
-          <span aria-hidden="true" className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
-          <p className="min-w-0 text-center text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:text-[13px] sm:tracking-[0.3em]">
-            {ROLE_LINE[mode]}
-          </p>
-          <span aria-hidden="true" className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-[rgba(198,241,53,0.7)] sm:w-20" />
-        </div>
-
-        {/* Cycling craft word + beat dots: the middle beat. */}
-        <div className="intro-rise mt-3 flex h-6 items-center gap-3 sm:mt-4" style={{ animationDelay: "650ms" }}>
-          <span key={beat} className="intro-word text-[11px] font-semibold uppercase text-[#e9ebef] sm:text-xs">
-            {BEAT_WORDS[mode][beat]}
-          </span>
-          <span aria-hidden="true" className="flex gap-1.5">
-            {BEAT_WORDS[mode].map((_, i) => (
-              <span key={i} className="h-1 w-4 rounded-full transition-all duration-500" style={{ backgroundColor: i <= beat ? "#C6F135" : "rgba(220,222,228,0.22)" }} />
+        {/* Proof-first: chips land inside the entry, final values only. */}
+        {!initial.repeat && (
+          <div
+            className="mt-5 grid w-full max-w-[21rem] grid-cols-2 gap-2 sm:mt-6 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5"
+            style={{ opacity: exiting ? 0 : 1, transition: "opacity 200ms ease-out" }}
+          >
+            {PROOF_CHIPS[mode].map(([value, label], i) => (
+              <span
+                key={label}
+                className="entry-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] min-[400px]:gap-2 min-[400px]:px-3 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
+                style={{ animationDelay: `${chipDelay + i * Math.round(70 * delayScale)}ms` }}
+              >
+                <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
+                <span className="text-[#d6d8dd]">{label}</span>
+              </span>
             ))}
-          </span>
-        </div>
-
-        {/* Proof chips land staggered on final values only — no count-up. */}
-        <div className="mt-4 grid w-full max-w-[21rem] grid-cols-2 gap-2 sm:mt-5 sm:flex sm:max-w-2xl sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5">
-          {PROOF_CHIPS[mode].map(([value, label], i) => (
-            <span
-              key={label}
-              className="intro-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] shadow-[0_10px_36px_rgba(0,0,0,0.45)] min-[400px]:gap-2 min-[400px]:px-3 min-[400px]:tracking-[0.12em] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
-              style={{ animationDelay: `${950 + i * 80}ms` }}
-            >
-              <span aria-hidden="true" className="intro-pulse-dot hidden h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F135] min-[400px]:block" />
-              <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
-              <span className="text-[#d6d8dd]">{label}</span>
-            </span>
-          ))}
-        </div>
-        <div className="mt-5 hidden items-end gap-1.5 sm:flex" aria-hidden="true">
-          {Array.from({ length: 36 }).map((_, i) => {
-            const centre = 1 - Math.abs(i - 17.5) / 18;
-            return (
-              <span key={i} className="intro-tick block w-[2px] rounded" style={{ height: `${5 + Math.round(centre * 15)}px`, backgroundColor: i % 9 === 4 ? "#C6F135" : "rgba(198,241,53,0.45)", animationDelay: `${1150 + i * 12}ms` }} />
-            );
-          })}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Lime hairline rides the curtain's bottom lip during exit —
-          the continuity fallback when no FLIP morph runs (hero ring
-          off-viewport): it draws outward from centre as the curtain
-          lifts, handing the eye to the hero's lime accents. */}
-      <div aria-hidden="true" data-intro-hairline className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent" style={{ opacity: exiting ? 1 : 0, transform: exiting ? "scaleX(1)" : "scaleX(0.2)", transition: "opacity 200ms ease-out, transform 450ms cubic-bezier(0.76, 0, 0.24, 1)", boxShadow: "0 0 18px rgba(198,241,53,0.65)" }} />
-
-      {/* SKIP: small, bottom-centre, clearly tappable (44px), visible
-          by 400ms, flanked by hairlines that draw in with it. */}
+      {/* Lime hairline rides the bottom edge during exit. */}
       <div
-        data-intro-skip="visible-by-400ms"
-        className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 transition-opacity duration-[450ms]"
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-center bg-gradient-to-r from-transparent via-[#C6F135] to-transparent"
+        style={{
+          opacity: exiting ? 1 : 0,
+          transform: exiting ? "scaleX(1)" : "scaleX(0.2)",
+          transition: `opacity 200ms ease-out, transform ${timing.exit}ms cubic-bezier(0.76, 0, 0.24, 1)`,
+        }}
+      />
+
+      {/* SKIP: small, bottom-centre, 44px tap target, visible from the
+          first frames in every variant including repeat micro-entry. */}
+      <div
+        data-entry-skip="always"
+        className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 transition-opacity duration-200"
         style={{ opacity: exiting ? 0 : 1, pointerEvents: exiting ? "none" : undefined }}
       >
-        <span
-          aria-hidden="true"
-          className="intro-hairline-l h-px w-10 bg-gradient-to-l from-[rgba(198,241,53,0.75)] to-transparent sm:w-16"
-        />
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => { document.querySelectorAll<HTMLElement>("#hero .letter-rise").forEach((el) => { if (!el.dataset.laneGRescaled) { const ms = parseFloat(el.style.animationDelay); if (Number.isFinite(ms)) { el.dataset.laneGRescaled = "1"; el.style.animationDelay = `${Math.round(ms * 0.22)}ms`; } } }); document.documentElement.classList.add("intro-done"); setPhase("done"); }}
-          className="intro-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
+          onClick={() => {
+            document.documentElement.classList.add("intro-done");
+            document.documentElement.classList.remove("entry-travelling", "entry-settling");
+            setPhase("done");
+          }}
+          className="entry-skip pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[rgba(220,222,228,0.28)] bg-[#141613]/90 px-5 text-[10px] font-semibold tracking-[0.3em] text-[#d6d8dd] transition-colors duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-95"
           style={{ pointerEvents: exiting ? "none" : "auto" }}
         >
           SKIP <span aria-hidden="true" className="text-[#C6F135]">→</span>
         </button>
-        <span
-          aria-hidden="true"
-          className="intro-hairline-r h-px w-10 bg-gradient-to-r from-[rgba(198,241,53,0.75)] to-transparent sm:w-16"
-        />
       </div>
-    </div>
-    {/* FLIP clone: chrome + lime ring only (ST/dial fade with the
-        content), travelling from the intro ring rect to the hero
-        orbit ellipse as the curtain lifts, fading into the real
-        hero ring over the last ~150ms. Sibling of the curtain, not a
-        child: fixed inside its transform + overflow-hidden would
-        be clipped and carried up with it. */}
-    {exiting && ringFlip && (
-      <div
-        aria-hidden="true"
-        data-intro-ring-flip
-        className="pointer-events-none fixed left-0 top-0 z-[201] will-change-transform"
-        style={{
-          width: ringFlip.size,
-          height: ringFlip.size,
-          opacity: ringFlipActive ? 0 : 1,
-          transform: ringFlipActive
-            ? `translate(${ringFlip.toX}px, ${ringFlip.toY}px) rotate(-14deg) scale(${ringFlip.scaleX}, ${ringFlip.scaleY})`
-            : `translate(${ringFlip.fromX}px, ${ringFlip.fromY}px) rotate(0deg) scale(1, 1)`,
-          transition:
-            "transform 450ms cubic-bezier(0.76, 0, 0.24, 1), opacity 150ms ease-out 300ms",
-        }}
-      >
-        <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
-          <defs>
-            <linearGradient id="intro-flip-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#f5f6f8" />
-              <stop offset="38%" stopColor="#9ba0a8" />
-              <stop offset="55%" stopColor="#e8eaee" />
-              <stop offset="78%" stopColor="#6f747d" />
-              <stop offset="100%" stopColor="#dfe2e7" />
-            </linearGradient>
-          </defs>
-          <circle cx="100" cy="100" r="80" fill="none" stroke="url(#intro-flip-chrome)" strokeWidth="2.5" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 6px rgba(233,235,239,0.35))" }} />
-          <circle cx="100" cy="100" r="68" fill="none" stroke="#C6F135" strokeWidth="5" strokeLinecap="round" strokeDasharray={LIME_C} strokeDashoffset={LIME_C * (1 - progress)} transform="rotate(-90 100 100)" style={{ opacity: progress > 0 ? 1 : 0, filter: "drop-shadow(0 0 8px rgba(198,241,53,0.6))" }} />
-        </svg>
-      </div>
-    )}
-    </>,
+    </div>,
     document.body,
   );
 }
