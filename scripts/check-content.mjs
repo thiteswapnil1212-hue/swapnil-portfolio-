@@ -197,15 +197,14 @@ check(projectsSrc.includes("patent application in process"), "keep: patent in pr
 const introSrc = read("src/components/Intro.tsx");
 check(introSrc.includes("client: { exitStart: 4200, exit: 800 }"), "entry: client budget 5.0s noticeable");
 check(introSrc.includes("recruiter: { exitStart: 3000, exit: 700 }"), "entry: recruiter budget 3.7s noticeable");
-check(introSrc.includes("repeat: { exitStart: 350, exit: 450 }"), "entry: repeat micro 0.8s");
-check(introSrc.includes("swapnil-entry-seen-v1") && introSrc.includes("sessionStorage"), "entry: once-per-session gate");
+check(!introSrc.includes("swapnil-entry-seen-v1") && !read("src/app/layout.tsx").includes("entry-repeat"), "entry: plays every load/refresh, no session gate");
 check(introSrc.includes('data-entry-skip="always"') && introSrc.includes("prefers-reduced-motion"), "entry: skip always + reduced motion");
 check(introSrc.includes("10") && introSrc.includes("PRS IN REVIEW") && introSrc.includes("FREE MOCKUP"), "entry: proof chips inside entry");
 check((expSrc.match(/data-entry-name-target/g) || []).length === 2, "entry: hero lockup targets both modes");
 check(!introSrc.includes("BEAT_WORDS") && !introSrc.includes("intro-orbit"), "entry: old ring/beat show removed");
-check(introSrc.includes("const minHold = decided.repeat ? 350 : decided.mode === \"recruiter\" ? 2300 : 3300"), "entry: readable min-hold, hydration cannot crush beats");
-check(read("src/app/layout.tsx").includes("?1600:9000"), "entry: cover failsafe 9s fresh / 1.6s repeat, intro clears it");
-check(introSrc.includes("show: !repeat"), "entry: repeat refresh straight settled hero, no micro-entry");
+check(introSrc.includes("const minHold = decided.mode === \"recruiter\" ? 2300 : 3300"), "entry: readable min-hold, hydration cannot crush beats");
+check(read("src/app/layout.tsx").includes("setTimeout(rm,9000)"), "entry: cover failsafe 9s every load, intro clears it");
+check(introSrc.includes("return { show: true, mode }"), "entry: refresh plays full entry");
 check(read("src/app/layout.tsx").includes("ic-skip") && !read("src/app/layout.tsx").includes("ic-name"), "entry: cover nameless (no double reveal) + tappable SKIP");
 check(introSrc.includes("data-entry-shield") && introSrc.includes("entry-lock") && introSrc.includes("swallowClick"), "entry: click shield + scroll lock, no click-through/bypass");
 check(introSrc.includes("__introMounted") && read("src/app/layout.tsx").includes("__introFailsafeTimer"), "entry: failsafe cannot fire mid-entry");
@@ -213,7 +212,7 @@ check(!read("src/three/StageMount.tsx").includes("webpackPreload") && read("src/
 check(read("src/three/Stage.tsx").includes("wasEntry"), "entry: sculpture snap after entry, no late-pop");
 check(introSrc.includes("__entryT") && introSrc.includes("z-[210]"), "entry 3d: progress channel + content above canvas");
 check(read("src/three/Stage.tsx").includes('entryActive ? "205"') && read("src/three/Stage.tsx").includes("entryW"), "entry 3d: sculpture between curtain and name");
-check(read("src/three/StageMount.tsx").includes("intro-armed") && read("src/three/StageMount.tsx").includes("entry-repeat"), "entry 3d: early load full entry only, repeat/low-power 2d");
+check(read("src/three/StageMount.tsx").includes("intro-armed") && !read("src/three/StageMount.tsx").includes("entry-repeat"), "entry 3d: early load every entry, low-power 2d");
 check(introSrc.includes("entry-chrome-sweep") && introSrc.includes("entry-outline-fill") && introSrc.includes("entry-role-mask") && introSrc.includes("entry-portrait"), "entry: craft beats sweep/fill/role/portrait");
 
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
