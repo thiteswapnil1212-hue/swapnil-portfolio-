@@ -12,8 +12,14 @@ import { createPortal } from "react-dom";
  *   block FLIP-travels into the hero lockup (recruiter h1 / client name
  *   plate, marked data-entry-name-target) while the portrait settles and
  *   the curtain fades. The sculpture stays ambient, never the entry hero.
- * - Budgets: client <=1.8s, recruiter <=1.2s, repeat visit in the same
- *   session = 0.4s micro-entry (sessionStorage). SKIP always visible,
+ * - Budgets (Swapnil 2026-12-25: "ache khase animation laga 5 second
+ *   ke ke to ache se dikh paye" + "aur kaam kr uspe"): client 5.0s
+ *   full sequence, recruiter 3.7s same language compressed, repeat
+ *   visit in the same session = 0.8s micro-entry (sessionStorage).
+ *   Beats: letters rise -> chrome sweep + outline fill -> portrait
+ *   ring reveal -> lime line + role mask -> proof chips one by one
+ *   -> hold -> FLIP travel, hero cascades in. SKIP prominent always,
+ *   tap/scroll/key ends instantly — 5s never traps anyone.
  *   tap/scroll/key ends instantly, prefers-reduced-motion = no entry.
  * - Overlay only (aria-hidden, pointer-events-none except SKIP): hero
  *   content is server-rendered underneath, SEO/LCP never gated, no
@@ -31,9 +37,18 @@ const SEEN_KEY = "swapnil-entry-seen-v1";
 
 /* Exit start + exit duration = total budget per audience. */
 const TIMING = {
-  client: { exitStart: 1350, exit: 450 },
-  recruiter: { exitStart: 750, exit: 450 },
-  repeat: { exitStart: 120, exit: 280 },
+  client: { exitStart: 4200, exit: 800 },
+  recruiter: { exitStart: 3000, exit: 700 },
+  repeat: { exitStart: 350, exit: 450 },
+} as const;
+
+/* Per-beat pacing. Delays are authored against TIMING above: name
+   letters rise first, lime line + role land next, proof chips stagger
+   in and hold readable before the travel exit begins. */
+const PACING = {
+  client: { letterDelay: [100, 650], stagger: 85, letterDur: 1050, portrait: 1450, role: 1900, chips: 2450, chipStagger: 220 },
+  recruiter: { letterDelay: [80, 480], stagger: 65, letterDur: 900, portrait: 1050, role: 1400, chips: 1750, chipStagger: 165 },
+  repeat: { letterDelay: [0, 80], stagger: 22, letterDur: 480, portrait: 0, role: 0, chips: 0, chipStagger: 0 },
 } as const;
 
 const ROLE_LINE: Record<Mode, string> = {
@@ -107,12 +122,14 @@ function MaskedLine({
   text,
   className,
   delay,
-  fast,
+  stagger,
+  duration,
 }: {
   text: string;
   className: string;
   delay: number;
-  fast: boolean;
+  stagger: number;
+  duration: number;
 }) {
   return (
     <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
@@ -120,7 +137,7 @@ function MaskedLine({
         <span
           key={i}
           className={`entry-letter ${className}`}
-          style={{ animationDelay: `${delay + i * (fast ? 18 : 38)}ms` }}
+          style={{ animationDelay: `${delay + i * stagger}ms`, animationDuration: `${duration}ms, ${Math.round(duration * 2.3)}ms` }}
         >
           {ch}
         </span>
@@ -165,9 +182,12 @@ export default function Intro() {
        slow, beats compress instead of pushing the total past budget. */
     const budget = decided.repeat ? TIMING.repeat : TIMING[decided.mode];
     const elapsed = performance.now();
-    const minHold = decided.repeat ? 40 : decided.mode === "recruiter" ? 220 : 350;
+    /* Readable minimum: late hydration may compress the schedule, but
+       never below the point where letters/chips can actually be read —
+       the total stretches instead of crushing the beats. */
+    const minHold = decided.repeat ? 350 : decided.mode === "recruiter" ? 2300 : 3300;
     const exitIn = Math.max(minHold, budget.exitStart - elapsed);
-    setDelayScale(Math.min(1, Math.max(0.3, exitIn / budget.exitStart)));
+    setDelayScale(Math.min(1, Math.max(decided.repeat ? 0.75 : 0.82, exitIn / budget.exitStart)));
 
     let cancelled = false;
     const timers: number[] = [];
@@ -183,13 +203,13 @@ export default function Intro() {
         const ms = parseFloat(el.style.animationDelay);
         if (!Number.isFinite(ms)) return;
         el.dataset.entryRescaled = "1";
-        el.style.animationDelay = `${Math.round(ms * 0.22)}ms`;
+        el.style.animationDelay = `${Math.round(ms * 0.35)}ms`;
       });
       document.querySelectorAll<HTMLElement>("#hero [data-proof-node]").forEach((el, i) => {
         const li = el.closest("li") as HTMLElement | null;
         if (li && !li.dataset.entryRescaled) {
           li.dataset.entryRescaled = "1";
-          li.style.setProperty("--proof-delay", `${i * 90}ms`);
+          li.style.setProperty("--proof-delay", `${i * 130}ms`);
         }
       });
     };
@@ -224,14 +244,14 @@ export default function Intro() {
       document.documentElement.classList.add("entry-settling");
       /* Release hero into the exit so headline/portrait settle in the
          same timeline as the travelling name — overlap, not a cut. */
-      later(() => document.documentElement.classList.add("intro-done"), 90);
+      later(() => document.documentElement.classList.add("intro-done"), 140);
       setPhase("exiting");
       later(() => {
         if (!cancelled) {
           document.documentElement.classList.remove("entry-travelling", "entry-settling");
           setPhase("done");
         }
-      }, timing.exit);
+      }, budget.exit);
     };
 
     later(beginExit, exitIn);
@@ -273,9 +293,9 @@ export default function Intro() {
 
   const exiting = phase === "exiting";
   const mode = initial.mode;
-  const fast = initial.repeat || mode === "recruiter";
-  const chipDelay = Math.round((initial.repeat ? 0 : mode === "recruiter" ? 380 : 680) * delayScale);
-  const roleDelay = Math.round((initial.repeat ? 0 : mode === "recruiter" ? 300 : 560) * delayScale);
+  const pacing = initial.repeat ? PACING.repeat : PACING[mode];
+  const chipDelay = Math.round(pacing.chips * delayScale);
+  const roleDelay = Math.round(pacing.role * delayScale);
 
   return createPortal(
     <div
@@ -304,7 +324,7 @@ export default function Intro() {
         }
         .entry-letter {
           display: inline-block;
-          animation: entry-letter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+          animation: entry-letter 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
           will-change: transform, opacity;
         }
         .entry-chrome {
@@ -314,18 +334,50 @@ export default function Intro() {
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
+          animation: entry-letter 1.05s cubic-bezier(0.22, 1, 0.36, 1) backwards, entry-chrome-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+        }
+        @keyframes entry-chrome-sweep {
+          0% { background-position: 115% 0; }
+          55% { background-position: 40% 0; }
+          100% { background-position: 0% 0; }
         }
         .entry-outline {
           color: transparent;
           -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.6);
+          animation: entry-letter 1.05s cubic-bezier(0.22, 1, 0.36, 1) backwards, entry-outline-fill 2.4s ease-out backwards;
+        }
+        @keyframes entry-outline-fill {
+          0%, 45% { color: transparent; -webkit-text-stroke-color: rgba(232, 234, 238, 0.45); }
+          100% { color: rgba(198, 241, 53, 0.14); -webkit-text-stroke-color: rgba(232, 234, 238, 0.85); }
         }
         @keyframes entry-rise {
-          from { opacity: 0; transform: translateY(14px); }
-          to { opacity: 1; transform: translateY(0); }
+          0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+          60% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .entry-rise { animation: entry-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .entry-rise { animation: entry-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        @keyframes entry-role-mask {
+          from { opacity: 0; clip-path: inset(0 100% 0 0); letter-spacing: 0.45em; }
+          to { opacity: 1; clip-path: inset(0 0 0 0); letter-spacing: 0.22em; }
+        }
+        .entry-role { animation: entry-role-mask 1.1s cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+        @keyframes entry-portrait-in {
+          0% { opacity: 0; transform: translateY(16px) scale(0.86); filter: brightness(0.6); }
+          100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+        }
+        .entry-portrait { animation: entry-portrait-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        @keyframes entry-ring-spin {
+          from { transform: rotate(-14deg) scaleY(0.42); }
+          to { transform: rotate(346deg) scaleY(0.42); }
+        }
+        .entry-ring { animation: entry-ring-spin 7s linear infinite; }
+        @keyframes entry-bg-awaken {
+          from { transform: scale(1.06); opacity: 0.35; }
+          to { transform: scale(1); opacity: 1; }
+        }
+        .entry-bg { animation: entry-bg-awaken 4.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         @keyframes entry-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        .entry-line { transform-origin: left; animation: entry-line 0.7s cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+        .entry-line { transform-origin: left; animation: entry-line 1.4s cubic-bezier(0.76, 0, 0.24, 1) backwards; }
         @keyframes entry-skip-in { from { opacity: 0; } to { opacity: 1; } }
         .entry-skip { animation: entry-skip-in 300ms ease-out both; }
         /* Hero lockup hides while the intro name travels onto it, then
@@ -337,13 +389,13 @@ export default function Intro() {
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
         html.entry-settling [data-hero-ring-target] {
-          animation: entry-portrait-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: entry-portrait-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
       `}</style>
 
       {/* Faint blueprint grid, same whisper as the hero stage. */}
       <div
-        className="absolute inset-0"
+        className="entry-bg absolute inset-0"
         style={{
           backgroundImage:
             "linear-gradient(rgba(205,222,178,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(205,222,178,0.04) 1px, transparent 1px)",
@@ -357,6 +409,26 @@ export default function Intro() {
       />
 
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0">
+        {/* Portrait reveal: cut-out in a ring medallion, echoing the hero
+            orbit ring. Space reserved from frame one, no shift. */}
+        {!initial.repeat && (
+          <div
+            className="entry-portrait relative mb-4 h-20 w-20 sm:mb-5 sm:h-24 sm:w-24"
+            style={{
+              animationDelay: `${Math.round(pacing.portrait * delayScale)}ms`,
+              opacity: exiting ? 0 : undefined,
+              transition: "opacity 250ms ease-out",
+            }}
+          >
+            <span aria-hidden="true" className="entry-ring absolute -inset-2 rounded-full border border-[rgba(220,222,228,0.35)] border-t-[#C6F135]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/swapnil-cutout.webp"
+              alt=""
+              className="h-full w-full rounded-full border border-[rgba(220,222,228,0.25)] bg-[#141613] object-cover object-top"
+            />
+          </div>
+        )}
         {/* The name: mask reveal, then FLIP travel into the hero lockup. */}
         <div
           ref={nameRef}
@@ -374,10 +446,10 @@ export default function Intro() {
           }}
         >
           <span className="block text-[min(15vw,9dvh)] sm:text-8xl lg:text-9xl xl:text-[8.5rem]">
-            <MaskedLine text="SWAPNIL" className="entry-chrome" delay={Math.round((fast ? 30 : 90) * delayScale)} fast={fast} />
+            <MaskedLine text="SWAPNIL" className="entry-chrome" delay={Math.round(pacing.letterDelay[0] * delayScale)} stagger={Math.round(pacing.stagger * delayScale)} duration={pacing.letterDur} />
           </span>
           <span className="block text-[min(15vw,9dvh)] sm:text-8xl lg:text-9xl xl:text-[8.5rem]">
-            <MaskedLine text="THITE" className="entry-outline" delay={Math.round((fast ? 110 : 300) * delayScale)} fast={fast} />
+            <MaskedLine text="THITE" className="entry-outline" delay={Math.round(pacing.letterDelay[1] * delayScale)} stagger={Math.round(pacing.stagger * delayScale)} duration={pacing.letterDur} />
           </span>
         </div>
 
@@ -391,7 +463,7 @@ export default function Intro() {
         />
 
         <p
-          className="entry-rise mt-4 max-w-full text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:mt-5 sm:text-[13px] sm:tracking-[0.3em]"
+          className="entry-role mt-4 max-w-full text-[10px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#C6F135] sm:mt-5 sm:text-[13px] sm:tracking-[0.3em]"
           style={{
             animationDelay: `${roleDelay}ms`,
             opacity: exiting ? 0 : undefined,
@@ -411,7 +483,7 @@ export default function Intro() {
               <span
                 key={label}
                 className="entry-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] min-[400px]:gap-2 min-[400px]:px-3 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
-                style={{ animationDelay: `${chipDelay + i * Math.round(70 * delayScale)}ms` }}
+                style={{ animationDelay: `${chipDelay + i * Math.round(pacing.chipStagger * delayScale)}ms` }}
               >
                 <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
                 <span className="text-[#d6d8dd]">{label}</span>
