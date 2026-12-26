@@ -61,11 +61,11 @@ const ROLE_LINE: Record<Mode, string> = {
 };
 
 /* Proof inside the entry, final values only — the same facts the hero
-   and proof strip carry (10 PRs verified 2026-12-24 night). */
+   and proof strip carry (1 PR merged · 13 in review, verified 2026-12-26). */
 const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   recruiter: [
     ["3", "LIVE PRODUCTS"],
-    ["10", "PRS IN REVIEW"],
+    ["1", "PR MERGED · 13 IN REVIEW"],
     ["1,389", "ANVIX TESTS"],
     ["APK", "DIRECT DOWNLOAD"],
   ],
@@ -133,14 +133,32 @@ function MaskedLine({
   duration: number;
 }) {
   return (
-    <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+    <span className="block overflow-hidden px-[0.07em] -mx-[0.07em] pb-[0.16em] -mb-[0.16em] [perspective:720px]">
       {text.split("").map((ch, i) => (
         <span
           key={i}
-          className={`entry-letter ${className}`}
-          style={{ animationDelay: `${delay + i * stagger}ms`, animationDuration: `${duration}ms, ${Math.round(duration * 2.3)}ms` }}
+          className="entry-letter"
+          style={{
+            animationDelay: `${delay + i * stagger}ms`,
+            animationDuration: `${duration}ms`,
+            /* Slight per-letter tilt variance so the line lands with
+               real depth, not one flat plane. */
+            "--entry-rx": `${-40 - (i % 3) * 8}deg`,
+          } as React.CSSProperties}
         >
-          {ch}
+          {/* Depth layer is a sibling, never a ::before child: a pseudo
+              inside the chrome face breaks background-clip:text in
+              Chromium and the dark copy swallows the silver face. */}
+          <span aria-hidden="true" className="entry-depth">{ch}</span>
+          <span
+            className={`entry-face ${className}`}
+            style={{
+              animationDelay: `${delay + i * stagger}ms`,
+              animationDuration: `${Math.round(duration * 2.3)}ms`,
+            }}
+          >
+            {ch}
+          </span>
         </span>
       ))}
     </span>
@@ -408,24 +426,61 @@ export default function Intro() {
         }}
       />
       <style>{`
+        /* Spring settle: rise tilted in 3D, overshoot past rest,
+           rock back smaller twice, land flat. Same durations and
+           total budgets as before — only the easing language. */
         @keyframes entry-letter {
-          0% { opacity: 0; transform: translateY(58%); }
-          30% { opacity: 1; }
-          100% { opacity: 1; transform: translateY(0); }
+          0% { opacity: 0; transform: translateY(58%) rotateX(var(--entry-rx, -44deg)) scale(0.97); }
+          34% { opacity: 1; }
+          58% { opacity: 1; transform: translateY(-2.6%) rotateX(7deg) scale(1.012); }
+          74% { transform: translateY(1.1%) rotateX(-3.5deg) scale(0.998); }
+          87% { transform: translateY(-0.5%) rotateX(1.6deg) scale(1.003); }
+          100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
         }
         .entry-letter {
+          position: relative;
           display: inline-block;
+          transform-origin: 50% 100%;
           animation: entry-letter 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
           will-change: transform, opacity;
         }
+        /* 3D depth: an extruded copy of the glyph sits behind the
+           chrome/outline face with layered text-shadow steps, so the
+           name reads carved, not flat. Behind-layer (not text-shadow
+           on the face) because the chrome face is transparent-fill —
+           a face shadow would bleed through the glyph. Static paint,
+           rides the letter transform: no per-frame repaint. */
+        .entry-face { position: relative; z-index: 1; }
+        .entry-depth {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          color: #171916;
+          -webkit-text-fill-color: #171916;
+          -webkit-text-stroke: 0;
+          transform: translate(0.028em, 0.042em);
+          text-shadow:
+            0 0.012em 0 rgba(210, 214, 222, 0.16),
+            0 0.03em 0 rgba(0, 0, 0, 0.42),
+            0 0.055em 0 rgba(0, 0, 0, 0.34),
+            0 0.09em 0.12em rgba(0, 0, 0, 0.5),
+            0 0.16em 0.34em rgba(0, 0, 0, 0.42);
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .entry-letter, .entry-chrome, .entry-outline, .entry-rise,
+          .entry-role, .entry-portrait, .entry-ring, .entry-bg,
+          .entry-line, .entry-skip { animation: none !important; }
+          .entry-depth { text-shadow: none; transform: none; }
+        }
         .entry-chrome {
           color: #e9ebef;
-          background: linear-gradient(105deg, #6f747d 0%, #9ba0a8 22%, #ffffff 42%, #e8eaee 52%, #8b9099 68%, #dfe2e7 100%);
+          background: linear-gradient(105deg, #9aa0aa 0%, #c9ced6 22%, #ffffff 42%, #f2f4f7 52%, #aeb4be 68%, #e8ebef 100%);
           background-size: 220% 100%;
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
-          animation: entry-letter 1.05s cubic-bezier(0.22, 1, 0.36, 1) backwards, entry-chrome-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+          animation: entry-chrome-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
         }
         @keyframes entry-chrome-sweep {
           0% { background-position: 115% 0; }
@@ -435,15 +490,18 @@ export default function Intro() {
         .entry-outline {
           color: transparent;
           -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.6);
-          animation: entry-letter 1.05s cubic-bezier(0.22, 1, 0.36, 1) backwards, entry-outline-fill 2.4s ease-out backwards;
+          animation: entry-outline-fill 2.4s ease-out backwards;
         }
         @keyframes entry-outline-fill {
           0%, 45% { color: transparent; -webkit-text-stroke-color: rgba(232, 234, 238, 0.45); }
           100% { color: rgba(198, 241, 53, 0.14); -webkit-text-stroke-color: rgba(232, 234, 238, 0.85); }
         }
+        /* Chips share the letters' spring: pop past rest, settle. */
         @keyframes entry-rise {
-          0% { opacity: 0; transform: translateY(18px) scale(0.92); }
-          60% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+          0% { opacity: 0; transform: translateY(22px) scale(0.9); }
+          55% { opacity: 1; transform: translateY(-4px) scale(1.045); }
+          74% { transform: translateY(2px) scale(0.99); }
+          88% { transform: translateY(-1px) scale(1.01); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         .entry-rise { animation: entry-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -585,7 +643,7 @@ export default function Intro() {
             {PROOF_CHIPS[mode].map(([value, label], i) => (
               <span
                 key={label}
-                className="entry-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.08em] min-[400px]:gap-2 min-[400px]:px-3 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
+                className="entry-rise inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(220,222,228,0.18)] bg-[#141613]/90 px-2 py-2.5 text-[10px] font-semibold tracking-[0.03em] min-[400px]:gap-2 min-[400px]:px-3 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.18em]"
                 style={{ animationDelay: `${chipDelay + i * Math.round(pacing.chipStagger * delayScale)}ms` }}
               >
                 <span className="display text-sm text-[#C6F135] sm:text-base">{value}</span>
