@@ -364,10 +364,17 @@ export function Toolbox() {
     const card = document.querySelector<HTMLElement>(
       `[data-project-card="${node.proofId}"]`,
     );
-    if (!card) {
+    /* Ring view (default) renders no grid cards, and a filtered/hidden
+       card cannot be clicked — open the detail sheet directly via
+       ProjectCards' listener instead of scrolling to a dead toggle row
+       (2026-12-26 audit: toolbox click did nothing in ring view). */
+    if (!card || card.offsetParent === null) {
       document
         .querySelector("[data-project-cards]")
         ?.scrollIntoView({ behavior, block: "start" });
+      window.dispatchEvent(
+        new CustomEvent("portfolio:open-project", { detail: { id: node.proofId } }),
+      );
       return;
     }
     card.scrollIntoView({ behavior, block: "center" });
