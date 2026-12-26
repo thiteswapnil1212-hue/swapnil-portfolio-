@@ -16,7 +16,7 @@ import Home from "../page";
  * authoritative over ?mode= and the persisted choice. */
 const TITLE = "Swapnil Thite — Software Engineering / AI Product Intern";
 const DESCRIPTION =
-  "Swapnil Thite — AI & DS student at DY Patil Institute of Technology, Pune, building ANVIX, SkillGrid and StockSense AI. Open to remote part-time Software Engineering / AI Product internships.";
+  "Swapnil Thite — AI & DS student at DY Patil Institute of Technology, Pune, building ANVIX, SkillGrid and StockSense AI. 1 open-source PR merged, 13 in review. Open to remote part-time Software Engineering / AI Product internships.";
 
 export const metadata: Metadata = {
   title: TITLE,
