@@ -8,7 +8,7 @@ Key facts:
 - Process: discovery chat, design approval before build, live preview during build, launch on the client's own domain, support after launch
 - Terms: final quote fixed after scope discussion; domain/hosting paid by the client in their own name; no guarantee of sales, customers, enquiries or Google rankings
 - Add-ons: Monthly Care Plan ₹999/month; Copywriting from ₹2,999
-- Open source: 1 PR merged (AFFiNE #16127) · 15 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible and NocoDB)
+- Open source: 1 PR merged (AFFiNE #16127) · 16 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB and Ant Design)
 
 ## Services
 - [Landing Page](https://swapnil-thite.vercel.app/#services): one page with WhatsApp call to action, from ₹9,999, 5–7 days
