@@ -28,7 +28,7 @@ Swapnil Thite builds with AI coding agents: his role is idea, flow, design, test
 - Availability: freelance projects open; remote part-time internships open, can start immediately
 - Stack: Next.js, React, TypeScript, Tailwind CSS, Three.js, Supabase, PostgreSQL, Python, Vercel
 - Portfolio: 10 builds — Live, Demo and Concept; ANVIX, SkillGrid and Mauli Interior are live
-- Open source: 1 PR merged (AFFiNE #16127, 2026-12-25) · 15 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible and NocoDB)
+- Open source: 1 PR merged (AFFiNE #16127, 2026-12-25) · 16 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB and Ant Design)
 
 ## Services
 
@@ -107,7 +107,7 @@ Q: Is Swapnil Thite open to internships?
 A: Yes — remote part-time internships in AI products and web apps, can start immediately.
 
 Q: What is Swapnil Thite's open-source record?
-A: 1 PR merged (AFFiNE #16127) · 15 in review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible and NocoDB. GitHub: https://github.com/thiteswapnil1212-hue
+A: 1 PR merged (AFFiNE #16127) · 16 in review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB and Ant Design. GitHub: https://github.com/thiteswapnil1212-hue
 
 Q: How do I hire Swapnil Thite?
 A: WhatsApp +91 82088 11046 or email thiteswapnil1212@gmail.com. First step is a free discovery chat; no payment until build starts after design approval.
