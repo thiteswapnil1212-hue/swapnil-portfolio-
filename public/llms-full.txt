@@ -3,7 +3,7 @@
 > Swapnil Thite is a freelance web developer and AI product builder based in Pune, India. He builds premium business websites, AI chatbots, automation and web apps for clients in Pune/PCMC in person and remotely across India. Starting prices: landing page from ₹9,999, business website from ₹19,999, AI chatbot from ₹14,999, web app/MVP from ₹49,999. Payment is 50% advance and 50% on launch. Swapnil Thite is also a second-year B.E. (AI & DS) student at DY Patil Institute of Technology, Pimpri, Pune, open to remote part-time internships.
 
 Canonical site: https://swapnil-thite.vercel.app
-Last updated: 2026-12-20
+Last updated: 2026-12-26
 Language: English (en-IN)
 
 ## Quotable fact block — who Swapnil Thite is
@@ -28,6 +28,7 @@ Swapnil Thite builds with AI coding agents: his role is idea, flow, design, test
 - Availability: freelance projects open; remote part-time internships open, can start immediately
 - Stack: Next.js, React, TypeScript, Tailwind CSS, Three.js, Supabase, PostgreSQL, Python, Vercel
 - Portfolio: 10 builds — Live, Demo and Concept; ANVIX, SkillGrid and Mauli Interior are live
+- Open source: 1 PR merged (AFFiNE #16127, 2026-12-25) · 13 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog and Umami)
 
 ## Services
 
@@ -104,6 +105,9 @@ A: No. He does not guarantee sales, customers, enquiries or Google rankings.
 
 Q: Is Swapnil Thite open to internships?
 A: Yes — remote part-time internships in AI products and web apps, can start immediately.
+
+Q: What is Swapnil Thite's open-source record?
+A: 1 PR merged (AFFiNE #16127) · 13 in review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog and Umami. GitHub: https://github.com/thiteswapnil1212-hue
 
 Q: How do I hire Swapnil Thite?
 A: WhatsApp +91 82088 11046 or email thiteswapnil1212@gmail.com. First step is a free discovery chat; no payment until build starts after design approval.
