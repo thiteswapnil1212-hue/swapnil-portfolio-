@@ -215,5 +215,15 @@ check(read("src/three/Stage.tsx").includes('entryActive ? "205"') && read("src/t
 check(read("src/three/StageMount.tsx").includes("intro-armed") && !read("src/three/StageMount.tsx").includes("entry-repeat"), "entry 3d: early load every entry, low-power 2d");
 check(introSrc.includes("entry-chrome-sweep") && introSrc.includes("entry-outline-fill") && introSrc.includes("entry-role-mask") && introSrc.includes("entry-portrait"), "entry: craft beats sweep/fill/role/portrait");
 
+/* --- P0+P1 animation fix 2026-12-26 --- */
+check(read("src/app/layout.tsx").includes(".apps-route #intro-cover{display:none}@media"), "p0: apps route cover hidden in CSS");
+check(read("src/app/layout.tsx").includes('hide();unlock();d.classList.add("intro-done");return;}'), "p0: apps failsafe hides cover + unlocks");
+check(introSrc.includes("entryPlayedThisDocument"), "p1: SPA nav back home no entry replay, refresh still plays");
+check(introSrc.includes("capExitIn"), "p1: slow hydration entry total capped");
+check(read("src/components/Sections.tsx").includes("portfolio:open-project") && read("src/components/ProjectCards.tsx").includes("portfolio:open-project"), "p1: toolbox click opens project in ring view");
+check(read("src/components/AskSwapnil.tsx").includes("scrolling && !open"), "p1: chat launcher compacts while scrolling");
+check(read("src/components/ScrollRig.tsx").includes("[isApps]"), "p1: lenis bound to route");
+check(read("src/components/PortraitSlot.tsx").includes("showPlaceholder"), "p1: portrait placeholder not a loading state");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
