@@ -61,11 +61,11 @@ const ROLE_LINE: Record<Mode, string> = {
 };
 
 /* Proof inside the entry, final values only — the same facts the hero
-   and proof strip carry (1 PR merged · 15 in review, verified 2026-12-26). */
+   and proof strip carry (1 PR merged · 16 in review, verified 2026-12-26). */
 const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   recruiter: [
     ["3", "LIVE PRODUCTS"],
-    ["1", "PR MERGED · 15 IN REVIEW"],
+    ["1", "PR MERGED · 16 IN REVIEW"],
     ["1,389", "ANVIX TESTS"],
     ["APK", "DIRECT DOWNLOAD"],
   ],
@@ -112,6 +112,12 @@ function decideInitial(): { show: boolean; mode: Mode } {
   } catch {
     /* matchMedia unavailable — treat as no preference */
   }
+  /* Scrolled refresh: browser restored a mid-page position — playing
+     the hero entry over cards/proof is a glitch, not a refresh entry.
+     Top-of-page refresh still plays in full every time. */
+  try {
+    if (window.scrollY > 240) return { show: false, mode };
+  } catch { /* scrollY unavailable */ }
   /* Every load/refresh plays the full entry (Swapnil 2026-12-25
      23:27). Cover holds until the first beat can paint, so refresh
      has no hero flash, blank gap or clipped letters. */
@@ -133,7 +139,7 @@ function MaskedLine({
   duration: number;
 }) {
   return (
-    <span className="block overflow-hidden px-[0.07em] -mx-[0.07em] pb-[0.16em] -mb-[0.16em] [perspective:720px]">
+    <span className="block overflow-hidden px-[0.07em] -mx-[0.07em] pb-[0.16em] -mb-[0.16em] pt-[0.09em] -mt-[0.09em] [perspective:720px]">
       {text.split("").map((ch, i) => (
         <span
           key={i}
@@ -217,7 +223,13 @@ export default function Intro() {
       window.clearTimeout(fontCap);
       setFontReady(true);
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => document.getElementById("intro-cover")?.remove()),
+        requestAnimationFrame(() => {
+          const cover = document.getElementById("intro-cover");
+          if (cover) {
+            cover.classList.add("ic-fade");
+            window.setTimeout(() => cover.remove(), 380);
+          }
+        }),
       );
     });
     document.documentElement.classList.add("entry-3d");
@@ -296,6 +308,12 @@ export default function Intro() {
       /* Release hero into the exit so headline/portrait settle in the
          same timeline as the travelling name — overlap, not a cut. */
       later(() => document.documentElement.classList.add("intro-done"), 140);
+      /* Crossfade hero name in while entry name fades out, instead of
+         popping at unmount (refresh glitch audit G3). */
+      later(
+        () => document.documentElement.classList.remove("entry-travelling"),
+        Math.max(120, budget.exit - 240),
+      );
       setPhase("exiting");
       later(() => {
         if (!cancelled) {
@@ -489,12 +507,12 @@ export default function Intro() {
         }
         .entry-outline {
           color: transparent;
-          -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.6);
+          -webkit-text-stroke: 1.5px rgba(232, 234, 238, 0.82);
           animation: entry-outline-fill 2.4s ease-out backwards;
         }
         @keyframes entry-outline-fill {
           0%, 45% { color: transparent; -webkit-text-stroke-color: rgba(232, 234, 238, 0.45); }
-          100% { color: rgba(198, 241, 53, 0.14); -webkit-text-stroke-color: rgba(232, 234, 238, 0.85); }
+          100% { color: rgba(198, 241, 53, 0.2); -webkit-text-stroke-color: rgba(232, 234, 238, 0.92); }
         }
         /* Chips share the letters' spring: pop past rest, settle. */
         @keyframes entry-rise {
@@ -533,13 +551,23 @@ export default function Intro() {
            this style unmounts with the overlay and the real lockup is
            simply there — no duplicate name, no jump. */
         html.entry-travelling [data-entry-name-target] { opacity: 0 !important; }
+        html.entry-settling [data-entry-name-target] { transition: opacity 260ms ease-out; }
+        /* Letter/chip clock waits for the font reveal: animations are
+           paused while content is hidden, so the first visible frame
+           is beat one, never mid-rise clipped letters. */
+        .entry-waiting .entry-letter, .entry-waiting .entry-chrome,
+        .entry-waiting .entry-outline, .entry-waiting .entry-rise,
+        .entry-waiting .entry-role, .entry-waiting .entry-portrait,
+        .entry-waiting .entry-ring, .entry-waiting .entry-line {
+          animation-play-state: paused !important;
+        }
         html.entry-3d .stage-canvas-wrap { z-index: 205 !important; }
         @keyframes entry-portrait-settle {
-          from { opacity: 0; transform: translateY(14px) scale(0.965); }
+          from { opacity: 0.4; transform: translateY(10px) scale(0.98); }
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
         html.entry-settling [data-hero-ring-target] {
-          animation: entry-portrait-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+          animation: entry-portrait-settle 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
       `}</style>
 
@@ -567,7 +595,7 @@ export default function Intro() {
           data-entry-content=""
           className="fixed inset-0 z-[210] touch-none flex items-center justify-center overflow-hidden"
         >
-      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0" style={{ visibility: fontReady || exiting ? "visible" : "hidden" }}>
+      <div className={`relative z-10 flex w-full max-w-5xl flex-col items-center px-4 pb-16 text-center sm:px-5 sm:pb-0 ${fontReady || exiting ? "" : "entry-waiting"}`} style={{ visibility: fontReady || exiting ? "visible" : "hidden" }}>
         {/* Portrait reveal: cut-out in a ring medallion, echoing the hero
             orbit ring. Space reserved from frame one, no shift. */}
         {(
