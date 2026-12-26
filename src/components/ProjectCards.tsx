@@ -1628,6 +1628,22 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       );
   }, [view]);
 
+  /* Toolbox logo / external proof links open a project directly —
+     ring view has no grid card to click (2026-12-26 audit). */
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+      const p = allProjects.find((x) => x.id === id);
+      if (!p) return;
+      const from =
+        rootRef.current?.getBoundingClientRect() ??
+        new DOMRect(window.innerWidth / 2 - 160, window.innerHeight / 2 - 200, 320, 400);
+      setSelected({ p, from });
+    };
+    window.addEventListener("portfolio:open-project", onOpen);
+    return () => window.removeEventListener("portfolio:open-project", onOpen);
+  }, []);
+
   const detail = selected
     ? createPortal(
         <DetailSheet
