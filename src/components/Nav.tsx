@@ -151,6 +151,17 @@ export default function Nav() {
   const mode = usePortfolioStore((s) => s.mode);
   const setMode = usePortfolioStore((s) => s.setMode);
   const [active, setActive] = useState("hero");
+  /* Scrolled: header goes near-solid so mid-scroll content (name/face)
+     passes cleanly UNDER it instead of half-visible through a 70%
+     translucent bar — the "nav cuts the face" look. At rest it stays
+     lighter over the hero. */
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   /* Mobile chapter pill stand-down (Lane B): it is an orientation cue,
      not a permanent overlay — it shows briefly when the chapter
      changes, then retreats so it never sits over card tops while
@@ -475,7 +486,7 @@ export default function Nav() {
           transition={{ duration: morph.ms / 1000, ease: [...MORPH_EASE], times: [0, 0.18, 0.75, 1] }}
         />
       )}
-      <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-[#0B0C0A]/70 backdrop-blur-md">
+      <header data-scrolled={scrolled || undefined} className={`fixed inset-x-0 top-0 z-40 border-b hairline backdrop-blur-md transition-[background-color,box-shadow,opacity,transform] duration-500 ${scrolled ? "bg-[#0B0C0A]/92 shadow-[0_12px_36px_rgba(0,0,0,0.55)]" : "bg-[#0B0C0A]/60"}`}>
         {/* QA fix (2026-12-16): one compact row at every width. The old
             mobile header wrapped to two rows / 149px tall, covering
             section eyebrows on anchor jumps and eating ~18% of a phone
