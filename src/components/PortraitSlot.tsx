@@ -69,6 +69,15 @@ export default function PortraitSlot({
 }) {
   const isPriority = variant === "hero";
   const [hasPhoto, setHasPhoto] = useState(false);
+  /* Dashed placeholder is a missing-photo fallback, not a loading state:
+     on slow networks it sat in the hero for ~17s (2026-12-26 audit).
+     Show it only on error or after 4s with no photo. */
+  const [showPlaceholder, setShowPlaceholder] = useState(false);
+  useEffect(() => {
+    if (hasPhoto) { setShowPlaceholder(false); return; }
+    const t = window.setTimeout(() => setShowPlaceholder(true), 4000);
+    return () => window.clearTimeout(t);
+  }, [hasPhoto]);
   const backRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
@@ -311,7 +320,7 @@ export default function PortraitSlot({
             fetchPriority={isPriority ? "high" : "low"}
             draggable={false}
             onLoad={() => setHasPhoto(true)}
-            onError={() => setHasPhoto(false)}
+            onError={() => { setHasPhoto(false); setShowPlaceholder(true); }}
             className={`absolute inset-0 h-full w-full object-contain object-bottom [filter:grayscale(0.55)_sepia(0.18)_saturate(0.85)_contrast(1.06)_brightness(1.03)_drop-shadow(0_0_26px_rgba(214,218,226,0.38))] ${
               // Client bust: a breath of headroom so the hair never kisses
               // the slot top / CTA pills above it.
@@ -319,7 +328,7 @@ export default function PortraitSlot({
             } ${hasPhoto ? "opacity-100" : "opacity-0"}`}
           />
         </picture>
-        {!hasPhoto && (
+        {!hasPhoto && showPlaceholder && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver-100/40 bg-[#141613] text-center transition hover:border-[#C6F135]">
             <UserRound className="h-10 w-10 text-[#C6F135]" aria-hidden />
             <p className="whitespace-pre-line px-4 text-[11px] font-semibold tracking-[0.22em] text-silver-300">
