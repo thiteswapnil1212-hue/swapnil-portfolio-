@@ -66,7 +66,7 @@ export default function ScrollRig() {
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
-  }, []);
+  }, [isApps]);
 
   useGSAP(() => {
     const bar = document.getElementById("scroll-progress");
@@ -209,7 +209,7 @@ export default function ScrollRig() {
       let bestDist = Infinity;
       for (const el of sections) {
         const r = el.getBoundingClientRect();
-        applyScrub(el, r, vh);
+        if (r.bottom > -vh * 0.5 && r.top < vh * 1.5) applyScrub(el, r, vh);
         if (bestDist === 0) continue;
         if (r.top <= line && r.bottom >= line) {
           best = el;
@@ -353,6 +353,7 @@ export default function ScrollRig() {
         });
       };
       register(document);
+      let revealScanQueued = false;
       revealMO = new MutationObserver((mutations) => {
         for (const m of mutations) {
           m.addedNodes.forEach((node) => {
@@ -363,11 +364,18 @@ export default function ScrollRig() {
         }
         // Layout may have collapsed (grid -> ring, mode switch): any
         // still-hidden reveal now above the viewport must show now.
-        document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
-          if (el.style.opacity === "0" && el.getBoundingClientRect().bottom < 0) {
-            show(el, true);
-          }
-        });
+        // Throttled to one full scan per frame (scroll-jank audit).
+        if (!revealScanQueued) {
+          revealScanQueued = true;
+          requestAnimationFrame(() => {
+            revealScanQueued = false;
+            document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+              if (el.style.opacity === "0" && el.getBoundingClientRect().bottom < 0) {
+                show(el, true);
+              }
+            });
+          });
+        }
       });
       revealMO.observe(document.body, { childList: true, subtree: true });
     }
