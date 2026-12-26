@@ -44,6 +44,21 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
      is discoverability, not decoration. */
   const [hasOpened, setHasOpened] = useState(false);
   const [contactCompact, setContactCompact] = useState(false);
+  /* While the page is scrolling the launcher compacts + dims so it
+     stops covering the text lines passing under it (2026-12-26
+     audit: services/proof/FAQ/contact); it restores 650ms after
+     scroll stops. Never hidden, tap target returns at rest. */
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const onScroll = () => {
+      setScrolling(true);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setScrolling(false), 650);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(t); };
+  }, []);
   const [messages, setMessages] = useState<Msg[]>([{ from: "bot", text: GREETING[mode] }]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -289,7 +304,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           setHasOpened(true);
           setOpen((v) => !v);
         }}
-        className={`group fixed ${mode === "recruiter" ? "max-sm:min-h-11 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"} left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible translate-y-0 opacity-100 ${
+        className={`group fixed ${mode === "recruiter" ? "max-sm:min-h-11 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"} left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible ${scrolling && !open ? "translate-y-2 scale-[0.78] opacity-45" : "translate-y-0 opacity-100"} ${
           open ? "max-sm:invisible max-sm:pointer-events-none" : ""
         }`}
       >
