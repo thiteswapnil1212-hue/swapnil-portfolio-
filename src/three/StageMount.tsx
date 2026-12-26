@@ -47,6 +47,8 @@ function StaticPoster() {
         }}
       />
       <div className="absolute -bottom-[40vmin] -left-[40vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
+      <div className="absolute right-[2%] top-[4%] h-[52vmin] w-[52vmin] rounded-full opacity-70" style={{ background: "radial-gradient(circle, rgba(214,218,226,0.20) 0%, rgba(198,241,53,0.07) 42%, transparent 68%)" }} />
+      <div className="absolute right-[7%] top-[9%] h-[38vmin] w-[38vmin] rounded-full border border-white/20 opacity-50" />
     </div>
   );
 }
@@ -89,21 +91,12 @@ export default function StageMount() {
       window.removeEventListener("keydown", go);
     };
 
-    const lowPowerDevice =
-      (navigator.hardwareConcurrency ?? 8) <= 4 ||
-      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
     function go() {
       if (done) return;
-      /* Low-power: never pull the heavy chunk mid-entry (exit jank) —
-         wait for intro-done; observer/fallback re-trigger then. */
-      if (
-        lowPowerDevice &&
-        document.documentElement.classList.contains("intro-armed") &&
-        !document.documentElement.classList.contains("intro-done")
-      ) {
-        timer = window.setTimeout(go, 600);
-        return;
-      }
+      /* Low-power loads during entry too (2026-12-26 audit): delaying
+         till intro-done made the entry a black void and the canvas
+         late-pop after exit. Stage already runs lite geometry +
+         DPR 1 on these devices; the poster crossfades under it. */
       done = true;
       cleanup();
       // Re-check at trigger time: reduced-motion / data-saver may have
@@ -139,10 +132,7 @@ export default function StageMount() {
     //    lands during the letter beats and the ring awakens behind
     //    the name. Low-power devices skip this and keep the 2D entry;
     //    the stage still loads after intro via the triggers below.
-    if (
-      !lowPowerDevice &&
-      document.documentElement.classList.contains("intro-armed")
-    ) {
+    if (document.documentElement.classList.contains("intro-armed")) {
       // Start fetch+parse early; download runs parallel to the letter
       // beats, the ring joins mid-entry instead of after it.
       timer = window.setTimeout(go, 60);
