@@ -10,9 +10,9 @@ import { faqs } from "@/content/faqs";
 
 const SITE = "https://swapnil-thite.vercel.app";
 const PERSON_ID = `${SITE}/#swapnil-thite`;
-const LAST_MODIFIED = "2026-12-20"; // bump with sitemap.ts on real content change only
+const LAST_MODIFIED = "2026-12-26"; // bump with sitemap.ts on real content change only
 const DESCRIPTION = "Swapnil Thite builds AI products and premium websites: ANVIX, SkillGrid and Mauli Interior. AI & DS student in Pune, open to internships and freelance work.";
-const RECRUITER_DESCRIPTION = "Swapnil Thite — AI & DS student at DY Patil Institute of Technology, Pune, building ANVIX, SkillGrid and StockSense AI. Open to remote part-time Software Engineering / AI Product internships.";
+const RECRUITER_DESCRIPTION = "Swapnil Thite — AI & DS student at DY Patil Institute of Technology, Pune, building ANVIX, SkillGrid and StockSense AI. 1 open-source PR merged, 13 in review. Open to remote part-time Software Engineering / AI Product internships.";
 const RECRUITER_TITLE = "Swapnil Thite — Software Engineering / AI Product Intern";
 
 const services = [
