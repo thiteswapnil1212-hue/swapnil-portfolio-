@@ -95,6 +95,11 @@ function PosterFallback() {
         }}
       />
       <div className="absolute -bottom-[40vmin] -left-[40vmin] h-[46vmin] w-[46vmin] rounded-full border border-white/10 border-b-[#C6F135]/40 opacity-20 md:opacity-35" />
+      {/* Hero-park glow (top-right, beside the portrait): the poster
+          already hints where the sculpture will awaken, so the
+          poster->canvas swap is a brightening, not a jump. */}
+      <div className="absolute right-[2%] top-[4%] h-[52vmin] w-[52vmin] rounded-full opacity-70" style={{ background: "radial-gradient(circle, rgba(214,218,226,0.20) 0%, rgba(198,241,53,0.07) 42%, transparent 68%)" }} />
+      <div className="absolute right-[7%] top-[9%] h-[38vmin] w-[38vmin] rounded-full border border-white/20 opacity-50" />
     </div>
   );
 }
@@ -527,7 +532,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
 
     // Hero on mobile: smaller, pushed off the centred name, and dimmed —
     // the portrait is the subject there, not the sculpture.
-    const heroDim = isMobile ? 0.52 : 1;
+    const heroDim = isMobile ? 0.88 : 1;
     /* Hero-exit transit envelope: peaks mid-exit, where the sculpture
        is between hero park and edge park — shrink/sink/dim there (in
        targetScale/targetZ below) on top of the closing mask. */
@@ -555,15 +560,29 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     /* Hero park is mode-sided: recruiter left, client right — toggling
        sends the sculpture across the portrait with rotation (below),
        arcing up and sinking back mid-crossing, settling ~2.8s later. */
-    const heroX = stageState.pointerX * 0.35 + modeP.current * halfW * (isMobile ? 0.38 : 0.3);
-    const heroY = -0.32 + stageState.pointerY * 0.25 + crossE * 0.38;
+    /* Park BESIDE the portrait, top-right, in BOTH modes (2026-12-26
+       "3d element nhi dikhta"): the old mode-sided park put recruiter
+       behind the headline (left) and client behind the portrait
+       centre — knot body invisible either way. Portrait centre sits
+       ~0.55 NDC right on desktop; park at ~0.68 halfW / y +0.85 so
+       the knot peeks over the portrait's top-right shoulder, clear of
+       headline, pitch and face (canvas is behind main, so it can
+       never cover the face). Mode toggle now shifts it a short
+       travel + spin instead of crossing the copy. Mobile: upper-right
+       corner, smaller but actually visible. */
+    const heroX =
+      stageState.pointerX * 0.3 +
+      halfW * (isMobile ? 0.84 : 0.74) +
+      modeP.current * halfW * (isMobile ? 0.05 : 0.055);
+    const heroY =
+      (isMobile ? 1.42 : 0.95) + stageState.pointerY * 0.22 + crossE * 0.3 - modeP.current * 0.1;
 
     let targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
     let targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
     let targetZ =
       THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence - 0.7 * exitE;
     let targetScale =
-      THREE.MathUtils.lerp(guideScale, 0.92 * (isMobile ? 0.48 : 1), presence) *
+      THREE.MathUtils.lerp(guideScale, isMobile ? 0.36 : 0.82, presence) *
       (1 - 0.16 * crossE * presence) *
       (1 - 0.18 * exitE) *
       (1 - 0.12 * mW * presence);
@@ -572,10 +591,10 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       // Awakening: rise from deep/small to a ring framing the name,
       // slight orbit drift, then hand back to the hero park on exit.
       const awaken = THREE.MathUtils.smoothstep(entryT, 0, 0.3);
-      const entryScale = (isMobile ? 0.44 : 0.5) * (0.55 + 0.45 * awaken);
-      targetX = THREE.MathUtils.lerp(targetX, Math.sin(entryT * Math.PI * 1.2) * 0.22, entryW);
-      targetY = THREE.MathUtils.lerp(targetY, 0.55, entryW);
-      targetZ = THREE.MathUtils.lerp(targetZ, -1.7 + awaken * 0.5, entryW);
+      const entryScale = (isMobile ? 0.62 : 0.8) * (0.6 + 0.4 * awaken);
+      targetX = THREE.MathUtils.lerp(targetX, Math.sin(entryT * Math.PI * 1.2) * 0.18, entryW);
+      targetY = THREE.MathUtils.lerp(targetY, 0.38, entryW);
+      targetZ = THREE.MathUtils.lerp(targetZ, -0.95 + awaken * 0.35, entryW);
       targetScale = THREE.MathUtils.lerp(targetScale, entryScale, entryW);
     }
 
@@ -754,27 +773,39 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
 
   return (
     <group ref={group}>
+      {/* Backlight halo: depth layer behind the knot so the chrome
+          reads against charcoal even where the portrait occludes its
+          centre. Basic material, fog-free, never over copy (canvas
+          mask + behind main). */}
+      <mesh position={[0, 0, -0.9]}>
+        <circleGeometry args={[1.3, 48]} />
+        <meshBasicMaterial color="#9aa3ad" transparent opacity={0.1} depthWrite={false} fog={false} />
+      </mesh>
+      <mesh position={[0.35, 0.3, -1.1]}>
+        <circleGeometry args={[1.05, 48]} />
+        <meshBasicMaterial color="#C6F135" transparent opacity={0.06} depthWrite={false} fog={false} />
+      </mesh>
       {/* Liquid chrome sculpture: twisted ribbon knot + small core. */}
       <mesh ref={blob}>
-        <torusKnotGeometry args={[0.72, 0.21, lite ? 140 : 220, lite ? 24 : 36]} />
-        <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.07} envMapIntensity={3.4} clearcoat={0.5} />
+        <torusKnotGeometry args={[0.72, 0.23, lite ? 140 : 220, lite ? 24 : 36]} />
+        <meshPhysicalMaterial color="#eef1f5" metalness={0.88} roughness={0.16} envMapIntensity={4.4} clearcoat={0.6} emissive="#5b636e" emissiveIntensity={0.6} />
       </mesh>
       <mesh ref={core}>
         <icosahedronGeometry args={[0.34, lite ? 12 : 24]} />
-        <meshPhysicalMaterial color="#e8eaee" metalness={1} roughness={0.05} envMapIntensity={3.6} />
+        <meshPhysicalMaterial color="#f4f6f9" metalness={0.88} roughness={0.14} envMapIntensity={4.6} emissive="#6a727d" emissiveIntensity={0.65} />
       </mesh>
       {/* Chrome orbit ring + lime progress arc on its faint track. */}
       <group ref={ring}>
         <mesh>
-          <torusGeometry args={[1.85, 0.075, lite ? 20 : 28, lite ? 120 : 180]} />
-          <meshPhysicalMaterial color="#f2f3f5" metalness={1} roughness={0.1} envMapIntensity={3.4} />
+          <torusGeometry args={[1.85, 0.095, lite ? 20 : 28, lite ? 120 : 180]} />
+          <meshPhysicalMaterial color="#eef1f5" metalness={0.88} roughness={0.18} envMapIntensity={4.2} emissive="#4c545e" emissiveIntensity={0.55} />
         </mesh>
         <mesh ref={track} rotation={[0, 0, Math.PI / 2]}>
           <torusGeometry args={[1.85, 0.028, 10, lite ? 90 : 140]} />
           <meshBasicMaterial color="#C6F135" transparent opacity={0.1} depthWrite={false} />
         </mesh>
         <mesh ref={arcMesh} rotation={[0, 0, Math.PI / 2]} scale={[-1, 1, 1]}>
-          <torusGeometry args={[1.85, 0.085, 16, 128]} />
+          <torusGeometry args={[1.85, 0.105, 16, 128]} />
           <meshPhysicalMaterial
             color="#C6F135"
             emissive="#C6F135"
@@ -920,6 +951,7 @@ function AmbientParticles({ lite }: { lite: boolean }) {
 
 export default function Stage() {
   const [mounted, setMounted] = useState(false);
+  const [posterGone, setPosterGone] = useState(false);
   const [active, setActive] = useState(true);
   const [staticMode, setStaticMode] = useState(false);
   const [lite, setLite] = useState(false);
@@ -988,27 +1020,41 @@ export default function Stage() {
     return () => io.disconnect();
   }, [mounted]);
 
+  useEffect(() => {
+    if (!mounted) return;
+    const t = window.setTimeout(() => setPosterGone(true), 900);
+    return () => window.clearTimeout(t);
+  }, [mounted]);
+
   if (staticMode) return <PosterFallback />;
   if (!mounted) return <PosterFallback />;
 
   return (
     <StageErrorBoundary>
-      <div ref={wrapRef} aria-hidden className="stage-canvas-wrap pointer-events-none fixed inset-0 z-[15]">
+      {/* Poster crossfades out under the awakening canvas (900ms) and
+          the canvas fades in — no late-pop swap on refresh. */}
+      {!posterGone && (
+        <div aria-hidden className="stage-poster-fade pointer-events-none fixed inset-0 z-0">
+          <PosterFallback />
+        </div>
+      )}
+      <div ref={wrapRef} aria-hidden className="stage-canvas-wrap stage-canvas-in pointer-events-none fixed inset-0 z-[15]">
         <Canvas
           dpr={dpr}
           frameloop={active ? "always" : "never"}
           camera={{ position: [0, 0, 6.4], fov: 42 }}
           gl={{ antialias: !lite, alpha: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
-            gl.toneMappingExposure = 1.6;
+            gl.toneMappingExposure = 1.78;
           }}
         >
           <Suspense fallback={null}>
             <fog attach="fog" args={["#0B0C0A", 8, 16]} />
             <ambientLight intensity={0.35} />
-            <directionalLight position={[4, 6, 6]} intensity={2.2} />
+            <directionalLight position={[4, 6, 6]} intensity={2.7} />
             {/* Subtle electric-lime rim from behind-left; chrome stays silver. */}
-            <directionalLight position={[-6, 3, -4]} intensity={1.1} color="#C6F135" />
+            <directionalLight position={[-6, 3, -4]} intensity={1.5} color="#C6F135" />
+            <directionalLight position={[6, 4, -3]} intensity={1.8} color="#ffffff" />
             <pointLight position={[-5, -2, 4]} intensity={18} />
             <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
             <CameraRig />
@@ -1017,7 +1063,7 @@ export default function Stage() {
             <Environment resolution={lite ? 128 : 256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
                 <Lightformer form="circle" intensity={12} position={[0, 5, -9]} scale={2} />
-                <Lightformer intensity={7} position={[0, 6, 2]} scale={[6, 0.7, 1]} />
+                <Lightformer intensity={9} position={[0, 6, 2]} scale={[6, 0.7, 1]} />
                 <Lightformer intensity={5} position={[-5, 1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer intensity={5} position={[5, -1, -1]} scale={[3, 0.8, 1]} />
                 <Lightformer color="#ffffff" intensity={3} position={[0, -5, 0]} scale={[4, 1, 1]} />
