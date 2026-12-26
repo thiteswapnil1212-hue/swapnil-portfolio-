@@ -35,6 +35,12 @@ type Phase = "hidden" | "showing" | "exiting" | "shield" | "done";
 
 const MODE_STORAGE_KEY = "swapnil-portfolio-mode-v2";
 
+/* Entry plays on every full load/refresh (Swapnil 2026-12-25), but NOT
+   on in-app navigation back home (apps -> home replayed 5s + re-locked
+   scroll, 2026-12-26 audit). Module state resets on a real reload and
+   survives SPA route changes, which is exactly that split. */
+let entryPlayedThisDocument = false;
+
 /* Exit start + exit duration = total budget per audience. */
 const TIMING = {
   client: { exitStart: 4200, exit: 800 },
@@ -98,6 +104,7 @@ function decideInitial(): { show: boolean; mode: Mode } {
   if ((window as unknown as { __introFailsafe?: boolean }).__introFailsafe) {
     return { show: false, mode };
   }
+  if (entryPlayedThisDocument) return { show: false, mode };
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return { show: false, mode };
@@ -182,6 +189,7 @@ export default function Intro() {
        lime pulse + tappable SKIP only. Letters render once Clash is
        loaded (700ms cap) so there is no fallback-font name or jump;
        cover lifts only after that first beat can paint. */
+    entryPlayedThisDocument = true;
     document.documentElement.classList.add("entry-lock");
     let fontCap = 0;
     Promise.race([
@@ -205,8 +213,13 @@ export default function Intro() {
        never below the point where letters/chips can actually be read —
        the total stretches instead of crushing the beats. */
     const minHold = decided.mode === "recruiter" ? 2300 : 3300;
-    const exitIn = Math.max(minHold, budget.exitStart - elapsed);
-    setDelayScale(Math.min(1, Math.max(0.82, exitIn / budget.exitStart)));
+    /* Hard cap (2026-12-26 audit: slow hydration stretched entry to
+       ~10s): exit must start by budget + 1.5s grace from navigation,
+       beats compress (delayScale floor 0.45) instead of total growing.
+       Floor 500ms so a very late mount still shows a beat, not a blink. */
+    const capExitIn = budget.exitStart + 1500 - elapsed;
+    const exitIn = Math.max(500, Math.min(Math.max(minHold, budget.exitStart - elapsed), capExitIn));
+    setDelayScale(Math.min(1, Math.max(0.45, exitIn / budget.exitStart)));
 
     let cancelled = false;
     const timers: number[] = [];
@@ -513,6 +526,8 @@ export default function Intro() {
             <img
               src="/swapnil-cutout.webp"
               alt=""
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full rounded-full border border-[rgba(220,222,228,0.25)] bg-[#141613] object-cover object-top"
             />
           </div>
