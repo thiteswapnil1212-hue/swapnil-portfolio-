@@ -10,13 +10,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://swapnil-thite.vercel.app",
-      lastModified: new Date("2026-12-20"),
+      lastModified: new Date("2026-12-26"),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: "https://swapnil-thite.vercel.app/recruiter",
-      lastModified: new Date("2026-12-22"),
+      lastModified: new Date("2026-12-26"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
