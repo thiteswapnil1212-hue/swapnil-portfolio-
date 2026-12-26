@@ -101,8 +101,8 @@ check(
   "proof: no fake ratings/testimonials in rendered copy",
 );
 check(
-  proofSrc.includes("1 PR merged · 13 in review"),
-  "proof: open-source 1 PR merged · 13 in review",
+  proofSrc.includes("1 PR merged · 15 in review"),
+  "proof: open-source 1 PR merged · 15 in review",
 );
 
 /* --- Lane 3: Ask Swapnil knowledge base --- */
@@ -154,11 +154,11 @@ for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
 /* --- P0 recruiter lane 2026-12-24 --- */
 const expSrc = read("src/components/Experiences.tsx");
 const pageSrc = read("src/app/page.tsx");
-check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("PR MERGED") && expSrc.includes("13 <span"), "p0: recruiter proof strip 1 PR merged · 13 in review");
+check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("PR MERGED") && expSrc.includes("15 <span"), "p0: recruiter proof strip 1 PR merged · 15 in review");
 check(!expSrc.includes("SEE CREDENTIALS"), "p0: hero credentials CTA replaced");
 check(pageSrc.includes("<RecruiterProofStrip />"), "p0: proof strip mounted recruiter");
 check(!pageSrc.includes("<RecruiterTimeline />") && !pageSrc.includes("<Direction />"), "p0: track record + current focus cut from recruiter");
-check(proofSrc.includes("1 PR merged") && askSrc.includes("1 PR merged") && askSrc.includes("13 in review"), "p0: PR tally 1 merged · 13 review consistent client + chat");
+check(proofSrc.includes("1 PR merged") && askSrc.includes("1 PR merged") && askSrc.includes("15 in review"), "p0: PR tally 1 merged · 15 review consistent client + chat");
 check(read("src/components/Sections.tsx").includes("CredentialRow"), "p0: credentials compact rows");
 check(askWidgetSrc.includes("Projects, stack, availability"), "smallfix: recruiter chat header has no Prices");
 check(!proofSrc.includes("8 pull requests") && !askSrc.includes("8 pull requests"), "smallfix: no stale 8 PR count");
@@ -199,7 +199,7 @@ check(introSrc.includes("client: { exitStart: 4200, exit: 800 }"), "entry: clien
 check(introSrc.includes("recruiter: { exitStart: 3000, exit: 700 }"), "entry: recruiter budget 3.7s noticeable");
 check(!introSrc.includes("swapnil-entry-seen-v1") && !read("src/app/layout.tsx").includes("entry-repeat"), "entry: plays every load/refresh, no session gate");
 check(introSrc.includes('data-entry-skip="always"') && introSrc.includes("prefers-reduced-motion"), "entry: skip always + reduced motion");
-check(introSrc.includes("PR MERGED · 13 IN REVIEW") && introSrc.includes("FREE MOCKUP"), "entry: proof chips inside entry, PR tally current");
+check(introSrc.includes("PR MERGED · 15 IN REVIEW") && introSrc.includes("FREE MOCKUP"), "entry: proof chips inside entry, PR tally current");
 check((expSrc.match(/data-entry-name-target/g) || []).length === 2, "entry: hero lockup targets both modes");
 check(!introSrc.includes("BEAT_WORDS") && !introSrc.includes("intro-orbit"), "entry: old ring/beat show removed");
 check(introSrc.includes("const minHold = decided.mode === \"recruiter\" ? 2300 : 3300"), "entry: readable min-hold, hydration cannot crush beats");
@@ -226,7 +226,7 @@ check(read("src/components/ScrollRig.tsx").includes("[isApps]"), "p1: lenis boun
 check(read("src/components/PortraitSlot.tsx").includes("showPlaceholder"), "p1: portrait placeholder not a loading state");
 
 /* --- PR proof + entry depth lane 2026-12-26 --- */
-// Verified tally: 1 merged (AFFiNE #16127) + 13 in review, every surface.
+// Verified tally: 1 merged (AFFiNE #16127) + 15 in review, every surface.
 const tallyFiles = {
   "src/components/Experiences.tsx": expSrc,
   "src/components/ProofMockup.tsx": proofSrc,
@@ -238,12 +238,12 @@ const tallyFiles = {
   "src/app/recruiter/page.tsx": read("src/app/recruiter/page.tsx"),
 };
 for (const [f, src] of Object.entries(tallyFiles)) {
-  check(/1 (PR|open-source PR) merged/.test(src) && /13 (in review|IN REVIEW)/.test(src), `pr tally current: ${f}`);
+  check(/1 (PR|open-source PR) merged/.test(src) && /15 (in review|IN REVIEW)/.test(src), `pr tally current: ${f}`);
 }
-for (const name of ["AFFiNE", "Excalidraw", "Documenso", "Immich", "Hoppscotch", "Plane", "Linkwarden", "Langfuse", "Supabase", "PLANKA", "Backstage", "Appsmith", "PostHog", "Umami"]) {
+for (const name of ["AFFiNE", "Excalidraw", "Documenso", "Immich", "Hoppscotch", "Plane", "Linkwarden", "Langfuse", "Supabase", "PLANKA", "Backstage", "Appsmith", "PostHog", "Umami", "Plausible", "NocoDB"]) {
   check(expSrc.includes(name) && proofSrc.includes(name) && askSrc.includes(name), `pr names list incl ${name}: strip + client + chat`);
 }
-const stalePr = /\b1[012] (PRs?|pull requests?)\b|\b1[012] (in review|IN REVIEW)\b|PRS IN REVIEW(?!.*MERGED)/;
+const stalePr = /\b1[0-4] (PRs?|pull requests?)\b|\b1[0-4] (in review|IN REVIEW)\b|PRS IN REVIEW(?!.*MERGED)/;
 const staleHits = copyFiles.filter((f) => stalePr.test(read(f)));
 check(staleHits.length === 0, `pr tally: no stale count variants${staleHits.length ? " in " + staleHits.join(",") : ""}`);
 // Entry depth + spring, budgets untouched (checked above).
