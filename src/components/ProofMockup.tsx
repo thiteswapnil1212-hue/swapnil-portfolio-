@@ -16,9 +16,9 @@ import { ArrowUpRight, BadgeCheck, Download, Github, Layers } from "lucide-react
  *  - SkillGrid APK direct download 1.1 MB: src/content/apps.ts +
  *    public/downloads/skillgrid.apk.
  *  - Open source, verified 2026-12-26: 1 PR merged (AFFiNE #16127,
- *    2026-12-25) + 13 in review — Excalidraw, Documenso, Immich,
+ *    2026-12-25) + 15 in review — Excalidraw, Documenso, Immich,
  *    Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA,
- *    Backstage, Appsmith, PostHog, Umami. This tally drifts as PRs merge/close —
+ *    Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB. This tally drifts as PRs merge/close —
  *    re-check before push.
  *  - Credentials exist on the recruiter side: #credentials section.
  *  - Mauli numbers: none claimed (llms-full: "no sales numbers
@@ -58,8 +58,8 @@ const proof = [
   },
   {
     icon: Github,
-    title: "1 PR merged · 13 in review",
-    body: "Open source: AFFiNE merged. In review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog and Umami.",
+    title: "1 PR merged · 15 in review",
+    body: "Open source: AFFiNE merged. In review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible and NocoDB.",
     href: "https://github.com/thiteswapnil1212-hue",
     cta: "GitHub profile",
     external: true,
