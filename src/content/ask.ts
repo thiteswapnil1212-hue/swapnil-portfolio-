@@ -195,7 +195,7 @@ export const askChunks: AskChunk[] = [
     title: "GitHub and open source",
     keywords: "github open source pr pull request contributions code profile repos",
     answer:
-      "GitHub: github.com/thiteswapnil1212-hue. 10 pull requests in review across Plane, Hoppscotch, Immich, Documenso, Excalidraw, Linkwarden, Langfuse, AFFiNE, Supabase and Planka.",
+      "GitHub: github.com/thiteswapnil1212-hue. 1 PR merged (AFFiNE #16127) · 13 in review across Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog and Umami.",
     actions: [
       { label: "GitHub profile", href: "https://github.com/thiteswapnil1212-hue", external: true },
       { label: "See projects", href: "#cards" },
