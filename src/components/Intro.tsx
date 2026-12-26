@@ -61,11 +61,11 @@ const ROLE_LINE: Record<Mode, string> = {
 };
 
 /* Proof inside the entry, final values only — the same facts the hero
-   and proof strip carry (1 PR merged · 16 in review, verified 2026-12-26). */
+   and proof strip carry (1 PR merged · 15 in review, verified 2026-12-26). */
 const PROOF_CHIPS: Record<Mode, ReadonlyArray<readonly [string, string]>> = {
   recruiter: [
     ["3", "LIVE PRODUCTS"],
-    ["1", "PR MERGED · 16 IN REVIEW"],
+    ["1", "PR MERGED · 15 IN REVIEW"],
     ["1,389", "ANVIX TESTS"],
     ["APK", "DIRECT DOWNLOAD"],
   ],
