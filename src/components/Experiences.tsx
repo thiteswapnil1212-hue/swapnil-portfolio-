@@ -188,7 +188,9 @@ function handleProofClick(e: ReactMouseEvent<HTMLAnchorElement>, href: string) {
 export function RecruiterHero() {
   return (
     <section id="hero" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
+      {/* Wash is TRANSLUCENT: an opaque wash hid the Stage sculpture
+          behind main entirely ("3d element nhi dikhta", 2026-12-26). */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,rgba(32,35,28,0.5)_0%,rgba(20,22,19,0.32)_48%,transparent_82%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-6 pt-16 sm:grid sm:items-center sm:gap-10 sm:pb-16 sm:pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents sm:block">
@@ -272,8 +274,8 @@ export function RecruiterHero() {
    buried in cards or only on the client side. Directly under the hero:
    3 live builds with live links, open-source PRs, test count, APK.
    Facts verified 2026-12-26: 1 PR merged (AFFiNE #16127, 2026-12-25)
-   + 15 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane,
-   Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB);
+   + 16 in review (Excalidraw, Documenso, Immich, Hoppscotch, Plane,
+   Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB, Ant Design);
    ANVIX 1,389 tests; SkillGrid APK 1.1 MB. */
 const proofLive = [
   { name: "ANVIX", href: "https://anvix-ai.vercel.app" },
@@ -302,9 +304,9 @@ export function RecruiterProofStrip() {
         </div>
         <div className={cell}>
           <p className={label}>OPEN SOURCE</p>
-          <p className="display mt-2 text-[1.7rem] font-semibold leading-tight text-silver-100">1 <span className="text-base text-silver-300">PR MERGED</span> <span className="text-[#C6F135]">·</span> 15 <span className="text-base text-silver-300">IN REVIEW</span></p>
+          <p className="display mt-2 text-[1.7rem] font-semibold leading-tight text-silver-100">1 <span className="text-base text-silver-300">PR MERGED</span> <span className="text-[#C6F135]">·</span> 16 <span className="text-base text-silver-300">IN REVIEW</span></p>
           <p className="mt-1 text-sm leading-relaxed text-silver-300">
-            AFFiNE merged. In review: Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible and NocoDB.
+            AFFiNE merged. In review: Excalidraw, Documenso, Immich, Hoppscotch, Plane, Linkwarden, Langfuse, Supabase, PLANKA, Backstage, Appsmith, PostHog, Umami, Plausible, NocoDB and Ant Design.
           </p>
           <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none">
             GITHUB PROFILE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -512,7 +514,7 @@ export function ClientHero() {
           html.intro-armed #hero .proof-connector { animation: none; }
         }
       `}</style>
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,#20231C_0%,#141613_48%,#0B0C0A_80%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_78%_40%,rgba(32,35,28,0.5)_0%,rgba(20,22,19,0.32)_48%,transparent_82%)]" />
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-32 pt-16 sm:gap-4 sm:pb-40 lg:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents lg:block">
