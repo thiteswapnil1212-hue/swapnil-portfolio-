@@ -67,6 +67,65 @@ interface GuideState {
   marquee?: number;
 }
 const guide = stageState as typeof stageState & GuideState;
+/* Premium animation lane (2026-12-29): sculpture -> dust-trail channel.
+   ChromeRing publishes its world position/velocity each frame (no React
+   re-renders); SculptureTrail emits capped chrome dust from it during
+   entry, hero idle and scroll travel. Canvas frameloop already pauses
+   offscreen/hidden, so the trail pauses with it. */
+const sculptureTrail = {
+  x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+  speed: 0, scale: 1, entryW: 0, presence: 1, dim: 1, ready: false,
+};
+
+/* Shared chrome-shader uniforms: one clock + one glow dimmer for every
+   sculpture material, updated once per frame in ChromeRing. */
+const chromeUniforms = {
+  uChromeTime: { value: 0 },
+  uChromeGlow: { value: 1 },
+};
+
+/**
+ * Enhanced chrome: MeshPhysicalMaterial (env reflections stay) plus a
+ * shader-injected fresnel rim and a slow silver light band sweeping the
+ * form, with a whisper of lime only where the band crosses the rim.
+ * No postprocessing pass — one extra term in the existing fragment
+ * shader, so mobile cost is unchanged in practice.
+ */
+function makeChromeMaterial(params: THREE.MeshPhysicalMaterialParameters) {
+  const mat = new THREE.MeshPhysicalMaterial(params);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uChromeTime = chromeUniforms.uChromeTime;
+    shader.uniforms.uChromeGlow = chromeUniforms.uChromeGlow;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec3 vChromeObj;",
+      )
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvChromeObj = position;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float uChromeTime;\nuniform float uChromeGlow;\nvarying vec3 vChromeObj;",
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        {
+          vec3 chromeView = normalize(vViewPosition);
+          float chromeFresnel = pow(1.0 - clamp(dot(chromeView, normalize(normal)), 0.0, 1.0), 3.0);
+          float chromeCoord = dot(normalize(vChromeObj + vec3(0.001)), normalize(vec3(0.72, 0.48, 0.35)));
+          float chromeBand = pow(max(0.0, sin(chromeCoord * 3.14159 - uChromeTime * 0.85)), 8.0);
+          totalEmissiveRadiance += vec3(0.82, 0.86, 0.92) * chromeFresnel * 0.34 * uChromeGlow;
+          totalEmissiveRadiance += vec3(0.78, 0.95, 0.21) * chromeBand * (0.2 + 0.8 * chromeFresnel) * 0.16 * uChromeGlow;
+        }`,
+      );
+  };
+  mat.customProgramCacheKey = () => "premium-chrome-v1";
+  return mat;
+}
 
 class StageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -219,6 +278,8 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const track = useRef<THREE.Mesh>(null);
   const arcMesh = useRef<THREE.Mesh>(null);
   const nodesGroup = useRef<THREE.Group>(null);
+  const orbitLight = useRef<THREE.PointLight>(null);
+  const prevTrailPos = useRef<THREE.Vector3 | null>(null);
   const nodeLines = useRef<THREE.LineSegments>(null);
   const placed = useRef(false);
   const wasEntry = useRef(false);
@@ -265,6 +326,19 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
   const setSceneReady = usePortfolioStore((s) => s.setSceneReady);
   const storeHandle = usePortfolioStoreHandle();
   const network = useNodeNetwork(lite);
+  /* Shader-enhanced chrome for the three hero forms (knot, core, ring). */
+  const chromeMats = useMemo(
+    () => ({
+      knot: makeChromeMaterial({ color: "#eef1f5", metalness: 0.88, roughness: 0.16, envMapIntensity: 4.4, clearcoat: 0.6, emissive: "#5b636e", emissiveIntensity: 0.6 }),
+      core: makeChromeMaterial({ color: "#f4f6f9", metalness: 0.88, roughness: 0.14, envMapIntensity: 4.6, emissive: "#6a727d", emissiveIntensity: 0.65 }),
+      ring: makeChromeMaterial({ color: "#eef1f5", metalness: 0.88, roughness: 0.18, envMapIntensity: 4.2, emissive: "#4c545e", emissiveIntensity: 0.55 }),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => Object.values(chromeMats).forEach((m) => m.dispose()),
+    [chromeMats],
+  );
 
   useEffect(() => {
     setSceneReady(true);
@@ -782,6 +856,43 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       }
     }
 
+    // --- Premium lane: chrome clock/glow, orbiting light, dust trail ----
+    chromeUniforms.uChromeTime.value = t;
+    chromeUniforms.uChromeGlow.value = 0.3 + 0.7 * f.dim + entryW * 0.35;
+    if (orbitLight.current) {
+      /* One silver point light slowly orbiting the sculpture: the
+         reflection travels across the chrome even when the form is
+         parked, which static env light alone never does. Intensity
+         scales with group scale squared (distance scales with it). */
+      const la = t * 0.55;
+      orbitLight.current.position.set(Math.cos(la) * 3.1, Math.sin(t * 0.37) * 1.6 + 0.6, Math.sin(la) * 2.2 + 1.4);
+      orbitLight.current.intensity =
+        15 * g.scale.x * g.scale.x * (0.45 + 0.55 * f.dim) * (1 + entryW * 0.8);
+    }
+    {
+      const prev = prevTrailPos.current;
+      if (prev && dt > 0) {
+        const k = 1 - Math.exp(-6 * dt);
+        sculptureTrail.vx += ((g.position.x - prev.x) / dt - sculptureTrail.vx) * k;
+        sculptureTrail.vy += ((g.position.y - prev.y) / dt - sculptureTrail.vy) * k;
+        sculptureTrail.vz += ((g.position.z - prev.z) / dt - sculptureTrail.vz) * k;
+      } else {
+        sculptureTrail.vx = sculptureTrail.vy = sculptureTrail.vz = 0;
+      }
+      prevTrailPos.current = prev
+        ? prev.copy(g.position)
+        : g.position.clone();
+      sculptureTrail.x = g.position.x;
+      sculptureTrail.y = g.position.y;
+      sculptureTrail.z = g.position.z;
+      sculptureTrail.speed = Math.hypot(sculptureTrail.vx, sculptureTrail.vy, sculptureTrail.vz);
+      sculptureTrail.scale = g.scale.x;
+      sculptureTrail.entryW = entryW;
+      sculptureTrail.presence = presence;
+      sculptureTrail.dim = f.dim;
+      sculptureTrail.ready = true;
+    }
+
     // --- Dimming ------------------------------------------------------------
     for (const { mat, env, emissive } of mats.current) {
       mat.envMapIntensity = env * (0.16 + 0.84 * f.dim);
@@ -793,6 +904,7 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
 
   return (
     <group ref={group}>
+      <pointLight ref={orbitLight} color="#ffffff" intensity={0} distance={0} decay={2} />
       {/* Backlight halo: depth layer behind the knot so the chrome
           reads against charcoal even where the portrait occludes its
           centre. Basic material, fog-free, never over copy (canvas
@@ -808,17 +920,17 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
       {/* Liquid chrome sculpture: twisted ribbon knot + small core. */}
       <mesh ref={blob}>
         <torusKnotGeometry args={[0.72, 0.23, lite ? 140 : 220, lite ? 24 : 36]} />
-        <meshPhysicalMaterial color="#eef1f5" metalness={0.88} roughness={0.16} envMapIntensity={4.4} clearcoat={0.6} emissive="#5b636e" emissiveIntensity={0.6} />
+        <primitive object={chromeMats.knot} attach="material" />
       </mesh>
       <mesh ref={core}>
         <icosahedronGeometry args={[0.34, lite ? 12 : 24]} />
-        <meshPhysicalMaterial color="#f4f6f9" metalness={0.88} roughness={0.14} envMapIntensity={4.6} emissive="#6a727d" emissiveIntensity={0.65} />
+        <primitive object={chromeMats.core} attach="material" />
       </mesh>
       {/* Chrome orbit ring + lime progress arc on its faint track. */}
       <group ref={ring}>
         <mesh>
           <torusGeometry args={[1.85, 0.095, lite ? 20 : 28, lite ? 120 : 180]} />
-          <meshPhysicalMaterial color="#eef1f5" metalness={0.88} roughness={0.18} envMapIntensity={4.2} emissive="#4c545e" emissiveIntensity={0.55} />
+          <primitive object={chromeMats.ring} attach="material" />
         </mesh>
         <mesh ref={track} rotation={[0, 0, Math.PI / 2]}>
           <torusGeometry args={[1.85, 0.028, 10, lite ? 90 : 140]} />
@@ -912,61 +1024,215 @@ function CameraRig() {
   return null;
 }
 
-function AmbientParticles({ lite }: { lite: boolean }) {
+/* Shared dust sprite shader: round soft points (the old PointsMaterial
+   drew hard squares), silver chrome dust with ~12% lime, per-particle
+   size/phase/twinkle. One program for ambient dust and the trail. */
+const DUST_VERTEX = /* glsl */ `
+  attribute vec4 aSeed; // size, phase, lime flag, speed
+  attribute float aLife; // 1 = ambient (always), trail = remaining life
+  uniform float uTime;
+  uniform float uPixelRatio;
+  uniform float uDrift;
+  varying float vAlpha;
+  varying float vLime;
+  void main() {
+    vec3 pos = position;
+    float ph = aSeed.y * 6.28318;
+    pos.x += sin(uTime * 0.11 * aSeed.w + ph) * 0.22 * uDrift;
+    pos.y += cos(uTime * 0.09 * aSeed.w + ph * 1.7) * 0.16 * uDrift;
+    pos.z += sin(uTime * 0.07 * aSeed.w + ph * 0.6) * 0.12 * uDrift;
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    float twinkle = 0.72 + 0.28 * sin(uTime * (0.6 + aSeed.w) + ph * 3.0);
+    vAlpha = twinkle * smoothstep(0.0, 0.18, aLife) * (0.35 + 0.65 * aLife);
+    vLime = aSeed.z;
+    gl_PointSize = clamp(aSeed.x * uPixelRatio * (7.5 / max(1.0, -mv.z)), 1.0, 7.0 * uPixelRatio);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const DUST_FRAGMENT = /* glsl */ `
+  uniform float uOpacity;
+  varying float vAlpha;
+  varying float vLime;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float disc = smoothstep(0.5, 0.08, d);
+    vec3 silver = vec3(0.87, 0.89, 0.93);
+    vec3 lime = vec3(0.78, 0.95, 0.21);
+    vec3 col = mix(silver, lime, vLime);
+    gl_FragColor = vec4(col, disc * vAlpha * uOpacity);
+    if (gl_FragColor.a < 0.004) discard;
+  }
+`;
+function makeDustMaterial(drift: number) {
+  return new THREE.ShaderMaterial({
+    vertexShader: DUST_VERTEX,
+    fragmentShader: DUST_FRAGMENT,
+    uniforms: {
+      uTime: { value: 0 },
+      uOpacity: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uDrift: { value: drift },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+}
+/** Deterministic pseudo-random (stable field, no per-render reshuffle). */
+function seededRand(seedStart: number) {
+  let seed = seedStart;
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+/**
+ * Ambient chrome dust (premium lane): capped 80 lite / 170 desktop
+ * (down from 110/260 square lime points), slow shader drift + twinkle,
+ * brightest during entry/hero, faint in the edge strips outside it.
+ * Pauses with the canvas frameloop when hidden/offscreen.
+ */
+function ChromeDust({ lite }: { lite: boolean }) {
   const ref = useRef<THREE.Points>(null);
-  const matRef = useRef<THREE.PointsMaterial>(null);
-  const geo = useRef<THREE.BufferGeometry>(null);
-  useEffect(() => {
-    const N = lite ? 110 : 260;
+  const { geo, mat } = useMemo(() => {
+    const N = lite ? 80 : 170;
+    const rand = seededRand(1234567);
     const pos = new Float32Array(N * 3);
+    const seed = new Float32Array(N * 4);
+    const life = new Float32Array(N).fill(1);
     for (let i = 0; i < N; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 16;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      pos[i * 3 + 2] = -3.5 - Math.random() * 3;
+      pos[i * 3] = (rand() - 0.5) * 15;
+      pos[i * 3 + 1] = (rand() - 0.5) * 9.5;
+      pos[i * 3 + 2] = -3.2 - rand() * 3;
+      seed[i * 4] = 1.1 + rand() * 2.1; // size px-ish
+      seed[i * 4 + 1] = rand();
+      seed[i * 4 + 2] = rand() < 0.12 ? 1 : 0; // lime minority
+      seed[i * 4 + 3] = 0.5 + rand();
     }
-    geo.current?.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+    g.setAttribute("aLife", new THREE.BufferAttribute(life, 1));
+    return { geo: g, mat: makeDustMaterial(1) };
   }, [lite]);
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
   useFrame((state, delta) => {
     if (!ref.current) return;
-    ref.current.rotation.z += delta * 0.008;
+    const t = state.clock.elapsedTime;
+    mat.uniforms.uTime.value = t;
+    mat.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
+    ref.current.rotation.z += delta * 0.006;
     ref.current.position.y =
-      Math.sin(state.clock.elapsedTime * 0.12) * 0.18 + stageState.scrollProgress * 1.2;
+      Math.sin(t * 0.12) * 0.18 + stageState.scrollProgress * 1.2;
     ref.current.position.x = stageState.pointerX * 0.22;
-    // Particles share the canvas edge mask, so outside the hero they
-    // only show in the padding strips — keep them faint there anyway,
-    // faintest over form/ID/platform sections, and retreat them while
-    // the full-bleed marquee (no padding strip) is on screen.
-    if (matRef.current) {
-      const id = guide.guideId ?? "";
-      const base =
-        id === "credentials" || id === "hire-me" || id === "contact"
-          ? 0.07
-          : DENSE_SECTIONS.has(id)
-            ? 0.1
-            : id === "faq" || id === "timeline"
-              ? // Widened mask exposes a broad zone there (heading sits
-                // in it for FAQ) — dots go faintest while it is open.
-                typeof guide.guideTop === "number" &&
-                typeof guide.guideBottom === "number" &&
-                guide.guideTop <= 8 &&
-                guide.guideBottom >= window.innerHeight - 8
-                ? 0.06
-                : 0.12
-              : 0.14;
-      const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
-      const entryBoost = ((window as unknown as { __entryT?: number }).__entryT ?? -1) >= 0 ? 0.55 : 0;
-      const target =
-        Math.max(THREE.MathUtils.lerp(base, 0.4, presence), entryBoost) *
-        (guide.marquee ? 0.35 : 1);
-      matRef.current.opacity += (target - matRef.current.opacity) * (1 - Math.exp(-2.5 * delta));
-    }
+    // Same presence law as the old particles: hero/entry bright, dense
+    // and form sections faint, marquee retreats.
+    const id = guide.guideId ?? "";
+    const base =
+      id === "credentials" || id === "hire-me" || id === "contact"
+        ? 0.1
+        : DENSE_SECTIONS.has(id)
+          ? 0.14
+          : 0.2;
+    const presence = THREE.MathUtils.clamp(guide.heroPresence ?? 1, 0, 1);
+    const entryBoost = ((window as unknown as { __entryT?: number }).__entryT ?? -1) >= 0 ? 0.75 : 0;
+    const target =
+      Math.max(THREE.MathUtils.lerp(base, 0.55, presence), entryBoost) *
+      (guide.marquee ? 0.35 : 1);
+    const u = mat.uniforms.uOpacity;
+    u.value += (target - u.value) * (1 - Math.exp(-2.5 * delta));
   });
-  return (
-    <points ref={ref}>
-      <bufferGeometry ref={geo} />
-      <pointsMaterial ref={matRef} color="#C6F135" size={0.035} transparent opacity={0.4} sizeAttenuation depthWrite={false} />
-    </points>
-  );
+  return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+/**
+ * Sculpture dust trail (premium lane): capped ring buffer (64 lite /
+ * 128 desktop) emitted from the sculpture while it awakens in the
+ * entry, idles in the hero and travels on scroll/mode-crossing.
+ * Emission rate follows sculpture speed, so a parked guide in a dense
+ * section sheds almost nothing; life 1.1-2.0s, gentle rise + drag.
+ * CPU update is O(cap) with preallocated arrays — no allocation/frame.
+ */
+function SculptureTrail({ lite }: { lite: boolean }) {
+  const cap = lite ? 64 : 128;
+  const sim = useMemo(() => {
+    const rand = seededRand(987654);
+    const pos = new Float32Array(cap * 3);
+    const vel = new Float32Array(cap * 3);
+    const seed = new Float32Array(cap * 4);
+    const life = new Float32Array(cap); // remaining fraction, 0 = dead
+    const age = new Float32Array(cap);
+    const span = new Float32Array(cap).fill(1);
+    for (let i = 0; i < cap; i++) {
+      pos[i * 3 + 1] = -100; // parked offscreen until first emission
+      seed[i * 4] = 1.4 + rand() * 2.4;
+      seed[i * 4 + 1] = rand();
+      seed[i * 4 + 2] = rand() < 0.18 ? 1 : 0;
+      seed[i * 4 + 3] = 0.5 + rand();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+    geo.setAttribute("aLife", new THREE.BufferAttribute(life, 1));
+    return { geo, mat: makeDustMaterial(0.35), pos, vel, life, age, span, rand, head: 0, emitAcc: 0 };
+  }, [cap]);
+  useEffect(() => () => { sim.geo.dispose(); sim.mat.dispose(); }, [sim]);
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    sim.mat.uniforms.uTime.value = state.clock.elapsedTime;
+    sim.mat.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
+    const tr = sculptureTrail;
+    if (tr.ready) {
+      const rate =
+        tr.entryW > 0.05
+          ? 85
+          : tr.presence > 0.5
+            ? 20 + Math.min(45, tr.speed * 26)
+            : Math.min(60, tr.speed * 30) * (0.35 + 0.65 * tr.dim);
+      sim.emitAcc += rate * dt;
+      const jitter = 0.85 * tr.scale;
+      while (sim.emitAcc >= 1) {
+        sim.emitAcc -= 1;
+        const i = sim.head;
+        sim.head = (sim.head + 1) % cap;
+        const r = sim.rand;
+        sim.pos[i * 3] = tr.x + (r() - 0.5) * 2 * jitter;
+        sim.pos[i * 3 + 1] = tr.y + (r() - 0.5) * 2 * jitter * 0.8;
+        sim.pos[i * 3 + 2] = tr.z + (r() - 0.5) * 0.7;
+        sim.vel[i * 3] = -tr.vx * 0.22 + (r() - 0.5) * 0.22;
+        sim.vel[i * 3 + 1] = -tr.vy * 0.22 + 0.05 + r() * 0.12;
+        sim.vel[i * 3 + 2] = -tr.vz * 0.22 + (r() - 0.5) * 0.1;
+        sim.age[i] = 0;
+        sim.span[i] = 1.1 + r() * 0.9;
+        sim.life[i] = 1;
+      }
+    }
+    const drag = Math.exp(-1.15 * dt);
+    for (let i = 0; i < cap; i++) {
+      if (sim.life[i] <= 0) continue;
+      sim.age[i] += dt;
+      const left = 1 - sim.age[i] / sim.span[i];
+      if (left <= 0) {
+        sim.life[i] = 0;
+        sim.pos[i * 3 + 1] = -100;
+        continue;
+      }
+      sim.life[i] = left;
+      sim.vel[i * 3] *= drag;
+      sim.vel[i * 3 + 1] = sim.vel[i * 3 + 1] * drag + 0.045 * dt;
+      sim.vel[i * 3 + 2] *= drag;
+      sim.pos[i * 3] += sim.vel[i * 3] * dt;
+      sim.pos[i * 3 + 1] += sim.vel[i * 3 + 1] * dt;
+      sim.pos[i * 3 + 2] += sim.vel[i * 3 + 2] * dt;
+    }
+    sim.geo.attributes.position.needsUpdate = true;
+    sim.geo.attributes.aLife.needsUpdate = true;
+    const target = 0.85 * (0.35 + 0.65 * Math.max(tr.dim, tr.entryW));
+    const u = sim.mat.uniforms.uOpacity;
+    u.value += (target - u.value) * (1 - Math.exp(-3 * dt));
+  });
+  return <points geometry={sim.geo} material={sim.mat} frustumCulled={false} />;
 }
 
 export default function Stage() {
@@ -1078,7 +1344,8 @@ export default function Stage() {
             <pointLight position={[-5, -2, 4]} intensity={18} />
             <pointLight position={[5, -3, -2]} intensity={6} color="#C6F135" />
             <CameraRig />
-            <AmbientParticles lite={lite} />
+            <ChromeDust lite={lite} />
+            <SculptureTrail lite={lite} />
             <ChromeRing lite={lite} wrapRef={wrapRef} />
             <Environment resolution={lite ? 128 : 256}>
               <group rotation={[-Math.PI / 3, 0, 0]}>
