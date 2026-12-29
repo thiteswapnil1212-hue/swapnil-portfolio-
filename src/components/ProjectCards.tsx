@@ -23,11 +23,13 @@ import { usePortfolioStore } from "@/lib/store";
  * The RESULT proof bar is always visible on every card (never hover-only).
  * PROBLEM over the screenshot: hover/focus on desktop, but ALWAYS visible
  * on phones for the client featured cards (touch has no hover to reveal it).
- * RING is primary in both modes (all 10; client Mauli first, recruiter
- * ANVIX > SkillGrid > StockSense first). This file owns the ONE
- * RING | GRID toggle, under the work heading; ProjectRing below has no
- * second heading/toggle. The two coordinate over WORK_VIEW_EVENT and
- * cards FLIP between views.
+ * Client: RING primary (all 10, Mauli first), grid the secondary
+ * toggle — this file owns the ONE RING | GRID toggle; ProjectRing
+ * below has no second heading/toggle; the two coordinate over
+ * WORK_VIEW_EVENT and cards FLIP between views.
+ * Recruiter (P1 2026-12-27): GRID only, no ring duplicate — ANVIX +
+ * SkillGrid big first, the next five as normal cards, Doctor /
+ * VisionSwipe / Smart Cinema in a small "also built" row.
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
@@ -502,6 +504,83 @@ function Card({
           )}
           {!p.liveUrl && (variant === "client" || !p.githubUrl) && p.note && (
             <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{p.note.toUpperCase()}</span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Recruiter "also built" row (P1): the three weakest builds stay
+ *  visible and tappable, but at a fraction of a full card's height —
+ *  ANVIX/SkillGrid carry the section. Same detail sheet on tap. */
+function CompactCard({
+  p,
+  number,
+  total,
+  onOpen,
+}: {
+  p: CardProject;
+  number: number;
+  total: number;
+  onOpen: (p: CardProject, from: DOMRect) => void;
+}) {
+  const open = (el: HTMLElement) => onOpen(p, el.getBoundingClientRect());
+  return (
+    <article
+      data-project-card={p.id}
+      data-compact-card={p.id}
+      data-cursor="view"
+      data-card-number={number}
+      onClick={(e) => open(e.currentTarget)}
+      tabIndex={-1}
+      className="group relative flex h-full cursor-pointer gap-4 rounded-2xl border hairline bg-[#141613] p-4 transition-[border-color,box-shadow] duration-500 hover:border-[#C6F135] hover:shadow-[0_18px_44px_rgba(0,0,0,0.5)] focus-within:border-[#C6F135] focus:outline-none sm:p-5"
+    >
+      <span
+        aria-hidden
+        className="display flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#C6F135]/40 bg-[#0B0C0A] text-lg font-semibold text-[#C6F135]"
+      >
+        {p.monogram}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
+          <span className="font-mono text-[#C6F135]">
+            {String(number).padStart(2, "0")} / {total}
+          </span>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+          {p.badge.toUpperCase()}
+        </p>
+        <h3 className="card-title display mt-1.5 text-xl font-semibold uppercase leading-none text-silver-100 transition-colors duration-300 group-hover:text-[#D8FF5C]">
+          {p.name}
+        </h3>
+        <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-silver-300">{p.oneLiner}</p>
+        <p className="mt-2 text-[12px] leading-snug text-silver-100">
+          <span className="font-semibold tracking-[0.14em] text-[#C6F135]">RESULT </span>
+          {p.result}
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-card-details
+            aria-label={`View details: ${p.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              open(e.currentTarget.closest<HTMLElement>("[data-project-card]") ?? e.currentTarget);
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#C6F135]/60 px-4 text-[11px] font-semibold tracking-wider text-[#C6F135] transition-[background-color,color,transform] duration-300 hover:bg-[#C6F135] hover:text-[#0B0C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            <MousePointerClick className="h-3.5 w-3.5" aria-hidden /> DETAILS
+          </button>
+          {p.githubUrl && (
+            <a
+              href={p.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border hairline px-4 text-[11px] font-semibold tracking-wider transition-[border-color,color,transform] duration-300 hover:border-[#C6F135] hover:text-[#C6F135] active:scale-[.97] motion-reduce:active:scale-100 motion-reduce:transition-none"
+            >
+              <Github className="h-3.5 w-3.5" aria-hidden /> GITHUB
+            </a>
           )}
         </div>
       </div>
@@ -1547,7 +1626,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
      GRID is chosen here. Switching captures
      the outgoing cards' rects and hands them over WORK_VIEW_EVENT so
      the incoming view FLIPs each card from its twin's position. */
-  const [view, setView] = useState<WorkView>("ring");
+  /* Recruiter is grid-only (P1: no ring duplicate); client ring-first. */
+  const [view, setView] = useState<WorkView>(variant === "recruiter" ? "grid" : "ring");
   // Grid mount re-measure for the filter pill (Lane F ALL-chip fix):
   // layout effect runs after chips mount, rAF catches font/layout settle.
   useIsoLayoutEffect(() => {
@@ -1594,6 +1674,15 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       e.preventDefault();
       switchView("ring");
     };
+    if (variant === "recruiter") {
+      // No ring on the recruiter page (P1): an old #work deep link
+      // lands on the one project surface instead of a dead anchor.
+      if (window.location.hash === "#work") {
+        window.history.replaceState(null, "", "#cards");
+        rootRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+      return;
+    }
     window.addEventListener(WORK_VIEW_EVENT, onView);
     document.addEventListener("click", onAnchor);
     // Deep link / refresh on #work opens straight in ring view (the ring
@@ -1756,23 +1845,24 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
     );
   }
 
+  /* P1 tiers (filter "all"): ANVIX + SkillGrid big, next five normal,
+     Doctor/VisionSwipe/Smart Cinema compact. A filter shows its set
+     as normal cards — the tiering is about the default read. */
+  const recruiterFeatured = rows.filter((p) => p.id === "anvix" || p.id === "skillgrid");
+  const recruiterAlsoBuilt = rows.filter((p) =>
+    ["doctor", "visionswipe", "smartcinema"].includes(p.id),
+  );
+  const recruiterMain = rows.filter(
+    (p) => !recruiterFeatured.includes(p) && !recruiterAlsoBuilt.includes(p),
+  );
+  const tiered = filter === "all";
+
   return (
     // No scroll-reveal wrapper here on purpose: the cards must never sit
     // behind a GSAP opacity gate. They render visible, full stop.
-    <div ref={rootRef} data-project-cards data-work-view={view} className="scroll-mt-24">
-      <div className="flex flex-wrap items-center gap-3">
-        <WorkViewToggle view={view} onChange={switchView} />
-        <span
-          aria-live="polite"
-          className={`text-[10px] font-semibold tracking-[0.22em] text-silver-500`}
-        >
-          {view === "ring" ? "RING — DRAG THROUGH ALL 10 PROJECTS" : "GRID — ALL 10 AT ONCE"}
-        </span>
-      </div>
-      {/* Ring view: toggle row only — ring cards follow directly. */}
-      {view === "ring" ? null : (
-      <>
-      <div className="relative isolate mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
+    // Recruiter grid only — no RING|GRID toggle, no ring duplicate (P1).
+    <div ref={rootRef} data-project-cards data-work-view="grid" className="scroll-mt-24">
+      <div className="relative isolate flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
         {/* Lime pill slides to the active chip (x + y, so wrapped rows work);
             hidden until first measured so it never flashes at the origin. */}
         <span
@@ -1837,20 +1927,62 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
             </button>
           </div>
         )}
-        {rows.map((p, i) => (
-          <div key={p.id} data-flip-id={p.id} className={`h-full will-change-transform ${lastRowClass(i, rows.length)}`}>
+        {(tiered ? recruiterFeatured : rows).map((p, i) => (
+          <div
+            key={p.id}
+            data-flip-id={p.id}
+            className={`h-full will-change-transform ${
+              tiered ? "sm:col-span-2 xl:col-span-3" : lastRowClass(i, rows.length)
+            }`}
+          >
             <Card
               p={p}
               variant={variant}
               number={numberById.get(p.id) ?? i + 1}
               total={allProjects.length}
+              featured={tiered}
               className="h-full"
               onOpen={openCard}
             />
           </div>
         ))}
+        {tiered &&
+          recruiterMain.map((p, i) => (
+            <div key={p.id} data-flip-id={p.id} className={`h-full will-change-transform ${lastRowClass(i, recruiterMain.length)}`}>
+              <Card
+                p={p}
+                variant={variant}
+                number={numberById.get(p.id) ?? i + 1}
+                total={allProjects.length}
+                className="h-full"
+                onOpen={openCard}
+              />
+            </div>
+          ))}
       </div>
-      </>
+      {tiered && recruiterAlsoBuilt.length > 0 && (
+        <>
+          <p className="mt-10 flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.22em] text-silver-300 sm:text-[11px]">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+            ALSO BUILT <span className="text-[#C6F135]">/ {recruiterAlsoBuilt.length}</span>
+          </p>
+          <div
+            data-also-built
+            data-cards-count={recruiterAlsoBuilt.length}
+            className="mt-4 grid gap-4 lg:grid-cols-3"
+          >
+            {recruiterAlsoBuilt.map((p, i) => (
+              <div key={p.id} data-flip-id={p.id} className="h-full will-change-transform">
+                <CompactCard
+                  p={p}
+                  number={numberById.get(p.id) ?? i + 1}
+                  total={allProjects.length}
+                  onOpen={openCard}
+                />
+              </div>
+            ))}
+          </div>
+        </>
       )}
       {detail}
     </div>
