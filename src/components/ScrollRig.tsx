@@ -50,16 +50,34 @@ export default function ScrollRig() {
   useEffect(() => {
     if (isApps) return; // native scroll on the light /apps store
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    /* Lane G: Lenis 0.85s on desktop only. Touch-primary devices keep
+    /* Lane G: Lenis on desktop only. Touch-primary devices keep
        native momentum (no Lenis at all — syncTouch off is not enough,
        its rAF still fights the finger). Anchors stay native-instant
        (site convention; Lenis' anchors option neither preventDefaults
        nor respects it, so it would fight proof-node focus/flash) and
-       reveal v2 below lands them instantly. */
+       reveal v2 below lands them instantly.
+       Premium lane tuning: 1.02s expo-out settle (was 0.85s default
+       easing) with a slightly softer wheel, so section reveals and
+       the sculpture handoff land in the same breath as the scroll
+       instead of trailing it; Lenis also stops dead while the entry
+       lock is on, so a wheel flick that skips the entry can never
+       leave residual scroll momentum behind it. */
     if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
-    const lenis = new Lenis({ duration: 0.85, smoothWheel: true, syncTouch: false });
+    const lenis = new Lenis({
+      duration: 1.02,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 0.92,
+      smoothWheel: true,
+      syncTouch: false,
+    });
     lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
+    let lenisStopped = false;
+    const tick = (time: number) => {
+      const locked = document.documentElement.classList.contains("entry-lock");
+      if (locked && !lenisStopped) { lenisStopped = true; lenis.stop(); }
+      else if (!locked && lenisStopped) { lenisStopped = false; lenis.start(); }
+      lenis.raf(time * 1000);
+    };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
@@ -302,8 +320,11 @@ export default function ScrollRig() {
           delete el.dataset.laneGScrub;
           return;
         }
-        // Reveal v2: 0.7s, y32, transform/opacity only (blur + scale
-        // removed), stagger 60ms capped at 360ms. clearProps includes
+        // Reveal v3 (premium lane, one rhythm everywhere): 0.72s,
+        // y28, transform/opacity only (blur + scale removed),
+        // stagger 55ms capped at 330ms — the same token TextFx word
+        // rise uses, so heading words and section blocks land as one
+        // gesture, not two near-identical ones. clearProps includes
         // transform: a leftover inline transform on a heading wrapper
         // can shear/clip glyph paint against the section's
         // overflow-hidden once the reveal settles, and the scrub exit
@@ -311,8 +332,8 @@ export default function ScrollRig() {
         gsap.to(el, {
           opacity: 1,
           y: 0,
-          duration: 0.7,
-          delay: Math.min((siblingIndex.get(el) ?? 0) * 0.06, 0.36),
+          duration: 0.72,
+          delay: Math.min((siblingIndex.get(el) ?? 0) * 0.055, 0.33),
           ease: "power4.out",
           clearProps: "opacity,filter,scale,transform",
           overwrite: "auto",
@@ -348,7 +369,7 @@ export default function ScrollRig() {
              reveal the reader never asked to replay. Zero rects
              (display:none ring) fall through and IO fires on show. */
           if (r.height > 0 && r.top < window.innerHeight * 0.82) return;
-          gsap.set(el, { opacity: 0, y: 32 });
+          gsap.set(el, { opacity: 0, y: 28 });
           revealIO?.observe(el);
         });
       };
