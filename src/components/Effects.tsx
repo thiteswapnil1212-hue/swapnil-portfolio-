@@ -25,6 +25,7 @@ import TechLogo from "@/components/TechLogo";
  *  size. Reduced motion: no ring at all. */
 export function CursorRing() {
   const ref = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
@@ -33,6 +34,11 @@ export function CursorRing() {
     // 56px base box; scales give 22px rest / ~37px interactive / 56px labelled.
     const REST = 22 / 56, GROW = 37 / 56, LABELLED = 1, DRAGGING = 0.92;
     let x = -100, y = -100, cx = -100, cy = -100, raf = 0, scale = REST, ts = REST;
+    /* Premium lane: trailing silver ring — a second, slower hairline
+       that lags the lime ring and carries the only glow (a whisper of
+       lime shadow at 10% alpha). It hides in the labelled DRAG/VIEW
+       state so the word stays clean, and never exists on touch. */
+    let tx2 = -100, ty2 = -100, tScale = 0.68;
     let enabled = true, pressed = false, label = "";
     const setLabel = (next: string) => {
       if (next === label) return;
@@ -46,6 +52,7 @@ export function CursorRing() {
     };
     const hide = () => {
       if (ref.current) ref.current.style.opacity = "0";
+      if (trailRef.current) trailRef.current.style.opacity = "0";
       setLabel("");
     };
     /* Group A: a word label is allowed ONLY on its real surface —
@@ -69,6 +76,7 @@ export function CursorRing() {
       x = e.clientX; y = e.clientY;
       if (!(pressed && label)) evaluate(e.target instanceof HTMLElement ? e.target : null);
       if (ref.current) ref.current.style.opacity = "0.9";
+      if (trailRef.current) trailRef.current.style.opacity = label ? "0" : "0.55";
     };
     /* Scrolling moves content under a stationary cursor with no
        pointermove — that is how DRAG used to linger over the skills
@@ -93,9 +101,17 @@ export function CursorRing() {
     const onMq = () => { enabled = mq.matches; if (!enabled) hide(); };
     const tick = () => {
       cx += (x - cx) * 0.38; cy += (y - cy) * 0.38; scale += (ts - scale) * 0.22;
+      tx2 += (x - tx2) * 0.16; ty2 += (y - ty2) * 0.16;
+      const tTarget = label ? 0.68 : ts === GROW ? 0.88 : 0.68;
+      tScale += (tTarget - tScale) * 0.14;
       if (ref.current) {
         ref.current.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${scale})`;
         ref.current.style.borderWidth = `${(1 / scale).toFixed(2)}px`;
+      }
+      if (trailRef.current) {
+        trailRef.current.style.transform = `translate(${tx2}px,${ty2}px) translate(-50%,-50%) scale(${tScale})`;
+        trailRef.current.style.borderWidth = `${(1 / tScale).toFixed(2)}px`;
+        if (label) trailRef.current.style.opacity = "0";
       }
       raf = requestAnimationFrame(tick);
     };
@@ -128,6 +144,12 @@ export function CursorRing() {
     <>
       {/* Native arrow hidden ONLY while the ring carries a word. */}
       <style>{`body.fx-cursor-labelled,body.fx-cursor-labelled *{cursor:none!important}`}</style>
+      <div
+        ref={trailRef}
+        aria-hidden
+        style={{ opacity: 0, transition: "opacity .25s ease", boxShadow: "0 0 18px rgba(198,241,53,0.10)" }}
+        className="pointer-events-none fixed left-0 top-0 z-[69] hidden h-14 w-14 rounded-full border border-[rgba(220,222,228,0.30)] [@media(pointer:fine)_and_(hover:hover)]:block"
+      />
       <div
         ref={ref}
         aria-hidden
@@ -264,9 +286,10 @@ export function ScrollProgress() {
    and every animation below is still under reduced motion. */
 const FX_CSS = `
 .fx-word{display:inline-block}
-/* Lane G heading/pitch entry: 700ms word-rise, transform/opacity only
-   (blur removed), readable by 55%. */
-.fx-words-in .fx-word{animation:fx-word-in .7s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
+/* Premium lane heading/pitch entry: 720ms word-rise — the same
+   rhythm token as ScrollRig section reveals (55ms stagger, 330ms
+   cap), transform/opacity only, readable by 55%. */
+.fx-words-in .fx-word{animation:fx-word-in .72s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--fx-word-delay,0ms)}
 @keyframes fx-word-in{from{opacity:0;transform:translateY(.65em) rotate(2deg)}55%{opacity:1}to{opacity:1;transform:none}}
 h2 .accent-word{background:transparent!important;padding-inline:0!important}
 /* Defect 2 fix: Direction sits on a charcoal stage (#141613), so the
@@ -590,7 +613,7 @@ export function TextFx() {
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           const word = document.createElement("span");
           word.className = "fx-word";
-          word.style.setProperty("--fx-word-delay", `${Math.min(i * 60, 420)}ms`);
+          word.style.setProperty("--fx-word-delay", `${Math.min(i * 55, 330)}ms`);
           word.textContent = part;
           frag.appendChild(word);
           i += 1;
