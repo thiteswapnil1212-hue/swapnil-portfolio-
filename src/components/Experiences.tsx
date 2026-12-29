@@ -283,12 +283,75 @@ const proofLive = [
   { name: "Mauli Interior", href: "https://mauliinterior-stores-web.vercel.app" },
 ];
 
+/* Fresh proof (2026-12-29): recent public GitHub activity, fetched
+   live from the public API in the visitor's browser. Honest states:
+   "LIVE FROM GITHUB" only after a successful fetch; on failure a
+   static fallback line, never invented activity. */
+type GhActivity = { text: string; repo: string; date: string };
+function GithubActivity() {
+  const [items, setItems] = useState<GhActivity[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch("https://api.github.com/users/thiteswapnil1212-hue/events/public?per_page=30", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((events: Array<Record<string, any>>) => {
+        if (!alive) return;
+        const out: GhActivity[] = [];
+        for (const e of events) {
+          const repo = String(e.repo?.name ?? "").split("/").pop() ?? "";
+          const date = new Date(e.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+          if (e.type === "PullRequestEvent") {
+            const action = e.payload?.action;
+            const merged = e.payload?.pull_request?.merged;
+            out.push({ text: merged ? "PR merged" : action === "opened" ? "PR opened" : `PR ${action}`, repo, date });
+          } else if (e.type === "PushEvent") {
+            const n = e.payload?.commits?.length ?? 1;
+            out.push({ text: `Pushed ${n} commit${n > 1 ? "s" : ""}`, repo, date });
+          } else if (e.type === "CreateEvent" && e.payload?.ref_type === "repository") {
+            out.push({ text: "Created repository", repo, date });
+          }
+          if (out.length >= 4) break;
+        }
+        if (out.length) setItems(out);
+        else setFailed(true);
+      })
+      .catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, []);
+  return (
+    <div className="mt-px flex flex-col gap-2 bg-[#141613] px-5 py-4 md:flex-row md:items-center md:gap-6 md:px-6">
+      <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]">
+        GITHUB ACTIVITY{items ? " · LIVE" : ""}
+      </p>
+      {items ? (
+        <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-silver-300">
+          {items.map((a, i) => (
+            <li key={i}><span className="font-semibold text-silver-100">{a.text}</span> · {a.repo} · {a.date}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-silver-300">
+          {failed
+            ? "Open-source work in public — 1 PR merged, 15 in review."
+            : "Loading recent public activity…"}
+        </p>
+      )}
+      <a href="https://github.com/thiteswapnil1212-hue" target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-semibold tracking-wider text-[#C6F135] transition hover:text-[#D8FF5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none md:ml-auto">
+        GITHUB PROFILE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+      </a>
+    </div>
+  );
+}
+
 export function RecruiterProofStrip() {
   const cell = "bg-[#141613] p-5 transition hover:bg-[#1B1E19] motion-reduce:transition-none md:p-6";
   const label = "text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]";
   return (
     <section id="proof-strip" aria-label="Proof — live builds, open source, tests, APK" className="relative px-5 pb-4 pt-2 md:px-14">
-      <div data-reveal className="grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-reveal className="grid gap-px overflow-hidden rounded-t-2xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
         <div className={cell}>
           <p className={label}>LIVE NOW — OPEN THEM</p>
           <ul className="mt-2">
@@ -325,6 +388,19 @@ export function RecruiterProofStrip() {
             DOWNLOAD APK <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
         </div>
+      </div>
+      {/* Fresh proof rows: INCURSION shortlist (verified 2026-12-27,
+          DYPIT/Unstop mail — shortlisted for Round 2, prototype due
+          31 Dec 2026; no win claimed) + live GitHub activity. */}
+      <div data-reveal className="mt-px overflow-hidden rounded-b-2xl border hairline bg-white/10">
+        <div className="flex flex-col gap-1.5 bg-[#141613] px-5 py-4 md:flex-row md:items-center md:gap-6 md:px-6">
+          <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]">HACKATHON</p>
+          <p className="text-sm leading-relaxed text-silver-300">
+            <span className="font-semibold text-silver-100">INCURSION 2027 — shortlisted for Round 2.</span>{" "}
+            Team THE LAST AVENGERS, prototype due 31 Dec 2026.
+          </p>
+        </div>
+        <GithubActivity />
       </div>
     </section>
   );
@@ -1305,6 +1381,11 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   // (Mauli case study, plan, hire-me, credentials) — the pill covered
   // card text there; those sections carry their own actions.
   const [standdownInView, setStanddownInView] = useState(false);
+  // Mobile conversion bar (client): the work/standdown hides were
+  // tuned for the desktop pill — on a phone the tall sections mean
+  // one standdown zone is almost always in view, so the bar would
+  // never appear. On mobile it hides only for hero/contact/pricing.
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const sync = () => setPricingBar(pricingBarVisible);
     pricingBarListeners.add(sync);
@@ -1325,6 +1406,10 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
     // Measure before mounting so the first paint (or a refresh
     // restored mid-page) never flashes the pill over the hero.
     update();
+    const mq = window.matchMedia("(max-width: 639px)");
+    const syncMobile = () => setIsMobile(mq.matches);
+    syncMobile();
+    mq.addEventListener?.("change", syncMobile);
     setMounted(true);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
@@ -1378,6 +1463,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
     }
     return () => {
       cancelAnimationFrame(raf);
+      mq.removeEventListener?.("change", syncMobile);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       io?.disconnect();
@@ -1387,7 +1473,9 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   }, [variant]);
   if (!mounted) return null;
 
-  const hidden = contactInView || workInView || standdownInView || !pastHero || (variant === "client" && pricingBar);
+  const mobileBar = variant === "client" && isMobile;
+  const hidden = contactInView || !pastHero || (variant === "client" && pricingBar) ||
+    (!mobileBar && (workInView || standdownInView));
   // Smaller on mobile (40px tall, tighter padding, 11px label, softer
   // shadow) so it covers less text/photo while scrolling; md: restores
   // the exact previous desktop size. The charcoal ring keeps the lime
@@ -1407,7 +1495,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className={`${variant === "recruiter" ? "sm:hidden " : ""}fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
+      className={`${variant === "recruiter" ? "sm:hidden " : "max-sm:left-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:right-[max(0.75rem,env(safe-area-inset-right,0px))] "}fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
         hidden
           ? "invisible pointer-events-none translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100"
@@ -1416,13 +1504,28 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
       {variant === "recruiter" ? (
         <ResumeButton label="VIEW RESUME" className={pillClass} />
       ) : (
-        <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" aria-label="WhatsApp — get a quote" className={`btn-shine group ${pillClass}`}>
-          {/* Short label on phones: "WHATSAPP QUOTE" made the pill wide
-              enough to cover a third of the screen width. */}
-          <span className="sm:hidden"><RollLabel text="WHATSAPP" /></span>
-          <span className="hidden sm:inline"><RollLabel text="WHATSAPP QUOTE" /></span>
-          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none md:h-4 md:w-4" aria-hidden />
-        </a>
+        <>
+          {/* Mobile conversion bar (2026-12-29): two actions from every
+              section — WhatsApp quote + free mockup. The Ask Swapnil
+              launcher sits above this bar (bottom 4.25rem), entry hides
+              it via globals [data-sticky-cta], and the existing
+              hero/contact/work/standdown/pricing stand-downs apply.
+              Recruiter keeps its resume pill — no pricing bar there. */}
+          <div className="flex gap-2 rounded-full border border-white/10 bg-[#101210]/90 p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] backdrop-blur sm:hidden">
+            <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" aria-label="WhatsApp — get a quote" className="btn-shine flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#C6F135] px-3 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition hover:bg-[#D8FF5C] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none">
+              WHATSAPP
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </a>
+            <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20free%20homepage%20mockup%20for%20my%20business%3A%20`} target="_blank" rel="noreferrer" aria-label="WhatsApp — free homepage mockup" className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#C6F135]/60 px-3 text-[11px] font-semibold tracking-wider text-[#C6F135] transition hover:bg-[#C6F135]/10 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] motion-reduce:transition-none">
+              FREE MOCKUP
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </a>
+          </div>
+          <a href={`${WA}?text=Hi%20Swapnil%2C%20I%20want%20a%20quote%20for%20a%20project.`} target="_blank" rel="noreferrer" aria-label="WhatsApp — get a quote" className={`btn-shine group max-sm:hidden ${pillClass}`}>
+            <RollLabel text="WHATSAPP QUOTE" />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none md:h-4 md:w-4" aria-hidden />
+          </a>
+        </>
       )}
     </div>,
     document.body,
