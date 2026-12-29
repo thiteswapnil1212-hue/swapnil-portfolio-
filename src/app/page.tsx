@@ -17,7 +17,7 @@ import { AppsEntry } from "@/components/AppsStore";
 import { ProofMockup } from "@/components/ProofMockup";
 import PersonJsonLd from "@/components/PersonJsonLd";
 import { usePortfolioStore } from "@/lib/store";
-import { CursorRing, Magnetic, ScrollProgress, StackMarquee, TextFx, TiltCards } from "@/components/Effects";
+import { CursorRing, Magnetic, ScrollProgress, TextFx, TiltCards } from "@/components/Effects";
 import dynamic from "next/dynamic";
 import Intro from "@/components/Intro"; /* static: entry mounts with hydration, no extra chunk wait; SSR renders null, cover holds first paint */
 /* Lane 3: "Ask Swapnil" chat — lazy chunk, out of first load. */
@@ -27,17 +27,19 @@ const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
  *
  * Recruiter = technical dossier, proof first, no pricing:
- *   1 Hero -> 2 ProofStrip -> 3 StackMarquee -> 4 WorkCards (all 10)
- *   -> 5 ProjectRing (flagships) -> 6 Identity -> 7 Toolbox
- *   -> 8 BackendEvidence -> 9 Credentials (compact) -> 10 Contact
- *   (Track Record + Current Focus cut 2026-12-24 P0 audit: repeat /
- *   weakness sections; components kept in source, unmounted.)
+ *   1 Hero -> 2 ProofStrip -> 3 WorkCards (all 10, grid only)
+ *   -> 4 BackendEvidence -> 5 Toolbox -> 6 Identity (compact)
+ *   -> 7 Credentials (compact) -> 8 Contact
+ *   (P1 2026-12-27: Backend & AI right after projects; marquee cut —
+ *   Toolbox carries the skills once; ring cut recruiter-side — cards
+ *   are the one project surface, weak 3 in a small "also built" row.
+ *   Track Record + Current Focus cut 2026-12-24 P0 audit.)
  *
  * Client = agency studio, outcome + price first, no academics:
  *   1 Hero -> 2 ClientServices (services + prices) -> 3 WorkCards
  *   (work anchor) -> 4 SystemMap -> 5 MauliCaseStudy -> 6 ClientPlan
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
- *   ProjectRing is primary in BOTH modes; grid is the secondary toggle.
+ *   Client keeps ring-primary + grid toggle; recruiter is grid only.
  */
 export default function Home({ structuredData = "client" }: { structuredData?: "client" | "recruiter" } = {}) {
   /* Mode comes from the route-seeded store (src/lib/store.ts):
@@ -64,17 +66,18 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           {/* 1 */} <RecruiterHero />
           {/* 2 — proof first: live links, PRs, tests, APK */}
           <RecruiterProofStrip />
-          {/* 3 */} <StackMarquee />
-          {/* 3 — all 10 projects, first thing after the hero */}
+          {/* 3 — all 10 projects, grid only (no ring duplicate) */}
           <WorkCards variant="recruiter" />
-          {/* 4 — flagship ring */}
-          <ProjectRing />
-          {/* 5 */} <Identity />
-          {/* 6 */} <Toolbox />
-          {/* 8 */} <BackendEvidence />
-          {/* 9 — compact strip, exact titles + IDs */}
+          {/* 4 — Backend & AI up: the technical proof, right after
+              the projects it describes */}
+          <BackendEvidence />
+          {/* 5 — skills once (marquee cut, P1) */}
+          <Toolbox />
+          {/* 6 — compact about, proof rows not label cards */}
+          <Identity />
+          {/* 7 — compact strip, exact titles + IDs */}
           <Credentials />
-          {/* 10 */} <Contact />
+          {/* 8 */} <Contact />
         </>
       ) : (
         <>
