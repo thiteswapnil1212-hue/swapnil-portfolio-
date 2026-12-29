@@ -306,5 +306,11 @@ check(scrollRigSrc.includes("duration: 1.02") && scrollRigSrc.includes("entry-lo
 check(scrollRigSrc.includes("duration: 0.72") && effectsSrc.includes("fx-word-in .72s") && effectsSrc.includes("i * 55, 330"), "premium: one reveal rhythm 720ms/55ms/330cap");
 check(effectsSrc.includes("trailRef") && effectsSrc.includes("(pointer: fine) and (hover: hover)"), "premium: cursor trailing ring fine-pointer only");
 
+/* --- Lane 1+2 2026-12-29: mobile conversion bar + fresh proof --- */
+check(expSrc.includes("FREE MOCKUP") && expSrc.includes("max-sm:left-"), "lane12: mobile sticky WhatsApp + free mockup bar");
+check(expSrc.includes("INCURSION 2027 — shortlisted for Round 2") && expSrc.includes("prototype due 31 Dec 2026"), "lane12: INCURSION shortlist line, no win claim");
+check(!/INCURSION[^<]{0,80}(won|winner)/i.test(expSrc), "lane12: no INCURSION win claim");
+check(expSrc.includes("api.github.com/users/thiteswapnil1212-hue/events/public") && expSrc.includes("GITHUB ACTIVITY"), "lane12: live GitHub activity strip with honest fallback");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
