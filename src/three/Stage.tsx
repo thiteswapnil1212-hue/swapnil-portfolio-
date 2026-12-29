@@ -253,6 +253,12 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
      tightening fades in with the travel, never pops. */
   const maskAlpha = useRef({ left: 0.08, mid: 0.2, right: 0.35 });
   const velS = useRef(0); // smoothed scroll velocity px/s (fast-scroll fade)
+  /* Scroll handoff (2026-12-29): hero->guide travel is a curved,
+     eased arc with spin tied to presence delta, not a straight lerp.
+     Scrolling down rotates the sculpture as it shrinks to the side
+     park; scrolling back up unwinds it exactly. */
+  const prevPresence = useRef(1);
+  const handoffSpin = useRef(0);
   const ray = useRef(new THREE.Vector3());
   const parkOut = useRef(new THREE.Vector3());
   const mats = useRef<{ mat: THREE.MeshPhysicalMaterial; env: number; emissive: number }[]>([]);
@@ -577,12 +583,18 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
     const heroY =
       (isMobile ? 1.42 : 0.95) + stageState.pointerY * 0.22 + crossE * 0.3 - modeP.current * 0.1;
 
-    let targetX = THREE.MathUtils.lerp(guideX, heroX, presence);
-    let targetY = THREE.MathUtils.lerp(guideY, heroY, presence);
+    /* Handoff easing: smootherstep presence so travel starts gentle,
+       moves with intent mid-exit, and settles into the park without
+       a velocity kink. Arc lifts up-right (away from headline copy)
+       and sinks in z mid-travel; mask + dim already guard text. */
+    const handoff = presence * presence * presence * (presence * (presence * 6 - 15) + 10);
+    const arcE = Math.sin(Math.PI * handoff);
+    let targetX = THREE.MathUtils.lerp(guideX, heroX, handoff) + arcE * (isMobile ? 0.12 : 0.22);
+    let targetY = THREE.MathUtils.lerp(guideY, heroY, handoff) + arcE * (isMobile ? 0.18 : 0.34);
     let targetZ =
-      THREE.MathUtils.lerp(guideZ, 0, presence) - crossE * 0.9 * presence - 0.7 * exitE;
+      THREE.MathUtils.lerp(guideZ, 0, handoff) - crossE * 0.9 * presence - 0.7 * exitE - arcE * 0.55;
     let targetScale =
-      THREE.MathUtils.lerp(guideScale, isMobile ? 0.36 : 0.82, presence) *
+      THREE.MathUtils.lerp(guideScale, isMobile ? 0.36 : 0.82, handoff) *
       (1 - 0.16 * crossE * presence) *
       (1 - 0.18 * exitE) *
       (1 - 0.12 * mW * presence);
@@ -659,7 +671,15 @@ function ChromeRing({ lite, wrapRef }: { lite: boolean; wrapRef: RefObject<HTMLD
        change itself, so a full toggle adds ~3.8rad in the crossing
        direction and an interrupted reversal unwinds it naturally. */
     rotY.current += modeV.current * dt * 1.9;
-    g.rotation.y = rotY.current;
+    /* Handoff spin: presence delta drives ~140deg of rotation across
+       the hero exit (down = spin into park, up = unwind). Snap-safe:
+       placed/first frame and anchor teleports skip the kick. */
+    if (placed.current && Math.abs(presence - prevPresence.current) < 0.25) {
+      handoffSpin.current += (prevPresence.current - presence) * 2.45;
+    }
+    prevPresence.current = presence;
+    g.rotation.z = Math.sin(handoffSpin.current) * 0.12 * exitE;
+    g.rotation.y = rotY.current + handoffSpin.current;
     g.rotation.x =
       Math.sin(sp * Math.PI * 7) * 0.22 * (1 - facing) +
       Math.sin(t * 0.3) * 0.05 -
