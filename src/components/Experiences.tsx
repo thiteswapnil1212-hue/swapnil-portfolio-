@@ -103,13 +103,13 @@ function GetAppsButton({ className = "" }: { className?: string }) {
 
 /* Tap-to-proof: every hero stat is a real anchor to the section that
    proves it — CGPA + graduating year land on Credentials (its closing
-   line states "CLASS OF 2029 · CGPA 8.93"), live products on the
-   flagship ring (#work), total builds on the all-10 cards (#cards).
+   line states "CLASS OF 2029 · CGPA 8.93"), live products and total
+   builds on the all-10 cards (#cards — recruiter grid, P1).
    No count-up: the numbers are static text, exactly as before. */
 const dossierStats = [
   { label: "CGPA", value: "8.93", href: "#credentials", aria: "CGPA 8.93 — jump to credentials proof" },
   { label: "GRADUATING", value: "2029", href: "#credentials", aria: "Graduating 2029 — jump to credentials proof" },
-  { label: "LIVE PRODUCTS", value: "3+", href: "#work", aria: "Live products 3+ — jump to flagship projects" },
+  { label: "LIVE PRODUCTS", value: "3+", href: "#cards", aria: "Live products 3+ — jump to flagship projects" },
   { label: "TOTAL BUILDS", value: "10", href: "#cards", aria: "Total builds 10 — jump to all 10 projects" },
 ];
 
@@ -1255,14 +1255,14 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         {variant === "recruiter" ? (
-          <><span className="text-[#C6F135]">10</span> projects. Ring or grid.</>
+          <><span className="text-[#C6F135]">10</span> projects. Proof first.</>
         ) : (
           <>Featured <span className="text-[#C6F135]">work.</span> Ring or grid.</>
         )}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "All 10 projects, ring or grid. Tap a card for problem, build, contribution and links."
+          ? "ANVIX and SkillGrid first. Tap a card for problem, build, contribution and links."
           : "All 10 builds, Mauli first — ring or grid. Tap a card for details or the live demo."}
       </p>
       <div className="mt-8">
