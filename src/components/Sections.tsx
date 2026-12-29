@@ -79,63 +79,30 @@ function Heading({
 
 /* ---------------------------------- S2 Identity ---------------------------------- */
 
-const roles = [
+/* P1 2026-12-27: label cards shrunk to proof rows — one paragraph +
+   three compact lines. Same facts as the old role tabs, no tab UI. */
+const identityProof = [
   {
-    name: "AI & DS Student",
     tag: "STUDENT",
-    detail:
-      "B.E. Artificial Intelligence & Data Science, DY Patil Institute of Technology, Pimpri Pune. Graduating 2029 · CGPA 8.93.",
-    proof: "DY Patil · Pimpri, Pune",
+    line: "B.E. AI & DS, DY Patil Institute of Technology, Pimpri Pune · graduating 2029 · CGPA 8.93.",
   },
   {
-    name: "Product Builder",
     tag: "BUILDER",
-    detail:
-      "ANVIX (adaptive AI assistant) and SkillGrid are live; SkillGrid has ~15 external users. I own idea, flow, design and testing, and build with AI coding agents.",
-    proof: "ANVIX · SkillGrid — live below",
+    line: "ANVIX and SkillGrid live; SkillGrid has ~15 external users.",
   },
   {
-    name: "Business Operator",
     tag: "OPERATOR",
-    detail:
-      "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, outreach.",
-    proof: "Mauli Interior · Moshi / Bhosari",
-  },
-  {
-    name: "Freelance Developer",
-    tag: "THE OFFER",
-    detail:
-      "Websites and AI tools for businesses. Available for client work.",
-    proof: "Open for projects — contact below",
+    line: "Runs Mauli Interior, the family furnishing business in Pune/PCMC — website, Google presence, outreach.",
   },
 ];
 
 export function Identity() {
-  const mode = usePortfolioStore((s) => s.mode);
-  const [selected, setSelected] = useState(1);
-  // Recruiter mode must not carry the freelance offer: the Freelance
-  // Developer role tab is hidden there (Identity currently mounts only
-  // in recruiter mode, so recruiters see three roles).
-  const visibleRoles =
-    mode === "recruiter" ? roles.filter((r) => r.name !== "Freelance Developer") : roles;
-  const role = visibleRoles[Math.min(selected, visibleRoles.length - 1)];
   return (
     <section id="identity" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="IDENTITY / 04" title={visibleRoles.length === 4 ? "Four roles. One builder." : "About."} accent={visibleRoles.length === 4 ? "builder." : "About"} />
-      <div className="mt-8 grid items-start gap-8 md:mt-10 lg:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div data-reveal className="relative mx-auto w-full max-w-[380px]">
+      <Heading eyebrow="IDENTITY / 05" title="About." accent="About" />
+      <div className="mt-8 grid items-start gap-8 md:mt-10 lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div data-reveal className="relative mx-auto w-full max-w-[300px]">
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver-100/20" />
-          {/* Segment ring rotates to the selected role — selection is visible on the portrait stage */}
-          <div
-            aria-hidden
-            className="absolute left-1/2 top-1/2 aspect-square w-[118%] rounded-full transition-transform duration-700 ease-out"
-            style={{
-              transform: `translate(-50%,-50%) rotate(${selected * (360 / visibleRoles.length)}deg)`,
-              background: "conic-gradient(from -18deg, rgba(198,241,53,0.95) 0deg 36deg, transparent 36deg 360deg)",
-              WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
-              mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
-            }}
-          />
           <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[110%] rounded-[50%] border border-[#C6F135]/45 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
           <figure className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-silver-100/40 bg-panel">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -147,10 +114,6 @@ export function Identity() {
               fetchPriority="low"
               className="h-full w-full scale-[1.08] object-cover object-[50%_30%] grayscale contrast-[1.05] transition duration-700 group-hover:grayscale-0"
             />
-            {/* Top scrim: the event backdrop's giant lettering is clipped
-                by the frame/subject in the source photo — fade it into
-                the charcoal so it reads as backdrop, not broken signage.
-                Stays on hover (colour returns, lettering stays muted). */}
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-[linear-gradient(to_bottom,rgba(11,12,10,0.88)_0%,rgba(11,12,10,0.55)_42%,transparent_100%)]"
@@ -170,42 +133,19 @@ export function Identity() {
         </div>
 
         <div data-reveal>
-          <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Roles">
-            {visibleRoles.map((r, i) => (
-              <button
-                key={r.name}
-                role="tab"
-                aria-selected={selected === i}
-                onClick={() => setSelected(i)}
-                className={`relative overflow-hidden rounded-xl border p-6 text-left transition duration-500 hover:-translate-y-1 hover:rotate-[-0.6deg] active:scale-[.97] ${
-                  selected === i
-                    ? "border-[#C6F135] text-[#0B0C0A]"
-                    : "hairline bg-[#141613] hover:border-[#C6F135]/60"
-                }`}
-              >
-                {/* Lime fill slides in from the left on select (back out on
-                    deselect) instead of the background swapping instantly. */}
-                <span
-                  aria-hidden
-                  className={`absolute inset-0 bg-[#C6F135] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    selected === i ? "translate-x-0" : "-translate-x-[101%]"
-                  }`}
-                />
-                <span className={`relative text-[10px] font-semibold tracking-[0.28em] transition-colors duration-300 ${selected === i ? "text-[#0B0C0A]/70" : "text-silver-300"}`}>
-                  <span className={selected === i ? "text-[#0B0C0A]" : "text-[#C6F135]"}>0{i + 1}</span> · {r.tag}
+          <p className="max-w-2xl text-lg leading-relaxed text-silver-100">
+            I own idea, flow, design and testing, and build with AI coding agents.
+          </p>
+          <ul className="mt-6 divide-y divide-white/10 rounded-xl border hairline bg-[#141613]">
+            {identityProof.map((r, i) => (
+              <li key={r.tag} className="flex flex-col gap-1.5 px-5 py-4 sm:flex-row sm:items-baseline sm:gap-5 md:px-6">
+                <span className="shrink-0 text-[10px] font-semibold tracking-[0.28em] text-silver-300 sm:w-32">
+                  <span className="text-[#C6F135]">0{i + 1}</span> · {r.tag}
                 </span>
-                <span className="display relative mt-3 block text-2xl font-semibold uppercase leading-tight">{r.name}</span>
-              </button>
+                <span className="text-sm leading-relaxed text-silver-300">{r.line}</span>
+              </li>
             ))}
-          </div>
-          <div key={role.name} className="rise mt-3 rounded-xl border hairline bg-[#141613] p-7 md:p-9">
-            <h3 className="display pb-[0.06em] text-3xl font-semibold uppercase leading-[1.08] [overflow-wrap:break-word] md:text-4xl">{role.name}</h3>
-            <p className="mt-4 max-w-2xl leading-relaxed text-silver-300">{role.detail}</p>
-            <p className="mt-6 flex items-center gap-2.5 border-t border-[#C6F135]/30 pt-5 text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-              {role.proof.toUpperCase()}
-            </p>
-          </div>
+          </ul>
         </div>
       </div>
     </section>
@@ -435,7 +375,7 @@ export function Toolbox() {
           }
         }
       `}</style>
-      <Heading eyebrow="TOOLBOX / 05" title="Skills." accent="Skills" />
+      <Heading eyebrow="TOOLBOX / 04" title="Skills." accent="Skills" />
       <p data-reveal className="mt-5 max-w-xl rounded-xl bg-ink/85 px-5 py-4 leading-relaxed text-silver-300 backdrop-blur-md">
         Click a logo to open a project that uses it.
       </p>
@@ -1563,7 +1503,7 @@ export function Contact() {
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <Heading
-            eyebrow="CLOSING LOOP / 10"
+            eyebrow={mode === "client" ? "CLOSING LOOP / 10" : "CLOSING LOOP / 07"}
             title={mode === "client" ? "Have a project? Let's build it." : "Contact."}
             accent={mode === "client" ? "build it." : "Contact"}
           />
@@ -1990,7 +1930,7 @@ function CredentialRow({ c }: { c: (typeof credentials)[number] }) {
 export function Credentials() {
   return (
     <section id="credentials" data-sticky-standdown="credentials" className="relative overflow-hidden px-5 pb-16 pt-12 md:px-14 md:pb-16 md:pt-16">
-      <Heading eyebrow="CREDENTIALS / 09" title="Credentials." accent="Credentials" />
+      <Heading eyebrow="CREDENTIALS / 06" title="Credentials." accent="Credentials" />
       <p data-reveal className="mt-4 max-w-xl leading-relaxed text-silver-300">
         Virtual programs and credentials, with IDs.
       </p>
@@ -2007,9 +1947,8 @@ export function Credentials() {
 }
 
 /* --------------------- Recruiter-only: Backend / AI evidence --------------------- */
-/* Coordinator mount point: import { BackendEvidence } from "@/components/Sections"
-   and mount in recruiter mode only — suggested after <Toolbox /> (or before
-   <Credentials />). Not mounted from this file; page.tsx owns the flow. */
+/* Mounted recruiter-only in page.tsx, right after the projects (P1:
+   the technical proof sits where a recruiter actually reaches it). */
 
 const backendEvidence = [
   {
@@ -2116,7 +2055,7 @@ export function BackendEvidence() {
 
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
-      <Heading eyebrow="BACKEND & AI / 06" title="Backend & AI." accent="& AI" />
+      <Heading eyebrow="BACKEND & AI / 03" title="Backend & AI." accent="& AI" />
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         How ANVIX and SkillGrid are built.
       </p>
