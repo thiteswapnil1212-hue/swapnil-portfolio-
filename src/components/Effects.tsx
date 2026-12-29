@@ -161,20 +161,27 @@ export function Magnetic() {
     const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!mq.matches || reduced.matches) return;
-    const MAX = 6; // px, magnitude clamp
+    const MAX = 7; // px, magnitude clamp (subtle lean, never a jump)
     let current: HTMLElement | null = null;
     let prevTransition = "";
-    let cx = 0, cy = 0, tx = 0, ty = 0, raf = 0;
+    let cx = 0, cy = 0, tx = 0, ty = 0, vx = 0, vy = 0, raf = 0, lastT = 0;
     const release = (el: HTMLElement) => {
       el.style.transition = prevTransition;
       el.style.transform = "";
     };
-    const tick = () => {
+    const tick = (now: number) => {
       raf = 0;
       if (!current) return;
-      cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24;
-      if (tx === 0 && ty === 0 && Math.abs(cx) < 0.05 && Math.abs(cy) < 0.05) {
-        release(current); current = null; cx = 0; cy = 0;
+      /* Spring (stiffness 170, damping 19 = slight overshoot on
+         release), integrated with real dt so 60Hz and 120Hz feel
+         identical. Overshoot is capped by the MAX clamp on target. */
+      const dt = Math.min((now - (lastT || now)) / 1000, 0.032) || 1 / 60;
+      lastT = now;
+      vx += ((tx - cx) * 170 - vx * 19) * dt;
+      vy += ((ty - cy) * 170 - vy * 19) * dt;
+      cx += vx * dt; cy += vy * dt;
+      if (tx === 0 && ty === 0 && Math.abs(cx) < 0.05 && Math.abs(cy) < 0.05 && Math.abs(vx) < 2 && Math.abs(vy) < 2) {
+        release(current); current = null; cx = 0; cy = 0; vx = 0; vy = 0; lastT = 0;
         return;
       }
       current.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)`;
@@ -188,7 +195,7 @@ export function Magnetic() {
       if (!t) { reset(); return; }
       if (current !== t) {
         if (current) release(current); // hand off: old CTA returns via its own CSS transition
-        current = t; cx = 0; cy = 0;
+        current = t; cx = 0; cy = 0; vx = 0; vy = 0; lastT = 0;
         prevTransition = t.style.transition;
         t.style.transition =
           "background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease";
@@ -751,11 +758,11 @@ export function TiltCards() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    type St = { rx: number; ry: number; trx: number; try_: number; sc: number; tsc: number; raf: number };
+    type St = { rx: number; ry: number; trx: number; try_: number; sc: number; tsc: number; raf: number; vrx: number; vry: number; lastT: number };
     const states = new Map<HTMLElement, St>();
     const state = (el: HTMLElement): St => {
       let st = states.get(el);
-      if (!st) { st = { rx: 0, ry: 0, trx: 0, try_: 0, sc: 1, tsc: 1, raf: 0 }; states.set(el, st); }
+      if (!st) { st = { rx: 0, ry: 0, trx: 0, try_: 0, sc: 1, tsc: 1, raf: 0, vrx: 0, vry: 0, lastT: 0 }; states.set(el, st); }
       return st;
     };
     const apply = (el: HTMLElement, st: St) => {
@@ -774,15 +781,23 @@ export function TiltCards() {
     const kick = (el: HTMLElement) => {
       const st = state(el);
       if (st.raf) return;
-      const step = () => {
-        st.rx += (st.trx - st.rx) * 0.14;
-        st.ry += (st.try_ - st.ry) * 0.14;
-        st.sc += (st.tsc - st.sc) * 0.2;
+      const step = (now: number) => {
+        /* Spring tilt (stiffness 120, damping 17): follows the
+           pointer with weight, settles with a whisper of overshoot,
+           frame-rate independent. Scale stays a quick lerp. */
+        const dt = Math.min((now - (st.lastT || now)) / 1000, 0.032) || 1 / 60;
+        st.lastT = now;
+        st.vrx += ((st.trx - st.rx) * 120 - st.vrx * 17) * dt;
+        st.vry += ((st.try_ - st.ry) * 120 - st.vry * 17) * dt;
+        st.rx += st.vrx * dt;
+        st.ry += st.vry * dt;
+        st.sc += (st.tsc - st.sc) * Math.min(1, dt * 14);
         apply(el, st);
         const settled =
-          Math.abs(st.trx - st.rx) < 0.02 && Math.abs(st.try_ - st.ry) < 0.02 && Math.abs(st.tsc - st.sc) < 0.001;
+          Math.abs(st.trx - st.rx) < 0.02 && Math.abs(st.try_ - st.ry) < 0.02 && Math.abs(st.tsc - st.sc) < 0.001 &&
+          Math.abs(st.vrx) < 0.6 && Math.abs(st.vry) < 0.6;
         if (settled) {
-          st.rx = st.trx; st.ry = st.try_; st.sc = st.tsc; apply(el, st); st.raf = 0;
+          st.rx = st.trx; st.ry = st.try_; st.sc = st.tsc; st.vrx = 0; st.vry = 0; st.lastT = 0; apply(el, st); st.raf = 0;
           if (st.trx === 0 && st.try_ === 0 && st.tsc === 1) {
             el.style.transform = ""; el.style.boxShadow = ""; el.style.removeProperty("--shine-opacity"); el.style.removeProperty("--shine-tint");
           }
@@ -806,8 +821,8 @@ export function TiltCards() {
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
       const st = state(el);
-      st.trx = -y * 26; // up to ±13deg
-      st.try_ = x * 28; // up to ±14deg
+      st.trx = -y * 22; // up to ±11deg (calmer = premium)
+      st.try_ = x * 24; // up to ±12deg
       el.style.setProperty("--shine-x", `${((x + 0.5) * 100).toFixed(1)}%`);
       el.style.setProperty("--shine-y", `${((y + 0.5) * 100).toFixed(1)}%`);
       kick(el);
