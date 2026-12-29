@@ -285,5 +285,14 @@ check(
   "p1: recruiter section numbers follow new order",
 );
 
+/* --- Animation lane 2026-12-29: scroll handoff + micro springs --- */
+const stageSrc = read("src/three/Stage.tsx");
+const effectsSrc = read("src/components/Effects.tsx");
+const globalsSrc = read("src/app/globals.css");
+check(stageSrc.includes("handoffSpin") && stageSrc.includes("arcE"), "anim: scroll handoff curved arc + spin");
+check(effectsSrc.includes("stiffness 170") && effectsSrc.includes("stiffness 120"), "anim: magnetic + tilt spring physics");
+check(globalsSrc.includes("cubic-bezier(0.34, 1.56, 0.64, 1)"), "anim: button spring release overshoot");
+check(stageSrc.includes("prefers-reduced-motion") || stageSrc.includes("reduced.matches"), "anim: reduced-motion poster path intact");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
