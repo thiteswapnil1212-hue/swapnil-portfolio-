@@ -294,5 +294,17 @@ check(effectsSrc.includes("stiffness 170") && effectsSrc.includes("stiffness 120
 check(globalsSrc.includes("cubic-bezier(0.34, 1.56, 0.64, 1)"), "anim: button spring release overshoot");
 check(stageSrc.includes("prefers-reduced-motion") || stageSrc.includes("reduced.matches"), "anim: reduced-motion poster path intact");
 
+/* --- Premium animation lane 2026-12-29: chrome dust + trail + shader --- */
+check(stageSrc.includes("function ChromeDust") && stageSrc.includes("lite ? 80 : 170"), "premium: chrome dust capped 80/170, shader round points");
+check(stageSrc.includes("function SculptureTrail") && stageSrc.includes("lite ? 64 : 128"), "premium: sculpture trail capped 64/128 ring buffer");
+check(stageSrc.includes("makeChromeMaterial") && stageSrc.includes("onBeforeCompile") && stageSrc.includes("chromeFresnel"), "premium: shader fresnel + sweep chrome, no postprocessing");
+check(!stageSrc.includes("@react-three/postprocessing") && !stageSrc.includes("EffectComposer"), "premium: no heavy postprocessing pass");
+check(stageSrc.includes("orbitLight") && stageSrc.includes("sculptureTrail.ready"), "premium: orbiting light + trail channel");
+check(!stageSrc.includes("AmbientParticles"), "premium: square lime points removed");
+const scrollRigSrc = read("src/components/ScrollRig.tsx");
+check(scrollRigSrc.includes("duration: 1.02") && scrollRigSrc.includes("entry-lock") && scrollRigSrc.includes("lenis.stop()"), "premium: lenis tuned + stopped during entry lock");
+check(scrollRigSrc.includes("duration: 0.72") && effectsSrc.includes("fx-word-in .72s") && effectsSrc.includes("i * 55, 330"), "premium: one reveal rhythm 720ms/55ms/330cap");
+check(effectsSrc.includes("trailRef") && effectsSrc.includes("(pointer: fine) and (hover: hover)"), "premium: cursor trailing ring fine-pointer only");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
