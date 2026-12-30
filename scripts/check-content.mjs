@@ -351,5 +351,12 @@ check(!expSrc.includes("animate-pulse rounded-full bg-[#C6F135] ring-4"), "tags:
 check(!expSrc.includes('lockup-label font-semibold text-[#C6F135]') && !read("src/components/AppsStore.tsx").includes('lockup-label font-semibold text-[#C6F135]') && !read("src/components/ProofMockup.tsx").includes('lockup-label font-semibold text-[#C6F135]'), "tags: no full-lime lockup labels left");
 check(expSrc.includes("FOR CLIENTS") && expSrc.includes("SERVICES + PRICING"), "tags: eyebrow words unchanged");
 
+/* --- Cross-doc VT + Speculation Rules 2026-12-31 --- */
+check(globalsSrc.includes("@view-transition { navigation: auto; }") && globalsSrc.includes("view-transition-name: apps-cta"), "xdoc-vt: navigation auto + shared apps-cta name");
+check(expSrc.includes("vt-apps-cta") && read("src/components/AppsStore.tsx").includes("vt-apps-hero"), "xdoc-vt: GET MY APPS pill morphs to apps eyebrow");
+const layoutSrc = read("src/app/layout.tsx");
+check(layoutSrc.includes("speculationrules") && layoutSrc.includes('urls:["/apps"]') && layoutSrc.includes('eagerness:"moderate"'), "speculation: /apps prerender on hover intent");
+check(layoutSrc.includes("saveData") && layoutSrc.includes("prefers-reduced-motion: reduce"), "speculation: data-saver/slow/reduced-motion opt-out");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
