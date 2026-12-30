@@ -194,8 +194,8 @@ export function RecruiterHero() {
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-6 pt-16 sm:grid sm:items-center sm:gap-10 sm:pb-16 sm:pt-28 md:px-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents sm:block">
-          <p className="order-1 flex items-center gap-3 text-[10px] font-semibold tracking-[0.16em] text-[#C6F135] sm:order-none sm:text-[11px] sm:tracking-[0.32em]">
-            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
+          <p className="order-1 flex items-center gap-3.5 lockup-label text-[10px] font-semibold tracking-[0.16em] text-silver-300 sm:order-none sm:text-[11px] sm:tracking-[0.24em]">
+            <span aria-hidden className="eyebrow-rule" />
             <span>FOR RECRUITERS · OPEN TO REMOTE INTERNSHIPS</span>
           </p>
           <h1 data-entry-name-target aria-label="Swapnil Thite" className="display order-2 mt-2 font-semibold uppercase leading-[0.88] tracking-tight sm:order-none sm:mt-6">
@@ -323,7 +323,7 @@ function GithubActivity() {
   }, []);
   return (
     <div className="mt-px flex flex-col gap-2 bg-[#141613] px-5 py-4 md:flex-row md:items-center md:gap-6 md:px-6">
-      <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]">
+      <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-silver-300">
         GITHUB ACTIVITY{items ? " · LIVE" : ""}
       </p>
       {items ? (
@@ -348,7 +348,7 @@ function GithubActivity() {
 
 export function RecruiterProofStrip() {
   const cell = "bg-[#141613] p-5 transition hover:bg-[#1B1E19] motion-reduce:transition-none md:p-6";
-  const label = "text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]";
+  const label = "text-[10px] font-semibold tracking-[0.24em] text-silver-300";
   return (
     <section id="proof-strip" aria-label="Proof — live builds, open source, tests, APK" className="relative px-5 pb-4 pt-2 md:px-14">
       <div data-reveal className="grid gap-px overflow-hidden rounded-t-2xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
@@ -394,7 +394,7 @@ export function RecruiterProofStrip() {
           31 Dec 2026; no win claimed) + live GitHub activity. */}
       <div data-reveal className="mt-px overflow-hidden rounded-b-2xl border hairline bg-white/10">
         <div className="flex flex-col gap-1.5 bg-[#141613] px-5 py-4 md:flex-row md:items-center md:gap-6 md:px-6">
-          <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-[#C6F135]">HACKATHON</p>
+          <p className="shrink-0 text-[10px] font-semibold tracking-[0.24em] text-silver-300">HACKATHON</p>
           <p className="text-sm leading-relaxed text-silver-300">
             <span className="font-semibold text-silver-100">INCURSION 2027 — shortlisted for Round 2.</span>{" "}
             Team THE LAST AVENGERS, prototype due 31 Dec 2026.
@@ -469,7 +469,7 @@ export function RecruiterTimeline() {
 
   return (
     <section id="timeline" className="relative overflow-hidden px-5 py-16 md:px-14 md:py-20">
-      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />TRACK RECORD <span className="text-[#C6F135]">/ 07</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />TRACK RECORD <span className="eyebrow-chapter">/ 07</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Track <span className="accent-word text-[#C6F135]">record.</span></h2>
       <ol ref={listRef} data-reveal className="relative mt-10 pl-8 md:ml-40 md:pl-14">
         {/* Track + scroll-drawn progress line */}
@@ -594,8 +594,8 @@ export function ClientHero() {
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0" />
       <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col gap-2 px-5 pb-32 pt-16 sm:gap-4 sm:pb-40 lg:pb-16 sm:pt-[5.5rem] md:px-14 lg:grid lg:items-center lg:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20">
         <div className="contents lg:block">
-          <p className="order-1 flex items-center gap-3 text-[9px] font-semibold leading-relaxed tracking-[0.16em] text-[#C6F135] sm:text-[11px] sm:tracking-[0.32em]">
-            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#C6F135] ring-4 ring-[#C6F135]/15 motion-reduce:animate-none" />
+          <p className="order-1 flex items-center gap-3.5 lockup-label text-[9px] font-semibold leading-relaxed tracking-[0.16em] text-silver-300 sm:text-[11px] sm:tracking-[0.24em]">
+            <span aria-hidden className="eyebrow-rule" />
             <span>FOR CLIENTS · PREMIUM WEBSITES &amp; AI TOOLS · PUNE / REMOTE</span>
           </p>
           <h1 aria-label="A premium website that builds trust and makes enquiries easy." className="display order-2 mt-2 lg:mt-6 font-semibold uppercase leading-[0.95] tracking-tight">
@@ -645,8 +645,8 @@ export function ClientHero() {
           {/* Name plate: the client headline never names the builder,
               so the portrait composition carries it, below the photo
               where no proof node can collide with it. */}
-          <p data-entry-name-target className="vf-breathe mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
-            SWAPNIL THITE <span className="text-[#C6F135]">· YOUR BUILDER</span>
+          <p data-entry-name-target className="vf-breathe mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-white/25 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
+            SWAPNIL THITE <span className="text-silver-300">· YOUR BUILDER</span>
           </p>
           {/* Proof nodes orbit the portrait on sm+ (glass chips over the
               ring/shoulder zone, never the face); on phones they settle
@@ -981,7 +981,7 @@ export function ClientServices() {
           }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />SERVICES + PRICING <span className="text-[#C6F135]">/ 02</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />SERVICES + PRICING <span className="eyebrow-chapter">/ 02</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Pick your <span className="accent-word text-[#C6F135]">build.</span></h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         Starting prices. Your exact quote is fixed after the scope discussion.
@@ -1204,7 +1204,7 @@ export function ClientTrust() {
           }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />WHY WORK WITH ME <span className="text-[#C6F135]">/ 07</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />WHY WORK WITH ME <span className="eyebrow-chapter">/ 07</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Why <span className="accent-word text-[#C6F135]">me.</span></h2>
       <div ref={whyRef} data-reveal data-why-seen={whySeen || undefined} className="mt-10 grid gap-px overflow-hidden rounded-2xl border hairline bg-white/10 sm:grid-cols-2">
         {trust.map(([t, b], i) => (
@@ -1217,10 +1217,10 @@ export function ClientTrust() {
       </div>
       <div id="about" data-reveal className="mt-5 grid gap-8 rounded-2xl border hairline bg-[#141613] p-6 md:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
-          <p className="lockup-label font-semibold text-[#C6F135]">ABOUT SWAPNIL / PUNE–PCMC</p>
+          <p className="flex items-center gap-3.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" /><span>ABOUT SWAPNIL <span className="eyebrow-chapter">/ PUNE–PCMC</span></span></p>
           <h3 className="display mt-3 text-2xl font-semibold uppercase md:text-3xl">Swapnil Thite. Your builder.</h3>
           <p className="mt-3 max-w-xl leading-relaxed text-silver-300">I&apos;m Swapnil Thite, a Pune-based web developer and AI builder. I build premium websites, AI chatbots and web apps for local businesses — one person, start to launch. Second-year B.E. (AI &amp; DS) at DY Patil, Pimpri.</p>
-          <p className="mt-5 lockup-label font-semibold text-[#C6F135]">EXPERTISE</p>
+          <p className="mt-5 flex items-center gap-3.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />EXPERTISE</p>
           <ul aria-label="Technologies Swapnil builds with" className="mt-3 flex flex-wrap gap-2">
             {["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "AI APIs", "Three.js", "GSAP", "Vercel"].map((t) => (
               <li key={t} className="rounded-full border hairline px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-silver-300 transition hover:border-[#C6F135] hover:text-[#C6F135]">{t}</li>
@@ -1228,7 +1228,7 @@ export function ClientTrust() {
           </ul>
         </div>
         <div>
-          <p className="lockup-label font-semibold text-[#C6F135]">SERVICE AREA</p>
+          <p className="flex items-center gap-3.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />SERVICE AREA</p>
           <p className="mt-3 leading-relaxed text-silver-300">Website development in Pune &amp; Pimpri-Chinchwad — in person across Pune–PCMC, remote across India.</p>
           <ul aria-label="Areas served in person" className="mt-4 flex flex-wrap gap-2">
             {["Pimpri", "Chinchwad", "Akurdi", "Nigdi", "Bhosari", "Moshi", "Wakad", "Hinjawadi", "Baner", "Aundh"].map((a) => (
@@ -1279,7 +1279,7 @@ export function ClientFaq() {
           .faq-panel, .faq-panel[data-open="true"] { transition: none; }
         }
       `}</style>
-      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />FAQ <span className="text-[#C6F135]">/ 08</span></p>
+      <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />FAQ <span className="eyebrow-chapter">/ 08</span></p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">Straight <span className="accent-word text-[#C6F135]">answers.</span></h2>
       <div data-reveal className="mx-auto mt-10 max-w-3xl divide-y divide-white/10 border-y hairline">
         {faqs.map(([q, a], i) => {
@@ -1322,11 +1322,11 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
   return (
     <section id="cards" className="relative overflow-hidden px-5 pb-6 pt-16 md:px-14 md:pb-6 md:pt-20">
       <p data-reveal className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
-        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+        <span aria-hidden className="eyebrow-rule" />
         {variant === "recruiter" ? (
-          <>ALL PROJECTS <span className="text-[#C6F135]">/ 02</span></>
+          <>ALL PROJECTS <span className="eyebrow-chapter">/ 02</span></>
         ) : (
-          <>SELECTED WORK <span className="text-[#C6F135]">/ 03</span></>
+          <>SELECTED WORK <span className="eyebrow-chapter">/ 03</span></>
         )}
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
