@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -290,9 +291,29 @@ export default function Nav() {
       });
     }
 
-    /* Title flips synchronously with the toggle, not in a later effect. */
-    document.title = TITLES[next];
-    setMode(next);
+    /* Title flips synchronously with the toggle, not in a later effect.
+       View Transitions (2026-12-30): progressive enhancement — where
+       supported and motion is allowed, the mode swap morphs as one
+       crossfade/slide (globals ::view-transition-*); everywhere else
+       the existing modeFade morph below is the fallback, unchanged.
+       flushSync makes React commit the new mode inside the transition
+       callback so the browser snapshots the real new DOM. */
+    const applyMode = () => {
+      document.title = TITLES[next];
+      setMode(next);
+    };
+    const startVT = (document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    }).startViewTransition;
+    if (!reduced && typeof startVT === "function") {
+      try {
+        startVT.call(document, () => flushSync(applyMode));
+      } catch {
+        applyMode();
+      }
+    } else {
+      applyMode();
+    }
 
     /* Shareable URL without a history entry or reload; other params are
        preserved. An existing section hash is remapped to the equivalent
