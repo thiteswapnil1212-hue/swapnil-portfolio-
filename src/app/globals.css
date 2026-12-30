@@ -174,6 +174,63 @@ html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s eas
 }
 @media (prefers-reduced-motion: reduce) { .vf-breathe { animation: none; } }
 
+/* UI enhance 2026-12-30: scroll-driven section reveals.
+   Progressive only — ScrollRig adds html.scroll-driven solely where
+   animation-timeline: view() is supported and motion is allowed, and
+   then skips its IntersectionObserver/GSAP reveal. Everywhere else
+   the existing 720ms GSAP rhythm runs untouched, and with no JS the
+   content is simply visible (no class, no pre-hide). Opacity is full
+   by 55% of entry so copy reads while it settles; position-driven,
+   so anchor jumps and mode switches can never strand a block hidden. */
+@keyframes sd-reveal {
+  from { opacity: 0.15; transform: translateY(28px) scale(0.985); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.scroll-driven [data-reveal] {
+      animation: sd-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/* UI enhance 2026-12-30: interactive icon micro-motion.
+   CSS/SVG spring instead of Rive — no extra runtime, no licence or
+   asset weight; Lucide icons lift/tilt on hover/focus of their host
+   and compress on press, overshoot curve gives the spring settle.
+   Rotate-utility icons (chevrons) keep their own transform. */
+a svg.lucide:not([class*="rotate-"]),
+button svg.lucide:not([class*="rotate-"]),
+.plan-stage-card svg.lucide,
+[data-map-icon] {
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover svg.lucide:not([class*="rotate-"]),
+  button:hover svg.lucide:not([class*="rotate-"]),
+  .plan-stage-card:hover svg.lucide {
+    transform: translateY(-2px) rotate(-6deg) scale(1.12);
+  }
+}
+a:focus-visible svg.lucide:not([class*="rotate-"]),
+button:focus-visible svg.lucide:not([class*="rotate-"]) {
+  transform: translateY(-2px) rotate(-6deg) scale(1.12);
+}
+a:active svg.lucide:not([class*="rotate-"]),
+button:active svg.lucide:not([class*="rotate-"]) {
+  transform: scale(0.9);
+  transition-duration: 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  a svg.lucide, button svg.lucide, .plan-stage-card svg.lucide, [data-map-icon] { transition: none; }
+  a:hover svg.lucide, button:hover svg.lucide, .plan-stage-card:hover svg.lucide,
+  a:focus-visible svg.lucide, button:focus-visible svg.lucide,
+  a:active svg.lucide, button:active svg.lucide { transform: none; }
+}
+
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee-track { animation: marquee 30s linear infinite; }
