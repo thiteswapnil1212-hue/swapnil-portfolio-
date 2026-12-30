@@ -326,5 +326,15 @@ check(scrollRigSrc.includes('CSS.supports("animation-timeline: view()")') && scr
 check(globalsSrc.includes("a:hover svg.lucide") && globalsSrc.includes("rotate(-6deg) scale(1.12)"), "ui: CSS/SVG icon spring micro-motion, no Rive runtime");
 check(!read("package.json").includes("rive"), "ui: no heavy icon runtime added");
 
+/* --- Speed lane 2026-12-30: responsive images + code split --- */
+const portraitSrc = read("src/components/PortraitSlot.tsx");
+check(portraitSrc.includes("swapnil-cutout-480.webp 480w") && portraitSrc.includes("imageSrcSet"), "speed: portrait responsive WebP srcSet + preload");
+check(existsSync(join(root, "public/swapnil-cutout-480.webp")) && existsSync(join(root, "public/swapnil-cutout-720.webp")), "speed: portrait 480/720 WebP on disk");
+check(read("src/app/layout.tsx").includes("/og-image.jpg") && existsSync(join(root, "public/og-image.jpg")), "speed: OG JPEG instead of 386KB PNG");
+check(!projectsSrc.includes(".jpg") && existsSync(join(root, "public/projects/mauli.webp")), "speed: project images WebP");
+check(read("src/components/Sections.tsx").includes("/swapnil-aws.webp"), "speed: AWS photo WebP");
+const speedPageSrc = read("src/app/page.tsx");
+check(speedPageSrc.includes('dynamic(() => import("@/components/ProjectRing"))') && pageSrc.includes('dynamic(() => import("@/components/ClientPlan")'), "speed: below-fold surfaces code-split, SSR kept");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
