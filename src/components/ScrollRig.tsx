@@ -303,7 +303,17 @@ export default function ScrollRig() {
     // instantly instead of waiting for a trigger that will never fire.
     let revealIO: IntersectionObserver | null = null;
     let revealMO: MutationObserver | null = null;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    /* UI enhance 2026-12-30: where CSS scroll-driven animations are
+       supported, [data-reveal] reveals run on the compositor via
+       animation-timeline: view() (globals.css) and the IO/GSAP path
+       below is skipped entirely — one reveal authority, never both.
+       Unsupported browsers keep the existing 720ms GSAP rhythm. */
+    const scrollDriven =
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      typeof CSS !== "undefined" &&
+      CSS.supports("animation-timeline: view()");
+    if (scrollDriven) document.documentElement.classList.add("scroll-driven");
+    if (!scrollDriven && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const seen = new WeakSet<HTMLElement>();
       const siblingIndex = new Map<HTMLElement, number>();
       const perParent = new Map<Element, number>();
@@ -408,6 +418,7 @@ export default function ScrollRig() {
       mo.disconnect();
       revealIO?.disconnect();
       revealMO?.disconnect();
+      document.documentElement.classList.remove("scroll-driven");
       window.clearTimeout(moTimer);
       if (raf) window.cancelAnimationFrame(raf);
     };
