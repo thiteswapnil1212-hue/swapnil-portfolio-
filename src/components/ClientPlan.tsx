@@ -171,10 +171,10 @@ function SectionLabel({ children }: { children: string }) {
   const slash = children.lastIndexOf(" / ");
   return (
     <p className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
-      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+      <span aria-hidden className="eyebrow-rule" />
       {slash >= 0 ? (
         <span>
-          {children.slice(0, slash)} <span className="text-[#C6F135]">/ {children.slice(slash + 3)}</span>
+          {children.slice(0, slash)} <span className="eyebrow-chapter">/ {children.slice(slash + 3)}</span>
         </span>
       ) : (
         children
@@ -524,10 +524,10 @@ export function ClientPlan() {
         >
           <p className="flex items-center justify-between gap-3 text-[11px] font-semibold tracking-[0.28em] text-silver-300">
             <span className="flex items-center gap-2">
-              <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+              <span aria-hidden className="eyebrow-rule" />
               THE PLAN
             </span>
-            <span className="text-[#C6F135]">
+            <span className="eyebrow-chapter">
               {activeStage < 0
                 ? "00"
                 : String(Math.min(activeStage + 1, stages.length)).padStart(2, "0")}{" "}
