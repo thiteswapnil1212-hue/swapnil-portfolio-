@@ -33,6 +33,13 @@ body {
 
 .display { font-family: var(--font-display); letter-spacing: -0.02em; word-spacing: 0.06em; }
 .lockup-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+/* Tag variant A (2026-12-30, Swapnil: lime tags pasand nahi): eyebrow =
+   30px silver hairline + silver mono label, chapter number muted grey.
+   Zero lime in tags — lime stays on CTAs, headline accent, prices and
+   the LIVE status dot, where it means something. */
+.eyebrow-rule { width: 30px; height: 1px; flex: none; background: rgba(220, 222, 228, 0.45); }
+.eyebrow-rule-dark { background: rgba(11, 12, 10, 0.35); }
+.eyebrow-chapter { color: #7d838d; }
 .lockup-desc { font-size: 15px; line-height: 1.6; }
 .outline-text {
   color: transparent;
