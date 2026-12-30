@@ -119,6 +119,15 @@ const TITLE_SCRIPT = `(function(){try{var p=location.pathname;if(p==="/apps"||p.
    failsafe at 6.5s (entry 2026-12-25: client total 5.0s, failsafe must stay above it) so a slow/failed intro chunk cannot hold
    the hero past the readable budget, and it sets __introFailsafe so
    a late-arriving Intro never re-covers a revealed page. */
+/* Speculation Rules (2026-12-31): prerender /apps on hover intent
+   (eagerness moderate = pointer hover / touchstart) so the click
+   feels instant, prefetch /recruiter the same way. Conservative:
+   skipped entirely on data-saver, slow-2g/2g, or reduced-motion;
+   unsupported browsers ignore the block. Only same-site GET pages,
+   never state-changing URLs. Home is never prerendered (the entry
+   must start on real arrival, not in a hidden prerender). */
+const SPECULATION_SCRIPT = `(function(){try{var c=navigator.connection;if(c&&(c.saveData||/slow-2g|2g/.test(c.effectiveType||"")))return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(!HTMLScriptElement.supports||!HTMLScriptElement.supports("speculationrules"))return;var s=document.createElement("script");s.type="speculationrules";s.textContent=JSON.stringify({prerender:[{source:"list",urls:["/apps"],eagerness:"moderate"}],prefetch:[{source:"list",urls:["/recruiter"],eagerness:"moderate"}]});document.head.appendChild(s);}catch(e){}})();`;
+
 const INTRO_COVER_CSS = `html{background:#0B0C0A}html.entry-lock,html.entry-lock body{overflow:hidden!important;overscroll-behavior:none}#intro-cover{position:fixed;inset:0;z-index:199;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0B0C0A;background-image:radial-gradient(ellipse 85% 70% at 50% 42%,#23261e 0%,#141613 55%,#0B0C0A 88%);pointer-events:auto;text-align:center;touch-action:none}#intro-cover .ic-line{display:block;width:10rem;height:3px;background:linear-gradient(90deg,transparent,#C6F135,transparent);animation:ic-pulse 1.2s ease-in-out infinite alternate}@keyframes ic-pulse{from{opacity:.25;transform:scaleX(.55)}to{opacity:1;transform:scaleX(1)}}#intro-cover .ic-skip{position:absolute;bottom:max(1.25rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:44px;border:1px solid rgba(220,222,228,.28);border-radius:999px;background:rgba(20,22,19,.9);padding:.85rem 1.25rem;font-size:10px;font-weight:600;letter-spacing:.3em;color:#d6d8dd;cursor:pointer}#intro-cover{transition:opacity .35s ease-out}#intro-cover.ic-fade{opacity:0;pointer-events:none}.apps-route #intro-cover{display:none}@media (prefers-reduced-motion:reduce){#intro-cover{display:none}}`;
 const INTRO_COVER_FAILSAFE = `(function(){var d=document.documentElement;function unlock(){d.classList.remove("entry-lock");}function hide(){var c=document.getElementById("intro-cover");if(c){c.classList.add("ic-fade");c.style.display="none";}}function rm(){if(window.__introMounted)return;window.__introFailsafe=true;hide();unlock();d.classList.add("intro-done");window.scrollTo(0,0);}if(location.pathname==="/apps"||location.pathname.indexOf("/apps/")===0){window.__introFailsafe=true;hide();unlock();d.classList.add("intro-done");return;}var reduced=false;try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!reduced)d.classList.add("intro-armed");}catch(e){}if(!reduced)d.classList.add("entry-lock");window.__introFailsafeTimer=setTimeout(rm,9000);["pointerdown","wheel","touchmove"].forEach(function(e){window.addEventListener(e,function(ev){if(window.__introMounted)return;ev.preventDefault();ev.stopPropagation();rm();},{passive:false,capture:true,once:true});});window.addEventListener("keydown",function(ev){if(window.__introMounted)return;if(ev.key==="Escape"||ev.key==="Enter"||ev.key===" "){ev.preventDefault();rm();}},{capture:true});})();`;
 
@@ -129,6 +138,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: INTRO_COVER_CSS }} />
         <link rel="preload" href="/fonts/clash-display-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: TITLE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPECULATION_SCRIPT }} />
         {/* JSON-LD is route-aware: rendered by page.tsx / recruiter/page.tsx */}
       </head>
       <body>
