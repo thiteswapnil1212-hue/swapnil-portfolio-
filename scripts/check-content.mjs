@@ -256,7 +256,7 @@ check(introSrc.includes("@media (prefers-reduced-motion: reduce)"), "entry depth
        skills once, identity proof rows --- */
 const recruiterBranch = pageSrc.split('mode === "recruiter"')[1]?.split(") : (")[0] ?? "";
 check(!recruiterBranch.includes("StackMarquee"), "p1: skills marquee cut recruiter (Toolbox once)");
-check(!recruiterBranch.includes("<ProjectRing"), "p1: ring cut recruiter (cards one surface)");
+check(recruiterBranch.includes("<ProjectRing"), "ring: recruiter ring primary like client (2026-12-30)");
 check(
   recruiterBranch.indexOf("<WorkCards") < recruiterBranch.indexOf("<BackendEvidence") &&
     recruiterBranch.indexOf("<BackendEvidence") < recruiterBranch.indexOf("<Toolbox"),
@@ -270,8 +270,9 @@ check(
   "p1: weak 3 in compact also-built row",
 );
 check(
-  cardsSrc.includes('variant === "recruiter" ? "grid" : "ring"'),
-  "p1: recruiter grid-only, client ring-first",
+  cardsSrc.includes('useState<WorkView>("ring")') &&
+    !cardsSrc.includes('variant === "recruiter" ? "grid" : "ring"'),
+  "ring: both modes ring-first, grid secondary toggle",
 );
 check(
   sectionsSrc.includes("identityProof") && !sectionsSrc.includes("visibleRoles"),
