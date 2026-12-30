@@ -167,6 +167,21 @@ html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s eas
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
+/* Cross-document View Transitions (2026-12-31): home -> /apps is a
+   plain-anchor document navigation, so the browser morphs between
+   documents natively (Chrome/Edge 126+, Safari 18.2+, Firefox 162+);
+   older browsers navigate normally. The GET MY APPS pill and the
+   apps hero eyebrow share one name, so the pill morphs into the
+   eyebrow line. Root slide reuses vt-out/vt-in above. Entry/SKIP
+   untouched: the intro cover is part of each document snapshot and
+   the entry still plays on the home document after the morph. */
+@view-transition { navigation: auto; }
+.vt-apps-cta, .vt-apps-hero { view-transition-name: apps-cta; }
+::view-transition-group(apps-cta) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1); }
+::view-transition-old(apps-cta), ::view-transition-new(apps-cta) { height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(apps-cta), ::view-transition-old(apps-cta), ::view-transition-new(apps-cta) { animation: none; }
+}
 
 /* Variable font breathe (2026-12-30): Inter is already a variable font
    via next/font (wght axis, self-hosted by Next, OFL). Hero role line
