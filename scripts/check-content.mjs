@@ -336,5 +336,15 @@ check(read("src/components/Sections.tsx").includes("/swapnil-aws.webp"), "speed:
 const speedPageSrc = read("src/app/page.tsx");
 check(speedPageSrc.includes('dynamic(() => import("@/components/ProjectRing"))') && pageSrc.includes('dynamic(() => import("@/components/ClientPlan")'), "speed: below-fold surfaces code-split, SSR kept");
 
+/* --- Tag variant A 2026-12-30: silver hairline eyebrows, zero lime tags --- */
+check(globalsSrc.includes(".eyebrow-rule { width: 30px") && globalsSrc.includes(".eyebrow-chapter { color: #7d838d"), "tags: silver hairline + muted chapter utility");
+for (const f of ["src/components/Experiences.tsx", "src/components/Sections.tsx", "src/components/ClientPlan.tsx", "src/components/ProofMockup.tsx", "src/components/AppsStore.tsx", "src/components/ProjectCards.tsx"]) {
+  const src = read(f);
+  check(src.includes("eyebrow-rule") && !src.includes('h-2 w-2 shrink-0 rounded-full bg-[#C6F135]"'), `tags: ${f} eyebrow dot replaced by hairline`);
+}
+check(!expSrc.includes("animate-pulse rounded-full bg-[#C6F135] ring-4"), "tags: hero pulsing lime dot removed both modes");
+check(!expSrc.includes('lockup-label font-semibold text-[#C6F135]') && !read("src/components/AppsStore.tsx").includes('lockup-label font-semibold text-[#C6F135]') && !read("src/components/ProofMockup.tsx").includes('lockup-label font-semibold text-[#C6F135]'), "tags: no full-lime lockup labels left");
+check(expSrc.includes("FOR CLIENTS") && expSrc.includes("SERVICES + PRICING"), "tags: eyebrow words unchanged");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
