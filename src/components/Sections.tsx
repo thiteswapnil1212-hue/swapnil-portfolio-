@@ -107,7 +107,7 @@ export function Identity() {
           <figure className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-silver-100/40 bg-panel">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/swapnil-aws.jpg"
+              src="/swapnil-aws.webp"
               alt="Swapnil Thite at an AWS builder event"
               loading="lazy"
               decoding="async"
