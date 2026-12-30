@@ -74,10 +74,10 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "Swapnil Thite — Premium Websites & AI Products, Pune",
       },
     ],
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     title: "Swapnil Thite — Premium Websites & AI Products",
     description:
       "AI & DS student in Pune building ANVIX, SkillGrid and Mauli Interior. Open to remote part-time internships and freelance projects.",
-    images: [{ url: "/og-image.png", alt: "Swapnil Thite — Premium Websites & AI Products, Pune" }],
+    images: [{ url: "/og-image.jpg", alt: "Swapnil Thite — Premium Websites & AI Products, Pune" }],
   },
 };
 
