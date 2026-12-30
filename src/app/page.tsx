@@ -30,19 +30,20 @@ const ProofMockup = dynamic(() => import("@/components/ProofMockup").then((m) =>
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
  *
  * Recruiter = technical dossier, proof first, no pricing:
- *   1 Hero -> 2 ProofStrip -> 3 WorkCards (all 10, grid only)
+ *   1 Hero -> 2 ProofStrip -> 3 WorkCards + ProjectRing (all 10, ring primary, grid toggle)
  *   -> 4 BackendEvidence -> 5 Toolbox -> 6 Identity (compact)
  *   -> 7 Credentials (compact) -> 8 Contact
  *   (P1 2026-12-27: Backend & AI right after projects; marquee cut —
- *   Toolbox carries the skills once; ring cut recruiter-side — cards
- *   are the one project surface, weak 3 in a small "also built" row.
+ *   Toolbox carries the skills once; ring restored recruiter-side
+ *   2026-12-30 (Swapnil: showcase ring in recruiter too) — ring
+ *   primary like client, grid secondary with weak 3 "also built".
  *   Track Record + Current Focus cut 2026-12-24 P0 audit.)
  *
  * Client = agency studio, outcome + price first, no academics:
  *   1 Hero -> 2 ClientServices (services + prices) -> 3 WorkCards
  *   (work anchor) -> 4 SystemMap -> 5 MauliCaseStudy -> 6 ClientPlan
  *   (replaces Process) -> 7 ClientTrust -> 8 ClientFaq -> 9 Contact
- *   Client keeps ring-primary + grid toggle; recruiter is grid only.
+ *   Both modes ring-primary + grid toggle (recruiter since 2026-12-30).
  */
 export default function Home({ structuredData = "client" }: { structuredData?: "client" | "recruiter" } = {}) {
   /* Mode comes from the route-seeded store (src/lib/store.ts):
@@ -69,8 +70,9 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           {/* 1 */} <RecruiterHero />
           {/* 2 — proof first: live links, PRs, tests, APK */}
           <RecruiterProofStrip />
-          {/* 3 — all 10 projects, grid only (no ring duplicate) */}
+          {/* 3 — work: ring primary (all 10, ANVIX first), grid secondary toggle */}
           <WorkCards variant="recruiter" />
+          <ProjectRing />
           {/* 4 — Backend & AI up: the technical proof, right after
               the projects it describes */}
           <BackendEvidence />
