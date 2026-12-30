@@ -206,7 +206,7 @@ export function RecruiterHero() {
               <Letters text="Thite" delay={580} />
             </span>
           </h1>
-          <p className="order-3 mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-silver-100 sm:order-none sm:mt-6 sm:text-sm sm:tracking-[0.22em]">
+          <p className="vf-breathe order-3 mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-silver-100 sm:order-none sm:mt-6 sm:text-sm sm:tracking-[0.22em]">
             Software Engineering / AI Product Intern
           </p>
           <p className="order-4 mt-1 text-xs tracking-wide text-silver-300 sm:order-none sm:mt-2 sm:text-sm">
@@ -645,7 +645,7 @@ export function ClientHero() {
           {/* Name plate: the client headline never names the builder,
               so the portrait composition carries it, below the photo
               where no proof node can collide with it. */}
-          <p data-entry-name-target className="mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
+          <p data-entry-name-target className="vf-breathe mx-auto mt-2 w-fit whitespace-nowrap rounded-full border border-[#C6F135]/50 bg-[#0B0C0A]/85 px-4 py-1 sm:mt-3 sm:py-1.5 text-[10px] font-semibold tracking-[0.22em] text-silver-100">
             SWAPNIL THITE <span className="text-[#C6F135]">· YOUR BUILDER</span>
           </p>
           {/* Proof nodes orbit the portrait on sm+ (glass chips over the
