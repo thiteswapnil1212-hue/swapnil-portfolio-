@@ -320,5 +320,11 @@ check(globalsSrc.includes("::view-transition-old(root)") && globalsSrc.includes(
 check(globalsSrc.includes('.vf-breathe { font-variation-settings: "wght" 640') && globalsSrc.includes("@keyframes vf-breathe"), "vf: Inter variable weight breathe, no extra font file");
 check(expSrc.includes("vf-breathe order-3") && expSrc.includes("vf-breathe mx-auto"), "vf: applied to recruiter role line + client name plate only");
 
+/* --- UI enhance 2026-12-30: scroll-driven reveals + icon motion --- */
+check(globalsSrc.includes("@supports (animation-timeline: view())") && globalsSrc.includes("html.scroll-driven [data-reveal]") && globalsSrc.includes("animation-range: entry 0% entry 100%"), "ui: scroll-driven reveals progressive via view() timeline");
+check(scrollRigSrc.includes('CSS.supports("animation-timeline: view()")') && scrollRigSrc.includes('classList.add("scroll-driven")') && scrollRigSrc.includes("if (!scrollDriven"), "ui: ScrollRig picks one reveal authority, GSAP fallback intact");
+check(globalsSrc.includes("a:hover svg.lucide") && globalsSrc.includes("rotate(-6deg) scale(1.12)"), "ui: CSS/SVG icon spring micro-motion, no Rive runtime");
+check(!read("package.json").includes("rive"), "ui: no heavy icon runtime added");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
