@@ -235,12 +235,12 @@ const FILTERS: { id: Filter; label: string }[] = [
 function ShowingEyebrow({ shown, total, noun }: { shown: number; total: number; noun: string }) {
   return (
     <>
-      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+      <span aria-hidden className="eyebrow-rule" />
       <span className="whitespace-nowrap sm:hidden">
-        SHOWING <span className="text-[#C6F135]">{shown}/{total}</span> · TAP A CARD
+        SHOWING <span className="eyebrow-chapter">{shown}/{total}</span> · TAP A CARD
       </span>
       <span className="hidden whitespace-nowrap sm:inline">
-        SHOWING <span className="text-[#C6F135]">{shown}</span> OF {total} {noun} · TAP A CARD FOR DETAILS
+        SHOWING <span className="eyebrow-chapter">{shown}</span> OF {total} {noun} · TAP A CARD FOR DETAILS
       </span>
     </>
   );
@@ -287,7 +287,7 @@ function FeaturedArchitectureFill({ p }: { p: CardProject }) {
   return (
     <div className="mt-4 hidden flex-1 flex-col rounded-xl border hairline bg-[#0B0C0A]/60 px-4 py-3 [transform:translateZ(28px)] xl:flex">
       <p className="flex items-baseline justify-between gap-3">
-        <span className="lockup-label font-semibold text-[#C6F135]">
+        <span className="lockup-label font-semibold text-silver-300">
           HOW IT WORKS
         </span>
         {p.liveLabel && (
@@ -544,10 +544,10 @@ function CompactCard({
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold tracking-[0.18em] text-silver-300">
-          <span className="font-mono text-[#C6F135]">
+          <span className="font-mono eyebrow-chapter">
             {String(number).padStart(2, "0")} / {total}
           </span>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#7d838d]" />
           {p.badge.toUpperCase()}
         </p>
         <h3 className="card-title display mt-1.5 text-xl font-semibold uppercase leading-none text-silver-100 transition-colors duration-300 group-hover:text-[#D8FF5C]">
@@ -555,7 +555,7 @@ function CompactCard({
         </h3>
         <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-silver-300">{p.oneLiner}</p>
         <p className="mt-2 text-[12px] leading-snug text-silver-100">
-          <span className="font-semibold tracking-[0.14em] text-[#C6F135]">RESULT </span>
+          <span className="font-semibold tracking-[0.14em] text-silver-300">RESULT </span>
           {p.result}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -713,8 +713,8 @@ function ArchitectureDiagram({ p }: { p: CardProject }) {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h4 className="flex items-center gap-2 lockup-label font-semibold text-[#C6F135]">
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
+    <h4 className="flex items-center gap-3.5 lockup-label font-semibold text-silver-300">
+      <span aria-hidden className="eyebrow-rule" />
       {children}
     </h4>
   );
@@ -1963,8 +1963,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       {tiered && recruiterAlsoBuilt.length > 0 && (
         <>
           <p className="mt-10 flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.22em] text-silver-300 sm:text-[11px]">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-            ALSO BUILT <span className="text-[#C6F135]">/ {recruiterAlsoBuilt.length}</span>
+            <span aria-hidden className="eyebrow-rule" />
+            ALSO BUILT <span className="eyebrow-chapter">/ {recruiterAlsoBuilt.length}</span>
           </p>
           <div
             data-also-built
