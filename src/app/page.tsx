@@ -1,6 +1,5 @@
 "use client";
 
-import ProjectRing from "@/components/ProjectRing";
 import { BackendEvidence, Contact, Credentials, HireMeOn, Identity, MauliCaseStudy, SystemMap, Toolbox } from "@/components/Sections";
 import {
   ClientFaq,
@@ -12,9 +11,6 @@ import {
   StickyCta,
   WorkCards,
 } from "@/components/Experiences";
-import { ClientPlan } from "@/components/ClientPlan";
-import { AppsEntry } from "@/components/AppsStore";
-import { ProofMockup } from "@/components/ProofMockup";
 import PersonJsonLd from "@/components/PersonJsonLd";
 import { usePortfolioStore } from "@/lib/store";
 import { CursorRing, Magnetic, ScrollProgress, TextFx, TiltCards } from "@/components/Effects";
@@ -22,6 +18,13 @@ import dynamic from "next/dynamic";
 import Intro from "@/components/Intro"; /* static: entry mounts with hydration, no extra chunk wait; SSR renders null, cover holds first paint */
 /* Lane 3: "Ask Swapnil" chat — lazy chunk, out of first load. */
 const AskSwapnil = dynamic(() => import("@/components/AskSwapnil"), { ssr: false });
+/* Speed lane: below-fold client-only surfaces split out of first load.
+   SSR stays on (default) so content/SEO HTML is unchanged; the browser
+   fetches these chunks after the hero chunk instead of inside it. */
+const ProjectRing = dynamic(() => import("@/components/ProjectRing"));
+const ClientPlan = dynamic(() => import("@/components/ClientPlan").then((m) => m.ClientPlan));
+const AppsEntry = dynamic(() => import("@/components/AppsStore").then((m) => m.AppsEntry));
+const ProofMockup = dynamic(() => import("@/components/ProofMockup").then((m) => m.ProofMockup));
 
 /**
  * TWO TOTALLY DIFFERENT EXPERIENCES, one brand — numbered flow per mode.
