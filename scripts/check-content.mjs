@@ -312,5 +312,13 @@ check(expSrc.includes("INCURSION 2027 — shortlisted for Round 2") && expSrc.in
 check(!/INCURSION[^<]{0,80}(won|winner)/i.test(expSrc), "lane12: no INCURSION win claim");
 check(expSrc.includes("api.github.com/users/thiteswapnil1212-hue/events/public") && expSrc.includes("GITHUB ACTIVITY"), "lane12: live GitHub activity strip with honest fallback");
 
+/* --- View Transitions + variable font 2026-12-30 --- */
+const navSrc = read("src/components/Nav.tsx");
+check(navSrc.includes("startViewTransition") && navSrc.includes("flushSync(applyMode)"), "vt: mode swap morphs via View Transitions, flushSync commit");
+check(navSrc.includes("!reduced && typeof startVT"), "vt: reduced-motion and unsupported browsers keep fallback");
+check(globalsSrc.includes("::view-transition-old(root)") && globalsSrc.includes("@keyframes vt-in"), "vt: directional crossfade/slide pseudos");
+check(globalsSrc.includes('.vf-breathe { font-variation-settings: "wght" 640') && globalsSrc.includes("@keyframes vf-breathe"), "vf: Inter variable weight breathe, no extra font file");
+check(expSrc.includes("vf-breathe order-3") && expSrc.includes("vf-breathe mx-auto"), "vf: applied to recruiter role line + client name plate only");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
