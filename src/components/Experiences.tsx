@@ -1331,14 +1331,14 @@ export function WorkCards({ variant }: { variant: "recruiter" | "client" }) {
       </p>
       <h2 data-reveal className="display mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         {variant === "recruiter" ? (
-          <><span className="text-[#C6F135]">10</span> projects. Proof first.</>
+          <><span className="text-[#C6F135]">10</span> projects. Ring or grid.</>
         ) : (
           <>Featured <span className="text-[#C6F135]">work.</span> Ring or grid.</>
         )}
       </h2>
       <p data-reveal className="mt-5 max-w-xl leading-relaxed text-silver-300">
         {variant === "recruiter"
-          ? "ANVIX and SkillGrid first. Tap a card for problem, build, contribution and links."
+          ? "ANVIX and SkillGrid first — ring or grid. Tap a card for problem, build, contribution and links."
           : "All 10 builds, Mauli first — ring or grid. Tap a card for details or the live demo."}
       </p>
       <div className="mt-8">
