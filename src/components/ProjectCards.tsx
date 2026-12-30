@@ -27,9 +27,10 @@ import { usePortfolioStore } from "@/lib/store";
  * toggle — this file owns the ONE RING | GRID toggle; ProjectRing
  * below has no second heading/toggle; the two coordinate over
  * WORK_VIEW_EVENT and cards FLIP between views.
- * Recruiter (P1 2026-12-27): GRID only, no ring duplicate — ANVIX +
- * SkillGrid big first, the next five as normal cards, Doctor /
- * VisionSwipe / Smart Cinema in a small "also built" row.
+ * Recruiter (ring restored 2026-12-30, Swapnil): RING primary like
+ * client (ANVIX first), grid secondary — ANVIX + SkillGrid big first,
+ * the next five as normal cards, Doctor / VisionSwipe / Smart Cinema
+ * in a small "also built" row.
  * 3D tilt + chrome shine on hover (fine pointers only, reduced-motion safe)
  * guides the eye to the tap target; it never blocks the tap.
  */
@@ -1626,8 +1627,8 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
      GRID is chosen here. Switching captures
      the outgoing cards' rects and hands them over WORK_VIEW_EVENT so
      the incoming view FLIPs each card from its twin's position. */
-  /* Recruiter is grid-only (P1: no ring duplicate); client ring-first. */
-  const [view, setView] = useState<WorkView>(variant === "recruiter" ? "grid" : "ring");
+  /* Ring primary/default in BOTH modes (recruiter since 2026-12-30). */
+  const [view, setView] = useState<WorkView>("ring");
   // Grid mount re-measure for the filter pill (Lane F ALL-chip fix):
   // layout effect runs after chips mount, rAF catches font/layout settle.
   useIsoLayoutEffect(() => {
@@ -1674,15 +1675,6 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
       e.preventDefault();
       switchView("ring");
     };
-    if (variant === "recruiter") {
-      // No ring on the recruiter page (P1): an old #work deep link
-      // lands on the one project surface instead of a dead anchor.
-      if (window.location.hash === "#work") {
-        window.history.replaceState(null, "", "#cards");
-        rootRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
-      }
-      return;
-    }
     window.addEventListener(WORK_VIEW_EVENT, onView);
     document.addEventListener("click", onAnchor);
     // Deep link / refresh on #work opens straight in ring view (the ring
@@ -1860,9 +1852,17 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
   return (
     // No scroll-reveal wrapper here on purpose: the cards must never sit
     // behind a GSAP opacity gate. They render visible, full stop.
-    // Recruiter grid only — no RING|GRID toggle, no ring duplicate (P1).
-    <div ref={rootRef} data-project-cards data-work-view="grid" className="scroll-mt-24">
-      <div className="relative isolate flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
+    // Recruiter ring primary (2026-12-30): toggle row only in ring
+    // view — ring cards follow in ProjectRing; grid below is secondary.
+    <div ref={rootRef} data-project-cards data-work-view={view} className="scroll-mt-24">
+      <div className="flex flex-wrap items-center gap-3">
+        <WorkViewToggle view={view} onChange={switchView} />
+        <span aria-live="polite" className="text-[10px] font-semibold tracking-[0.22em] text-silver-500">
+          {view === "ring" ? "RING — DRAG THROUGH ALL 10 PROJECTS" : "GRID — FEATURED FIRST, ALSO BUILT BELOW"}
+        </span>
+      </div>
+      {view === "ring" ? null : (<>
+      <div className="relative isolate mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter project cards">
         {/* Lime pill slides to the active chip (x + y, so wrapped rows work);
             hidden until first measured so it never flashes at the origin. */}
         <span
@@ -1984,6 +1984,7 @@ export default function ProjectCards({ variant }: { variant: "recruiter" | "clie
           </div>
         </>
       )}
+      </>)}
       {detail}
     </div>
   );
