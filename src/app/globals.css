@@ -173,13 +173,50 @@ html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s eas
    and client name plate slowly breathe weight 560<->780 — no extra
    font file, no layout shift (tracking fixed, single line). Static
    640 where variation settings are unsupported; off under reduced
-   motion. Clash Display headlines stay static by design. */
+   motion. Headlines get their own variable treatment below. */
 .vf-breathe { font-variation-settings: "wght" 640; animation: vf-breathe 3.6s ease-in-out infinite alternate; }
 @keyframes vf-breathe {
   from { font-variation-settings: "wght" 560; }
   to { font-variation-settings: "wght" 780; }
 }
 @media (prefers-reduced-motion: reduce) { .vf-breathe { animation: none; } }
+/* Headline variable font (2026-12-30, Swapnil approved; PWA declined):
+   Clash Display variable (wght 200-700, self-hosted, Fontshare licence)
+   on h1/h2 .display only — entry name target excluded so the FLIP
+   travel is untouched. Weight settles 540 -> 670 as the headline
+   scrolls into view (view() timeline where supported); elsewhere a
+   hover lift on fine pointers. Moderate range + fixed tracking keeps
+   line breaks stable; static 600 under reduced motion / no support. */
+h1.display:not([data-entry-name-target]), h2.display {
+  font-variation-settings: "wght" 600;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  h1.display:not([data-entry-name-target]), h2.display {
+    transition: font-variation-settings 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  h1.display:not([data-entry-name-target]):hover, h2.display:hover {
+    font-variation-settings: "wght" 680;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    h2.display {
+      animation: vf-headline linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes vf-headline {
+  from { font-variation-settings: "wght" 540; }
+  to { font-variation-settings: "wght" 670; }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1.display:not([data-entry-name-target]), h2.display {
+    animation: none; transition: none; font-variation-settings: "wght" 600;
+  }
+}
+
 
 /* UI enhance 2026-12-30: scroll-driven section reveals.
    Progressive only — ScrollRig adds html.scroll-driven solely where
