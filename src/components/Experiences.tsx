@@ -87,7 +87,7 @@ function GetAppsButton({ className = "" }: { className?: string }) {
       data-magnetic
       href="/apps"
       aria-label="Get my apps on your mobile — open the apps store"
-      className={`btn-shine group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border hairline text-[11px] font-semibold tracking-wide transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:px-7 sm:text-xs sm:tracking-wider ${className}`}
+      className={`vt-apps-cta btn-shine group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border hairline text-[11px] font-semibold tracking-wide transition hover:border-[#C6F135] focus-visible:border-[#C6F135] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] active:scale-[.97] motion-reduce:transition-none sm:px-7 sm:text-xs sm:tracking-wider ${className}`}
     >
       <Smartphone className="h-4 w-4 shrink-0 text-[#C6F135] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden />
       <RollLabel text="GET MY APPS" />
