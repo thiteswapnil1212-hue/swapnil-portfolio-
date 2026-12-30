@@ -320,6 +320,10 @@ check(navSrc.includes("!reduced && typeof startVT"), "vt: reduced-motion and uns
 check(globalsSrc.includes("::view-transition-old(root)") && globalsSrc.includes("@keyframes vt-in"), "vt: directional crossfade/slide pseudos");
 check(globalsSrc.includes('.vf-breathe { font-variation-settings: "wght" 640') && globalsSrc.includes("@keyframes vf-breathe"), "vf: Inter variable weight breathe, no extra font file");
 check(expSrc.includes("vf-breathe order-3") && expSrc.includes("vf-breathe mx-auto"), "vf: applied to recruiter role line + client name plate only");
+check(read("src/app/fonts.css").includes("clash-display-variable.woff2") && read("src/app/fonts.css").includes("font-weight:200 700") && read("src/app/fonts.css").includes("clash-display-600.woff2"), "vf-headline: Clash variable self-hosted, static fallback kept");
+check(globalsSrc.includes("@keyframes vf-headline") && globalsSrc.includes('h2.display') && globalsSrc.includes("animation-range: entry 0% entry 90%"), "vf-headline: scroll weight settle 540->670 via view() timeline");
+check(globalsSrc.includes('h1.display:not([data-entry-name-target])') && globalsSrc.includes('"wght" 680'), "vf-headline: hero hover lift, entry name excluded");
+check(!existsSync(join(root, "public/manifest.webmanifest")) && !existsSync(join(root, "public/sw.js")), "vf-headline: no PWA added (declined)");
 
 /* --- UI enhance 2026-12-30: scroll-driven reveals + icon motion --- */
 check(globalsSrc.includes("@supports (animation-timeline: view())") && globalsSrc.includes("html.scroll-driven [data-reveal]") && globalsSrc.includes("animation-range: entry 0% entry 100%"), "ui: scroll-driven reveals progressive via view() timeline");
