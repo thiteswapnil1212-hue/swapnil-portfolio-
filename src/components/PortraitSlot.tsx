@@ -300,13 +300,15 @@ export default function PortraitSlot({
           <link
             rel="preload"
             as="image"
-            href="/swapnil-cutout.webp"
+            href="/swapnil-cutout-720.webp"
+            imageSrcSet="/swapnil-cutout-480.webp 480w, /swapnil-cutout-720.webp 720w, /swapnil-cutout.webp 900w"
+            imageSizes="(max-width: 640px) 78vw, 460px"
             type="image/webp"
             fetchPriority="high"
           />
         )}
         <picture className="contents">
-          <source srcSet="/swapnil-cutout.webp" type="image/webp" />
+          <source srcSet="/swapnil-cutout-480.webp 480w, /swapnil-cutout-720.webp 720w, /swapnil-cutout.webp 900w" sizes="(max-width: 640px) 78vw, 460px" type="image/webp" />
           
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
