@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     url: "https://swapnil-thite.vercel.app/apps",
     siteName: "Swapnil Thite Portfolio",
     locale: "en_IN",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, type: "image/png", alt: TITLE }],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, type: "image/jpeg", alt: TITLE }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-image.jpg"] },
 };
 
 const jsonLd = {
