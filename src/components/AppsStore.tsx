@@ -254,7 +254,7 @@ export function AppsList() {
         {/* Hero: blueprint + orbit ring, same stage language as home */}
         <section className="blueprint relative overflow-hidden pb-2 pt-8 md:pt-12">
           <RingMotif className="-right-16 -top-10 h-52 w-52 opacity-70 sm:-right-8 sm:h-64 sm:w-64" />
-          <div className="apps-rise relative" style={rise(0)}>
+          <div className="vt-apps-hero apps-rise relative" style={rise(0)}>
             <Eyebrow>
               GET MY APPS <span className="eyebrow-chapter">/ MOBILE</span>
             </Eyebrow>
