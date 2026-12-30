@@ -43,16 +43,9 @@ function Heading({
           light ? "text-neutral-600" : "text-silver-300"
         }`}
       >
-        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+        <span aria-hidden className={`eyebrow-rule ${light ? "eyebrow-rule-dark" : ""}`} />
         <span>{label}</span>
-        {chapter &&
-          (light ? (
-            <span className="rounded-full bg-[#C6F135] px-2 py-0.5 tracking-[0.18em] text-[#0B0C0A]">
-              / {chapter}
-            </span>
-          ) : (
-            <span className="text-[#C6F135]">/ {chapter}</span>
-          ))}
+        {chapter && <span className="eyebrow-chapter">/ {chapter}</span>}
       </p>
       <h2 className={`display mt-4 max-w-full pb-[0.08em] text-[clamp(2.25rem,10.5vw,3rem)] font-semibold uppercase leading-[1.02] [overflow-wrap:break-word] [text-wrap:balance] md:text-7xl ${light ? "text-neutral-900" : ""}`}>
         {at >= 0 && accent ? (
@@ -123,7 +116,7 @@ export function Identity() {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_80%_at_50%_42%,transparent_55%,rgba(11,12,10,0.45)_100%)]"
             />
             <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-[#0B0C0A]/85 px-5 py-3 text-[11px] font-semibold tracking-[0.25em] text-silver-100">
-              <span aria-hidden className="h-2 w-2 rounded-full bg-[#C6F135]" />
+              <span aria-hidden className="eyebrow-rule" />
               AWS BUILDER EVENT
             </figcaption>
           </figure>
@@ -140,7 +133,7 @@ export function Identity() {
             {identityProof.map((r, i) => (
               <li key={r.tag} className="flex flex-col gap-1.5 px-5 py-4 sm:flex-row sm:items-baseline sm:gap-5 md:px-6">
                 <span className="shrink-0 text-[10px] font-semibold tracking-[0.28em] text-silver-300 sm:w-32">
-                  <span className="text-[#C6F135]">0{i + 1}</span> · {r.tag}
+                  <span className="eyebrow-chapter">0{i + 1}</span> · {r.tag}
                 </span>
                 <span className="text-sm leading-relaxed text-silver-300">{r.line}</span>
               </li>
@@ -528,11 +521,11 @@ export function Toolbox() {
           data-orbit-proof-caption={captionNode?.label ?? ""}
           className="mt-4 flex min-h-6 items-center justify-center gap-2.5 text-center text-[11px] font-semibold tracking-[0.22em] text-silver-300"
         >
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+          <span aria-hidden className="eyebrow-rule" />
           {captionNode ? (
             <>
               {captionNode.label.toUpperCase()} → PROOF:{" "}
-              <span className="text-[#C6F135]">
+              <span className="text-silver-100">
                 {captionNode.proofId
                   ? captionNode.proofName.toUpperCase()
                   : "THIS PAGE'S SCROLL CHOREOGRAPHY"}
@@ -864,9 +857,9 @@ export function SystemMap() {
             <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full border border-[#C6F135]/25" />
             <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 -z-10 h-40 w-40 rounded-full border border-dashed border-silver-100/15" />
             <p className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+              <span aria-hidden className="eyebrow-rule" />
               <span>
-                NODE <span className="text-[#C6F135]">0{active + 1}</span> / 04
+                NODE <span className="eyebrow-chapter">0{active + 1}</span> / 04
                 {client ? ` · ${node.service.toUpperCase()}` : ""}
               </span>
             </p>
@@ -1835,7 +1828,7 @@ export function Contact() {
         <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
           <div>
             <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-silver-100">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+              <span aria-hidden className="eyebrow-rule" />
               {mode === "client"
                 ? "SWAPNIL THITE — WEB DESIGN & AI PRODUCTS"
                 : "SWAPNIL THITE — SOFTWARE ENGINEERING / AI PRODUCT INTERN"}
@@ -2126,7 +2119,7 @@ export function BackendEvidence() {
                       {node.title}
                     </span>
                   </span>
-                  <span className="text-[10px] font-semibold tracking-[0.2em] text-[#C6F135]">{node.sub}</span>
+                  <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{node.sub}</span>
                   <span className="text-sm leading-relaxed text-silver-300">{node.line}</span>
                   <span
                     data-backend-packet={node.packet}
@@ -2216,7 +2209,7 @@ export function BackendEvidence() {
                         className={`h-2 w-2 rounded-full transition ${lit ? "bg-[#C6F135] shadow-[0_0_12px_rgba(198,241,53,1)]" : "bg-silver-100/25"}`}
                       />
                     </span>
-                    <span className="text-[10px] font-semibold tracking-[0.2em] text-[#C6F135]">{node.sub}</span>
+                    <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{node.sub}</span>
                   </button>
                 </div>
               );
