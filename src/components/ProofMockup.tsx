@@ -91,8 +91,8 @@ export function ProofMockup() {
         className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-white/10 md:h-56 md:w-56"
       />
       <p data-reveal className="relative flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
-        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
-        PROOF <span className="text-[#C6F135]">/ LIVE WORK</span>
+        <span aria-hidden className="eyebrow-rule" />
+        PROOF <span className="eyebrow-chapter">/ LIVE WORK</span>
       </p>
       <h2 data-reveal className="display relative mt-4 text-5xl font-semibold uppercase leading-[0.95] md:text-7xl">
         Work you can <span className="accent-word text-[#C6F135]">open.</span>
@@ -128,7 +128,7 @@ export function ProofMockup() {
           aria-hidden
           className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full border border-[#C6F135]/20"
         />
-        <p className="lockup-label font-semibold text-[#C6F135]">FREE HOMEPAGE MOCKUP / 2 DAYS</p>
+        <p className="flex items-center gap-3.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" /><span>FREE HOMEPAGE MOCKUP <span className="eyebrow-chapter">/ 2 DAYS</span></span></p>
         <h3 className="display mt-3 text-3xl font-semibold uppercase leading-[0.95] md:text-5xl">
           See your homepage <span className="accent-word text-[#C6F135]">first.</span>
         </h3>
