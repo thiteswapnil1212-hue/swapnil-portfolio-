@@ -239,7 +239,7 @@ function AppRow({ app, index = 0 }: { app: StoreApp; index?: number }) {
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-center gap-2.5 lockup-label font-semibold text-silver-300">
-      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#C6F135]" />
+      <span aria-hidden className="eyebrow-rule" />
       {children}
     </p>
   );
@@ -256,7 +256,7 @@ export function AppsList() {
           <RingMotif className="-right-16 -top-10 h-52 w-52 opacity-70 sm:-right-8 sm:h-64 sm:w-64" />
           <div className="apps-rise relative" style={rise(0)}>
             <Eyebrow>
-              GET MY APPS <span className="text-[#C6F135]">/ MOBILE</span>
+              GET MY APPS <span className="eyebrow-chapter">/ MOBILE</span>
             </Eyebrow>
           </div>
           <h1 className="display relative mt-4 text-5xl font-semibold uppercase leading-[0.95] text-zinc-50 md:text-6xl">
@@ -312,7 +312,7 @@ export function AppsList() {
           <div className="flex items-center gap-3.5 p-4">
             <AppIcon app={featured} size={56} pop />
             <div className="min-w-0 flex-1">
-              <p className="lockup-label font-semibold text-[#C6F135]">FEATURED</p>
+              <p className="flex items-center gap-3.5 lockup-label font-semibold text-silver-300"><span aria-hidden className="eyebrow-rule" />FEATURED</p>
               <p className="truncate text-base font-semibold text-zinc-50">{featured.name}</p>
               <p className="truncate text-[13px] text-zinc-400">{featured.tagline}</p>
             </div>
@@ -335,7 +335,7 @@ export function AppsList() {
 
         <div className="apps-rise mt-10" style={rise(6)}>
           <Eyebrow>
-            ALL APPS <span className="text-[#C6F135]">/ {String(storeApps.length).padStart(2, "0")}</span>
+            ALL APPS <span className="eyebrow-chapter">/ {String(storeApps.length).padStart(2, "0")}</span>
           </Eyebrow>
         </div>
         <div className="mt-4 space-y-2.5">
@@ -430,7 +430,7 @@ export function AppDetail({ app }: { app: StoreApp }) {
 
         <section aria-label="About this app" className="apps-rise mt-8" style={rise(3)}>
           <Eyebrow>
-            ABOUT <span className="text-[#C6F135]">/ THIS APP</span>
+            ABOUT <span className="eyebrow-chapter">/ THIS APP</span>
           </Eyebrow>
           <p className="mt-3 text-[15px] leading-relaxed text-zinc-300">{app.about}</p>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">{app.result}</p>
@@ -438,7 +438,7 @@ export function AppDetail({ app }: { app: StoreApp }) {
 
         <section aria-label="Features" className="apps-rise mt-8" style={rise(4)}>
           <Eyebrow>
-            FEATURES <span className="text-[#C6F135]">/ {String(app.features.length).padStart(2, "0")}</span>
+            FEATURES <span className="eyebrow-chapter">/ {String(app.features.length).padStart(2, "0")}</span>
           </Eyebrow>
           <ul className="mt-3 space-y-2.5">
             {app.features.map((f) => (
@@ -488,7 +488,7 @@ export function AppDetail({ app }: { app: StoreApp }) {
 
         <div className="apps-rise mt-10" style={rise(6)}>
           <Eyebrow>
-            MORE APPS <span className="text-[#C6F135]">/ BY SWAPNIL</span>
+            MORE APPS <span className="eyebrow-chapter">/ BY SWAPNIL</span>
           </Eyebrow>
         </div>
         <div className="mt-4 space-y-2.5">
@@ -519,7 +519,7 @@ export function AppsEntry() {
         <RingMotif className="-right-14 -top-20 h-52 w-52 opacity-50" />
         <span className="relative block">
           <Eyebrow>
-            APPS <span className="text-[#C6F135]">/ BY SWAPNIL</span>
+            APPS <span className="eyebrow-chapter">/ BY SWAPNIL</span>
           </Eyebrow>
           <span className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
             <span className="flex -space-x-2.5" aria-hidden>
