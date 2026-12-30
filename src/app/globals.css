@@ -149,6 +149,31 @@ html.mode-switched.intro-armed #hero p, html.mode-switched.intro-armed #hero dl,
 html.mode-switched .letter-rise, html.mode-switched #hero a.proof-node, html.mode-switched #hero .proof-connector { animation: none !important; }
 html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s ease-in-out infinite alternate !important; }
 @media (prefers-reduced-motion: reduce) { .mode-fade { animation: none; } }
+/* View Transitions mode morph (2026-12-30): Nav wraps the mode swap in
+   document.startViewTransition where supported; old page slides out
+   against --morph-dir, new page settles in. Unsupported browsers and
+   reduced motion keep the .mode-fade fallback untouched. */
+::view-transition-old(root) { animation: vt-out 420ms cubic-bezier(0.22,1,0.36,1) both; }
+::view-transition-new(root) { animation: vt-in 520ms cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * -18px)) scale(0.995); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * 18px)) scale(1.005); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Variable font breathe (2026-12-30): Inter is already a variable font
+   via next/font (wght axis, self-hosted by Next, OFL). Hero role line
+   and client name plate slowly breathe weight 560<->780 — no extra
+   font file, no layout shift (tracking fixed, single line). Static
+   640 where variation settings are unsupported; off under reduced
+   motion. Clash Display headlines stay static by design. */
+.vf-breathe { font-variation-settings: "wght" 640; animation: vf-breathe 3.6s ease-in-out infinite alternate; }
+@keyframes vf-breathe {
+  from { font-variation-settings: "wght" 560; }
+  to { font-variation-settings: "wght" 780; }
+}
+@media (prefers-reduced-motion: reduce) { .vf-breathe { animation: none; } }
+
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee-track { animation: marquee 30s linear infinite; }
