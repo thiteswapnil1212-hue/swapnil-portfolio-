@@ -53,26 +53,41 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
   return (
     <>
     <PersonJsonLd variant={structuredData} />
-    {/* StickyCta lives OUTSIDE this keyed .mode-fade wrapper (and portals
-        to document.body): the retained `both` fill of the modeFade
+    {/* StickyCta lives OUTSIDE the .mode-fade wrapper (and portals
+        to document.body): the modeFade
         transform animation makes this div the containing block for any
         fixed descendant, which pinned the pill to the page bottom
         instead of the viewport. */}
     <Intro />
     <ScrollProgress />
     <CursorRing />
-    <div key={mode} className="mode-fade">
+    {/* Transition C (2027-01-01): no whole-page keyed remount.
+        Shared surfaces (WorkCards/ProjectRing/Contact + delegated
+        Effects) keep one identity across the switch, so ring position,
+        grid view/filter and contact draft survive; only the
+        mode-specific blocks remount. Order per mode is unchanged. */}
+    <div className="mode-fade">
       <TextFx />
       <Magnetic />
       <TiltCards />
       {mode === "recruiter" ? (
-        <>
+        <div key="recruiter-top">
           {/* 1 */} <RecruiterHero />
           {/* 2 — proof first: live links, PRs, tests, APK */}
           <RecruiterProofStrip />
-          {/* 3 — work: ring primary (all 10, ANVIX first), grid secondary toggle */}
-          <WorkCards variant="recruiter" />
-          <ProjectRing />
+        </div>
+      ) : (
+        <div key="client-top">
+          {/* 1 */} <ClientHero />
+          {/* 2 — services + prices up front */}
+          <ClientServices />
+        </div>
+      )}
+      {/* 3 — shared work: ring primary (all 10), grid secondary toggle */}
+      <WorkCards variant={mode} />
+      <ProjectRing />
+      {mode === "recruiter" ? (
+        <div key="recruiter-rest">
           {/* 4 — Backend & AI up: the technical proof, right after
               the projects it describes */}
           <BackendEvidence />
@@ -82,16 +97,9 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           <Identity />
           {/* 7 — compact strip, exact titles + IDs */}
           <Credentials />
-          {/* 8 */} <Contact />
-        </>
+        </div>
       ) : (
-        <>
-          {/* 1 */} <ClientHero />
-          {/* 2 — services + prices up front */}
-          <ClientServices />
-          {/* 3 — work: ring primary (all 10), grid secondary toggle */}
-          <WorkCards variant="client" />
-          <ProjectRing />
+        <div key="client-rest">
           {/* Apps store entry — installable products, Play Store-style /apps */}
           <AppsEntry />
           {/* Lane 2: proof (checkable only) + free homepage mockup —
@@ -105,9 +113,10 @@ export default function Home({ structuredData = "client" }: { structuredData?: "
           {/* 7 */} <ClientTrust />
           {/* 8 */} <ClientFaq />
           {/* 9 — platform profiles, client only */} <HireMeOn />
-          {/* 10 */} <Contact />
-        </>
+        </div>
       )}
+      {/* Last — shared contact, draft survives the switch */}
+      <Contact />
     </div>
     {/* Footer clearance: lets the last footer line scroll clear of the
         fixed pill (Contact's own pb-16 only just matches the pill's
