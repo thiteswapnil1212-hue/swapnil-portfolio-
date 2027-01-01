@@ -88,6 +88,14 @@ const equivalentSection: Record<AudienceMode, Record<string, string>> = {
   },
 };
 
+/* Mobile mapping (Transition C): semantic counterparts sit far down
+   the recruiter page on a phone, so a mid-page switch felt like being
+   thrown elsewhere. On small screens land UPWARD on proof/cards. */
+const equivalentSectionMobile: Record<AudienceMode, Record<string, string>> = {
+  recruiter: { ...equivalentSection.recruiter, toolbox: "cards", "backend-evidence": "cards", credentials: "faq" },
+  client: { ...equivalentSection.client, services: "proof-strip", map: "cards", plan: "toolbox", faq: "identity" },
+};
+
 /* Document-space top of an element. offsetTop chain, NOT
    getBoundingClientRect: the .mode-fade wrapper's translateY entrance
    (and GSAP reveal transforms) would skew rect-based maths mid-morph,
@@ -129,20 +137,13 @@ const socialLinks = [
   },
 ];
 
-/* Mode-toggle morph (Lane G: 1.4s, was 2.8s stacked clocks): the
-   audience swap itself is instant (new content is clickable from the
-   first frame — nothing ever overlays with pointer events or blocks
-   it), while the header dial/label/hairline, a pointer-events-none
-   light sweep, the hero pitch + stats/pricing crossfade-rise (no
-   blur), and the Stage sculpture's side-crossing (Stage.tsx springs
-   on the same mode change) all play inside the morph so the switch
-   reads deliberate, not a page glitch. The session's 2nd+ toggle and
-   any mid-page toggle run 0.9s (mid-page: header-only sweep, hero
-   untouched). Rapid clicks re-target everything mid-flight (dial
-   controls, WAAPI hero animations cancelled + restarted, sculpture
-   spring reverses); reduced motion collapses to an instant swap. */
-const MORPH_MS = 1400;
-const MORPH_FAST_MS = 900;
+/* Mode-toggle morph (Transition C, 2027-01-01): ONE 600ms clock for
+   every switch — VT root, dial, label, hero rise and pill all settle
+   inside it (audit: six stacked clocks totalling 1.4s read as lag).
+   The swap is instant/clickable from frame one; sweep plays only on
+   the session's first hero toggle; rapid clicks re-target mid-flight;
+   reduced motion collapses to an instant swap. */
+const MORPH_MS = 600;
 const MORPH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Nav() {
@@ -248,27 +249,22 @@ export default function Nav() {
         if (dist === 0) break;
       }
     }
-    const targetId = equivalentSection[mode][anchorId] ?? anchorId;
+    const targetId =
+      (window.innerWidth < 1024 ? equivalentSectionMobile : equivalentSection)[mode][anchorId] ??
+      anchorId;
     const atTop = scrollY <= 2;
     const atBottom = maxScroll > 0 && scrollY >= maxScroll - 2;
     const docRatio = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
 
-    /* Lane G morph budget: first toggle at the hero gets the full
-       1.4s ceremony; repeat toggles and mid-page toggles (reader is
-       working, not watching) get 0.9s. */
     const midPage = targetId !== "hero";
-    const morphMs = seq > 1 || midPage ? MORPH_FAST_MS : MORPH_MS;
+    const morphMs = MORPH_MS;
     document.documentElement.classList.add("mode-switched");
     document.documentElement.style.setProperty("--morph-dir", next === "client" ? "1" : "-1");
-    document.documentElement.style.setProperty(
-      "--mode-fade-ms",
-      morphMs === MORPH_FAST_MS ? "450ms" : "700ms",
-    );
     setMorph({ id: seq, reduced, active: true, dir: next === "client" ? 1 : -1, ms: morphMs, midPage });
     morphTimer.current = window.setTimeout(() => {
       if (morphSeq.current === seq)
         setMorph((m) => (m && m.id === seq ? { ...m, active: false } : m));
-    }, reduced ? MORPH_FAST_MS : morphMs);
+    }, reduced ? 0 : morphMs);
 
     /* Spin the dial at least a half-turn (a full extra turn when the
        short way would be a barely-visible nudge), clockwise toward
@@ -303,15 +299,34 @@ export default function Nav() {
       setMode(next);
     };
     const startVT = (document as Document & {
-      startViewTransition?: (cb: () => void) => unknown;
+      startViewTransition?: (cb: () => void) => { finished?: Promise<unknown> };
     }).startViewTransition;
+    let vtFinished: Promise<unknown> | null = null;
     if (!reduced && typeof startVT === "function") {
+      /* Named shared-element morphs exist only for this capture. */
+      document.documentElement.classList.add("mode-switching");
+      document.documentElement.classList.remove("mode-fade-run");
       try {
-        startVT.call(document, () => flushSync(applyMode));
+        const vt = startVT.call(document, () => flushSync(applyMode));
+        vtFinished = vt?.finished ?? null;
       } catch {
         applyMode();
       }
+      const clearSwitching = () => {
+        if (morphSeq.current === seq)
+          document.documentElement.classList.remove("mode-switching");
+      };
+      if (vtFinished) vtFinished.then(clearSwitching, clearSwitching);
+      /* Safety: names must never linger into a cross-document morph. */
+      window.setTimeout(clearSwitching, 1600);
     } else {
+      document.documentElement.classList.remove("mode-switching");
+      if (!reduced) {
+        /* Fallback clock: restart .mode-fade without remounting. */
+        document.documentElement.classList.remove("mode-fade-run");
+        void document.documentElement.offsetWidth;
+        document.documentElement.classList.add("mode-fade-run");
+      }
       applyMode();
     }
 
@@ -334,11 +349,11 @@ export default function Nav() {
        stays bottom, document ratio is the fallback if the target is
        missing). Instant (not smooth) on purpose: Lenis (ScrollRig) owns
        animated scrolling and would fight a native smooth scrollTo.
-       Re-asserted twice more over the next ~600ms because the swapped
-       content can still shift height as it mounts (ring/cards/fonts)
-       and Lenis can drift toward its pre-swap target — but any manual
-       scroll input, or a rapid re-toggle, cancels the re-asserts
-       instantly so restore never fights the reader. */
+       Applied once on the next frame and once when the view
+       transition finishes (shared sections no longer remount, so
+       height is stable) — the old 180/600ms re-asserts caused the
+       mobile jump/CLS. Any manual scroll input or rapid re-toggle
+       cancels the pending restore so it never fights the reader. */
     setActive(targetId);
     const applyRestore = () => {
       if (morphSeq.current !== seq) return;
@@ -367,8 +382,8 @@ export default function Nav() {
     window.addEventListener("touchstart", cancelRestore, { passive: true });
     window.addEventListener("pointerdown", cancelRestore, { passive: true });
     window.addEventListener("keydown", cancelRestore);
-    restoreTimers.push(window.setTimeout(cancelRestore, 900));
-    [180, 600].forEach((ms) => restoreTimers.push(window.setTimeout(applyRestore, ms)));
+    restoreTimers.push(window.setTimeout(cancelRestore, morphMs + 120));
+    if (vtFinished) vtFinished.then(() => applyRestore(), () => applyRestore());
 
     requestAnimationFrame(() => {
       applyRestore();
@@ -377,10 +392,9 @@ export default function Nav() {
          and leave the (off-screen) hero alone. */
       if (reduced || morphSeq.current !== seq || targetId !== "hero") return;
       /* Hero content morph: the swapped pitch block and the
-         stats/pricing block crossfade + rise, stagger 60ms (45ms on
-         the fast morph), NO blur — text readable from the first
-         frame, settled inside the morph budget (<=1.12s of 1.4s,
-         <=0.79s of 0.9s). WAAPI only — pointer events are never
+         stats/pricing block crossfade + rise, stagger 35ms, NO blur —
+         text readable from the first frame, settled inside the
+         600ms clock. WAAPI only — pointer events are never
          touched, so CTAs stay clickable throughout; a re-click
          cancels these above and restarts. Selectors are structural
          with guards: if the hero layout ever changes, this simply
@@ -388,11 +402,10 @@ export default function Nav() {
       const hero = document.getElementById("hero");
       const band = hero?.lastElementChild?.firstElementChild;
       const blocks = band ? Array.from(band.children) : [];
-      const fast = morphMs === MORPH_FAST_MS;
       const dirSign = next === "client" ? 1 : -1;
       blocks.forEach((el, i) => {
         if (!(el instanceof HTMLElement)) return;
-        const delay = Math.min(i * (fast ? 45 : 60), fast ? 225 : 360);
+        const delay = Math.min(i * 35, 140);
         heroAnims.current.push(
           el.animate(
             [
@@ -400,7 +413,7 @@ export default function Nav() {
               { opacity: 1, offset: 0.45 },
               { opacity: 1, transform: "translate(0px, 0px)" },
             ],
-            { duration: fast ? 560 : 760, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+            { duration: 420, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
           ),
         );
       });
@@ -409,8 +422,8 @@ export default function Nav() {
         if (!(el instanceof HTMLElement)) return;
         heroAnims.current.push(
           el.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: fast ? 400 : 500,
-            delay: 100,
+            duration: 380,
+            delay: 60,
             easing: "cubic-bezier(0.22, 1, 0.36, 1)",
             fill: "backwards",
           }),
@@ -491,7 +504,7 @@ export default function Nav() {
           band only — the reader's section is never washed over.
           Pointer-events-none, below the header, unmounts when the
           morph timer ends. */}
-      {morph?.active && !morph.reduced && (
+      {morph?.active && !morph.reduced && morph.id === 1 && !morph.midPage && (
         <motion.div
           key={morph.id}
           aria-hidden
@@ -506,7 +519,7 @@ export default function Nav() {
           transition={{ duration: morph.ms / 1000, ease: [...MORPH_EASE], times: [0, 0.18, 0.75, 1] }}
         />
       )}
-      <header data-scrolled={scrolled || undefined} className={`fixed inset-x-0 top-0 z-40 border-b hairline backdrop-blur-md transition-[background-color,box-shadow,opacity,transform] duration-500 ${scrolled ? "bg-[#0B0C0A]/92 shadow-[0_12px_36px_rgba(0,0,0,0.55)]" : "bg-[#0B0C0A]/60"}`}>
+      <header data-scrolled={scrolled || undefined} className={`vt-header fixed inset-x-0 top-0 z-40 border-b hairline backdrop-blur-md transition-[background-color,box-shadow,opacity,transform] duration-500 ${scrolled ? "bg-[#0B0C0A]/92 shadow-[0_12px_36px_rgba(0,0,0,0.55)]" : "bg-[#0B0C0A]/60"}`}>
         {/* QA fix (2026-12-16): one compact row at every width. The old
             mobile header wrapped to two rows / 149px tall, covering
             section eyebrows on anchor jumps and eating ~18% of a phone
@@ -602,6 +615,15 @@ export default function Nav() {
                     aria-selected={mode === m}
                     aria-label={m === "recruiter" ? "Recruiter view — internships" : "Client view — websites and AI products"}
                     onClick={() => switchMode(m)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                      e.preventDefault();
+                      const other: AudienceMode = m === "recruiter" ? "client" : "recruiter";
+                      switchMode(other);
+                      document
+                        .querySelector<HTMLElement>(`[role="tab"][aria-label^="${other === "recruiter" ? "Recruiter" : "Client"}"]`)
+                        ?.focus();
+                    }}
                     className={`relative inline-flex min-h-10 w-[86px] sm:w-[108px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-wider transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100 min-[480px]:px-2.5 min-[480px]:text-[11px] sm:px-4 ${
                       mode === m
                         ? "text-[#0B0C0A]"
@@ -616,7 +638,7 @@ export default function Nav() {
                         transition={
                           morph?.reduced
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 260, damping: 30, mass: 0.9 }
+                            : { type: "spring", stiffness: 420, damping: 36, mass: 0.9 }
                         }
                       />
                     )}
@@ -624,21 +646,6 @@ export default function Nav() {
                   </button>
                 ))}
               </div>
-              {/* Morph progress hairline — purely decorative, never blocks. */}
-              {morph?.active && !morph.reduced && (
-                <motion.span
-                  key={morph.id}
-                  aria-hidden
-                  className="pointer-events-none absolute -bottom-[5px] left-3 right-3 h-px origin-left bg-[#C6F135]"
-                  initial={{ scaleX: 0, opacity: 1 }}
-                  animate={{ scaleX: 1, opacity: 0 }}
-                  transition={{
-                    duration: morph.ms / 1000,
-                    ease: [...MORPH_EASE],
-                    opacity: { duration: 0.3, delay: morph.ms / 1000 - 0.3 },
-                  }}
-                />
-              )}
               {/* Orientation label: names the view you just landed in while
                   the morph plays, then fades. Always in the DOM as a polite
                   live region so the switch is announced; pointer-events
@@ -646,11 +653,11 @@ export default function Nav() {
               <motion.span
                 role="status"
                 aria-live="polite"
-                className="pointer-events-none absolute right-0 top-full z-10 mt-2.5 inline-flex w-[230px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-[#0B0C0A]/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-lg backdrop-blur-md"
+                className="pointer-events-none absolute right-0 top-full z-10 mt-2.5 inline-flex w-[230px] max-lg:hidden items-center justify-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-[#0B0C0A]/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-silver-100 shadow-lg backdrop-blur-md"
                 initial={false}
                 animate={morph?.active ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
                 transition={
-                  morph?.reduced ? { duration: 0 } : { duration: 0.5, ease: [...MORPH_EASE] }
+                  morph?.reduced ? { duration: 0 } : { duration: 0.3, ease: [...MORPH_EASE] }
                 }
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
@@ -669,7 +676,7 @@ export default function Nav() {
               className="group relative hidden min-h-10 w-[176px] shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#C6F135] px-5 text-[11px] font-semibold tracking-wider text-[#0B0C0A] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-[#D8FF5C] hover:shadow-[0_10px_30px_rgba(198,241,53,0.35)] focus-visible:bg-[#D8FF5C] active:scale-[.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:inline-flex"
             >
               <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden" />
-              <motion.span key={mode} initial={prefersReduced ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease: [...MORPH_EASE] }} className="relative">
+              <motion.span key={mode} initial={prefersReduced ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: [...MORPH_EASE] }} className="relative">
                 <RollLabel text={mode === "client" ? "START A PROJECT" : "VIEW RESUME"} />
               </motion.span>
               <ArrowUpRight aria-hidden className="relative h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
