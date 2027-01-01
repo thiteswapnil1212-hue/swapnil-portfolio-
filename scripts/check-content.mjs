@@ -256,10 +256,10 @@ check(introSrc.includes("@media (prefers-reduced-motion: reduce)"), "entry depth
        skills once, identity proof rows --- */
 const recruiterBranch = pageSrc.split('mode === "recruiter"')[1]?.split(") : (")[0] ?? "";
 check(!recruiterBranch.includes("StackMarquee"), "p1: skills marquee cut recruiter (Toolbox once)");
-check(recruiterBranch.includes("<ProjectRing"), "ring: recruiter ring primary like client (2026-12-30)");
+check(pageSrc.includes("<ProjectRing />") && pageSrc.includes("<WorkCards variant={mode} />"), "ring: shared ring primary both modes (2026-12-30, Transition C)");
 check(
-  recruiterBranch.indexOf("<WorkCards") < recruiterBranch.indexOf("<BackendEvidence") &&
-    recruiterBranch.indexOf("<BackendEvidence") < recruiterBranch.indexOf("<Toolbox"),
+  pageSrc.indexOf("<WorkCards") < pageSrc.indexOf("<BackendEvidence") &&
+    pageSrc.indexOf("<BackendEvidence") < pageSrc.indexOf("<Toolbox"),
   "p1: Backend & AI right after projects, before Toolbox",
 );
 const cardsSrc = read("src/components/ProjectCards.tsx");
@@ -357,6 +357,16 @@ check(expSrc.includes("vt-apps-cta") && read("src/components/AppsStore.tsx").inc
 const layoutSrc = read("src/app/layout.tsx");
 check(layoutSrc.includes("speculationrules") && layoutSrc.includes('urls:["/apps"]') && layoutSrc.includes('eagerness:"moderate"'), "speculation: /apps prerender on hover intent");
 check(layoutSrc.includes("saveData") && layoutSrc.includes("prefers-reduced-motion: reduce"), "speculation: data-saver/slow/reduced-motion opt-out");
+
+/* --- Transition C 2027-01-01: one clock + shared morph + no remount --- */
+check(navSrc.includes("const MORPH_MS = 600") && !navSrc.includes("MORPH_FAST_MS") && !navSrc.includes("1400"), "transition-c: one 600ms clock, no stacked morph budgets");
+check(globalsSrc.includes("vt-in 600ms") && globalsSrc.includes("html.mode-fade-run .mode-fade") && globalsSrc.includes("modeFade 600ms"), "transition-c: VT or fallback, never both, 600ms");
+check(globalsSrc.includes("html.mode-switching .vt-portrait") && globalsSrc.includes("view-transition-name: hero-portrait") && globalsSrc.includes("view-transition-name: site-header") && globalsSrc.includes("view-transition-name: ask-launcher"), "transition-c: shared header/portrait/chat morph names scoped to switch");
+check(!speedPageSrc.includes("key={mode}") && speedPageSrc.includes("<WorkCards variant={mode} />") && speedPageSrc.includes("<Contact />"), "transition-c: shared work/ring/contact survive switch, no whole-page remount");
+check(navSrc.includes("equivalentSectionMobile") && navSrc.includes('services: "proof-strip"'), "transition-c: mobile mid-page mapping lands upward");
+check(navSrc.includes("max-lg:hidden") && navSrc.includes("morph.id === 1"), "transition-c: orientation label off mobile, sweep first toggle only");
+check(!navSrc.includes("[180, 600]") && navSrc.includes("vtFinished.then"), "transition-c: scroll restore once on VT finish, no re-assert jumps");
+check(read("src/components/AskSwapnil.tsx").includes("vt-chat") && !read("src/components/AskSwapnil.tsx").includes('mode === "recruiter" ? "h-11 w-11'), "transition-c: chat launcher one size both modes");
 
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
