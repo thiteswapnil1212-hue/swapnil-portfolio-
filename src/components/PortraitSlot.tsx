@@ -193,7 +193,7 @@ export default function PortraitSlot({
     <div
       // select-none + touch-pan-y: horizontal drag turns the ring without
       // selecting page text or trapping vertical scroll on touch.
-      className={`${isHero ? "" : "relative"} ${className} ${
+      className={`${isHero ? "" : "relative"} ${isPriority ? "vt-portrait " : ""}${className} ${
         isClientHero
           ? // Bust, not a peek — but the hair must clear the CTA row.
             // The old -mt-11 pull-up overshot the caller's mt-10 gap
