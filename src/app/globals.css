@@ -173,14 +173,62 @@ html.mode-switching .vt-sticky { view-transition-name: sticky-cta; }
 ::view-transition-group(site-header), ::view-transition-group(ask-launcher) { animation: none; }
 ::view-transition-old(site-header), ::view-transition-new(site-header),
 ::view-transition-old(ask-launcher), ::view-transition-new(ask-launcher) { animation: none; }
-::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta) {
+::view-transition-group(sticky-cta) {
   animation-duration: 600ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
+}
+/* Portrait dolly (2027-01-01, Swapnil's spot): the two heroes already
+   frame him at different distances — recruiter close (420px desktop,
+   centre ~1104,435), client stepped back (330px, same centre, proof
+   nodes around him); on phones the size holds (~112-118px) and he
+   travels ~123px up toward the recruiter headline. So the switch is
+   a camera move, not a resize: toward Recruiter he comes closer,
+   toward Client he steps back into context. The group box still
+   interpolates position/size on the one 600ms clock (slight spring
+   overshoot on settle); the snapshots add the dolly feel — old frame
+   softens out early (no double-face ghost), new frame arrives past
+   its final scale and settles back, face-anchored. --morph-dir is
+   Nav's direction (client 1, recruiter -1); phones get a bigger step
+   because their size delta is near zero. Layout, nav and chat are
+   untouched — this only animates the transition snapshots. */
+:root { --portrait-step: 0.045; }
+@media (max-width: 639.98px) { :root { --portrait-step: 0.09; } }
+::view-transition-group(hero-portrait) {
+  animation-duration: 600ms; animation-timing-function: cubic-bezier(0.3,1.08,0.36,1);
 }
 ::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait),
 ::view-transition-old(sticky-cta), ::view-transition-new(sticky-cta) { height: 100%; }
+::view-transition-old(hero-portrait) {
+  transform-origin: 50% 42%;
+  animation: portrait-dolly-out 600ms cubic-bezier(0.22,1,0.36,1) both;
+}
+::view-transition-new(hero-portrait) {
+  transform-origin: 50% 42%;
+  animation: portrait-dolly-in 600ms cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes portrait-dolly-out {
+  0% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
+  55% { opacity: 0; }
+  100% { opacity: 0; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 0.7)) translateY(calc(var(--morph-dir, 1) * 6px)); filter: blur(3px) brightness(0.92); }
+}
+@keyframes portrait-dolly-in {
+  0% { opacity: 0.35; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step))) translateY(calc(var(--morph-dir, 1) * 10px)); filter: blur(2px) brightness(1.05); }
+  55% { opacity: 1; transform: scale(calc(1 + var(--morph-dir, 1) * var(--portrait-step) * 0.33)) translateY(calc(var(--morph-dir, 1) * -3px)); filter: blur(0) brightness(1.03); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0) brightness(1); }
+}
+/* No-VT fallback: same step-back / come-closer settle on the live
+   portrait inside the existing modeFade clock (never stacked with VT:
+   Nav adds mode-fade-run only when VT is absent). */
+html.mode-fade-run .vt-portrait { animation: portrait-step-settle 600ms cubic-bezier(0.22,1,0.36,1) backwards; }
+@keyframes portrait-step-settle {
+  from { transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 1.6)) translateY(calc(var(--morph-dir, 1) * 12px)); }
+  55% { transform: scale(calc(1 + var(--morph-dir, 1) * var(--portrait-step) * 0.4)) translateY(calc(var(--morph-dir, 1) * -3px)); }
+  to { transform: scale(1) translateY(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root),
-  ::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta) { animation: none; }
+  ::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta),
+  ::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait) { animation: none; }
+  html.mode-fade-run .vt-portrait { animation: none; }
 }
 /* Cross-document View Transitions (2026-12-31): home -> /apps is a
    plain-anchor document navigation, so the browser morphs between
