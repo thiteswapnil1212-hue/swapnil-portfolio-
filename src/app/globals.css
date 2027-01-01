@@ -143,29 +143,44 @@ body::after {
 
 .cube-float:hover, .cube-float:focus-visible { animation-play-state: paused; }
 
-/* Directional, readable-early: Nav sets --morph-dir on toggle; no
-   full-page blur (jank + retained containing block), backwards fill. */
-/* Lane G morph: incoming page rise is one 700ms beat inside Nav's
-   1.4s morph (450ms on 2nd+/mid-page 0.9s morphs, via --mode-fade-ms
-   set by Nav before the swap); readable from the first frame. */
+/* Transition C (2027-01-01): ONE 600ms clock for every mode switch.
+   View Transitions own the morph where supported; .mode-fade is the
+   fallback only (Nav adds html.mode-fade-run solely when VT is absent,
+   so the two never stack). Readable from the first frame. */
 @keyframes modeFade { from { opacity: 0.55; transform: translate(calc(var(--morph-dir, 0) * 8px), 8px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
-.mode-fade { animation: modeFade var(--mode-fade-ms, 700ms) cubic-bezier(0.22,1,0.36,1) backwards; }
+html.mode-fade-run .mode-fade { animation: modeFade 600ms cubic-bezier(0.22,1,0.36,1) backwards; }
 /* After first mode switch, intro entrance choreography must not replay
    on every toggle — hero WAAPI in Nav owns toggle motion. */
 html.mode-switched.intro-armed #hero p, html.mode-switched.intro-armed #hero dl, html.mode-switched.intro-armed #hero a,
 html.mode-switched .letter-rise, html.mode-switched #hero a.proof-node, html.mode-switched #hero .proof-connector { animation: none !important; }
 html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s ease-in-out infinite alternate !important; }
-@media (prefers-reduced-motion: reduce) { .mode-fade { animation: none; } }
-/* View Transitions mode morph (2026-12-30): Nav wraps the mode swap in
-   document.startViewTransition where supported; old page slides out
-   against --morph-dir, new page settles in. Unsupported browsers and
-   reduced motion keep the .mode-fade fallback untouched. */
-::view-transition-old(root) { animation: vt-out 420ms cubic-bezier(0.22,1,0.36,1) both; }
-::view-transition-new(root) { animation: vt-in 520ms cubic-bezier(0.22,1,0.36,1) both; }
+@media (prefers-reduced-motion: reduce) { html.mode-fade-run .mode-fade { animation: none; } }
+/* View Transitions mode morph: old page slides out against
+   --morph-dir, new page settles in — both inside the same 600ms.
+   Shared elements get names ONLY while Nav holds html.mode-switching
+   (added before capture, removed on finished), so the cross-document
+   home -> /apps morph never captures header/portrait/chat. Header and
+   chat launcher are stable (no ghost crossfade); the hero portrait
+   morphs size/position as one element; the sticky CTA morphs place. */
+::view-transition-old(root) { animation: vt-out 480ms cubic-bezier(0.22,1,0.36,1) both; }
+::view-transition-new(root) { animation: vt-in 600ms cubic-bezier(0.22,1,0.36,1) both; }
 @keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * -18px)) scale(0.995); } }
 @keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * 18px)) scale(1.005); } }
+html.mode-switching .vt-header { view-transition-name: site-header; }
+html.mode-switching .vt-portrait { view-transition-name: hero-portrait; }
+html.mode-switching .vt-chat { view-transition-name: ask-launcher; }
+html.mode-switching .vt-sticky { view-transition-name: sticky-cta; }
+::view-transition-group(site-header), ::view-transition-group(ask-launcher) { animation: none; }
+::view-transition-old(site-header), ::view-transition-new(site-header),
+::view-transition-old(ask-launcher), ::view-transition-new(ask-launcher) { animation: none; }
+::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta) {
+  animation-duration: 600ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
+}
+::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait),
+::view-transition-old(sticky-cta), ::view-transition-new(sticky-cta) { height: 100%; }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root),
+  ::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta) { animation: none; }
 }
 /* Cross-document View Transitions (2026-12-31): home -> /apps is a
    plain-anchor document navigation, so the browser morphs between
