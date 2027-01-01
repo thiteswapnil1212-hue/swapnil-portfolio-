@@ -1495,7 +1495,7 @@ export function StickyCta({ variant }: { variant: "recruiter" | "client" }) {
   return createPortal(
     <div
       data-sticky-cta={variant}
-      className={`${variant === "recruiter" ? "sm:hidden " : "max-sm:left-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:right-[max(0.75rem,env(safe-area-inset-right,0px))] "}fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
+      className={`vt-sticky ${variant === "recruiter" ? "sm:hidden " : "max-sm:left-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:right-[max(0.75rem,env(safe-area-inset-right,0px))] "}fixed right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 w-auto max-w-[calc(100vw_-_1.5rem)] transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none md:right-8 md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] ${
         hidden
           ? "invisible pointer-events-none translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100"
