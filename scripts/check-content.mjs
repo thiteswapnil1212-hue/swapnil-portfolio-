@@ -368,5 +368,10 @@ check(navSrc.includes("max-lg:hidden") && navSrc.includes("morph.id === 1"), "tr
 check(!navSrc.includes("[180, 600]") && navSrc.includes("vtFinished.then"), "transition-c: scroll restore once on VT finish, no re-assert jumps");
 check(read("src/components/AskSwapnil.tsx").includes("vt-chat") && !read("src/components/AskSwapnil.tsx").includes('mode === "recruiter" ? "h-11 w-11'), "transition-c: chat launcher one size both modes");
 
+/* --- Portrait dolly 2027-01-01: recruiter close / client stepped back --- */
+check(globalsSrc.includes("@keyframes portrait-dolly-in") && globalsSrc.includes("@keyframes portrait-dolly-out") && globalsSrc.includes("var(--morph-dir, 1) * var(--portrait-step)"), "portrait-dolly: direction-aware come-closer/step-back snapshots");
+check(globalsSrc.includes("html.mode-fade-run .vt-portrait") && globalsSrc.includes("@keyframes portrait-step-settle"), "portrait-dolly: no-VT fallback settle inside modeFade clock");
+check(globalsSrc.includes("::view-transition-new(hero-portrait) { animation: none; }") || globalsSrc.includes("::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait) { animation: none; }"), "portrait-dolly: reduced-motion kills dolly");
+
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
