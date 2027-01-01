@@ -71,6 +71,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
      from a client chat must never linger into the recruiter view. */
   useEffect(() => {
     setMessages([{ from: "bot", text: GREETING[mode] }]);
+    setDraft("");
     setTyping(false);
     window.clearTimeout(timerRef.current);
   }, [mode]);
@@ -198,9 +199,10 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
 
           {/* Messages */}
           <div
+            key={mode}
             ref={scrollRef}
             aria-live="polite"
-            className="min-h-[180px] flex-1 space-y-3 overflow-y-auto px-5 py-4"
+            className="ask-panel min-h-[180px] flex-1 space-y-3 overflow-y-auto px-5 py-4"
           >
             {messages.map((m, i) => (
               <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
@@ -289,9 +291,8 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
       {/* Launcher — bottom-left, opposite the sticky CTA pill.
           Big lime circle + black chat icon so it reads as "chat" at a
           glance on a phone (Swapnil, 2026-12-24: icon dikhna chahiye);
-          label pill tucks behind the circle. Recruiter mobile: icon-only
-          44px circle so it never covers the CGPA/availability lines
-          (2026-12-24 audit); client keeps the big labelled icon.
+          label pill tucks behind the circle. One size/position in BOTH
+          modes (Transition C) so the switch never moves the launcher.
           Pulse ring until first
           open, reduced-motion off. */}
       <button
@@ -304,11 +305,11 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           setHasOpened(true);
           setOpen((v) => !v);
         }}
-        className={`group fixed ${mode === "recruiter" ? "max-sm:min-h-11 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"} left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible ${scrolling && !open ? "translate-y-2 scale-[0.78] opacity-45" : "translate-y-0 opacity-100"} ${
+        className={`vt-chat group fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] z-[60] flex min-h-[52px] items-center rounded-full shadow-[0_12px_34px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F135] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0A] active:scale-[.97] motion-reduce:transition-none md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] md:left-8 visible ${scrolling && !open ? "translate-y-2 scale-[0.78] opacity-45" : "translate-y-0 opacity-100"} ${
           open ? "max-sm:invisible max-sm:pointer-events-none" : ""
         }`}
       >
-        <span className={`relative z-10 flex shrink-0 items-center justify-center rounded-full bg-[#C6F135] text-[#0B0C0A] transition group-hover:bg-[#D8FF5C] motion-reduce:transition-none ${mode === "recruiter" ? "h-11 w-11 sm:h-[52px] sm:w-[52px]" : "h-[52px] w-[52px]"}`}>
+        <span className="relative z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-[#C6F135] text-[#0B0C0A] transition group-hover:bg-[#D8FF5C] motion-reduce:transition-none">
           {!open && !hasOpened && (
             <span
               aria-hidden
@@ -319,7 +320,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           {open ? (
             <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
           ) : (
-            <MessageCircle className={mode === "recruiter" ? "h-5 w-5 sm:h-[26px] sm:w-[26px]" : "h-[26px] w-[26px]"} strokeWidth={2.4} aria-hidden />
+            <MessageCircle className="h-[26px] w-[26px]" strokeWidth={2.4} aria-hidden />
           )}
           {/* Online-style dot: signals "someone answers here". */}
           {!open && (
