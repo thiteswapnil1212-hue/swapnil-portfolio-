@@ -158,6 +158,11 @@ check(expSrc.includes("RecruiterProofStrip") && expSrc.includes("PR MERGED") && 
 check(!expSrc.includes("SEE CREDENTIALS"), "p0: hero credentials CTA replaced");
 check(pageSrc.includes("<RecruiterProofStrip />"), "p0: proof strip mounted recruiter");
 check(!pageSrc.includes("<RecruiterTimeline />") && !pageSrc.includes("<Direction />"), "p0: track record + current focus cut from recruiter");
+check(!expSrc.includes("function RecruiterTimeline") && !read("src/components/Sections.tsx").includes("function Direction"), "useless: dead timeline + direction code removed, not just unmounted");
+check(!read("src/components/Sections.tsx").includes("backendEvidence") && !read("src/components/Sections.tsx").includes("data-backend-evidence"), "useless: backend slim flow only, duplicate evidence boxes gone");
+check(!read("src/components/Effects.tsx").includes("fx-return") && !read("src/components/Effects.tsx").includes("fx-dir"), "useless: backend return lane + direction anim removed");
+check(read("src/components/Sections.tsx").includes("data-orbit-center-label") && !read("src/components/Sections.tsx").includes("data-orbit-center-logo"), "toolbox: centre shows name only, no duplicate logo");
+check(read("src/components/Sections.tsx").includes("#2a2d2a") && read("src/components/Sections.tsx").includes("isSelected"), "toolbox: dark discs, lime ring on selected node only");
 check(proofSrc.includes("1 PR merged") && askSrc.includes("1 PR merged") && askSrc.includes("15 in review"), "p0: PR tally 1 merged · 15 review consistent client + chat");
 check(read("src/components/Sections.tsx").includes("CredentialRow"), "p0: credentials compact rows");
 check(askWidgetSrc.includes("Projects, stack, availability"), "smallfix: recruiter chat header has no Prices");
