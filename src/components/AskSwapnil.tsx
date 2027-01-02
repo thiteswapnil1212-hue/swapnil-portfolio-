@@ -161,7 +161,7 @@ export default function AskSwapnil({ mode }: { mode: AskMode }) {
           role="dialog"
           aria-label="Ask Swapnil chat"
           data-ask-panel
-          className="ask-panel fixed inset-x-0 bottom-0 z-[60] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#101210] shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:inset-x-auto sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:left-5 sm:max-h-[min(560px,calc(100dvh-7rem))] sm:w-[380px] sm:rounded-3xl md:left-8"
+          className="vt-chat-panel ask-panel fixed inset-x-0 bottom-0 z-[60] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#101210] shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:inset-x-auto sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:left-5 sm:max-h-[min(560px,calc(100dvh-7rem))] sm:w-[380px] sm:rounded-3xl md:left-8"
         >
           {/* Header */}
           <div className="relative flex items-center gap-3 border-b hairline px-5 py-4">
