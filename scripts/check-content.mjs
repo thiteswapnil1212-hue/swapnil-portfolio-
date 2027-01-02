@@ -364,19 +364,26 @@ check(layoutSrc.includes("speculationrules") && layoutSrc.includes('urls:["/apps
 check(layoutSrc.includes("saveData") && layoutSrc.includes("prefers-reduced-motion: reduce"), "speculation: data-saver/slow/reduced-motion opt-out");
 
 /* --- Transition C 2027-01-01: one clock + shared morph + no remount --- */
-check(navSrc.includes("const MORPH_MS = 600") && !navSrc.includes("MORPH_FAST_MS") && !navSrc.includes("1400"), "transition-c: one 600ms clock, no stacked morph budgets");
-check(globalsSrc.includes("vt-in 600ms") && globalsSrc.includes("html.mode-fade-run .mode-fade") && globalsSrc.includes("modeFade 600ms"), "transition-c: VT or fallback, never both, 600ms");
+check(navSrc.includes("const MORPH_MS = 560") && !navSrc.includes("MORPH_FAST_MS") && !navSrc.includes("1400"), "transition-smooth: one 560ms clock, no stacked morph budgets");
+check(globalsSrc.includes("animation-duration: 560ms") && globalsSrc.includes("modeFade 560ms") && !globalsSrc.includes("vt-out 480ms"), "transition-smooth: root old/new same 560ms, fallback same clock");
 check(globalsSrc.includes("html.mode-switching .vt-portrait") && globalsSrc.includes("view-transition-name: hero-portrait") && globalsSrc.includes("view-transition-name: site-header") && globalsSrc.includes("view-transition-name: ask-launcher"), "transition-c: shared header/portrait/chat morph names scoped to switch");
 check(!speedPageSrc.includes("key={mode}") && speedPageSrc.includes("<WorkCards variant={mode} />") && speedPageSrc.includes("<Contact />"), "transition-c: shared work/ring/contact survive switch, no whole-page remount");
 check(navSrc.includes("equivalentSectionMobile") && navSrc.includes('services: "proof-strip"'), "transition-c: mobile mid-page mapping lands upward");
 check(navSrc.includes("max-lg:hidden") && navSrc.includes("morph.id === 1"), "transition-c: orientation label off mobile, sweep first toggle only");
-check(!navSrc.includes("[180, 600]") && navSrc.includes("vtFinished.then"), "transition-c: scroll restore once on VT finish, no re-assert jumps");
+check(navSrc.includes("flushSync(applyMode);\n          applyRestore();") && !navSrc.includes("vtFinished.then(() => applyRestore"), "transition-smooth: scroll restore inside VT callback, no finished jump");
 check(read("src/components/AskSwapnil.tsx").includes("vt-chat") && !read("src/components/AskSwapnil.tsx").includes('mode === "recruiter" ? "h-11 w-11'), "transition-c: chat launcher one size both modes");
 
 /* --- Portrait dolly 2027-01-01: recruiter close / client stepped back --- */
 check(globalsSrc.includes("@keyframes portrait-dolly-in") && globalsSrc.includes("@keyframes portrait-dolly-out") && globalsSrc.includes("var(--morph-dir, 1) * var(--portrait-step)"), "portrait-dolly: direction-aware come-closer/step-back snapshots");
 check(globalsSrc.includes("html.mode-fade-run .vt-portrait") && globalsSrc.includes("@keyframes portrait-step-settle"), "portrait-dolly: no-VT fallback settle inside modeFade clock");
-check(globalsSrc.includes("::view-transition-new(hero-portrait) { animation: none; }") || globalsSrc.includes("::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait) { animation: none; }"), "portrait-dolly: reduced-motion kills dolly");
+check(globalsSrc.includes("::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait),") && globalsSrc.includes("::view-transition-old(mode-dial), ::view-transition-new(mode-dial)"), "portrait-dolly: reduced-motion kills dolly + dial");
+
+/* --- Transition smooth 2027-01-02: one authority, no ghost/pop --- */
+check(globalsSrc.includes("::view-transition-old(site-header), ::view-transition-old(ask-launcher)") && globalsSrc.includes("opacity: 0; animation: none"), "transition-smooth: stable chrome new-snapshot only, no double ghost");
+check(globalsSrc.includes("view-transition-name: mode-pill") && globalsSrc.includes("view-transition-name: mode-dial") && globalsSrc.includes("@keyframes mode-dial-in"), "transition-smooth: pill + dial shared morph inside VT clock");
+check(navSrc.includes("if (useVT || reduced") && navSrc.includes("!morph.vt && morph.id === 1"), "transition-smooth: hero WAAPI + sweep fallback-only, no hand-back pop");
+check(!globalsSrc.includes("blur(3px)") && globalsSrc.includes("--portrait-step: 0.035"), "transition-smooth: portrait dolly no blur filter, subtler step");
+check(read("src/components/AskSwapnil.tsx").includes("vt-chat-panel") && globalsSrc.includes("view-transition-name: ask-panel"), "transition-smooth: open chat panel crossfades as shared element");
 
 console.log(failures === 0 ? "\nAll content checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
