@@ -143,91 +143,134 @@ body::after {
 
 .cube-float:hover, .cube-float:focus-visible { animation-play-state: paused; }
 
-/* Transition C (2027-01-01): ONE 600ms clock for every mode switch.
-   View Transitions own the morph where supported; .mode-fade is the
-   fallback only (Nav adds html.mode-fade-run solely when VT is absent,
-   so the two never stack). Readable from the first frame. */
-@keyframes modeFade { from { opacity: 0.55; transform: translate(calc(var(--morph-dir, 0) * 8px), 8px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
-html.mode-fade-run .mode-fade { animation: modeFade 600ms cubic-bezier(0.22,1,0.36,1) backwards; }
+/* Transition smooth (2027-01-02): ONE 560ms clock, one authority.
+   View Transitions own every visible frame where supported; live-DOM
+   hero/dial/sweep animations run ONLY in the no-VT fallback (Nav), so
+   nothing pops or replays when the pseudo-elements hand back to the
+   live page. Root old/new share duration+easing and travel only 10px
+   with no whole-page scale (scale shimmered text). Chrome is captured
+   as named elements: header/chat show the NEW snapshot only (old+new
+   both opaque was the double-ghost), while pill/dial/label morph as
+   their own shared elements inside the same clock. */
+@keyframes modeFade { from { opacity: 0.72; transform: translate(calc(var(--morph-dir, 0) * 6px), 6px); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+html.mode-fade-run .mode-fade { animation: modeFade 560ms cubic-bezier(0.22,1,0.36,1) backwards; }
 /* After first mode switch, intro entrance choreography must not replay
    on every toggle — hero WAAPI in Nav owns toggle motion. */
 html.mode-switched.intro-armed #hero p, html.mode-switched.intro-armed #hero dl, html.mode-switched.intro-armed #hero a,
 html.mode-switched .letter-rise, html.mode-switched #hero a.proof-node, html.mode-switched #hero .proof-connector { animation: none !important; }
 html.mode-switched .letter-rise.metallic-text { animation: chrome-sheen 6.5s ease-in-out infinite alternate !important; }
 @media (prefers-reduced-motion: reduce) { html.mode-fade-run .mode-fade { animation: none; } }
-/* View Transitions mode morph: old page slides out against
-   --morph-dir, new page settles in — both inside the same 600ms.
-   Shared elements get names ONLY while Nav holds html.mode-switching
-   (added before capture, removed on finished), so the cross-document
-   home -> /apps morph never captures header/portrait/chat. Header and
-   chat launcher are stable (no ghost crossfade); the hero portrait
-   morphs size/position as one element; the sticky CTA morphs place. */
-::view-transition-old(root) { animation: vt-out 480ms cubic-bezier(0.22,1,0.36,1) both; }
-::view-transition-new(root) { animation: vt-in 600ms cubic-bezier(0.22,1,0.36,1) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * -18px)) scale(0.995); } }
-@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * 18px)) scale(1.005); } }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 560ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
+  animation-fill-mode: both; mix-blend-mode: plus-lighter;
+}
+::view-transition-old(root) { animation-name: vt-out; }
+::view-transition-new(root) { animation-name: vt-in; }
+@keyframes vt-out { 0% { opacity: 1; } 70%, 100% { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * -8px)); } }
+@keyframes vt-in { 0%, 15% { opacity: 0; transform: translateX(calc(var(--morph-dir, 1) * 8px)); } 100% { opacity: 1; transform: translateX(0); } }
 html.mode-switching .vt-header { view-transition-name: site-header; }
 html.mode-switching .vt-portrait { view-transition-name: hero-portrait; }
 html.mode-switching .vt-chat { view-transition-name: ask-launcher; }
+html.mode-switching .vt-chat-panel { view-transition-name: ask-panel; }
 html.mode-switching .vt-sticky { view-transition-name: sticky-cta; }
-::view-transition-group(site-header), ::view-transition-group(ask-launcher) { animation: none; }
-::view-transition-old(site-header), ::view-transition-new(site-header),
-::view-transition-old(ask-launcher), ::view-transition-new(ask-launcher) { animation: none; }
-::view-transition-group(sticky-cta) {
-  animation-duration: 600ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
+html.mode-switching .vt-mode-pill { view-transition-name: mode-pill; }
+html.mode-switching .vt-mode-dial { view-transition-name: mode-dial; }
+html.mode-switching .vt-mode-label { view-transition-name: mode-label; }
+html.mode-switching .vt-tab-recruiter { view-transition-name: tab-recruiter; }
+html.mode-switching .vt-tab-client { view-transition-name: tab-client; }
+::view-transition-group(tab-recruiter), ::view-transition-group(tab-client) { animation: none; z-index: 4; }
+::view-transition-old(tab-recruiter), ::view-transition-old(tab-client) { opacity: 0; animation: none; }
+::view-transition-new(tab-recruiter), ::view-transition-new(tab-client) { opacity: 1; animation: none; }
+/* Stable chrome: new state only, never two opaque snapshots stacked. */
+::view-transition-group(site-header) { animation: none; z-index: 1; }
+::view-transition-group(mode-pill) { z-index: 2; }
+::view-transition-group(ask-launcher), ::view-transition-group(sticky-cta),
+::view-transition-group(hero-portrait), ::view-transition-group(ask-panel) { z-index: 2; }
+::view-transition-group(mode-dial), ::view-transition-group(mode-label) { z-index: 3; }
+html.mode-switching, html.mode-switching body { overflow-anchor: none; }
+::view-transition-old(site-header), ::view-transition-old(ask-launcher),
+::view-transition-old(mode-pill) { opacity: 0; animation: none; }
+::view-transition-new(site-header), ::view-transition-new(ask-launcher),
+::view-transition-new(mode-pill) { opacity: 1; animation: none; }
+/* Moving chrome morphs place/size on the same clock. */
+::view-transition-group(ask-launcher), ::view-transition-group(sticky-cta),
+::view-transition-group(mode-pill), ::view-transition-group(ask-panel) {
+  animation-duration: 560ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
 }
-/* Portrait dolly (2027-01-01, Swapnil's spot): the two heroes already
-   frame him at different distances — recruiter close (420px desktop,
-   centre ~1104,435), client stepped back (330px, same centre, proof
-   nodes around him); on phones the size holds (~112-118px) and he
-   travels ~123px up toward the recruiter headline. So the switch is
-   a camera move, not a resize: toward Recruiter he comes closer,
-   toward Client he steps back into context. The group box still
-   interpolates position/size on the one 600ms clock (slight spring
-   overshoot on settle); the snapshots add the dolly feel — old frame
-   softens out early (no double-face ghost), new frame arrives past
-   its final scale and settles back, face-anchored. --morph-dir is
-   Nav's direction (client 1, recruiter -1); phones get a bigger step
-   because their size delta is near zero. Layout, nav and chat are
-   untouched — this only animates the transition snapshots. */
-:root { --portrait-step: 0.045; }
-@media (max-width: 639.98px) { :root { --portrait-step: 0.09; } }
+::view-transition-old(sticky-cta), ::view-transition-old(ask-panel) {
+  animation: vt-chrome-out 560ms cubic-bezier(0.22,1,0.36,1) both;
+}
+::view-transition-new(sticky-cta), ::view-transition-new(ask-panel) {
+  animation: vt-chrome-in 560ms cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes vt-chrome-out { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes vt-chrome-in { 0%, 35% { opacity: 0; } 100% { opacity: 1; } }
+/* Dial: one continuous half-turn in the toggle direction (the old
+   full 360deg spin ran live under the VT snapshot, invisible, then
+   popped). Old snapshot rotates out, new rotates in from -180deg. */
+::view-transition-group(mode-dial), ::view-transition-group(mode-label) { animation: none; }
+::view-transition-old(mode-dial), ::view-transition-new(mode-dial) {
+  transform-origin: 50% 50%; height: 100%;
+}
+::view-transition-old(mode-dial) { animation: mode-dial-out 560ms cubic-bezier(0.22,1,0.36,1) both; }
+::view-transition-new(mode-dial) { animation: mode-dial-in 560ms cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes mode-dial-out {
+  0% { opacity: 1; transform: rotate(0deg) scale(1); }
+  55% { opacity: 0; }
+  100% { opacity: 0; transform: rotate(calc(var(--morph-dir, 1) * 180deg)) scale(1.06); }
+}
+@keyframes mode-dial-in {
+  0% { opacity: 0; transform: rotate(calc(var(--morph-dir, 1) * -180deg)) scale(1.06); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+::view-transition-old(mode-label) { animation: vt-chrome-out 560ms cubic-bezier(0.22,1,0.36,1) both; }
+::view-transition-new(mode-label) { animation: vt-chrome-in 560ms cubic-bezier(0.22,1,0.36,1) both; }
+/* Portrait dolly: recruiter close, client stepped back (Swapnil's
+   spot). Group interpolates size/position; snapshots add a subtle
+   camera step. No blur/brightness filter (expensive, mushy) and no
+   spring overshoot stacked on the snapshot scale — one ease only. */
+:root { --portrait-step: 0.035; }
+@media (max-width: 639.98px) { :root { --portrait-step: 0.06; } }
 ::view-transition-group(hero-portrait) {
-  animation-duration: 600ms; animation-timing-function: cubic-bezier(0.3,1.08,0.36,1);
+  animation-duration: 560ms; animation-timing-function: cubic-bezier(0.22,1,0.36,1);
 }
 ::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait),
-::view-transition-old(sticky-cta), ::view-transition-new(sticky-cta) { height: 100%; }
+::view-transition-old(sticky-cta), ::view-transition-new(sticky-cta),
+::view-transition-old(mode-pill), ::view-transition-new(mode-pill) { height: 100%; }
 ::view-transition-old(hero-portrait) {
   transform-origin: 50% 42%;
-  animation: portrait-dolly-out 600ms cubic-bezier(0.22,1,0.36,1) both;
+  animation: portrait-dolly-out 560ms cubic-bezier(0.22,1,0.36,1) both;
 }
 ::view-transition-new(hero-portrait) {
   transform-origin: 50% 42%;
-  animation: portrait-dolly-in 600ms cubic-bezier(0.22,1,0.36,1) both;
+  animation: portrait-dolly-in 560ms cubic-bezier(0.22,1,0.36,1) both;
 }
 @keyframes portrait-dolly-out {
-  0% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
-  55% { opacity: 0; }
-  100% { opacity: 0; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 0.7)) translateY(calc(var(--morph-dir, 1) * 6px)); filter: blur(3px) brightness(0.92); }
+  0% { opacity: 1; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 0.6)) translateY(calc(var(--morph-dir, 1) * 4px)); }
 }
 @keyframes portrait-dolly-in {
-  0% { opacity: 0.35; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step))) translateY(calc(var(--morph-dir, 1) * 10px)); filter: blur(2px) brightness(1.05); }
-  55% { opacity: 1; transform: scale(calc(1 + var(--morph-dir, 1) * var(--portrait-step) * 0.33)) translateY(calc(var(--morph-dir, 1) * -3px)); filter: blur(0) brightness(1.03); }
-  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0) brightness(1); }
+  0% { opacity: 0; transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step))) translateY(calc(var(--morph-dir, 1) * 7px)); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
-/* No-VT fallback: same step-back / come-closer settle on the live
-   portrait inside the existing modeFade clock (never stacked with VT:
-   Nav adds mode-fade-run only when VT is absent). */
-html.mode-fade-run .vt-portrait { animation: portrait-step-settle 600ms cubic-bezier(0.22,1,0.36,1) backwards; }
+/* No-VT fallback: same step settle on the live portrait inside the
+   modeFade clock (never stacked with VT). */
+html.mode-fade-run .vt-portrait { animation: portrait-step-settle 560ms cubic-bezier(0.22,1,0.36,1) backwards; }
 @keyframes portrait-step-settle {
-  from { transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 1.6)) translateY(calc(var(--morph-dir, 1) * 12px)); }
-  55% { transform: scale(calc(1 + var(--morph-dir, 1) * var(--portrait-step) * 0.4)) translateY(calc(var(--morph-dir, 1) * -3px)); }
+  from { transform: scale(calc(1 - var(--morph-dir, 1) * var(--portrait-step) * 1.4)) translateY(calc(var(--morph-dir, 1) * 9px)); }
   to { transform: scale(1) translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root),
   ::view-transition-group(hero-portrait), ::view-transition-group(sticky-cta),
-  ::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait) { animation: none; }
+  ::view-transition-group(ask-launcher), ::view-transition-group(ask-panel),
+  ::view-transition-group(mode-pill),
+  ::view-transition-old(hero-portrait), ::view-transition-new(hero-portrait),
+  ::view-transition-old(sticky-cta), ::view-transition-new(sticky-cta),
+  ::view-transition-old(ask-panel), ::view-transition-new(ask-panel),
+  ::view-transition-old(mode-dial), ::view-transition-new(mode-dial),
+  ::view-transition-old(mode-label), ::view-transition-new(mode-label) { animation: none; }
   html.mode-fade-run .vt-portrait { animation: none; }
 }
 /* Cross-document View Transitions (2026-12-31): home -> /apps is a
