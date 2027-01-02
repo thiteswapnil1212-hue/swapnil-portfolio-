@@ -381,7 +381,7 @@ export function Toolbox() {
         >
           <div
             aria-hidden
-            className="absolute inset-[9%] rounded-full border border-[#C6F135]/25"
+            className="absolute inset-[9%] rounded-full border border-silver-100/10"
             style={{
               background:
                 "radial-gradient(circle at 50% 42%, rgba(244,244,245,0.10), rgba(244,244,245,0.03) 45%, rgba(5,5,5,0.55) 78%)",
@@ -396,7 +396,7 @@ export function Toolbox() {
               <span
                 key={i}
                 aria-hidden
-                className={`absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${i % 3 === 0 ? "bg-[#C6F135]/80" : "bg-silver-100/35"}`}
+                className={`absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full "bg-silver-100/30"`}
                 style={{
                   left: `${50 + Math.cos(angle) * 29}%`,
                   top: `${50 + Math.sin(angle) * 29}%`,
@@ -405,45 +405,40 @@ export function Toolbox() {
             );
           })}
 
-          {/* Centre disc: liquid-chrome treatment (silver gradient +
-              specular highlight + inset rim), lime kept to the ring and
-              category label only — never a lime wash. */}
+          {/* Centre disc: category + selected tool name only. The logo
+              already sits on its orbit node, so repeating it here was a
+              duplicate. Dark charcoal so the silver type reads; lime is
+              one functional dot, never a ring wash. */}
           <div
             data-orbit-center={tab}
             data-skill-disc="centre"
-            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border border-silver-100/70 text-center shadow-[inset_0_2px_10px_rgba(255,255,255,0.55),inset_0_-14px_28px_rgba(0,0,0,0.45),0_24px_60px_rgba(0,0,0,0.65)] ring-2 ring-[#C6F135]/70 ring-offset-2 ring-offset-[#0B0C0A]"
+            className="absolute left-1/2 top-1/2 z-10 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border border-silver-100/40 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_24px_50px_rgba(0,0,0,0.6)]"
             style={{
               background:
-                "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 42%), linear-gradient(145deg, #f4f5f7 0%, #c9cbd1 38%, #7d8089 68%, #e8eaee 100%)",
+                "radial-gradient(circle at 32% 24%, #262926 0%, #111311 72%)",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={main.logo}
-              src={`/logos/${main.logo}.svg`}
-              alt={`${main.label} logo`}
-              loading="lazy"
-              decoding="async"
-              fetchPriority="low"
-              data-orbit-center-logo={main.label}
-              className="rise h-10 w-10 object-contain"
-            />
-            <span className="display text-sm font-semibold uppercase tracking-[0.14em] text-[#0B0C0A]">
-              {main.label}
-            </span>
-            <span className="flex items-center gap-1.5 px-3 text-[9px] font-bold tracking-[0.22em] text-neutral-700">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#7da316]" />
+            <span className="px-3 text-[9px] font-bold tracking-[0.22em] text-silver-300">
               {tab.toUpperCase()}
             </span>
+            <span
+              key={main.label}
+              data-orbit-center-label={main.label}
+              className="rise display text-base font-semibold uppercase tracking-[0.14em] text-silver-100"
+            >
+              {main.label}
+            </span>
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
           </div>
 
           {/* Rotating ring of real tech logos */}
           <div className="toolbox-orbit-rotor absolute inset-0">
             {orbitNodes.map((node, i) => {
               const angle = (i / orbitNodes.length) * Math.PI * 2 - Math.PI / 2;
-              const x = 50 + Math.cos(angle) * 41;
-              const y = 50 + Math.sin(angle) * 41;
+              const x = 50 + Math.cos(angle) * 37.5;
+              const y = 50 + Math.sin(angle) * 37.5;
               const isActive = tab === node.tab;
+              const isSelected = captionNode?.label === node.label;
               return (
                 <div
                   key={node.label}
@@ -477,20 +472,22 @@ export function Toolbox() {
                     data-orbit-proof={node.proofId ?? "this-page"}
                     className="toolbox-orbit-node group flex min-h-11 flex-col items-center gap-1.5 px-1 py-1"
                   >
-                    {/* Chrome disc in both states: active earns the lime
-                        ring + lift, inactive sits darker brushed chrome.
-                        Logos keep their real colours on the silver. */}
+                    {/* Dark charcoal disc: the logos are silver, so on
+                        the old silver chrome ball they washed out. Lime
+                        ring marks only the one selected/hovered node;
+                        category members get a brighter silver rim. */}
                     <span
                       data-skill-disc={node.label}
                       className={`flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 group-hover:scale-110 md:h-[72px] md:w-[72px] ${
-                        isActive
-                          ? "scale-110 border-silver-100 shadow-[inset_0_2px_8px_rgba(255,255,255,0.65),inset_0_-10px_20px_rgba(0,0,0,0.4),0_18px_40px_rgba(0,0,0,0.6)] ring-2 ring-[#C6F135] ring-offset-2 ring-offset-[#0B0C0A]"
-                          : "border-silver-100/50 shadow-[inset_0_1px_6px_rgba(255,255,255,0.4),inset_0_-8px_16px_rgba(0,0,0,0.5),0_18px_40px_rgba(0,0,0,0.6)] group-hover:border-[#C6F135]"
+                        isSelected
+                          ? "scale-110 border-[#C6F135] shadow-[0_0_0_2px_#0B0C0A,0_0_0_3.5px_#C6F135,0_14px_30px_rgba(0,0,0,0.55)]"
+                          : isActive
+                            ? "border-silver-100/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_30px_rgba(0,0,0,0.55)]"
+                            : "border-silver-100/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_30px_rgba(0,0,0,0.55)] group-hover:border-silver-100/60"
                       }`}
                       style={{
-                        background: isActive
-                          ? "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #ffffff 0%, #d6d8dd 36%, #8b9099 68%, #eef0f3 100%)"
-                          : "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #b9bcc3 0%, #6f747d 42%, #3a3d44 74%, #9ba0a8 100%)",
+                        background:
+                          "radial-gradient(circle at 32% 24%, #2a2d2a 0%, #141613 72%)",
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -503,8 +500,12 @@ export function Toolbox() {
                       />
                     </span>
                     <span
-                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.18em] transition ${
-                        isActive ? "bg-[#C6F135] text-[#0B0C0A]" : "bg-[#0B0C0A]/85 text-silver-300 group-hover:text-[#C6F135]"
+                      className={`whitespace-nowrap text-[9px] font-semibold tracking-[0.18em] transition ${
+                        isSelected
+                          ? "text-silver-100"
+                          : isActive
+                            ? "text-silver-300"
+                            : "text-silver-300/60 group-hover:text-silver-100"
                       }`}
                     >
                       {node.label.toUpperCase()}
@@ -519,7 +520,7 @@ export function Toolbox() {
             selected category's main) logo opens. */}
         <p
           data-orbit-proof-caption={captionNode?.label ?? ""}
-          className="mt-4 flex min-h-6 items-center justify-center gap-2.5 text-center text-[11px] font-semibold tracking-[0.22em] text-silver-300"
+          className="mt-6 flex min-h-6 items-center justify-center gap-2.5 text-center text-[11px] font-semibold tracking-[0.22em] text-silver-300"
         >
           <span aria-hidden className="eyebrow-rule" />
           {captionNode ? (
@@ -896,57 +897,6 @@ export function SystemMap() {
           </div>
           {/* Process lives once, in ClientPlan's detailed stages — no duplicate strip here. */}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------- S6 Direction ---------------------------------- */
-
-export function Direction() {
-  const mode = usePortfolioStore((s) => s.mode);
-  const rows = [
-    ["Now Building", "ANVIX and SkillGrid, both live. Fixing before adding features."],
-    ["Learning", "DSA and spoken English, daily, alongside product building."],
-    mode === "client"
-      ? ["Open To", "Freelance websites, AI tools and automation. 50% advance, balance on launch."]
-      : ["Open To", "Remote part-time internships in AI products and web apps. Available immediately."],
-  ];
-  return (
-    /* Charcoal stage, not a lime wash: deep charcoal field, chrome
-       number discs, lime only as the accent word + hairline ticks. */
-    <section
-      id="direction"
-      data-current-focus="charcoal"
-      className="relative overflow-hidden border-y hairline bg-[#141613] px-5 py-14 text-silver-100 md:px-14 md:py-20"
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse 80% 60% at 18% 0%, rgba(214,216,221,0.09) 0%, rgba(20,22,19,0) 55%), linear-gradient(180deg, #191b17 0%, #141613 45%, #0B0C0A 100%)",
-      }}
-    >
-      <Heading eyebrow="CURRENT DIRECTION / 09" title="Current focus." accent="focus." />
-      <div data-reveal className="mt-8 border-t hairline md:mt-10">
-        {rows.map(([title, body], i) => (
-          <article
-            key={title}
-            className="group grid gap-3 border-b hairline py-7 transition-colors duration-500 hover:bg-white/[0.025] md:py-8 md:grid-cols-[80px_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8"
-          >
-            <p>
-              <span
-                aria-hidden
-                className="display inline-flex h-11 w-11 items-center justify-center rounded-full border border-silver-100/60 text-base font-semibold text-[#0B0C0A] shadow-[inset_0_1px_6px_rgba(255,255,255,0.6),inset_0_-6px_12px_rgba(0,0,0,0.35)] transition duration-500 group-hover:ring-2 group-hover:ring-[#C6F135]/80 group-hover:ring-offset-2 group-hover:ring-offset-[#141613]"
-                style={{
-                  background:
-                    "radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 44%), linear-gradient(145deg, #ffffff 0%, #c9cbd1 42%, #7d8089 72%, #e8eaee 100%)",
-                }}
-              >
-                0{i + 1}
-              </span>
-            </p>
-            <h3 className="display text-3xl font-semibold uppercase leading-tight text-silver-100 md:text-4xl">{title}</h3>
-            <p className="max-w-xl leading-relaxed text-silver-300">{body}</p>
-          </article>
-        ))}
       </div>
     </section>
   );
@@ -1943,28 +1893,6 @@ export function Credentials() {
 /* Mounted recruiter-only in page.tsx, right after the projects (P1:
    the technical proof sits where a recruiter actually reaches it). */
 
-const backendEvidence = [
-  {
-    title: "Auth & access control",
-    body: "Supabase Auth + row-level security in ANVIX and SkillGrid. ANVIX account deletion: type-to-confirm, fails closed.",
-  },
-  {
-    title: "Database schema",
-    body: "SkillGrid: 1,152 aptitude + 4,772 company-DSA questions (90 companies), attempts, XP, leaderboards. ANVIX: per-user assistants and chats.",
-  },
-  {
-    title: "API routes",
-    body: "Next.js server routes: AI chat, per-user inference, grading, code verdicts, XP, certificates.",
-  },
-  {
-    title: "AI systems",
-    body: "ANVIX: per-user inference, generated assistants, multi-model routing. StockSense and CodeQuest use fixed rules where correctness matters.",
-  },
-  {
-    title: "Testing",
-    body: "ANVIX: 1,389 tests. SkillGrid: 159 tests.",
-  },
-];
 
 /* Request journey, in order: UI -> API -> Supabase (Auth/RLS) -> AI models.
    One-liners and details are the existing evidence copy, condensed —
@@ -2004,11 +1932,6 @@ const backendFlow = [
   },
 ];
 
-/* Flow node -> matching evidence card(s) below, by index into
-   backendEvidence: UI -> (identity section carries the build split),
-   API -> API routes, Supabase -> auth + schema, AI -> AI systems.
-   Testing is cross-cutting, so it dims with the rest on select. */
-const backendEvidenceForFlow: number[][] = [[], [2], [0, 1], [3]];
 
 const BACKEND_STEP_MS = 1900;
 
@@ -2040,11 +1963,7 @@ export function BackendEvidence() {
 
   const shownStep = hoveredStep ?? pinned ?? activeStep;
   const shown = backendFlow[shownStep];
-  /* Select/hover (not the auto-pulse) spotlights the matching
-     evidence card(s); the rest dim until hover/selection clears. */
   const spotlightStep = hoveredStep ?? pinned;
-  const spotlightCards =
-    spotlightStep === null ? null : backendEvidenceForFlow[spotlightStep];
 
   return (
     <section id="backend-evidence" className="relative overflow-hidden px-5 py-14 md:px-14 md:py-20">
@@ -2107,8 +2026,8 @@ export function BackendEvidence() {
                   data-backend-node={node.title}
                   className={`flex min-h-11 w-full flex-col items-start gap-1.5 rounded-xl border bg-[#0B0C0A] p-4 text-left transition ${
                     pinned === i
-                      ? "border-[#C6F135] ring-2 ring-[#C6F135]/60"
-                      : "border-[#C6F135]/35 hover:border-[#C6F135]"
+                      ? "border-[#C6F135]"
+                      : "hairline hover:border-silver-100/50"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -2145,12 +2064,12 @@ export function BackendEvidence() {
                   {i > 0 && (
                     <div
                       aria-hidden
-                      className="relative mx-auto h-10 w-px shrink-0 bg-[#C6F135]/30 md:mx-1 md:my-auto md:h-px md:w-14 md:flex-none"
+                      className="relative mx-auto h-10 w-px shrink-0 bg-silver-100/20 md:mx-1 md:my-auto md:h-px md:w-14 md:flex-none"
                     >
                       {pinned === null && flowInView && activeStep === i - 1 && (
                         <span
                           key={activeStep}
-                          className="backend-pulse-dot absolute left-[calc(50%-4px)] top-0 h-2 w-2 rounded-full bg-[#C6F135] shadow-[0_0_14px_rgba(198,241,53,0.95)] md:left-0 md:top-[calc(50%-4px)]"
+                          className="backend-pulse-dot absolute left-[calc(50%-4px)] top-0 h-2 w-2 rounded-full bg-[#C6F135] md:left-0 md:top-[calc(50%-4px)]"
                         />
                       )}
                       {/* Packet caption riding the wire: what the pulse is
@@ -2160,7 +2079,7 @@ export function BackendEvidence() {
                         data-backend-packet={backendFlow[i - 1].packet}
                         className={`pointer-events-none absolute left-[calc(50%+10px)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-full border bg-[#0B0C0A] px-2 py-0.5 text-[8px] font-bold tracking-[0.18em] transition-colors duration-500 md:left-1/2 md:-translate-x-1/2 ${
                           shownStep === i - 1
-                            ? "border-[#C6F135] text-[#C6F135] shadow-[0_0_16px_rgba(198,241,53,0.35)]"
+                            ? "border-[#C6F135]/70 text-silver-100"
                             : "hairline text-silver-300"
                         }`}
                       >
@@ -2188,8 +2107,8 @@ export function BackendEvidence() {
                     data-backend-lit={lit || undefined}
                     className={`flex min-h-11 flex-col items-start gap-1.5 rounded-xl border bg-[#0B0C0A] p-4 text-left transition-all duration-500 md:flex-1 ${
                       lit
-                        ? "border-[#C6F135] shadow-[0_0_36px_rgba(198,241,53,0.35)] ring-2 ring-[#C6F135]/60"
-                        : "border-[#C6F135]/35 hover:border-[#C6F135]"
+                        ? "border-[#C6F135]"
+                        : "hairline hover:border-silver-100/50"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -2201,12 +2120,12 @@ export function BackendEvidence() {
                       >
                         {i + 1}
                       </span>
-                      <span className={`display text-lg font-semibold uppercase tracking-wide transition ${lit ? "text-[#C6F135]" : "text-silver-100"}`}>
+                      <span className="display text-lg font-semibold uppercase tracking-wide text-silver-100">
                         {node.title}
                       </span>
                       <span
                         aria-hidden
-                        className={`h-2 w-2 rounded-full transition ${lit ? "bg-[#C6F135] shadow-[0_0_12px_rgba(198,241,53,1)]" : "bg-silver-100/25"}`}
+                        className={`h-2 w-2 rounded-full transition ${lit ? "bg-[#C6F135]" : "bg-silver-100/25"}`}
                       />
                     </span>
                     <span className="text-[10px] font-semibold tracking-[0.2em] text-silver-300">{node.sub}</span>
@@ -2221,7 +2140,7 @@ export function BackendEvidence() {
         <div
           data-backend-detail={shown.title}
           aria-live={pinned !== null ? "polite" : "off"}
-          className="mt-5 rounded-xl border border-[#C6F135]/30 bg-[#0B0C0A] px-5 py-4"
+          className="mt-5 rounded-xl border hairline bg-[#0B0C0A] px-5 py-4"
         >
           {reducedMotion && spotlightStep === null ? (
             <p className="text-sm leading-relaxed text-silver-300">
@@ -2229,7 +2148,7 @@ export function BackendEvidence() {
             </p>
           ) : (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="text-[11px] font-semibold tracking-[0.25em] text-[#C6F135]">
+              <span className="text-[11px] font-semibold tracking-[0.25em] text-silver-300">
                 STEP {shownStep + 1} / {backendFlow.length} · {shown.title}
               </span>
               <span key={shown.title} className="rise text-sm leading-relaxed text-silver-100">
@@ -2238,9 +2157,9 @@ export function BackendEvidence() {
               <span
                 key={`packet-${shown.title}`}
                 data-backend-packet-caption={shown.packet}
-                className="rise inline-flex items-center gap-1.5 rounded-full border border-[#C6F135]/50 bg-[#141613] px-2.5 py-1 text-[8px] font-bold tracking-[0.18em] text-[#C6F135]"
+                className="rise inline-flex items-center gap-1.5 rounded-full border hairline bg-[#141613] px-2.5 py-1 text-[8px] font-bold tracking-[0.18em] text-silver-300"
               >
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135] shadow-[0_0_8px_rgba(198,241,53,0.9)]" />
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#C6F135]" />
                 PACKET OUT · {shown.packet}
                 {shownStep < backendFlow.length - 1
                   ? ` → ${backendFlow[shownStep + 1].title}`
@@ -2265,30 +2184,6 @@ export function BackendEvidence() {
         </div>
       </div>
 
-      <div data-reveal className="mt-6 grid gap-px overflow-hidden rounded-xl border hairline bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {backendEvidence.map((item, i) => {
-          const spotlighted = spotlightCards?.includes(i) ?? false;
-          const dimmed = spotlightCards !== null && !spotlighted;
-          return (
-          <article
-            key={item.title}
-            data-backend-evidence={item.title}
-            data-backend-spotlight={spotlighted || undefined}
-            className={`group relative p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-              spotlighted
-                ? "z-10 bg-[#0B0C0A] opacity-100 ring-2 ring-inset ring-[#C6F135] shadow-[inset_0_0_36px_rgba(198,241,53,0.10)]"
-                : dimmed
-                  ? "bg-[#141613] opacity-35 saturate-50"
-                  : "bg-[#141613] opacity-100 hover:bg-[#0B0C0A]"
-            }`}
-          >
-            <span className="display text-3xl font-semibold text-[#C6F135]">0{i + 1}</span>
-            <h3 className="display mt-3 text-xl font-semibold uppercase leading-tight">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-silver-300">{item.body}</p>
-          </article>
-          );
-        })}
-      </div>
     </section>
   );
 }
